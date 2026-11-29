@@ -27,47 +27,11 @@ export type PublicShopRatingsResponse = {
   };
 };
 
-export type ShopFollowState = {
-  shopId: string;
-  following: boolean;
-  followedAt: string | null;
-};
-
-export type ShopFollowStateResponse = {
-  statusCode: number;
-  message: string;
-  data: ShopFollowState;
-};
-
 export function fetchPublicShopRatings(shopId: string, signal?: AbortSignal) {
   return orvalRequest<PublicShopRatingsResponse>({
     url: `/api/ratings/shops/${shopId}`,
     method: 'GET',
     params: { mode: 'EVIDENCE', offset: 0 },
     signal,
-  });
-}
-
-export function fetchShopFollowState(shopId: string, signal?: AbortSignal) {
-  return orvalRequest<ShopFollowStateResponse>({
-    url: `/api/shop-follows/shops/${shopId}`,
-    method: 'GET',
-    signal,
-  });
-}
-
-export function followShop(shopId: string) {
-  return orvalRequest<ShopFollowStateResponse>({
-    url: `/api/shop-follows/shops/${shopId}`,
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/json' },
-    data: {},
-  });
-}
-
-export function unfollowShop(shopId: string) {
-  return orvalRequest<ShopFollowStateResponse>({
-    url: `/api/shop-follows/shops/${shopId}`,
-    method: 'DELETE',
   });
 }

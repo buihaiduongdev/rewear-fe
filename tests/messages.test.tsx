@@ -3,16 +3,16 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const { api } = vi.hoisted(() => ({
+const { api, auth } = vi.hoisted(() => ({
+  auth: { userId: 'buyer-1' },
   api: {
     listConversations: vi.fn(),
     openConversation: vi.fn(),
     listMessages: vi.fn(),
     sendMessage: vi.fn(),
     markRead: vi.fn(),
-    listShopProducts: vi.fn(),
-    listBuyerOrders: vi.fn(),
-    listShopOrders: vi.fn(),
+    getProductContext: vi.fn(),
+    getOrderContext: vi.fn(),
   },
 }));
 
@@ -20,7 +20,7 @@ vi.mock('@/modules/chat/chat-api', () => ({ chatApi: api }));
 vi.mock('next-auth/react', () => ({
   useSession: () => ({
     status: 'authenticated',
-    data: { user: { id: 'buyer-1' } },
+    data: { user: { id: auth.userId } },
   }),
 }));
 
@@ -35,24 +35,30 @@ const conversation = {
   lastMessageAt: '2026-11-25T10:00:00.000Z',
 };
 
-function renderChat() {
+function renderChat(props?: {
+  initialShopId?: string;
+  initialProductId?: string;
+  initialOrderId?: string;
+}) {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
   });
   return render(
     <QueryClientProvider client={queryClient}>
-      <MessageWorkspace side="BUYER" />
+      <MessageWorkspace side="BUYER" {...props} />
     </QueryClientProvider>,
   );
 }
 
 describe('MessageWorkspace', () => {
   beforeEach(() => {
+    auth.userId = 'buyer-1';
     vi.clearAllMocks();
     Element.prototype.scrollIntoView = vi.fn();
     api.listConversations.mockResolvedValue({
       data: { items: [conversation], total: 1, limit: 50, offset: 0 },
     });
+    api.openConversation.mockResolvedValue({ data: conversation });
     api.listMessages.mockResolvedValue({
       data: {
         items: [
@@ -60,22 +66,8 @@ describe('MessageWorkspace', () => {
             id: 'msg-1',
             conversationId: 'thread-1',
             senderId: 'seller-1',
-            text: 'Here is your piece and order reference.',
+            text: 'Hello, this item is available.',
             media: [],
-            product: {
-              id: 'prod-1',
-              title: 'Lemaire wool coat',
-              price: 580000,
-              status: 'ACTIVE',
-            },
-            orderId: 'order-1',
-            order: {
-              id: 'order-1',
-              orderCode: 'RW-009911',
-              status: 'shipping',
-              total: 610000,
-              itemCount: 1,
-            },
             createdAt: '2026-11-25T10:00:00.000Z',
           },
         ],
@@ -88,46 +80,67 @@ describe('MessageWorkspace', () => {
       data: { ...conversation, unreadCount: 0 },
     });
     api.sendMessage.mockResolvedValue({ data: { id: 'msg-2' } });
-    api.listShopProducts.mockResolvedValue({
+    api.getProductContext.mockResolvedValue({
       data: {
-        data: [
-          {
-            id: 'prod-2',
-            title: 'Vintage linen shirt',
-            price: 320000,
-            status: 'ACTIVE',
-          },
-        ],
+        id: 'prod-1',
+        title: 'Lemaire wool coat',
+        price: 580000,
+        status: 'ACTIVE',
       },
     });
-    api.listBuyerOrders.mockResolvedValue({
-      data: [
-        {
-          id: 'order-2',
-          orderCode: 'RW-009922',
-          status: 'delivered',
-          total: 420000,
-          shopId: 'shop-1',
-        },
-      ],
+    api.getOrderContext.mockResolvedValue({
+      data: {
+        id: 'order-1',
+        orderCode: 'RW-009911',
+        status: 'shipping',
+        total: 610000,
+      },
     });
   });
 
-  it('renders product and order cards, marks unread conversation read, and sends an attached order card', async () => {
+  it('isolates cached context and clears the draft when accounts switch', async () => {
+    const client = new QueryClient({
+      defaultOptions: { queries: { retry: false, staleTime: 60_000 } },
+    });
+    const view = () => (
+      <QueryClientProvider client={client}>
+        <MessageWorkspace
+          side="BUYER"
+          initialShopId="shop-1"
+          initialOrderId="order-1"
+        />
+      </QueryClientProvider>
+    );
+    const { rerender } = render(view());
+    expect(await screen.findByText('Order RW-009911')).toBeInTheDocument();
+    fireEvent.change(screen.getByRole('textbox', { name: 'Message' }), {
+      target: { value: 'Private buyer one draft' },
+    });
+
+    api.getOrderContext.mockRejectedValue(new Error('Forbidden'));
+    api.openConversation.mockResolvedValue({
+      data: { ...conversation, id: 'thread-2', buyerId: 'buyer-2' },
+    });
+    auth.userId = 'buyer-2';
+    rerender(view());
+
+    expect(screen.queryByText('Order RW-009911')).not.toBeInTheDocument();
+    await waitFor(() => expect(api.getOrderContext).toHaveBeenCalledTimes(2));
+    expect(screen.getByRole('textbox', { name: 'Message' })).toHaveValue('');
+    expect(api.openConversation).toHaveBeenCalledTimes(2);
+    expect(screen.queryByText('Order RW-009911')).not.toBeInTheDocument();
+  });
+
+  it('marks unread conversation read and sends text-only messages', async () => {
     renderChat();
 
     expect(await screen.findByLabelText('2 unread')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /Hanoi Archive/i }));
 
-    expect(await screen.findByText('Lemaire wool coat')).toBeInTheDocument();
-    expect(screen.getByText('Order RW-009911')).toBeInTheDocument();
+    expect(
+      await screen.findByText('Hello, this item is available.'),
+    ).toBeInTheDocument();
     await waitFor(() => expect(api.markRead).toHaveBeenCalledWith('thread-1'));
-
-    // Attach order card
-    fireEvent.click(screen.getByRole('button', { name: 'Attach order' }));
-    fireEvent.click(
-      await screen.findByRole('button', { name: /Order RW-009922/i }),
-    );
 
     const input = screen.getByRole('textbox', { name: 'Message' });
     fireEvent.change(input, { target: { value: 'Checking on delivery' } });
@@ -136,29 +149,73 @@ describe('MessageWorkspace', () => {
     await waitFor(() =>
       expect(api.sendMessage).toHaveBeenCalledWith('thread-1', {
         text: 'Checking on delivery',
-        orderId: 'order-2',
       }),
     );
   });
 
-  it('attaches and sends a product card from the shop', async () => {
-    renderChat();
+  it('shows the fetched product photo and falls back when loading fails', async () => {
+    api.getProductContext.mockResolvedValue({
+      data: {
+        id: 'prod-1',
+        title: 'Lemaire wool coat',
+        price: 580000,
+        status: 'ACTIVE',
+        coverUrl: 'https://images.example.com/coat.jpg',
+      },
+    });
+    renderChat({ initialShopId: 'shop-1', initialProductId: 'prod-1' });
+    const photo = await screen.findByRole('img', { name: 'Lemaire wool coat' });
+    expect(photo).toHaveAttribute('src', 'https://images.example.com/coat.jpg');
+    fireEvent.error(photo);
+    expect(
+      screen.getByRole('img', {
+        name: 'Photo unavailable for Lemaire wool coat',
+      }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('link', { name: /Lemaire wool coat/ }),
+    ).toHaveAttribute('href', '/products/prod-1');
+  });
 
-    fireEvent.click(
-      await screen.findByRole('button', { name: /Hanoi Archive/i }),
-    );
-    fireEvent.click(
-      await screen.findByRole('button', { name: 'Attach product' }),
-    );
-    fireEvent.click(
-      await screen.findByRole('button', { name: /Vintage linen shirt/i }),
-    );
+  it('shows a photo fallback when the fetched product has no cover photo', async () => {
+    renderChat({ initialShopId: 'shop-1', initialProductId: 'prod-1' });
+    expect(
+      await screen.findByRole('img', {
+        name: 'Photo unavailable for Lemaire wool coat',
+      }),
+    ).toBeInTheDocument();
+  });
+
+  it('loads product and order context from query params via separate APIs', async () => {
+    renderChat({
+      initialShopId: 'shop-1',
+      initialProductId: 'prod-1',
+      initialOrderId: 'order-1',
+    });
+
+    expect(await screen.findByText('Lemaire wool coat')).toBeInTheDocument();
+    expect(await screen.findByText('Order RW-009911')).toBeInTheDocument();
+    expect(api.getProductContext).toHaveBeenCalledWith('prod-1');
+    expect(api.getOrderContext).toHaveBeenCalledWith('order-1');
+    expect(screen.getByRole('button', { name: 'Send' })).toBeDisabled();
+    expect(
+      screen.queryByRole('button', { name: 'Attach product' }),
+    ).not.toBeInTheDocument();
+
+    fireEvent.change(screen.getByRole('textbox', { name: 'Message' }), {
+      target: { value: '  Is this still available?  ' },
+    });
     fireEvent.click(screen.getByRole('button', { name: 'Send' }));
-
     await waitFor(() =>
       expect(api.sendMessage).toHaveBeenCalledWith('thread-1', {
-        productId: 'prod-2',
+        text: 'Is this still available?',
       }),
     );
+    expect(screen.getByText('Lemaire wool coat')).toBeInTheDocument();
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Dismiss product context' }),
+    );
+    expect(screen.queryByText('Lemaire wool coat')).not.toBeInTheDocument();
+    expect(screen.getByText('Order RW-009911')).toBeInTheDocument();
   });
 });

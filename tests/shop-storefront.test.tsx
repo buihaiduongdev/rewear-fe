@@ -1,4 +1,5 @@
 import { ProductDetailsSection } from '@/features/product-detail/components/ProductDetailsSection';
+import { fetchPublicShopRatings } from '@/features/shop-storefront/api/shop-storefront';
 import { ShopStorefrontPage } from '@/features/shop-storefront/components/ShopStorefrontPage';
 import type { ProductControllerFindOne200Data } from '@/shared/api/models';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -80,6 +81,15 @@ vi.mock('@/shared/api/query-generated/products/products', () => ({
   }),
 }));
 
+vi.mock('@/modules/shop-follows/shop-follow-api', () => ({
+  shopFollowApi: {
+    getState: vi.fn().mockResolvedValue({
+      data: { shopId: 'shop-1', following: false, followedAt: null },
+    }),
+    follow: followShopMock,
+    unfollow: vi.fn(),
+  },
+}));
 vi.mock('@/features/shop-storefront/api/shop-storefront', () => ({
   fetchPublicShopRatings: vi.fn().mockResolvedValue({
     statusCode: 200,
@@ -105,13 +115,6 @@ vi.mock('@/features/shop-storefront/api/shop-storefront', () => ({
       ],
     },
   }),
-  fetchShopFollowState: vi.fn().mockResolvedValue({
-    statusCode: 200,
-    message: 'OK',
-    data: { shopId: 'shop-1', following: false, followedAt: null },
-  }),
-  followShop: followShopMock,
-  unfollowShop: vi.fn(),
 }));
 
 function renderWithQuery(ui: React.ReactElement) {
@@ -137,14 +140,38 @@ describe('ShopStorefrontPage & ProductDetailsSection shop link', () => {
       screen.getByRole('heading', { level: 1, name: 'Hanoi Archive' }),
     ).toBeInTheDocument();
     expect(screen.getByText('Lemaire wool overcoat')).toBeInTheDocument();
+    expect(screen.queryByText('Verified')).not.toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'Report shop' }),
+    ).toBeInTheDocument();
     expect(
       await screen.findByText('Exact measurements and fast shipping.'),
     ).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole('button', { name: /Follow shop/i }));
+    const followButton = screen.getByRole('button', { name: /Follow shop/i });
+    await waitFor(() => expect(followButton).not.toBeDisabled());
+    fireEvent.click(followButton);
     await waitFor(() => {
       expect(followShopMock).toHaveBeenCalledWith('shop-1');
     });
+  });
+
+  it('shows zero reviews when the public summary is empty', async () => {
+    vi.mocked(fetchPublicShopRatings).mockResolvedValueOnce({
+      data: { summary: { count: 0, average: null }, ratings: [] },
+    } as never);
+    renderWithQuery(<ShopStorefrontPage shopId="shop-1" />);
+    expect(await screen.findByText('0 reviews')).toBeInTheDocument();
+    expect(screen.queryByText('New independent shop')).not.toBeInTheDocument();
+  });
+
+  it('does not show zero reviews when the summary request fails', async () => {
+    vi.mocked(fetchPublicShopRatings).mockRejectedValueOnce(
+      new Error('Unavailable'),
+    );
+    renderWithQuery(<ShopStorefrontPage shopId="shop-1" />);
+    expect(await screen.findByText('Reviews unavailable')).toBeInTheDocument();
+    expect(screen.queryByText('0 reviews')).not.toBeInTheDocument();
   });
 
   it('links shop name on ProductDetailsSection to /shops/[shopId]', () => {

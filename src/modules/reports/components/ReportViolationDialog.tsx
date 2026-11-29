@@ -11,7 +11,12 @@ import {
   type ReportTargetType,
 } from '@/modules/reports/reports-api';
 import { getApiErrorMessage } from '@/shared/api/api-error';
-import { Dialog, DialogContent } from '@/shared/components/ui/dialog';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogTitle,
+} from '@/shared/components/ui/dialog';
 import { useToastStore } from '@/shared/stores/toast.store';
 import { useMutation } from '@tanstack/react-query';
 import { Flag } from 'lucide-react';
@@ -21,7 +26,7 @@ export function ReportViolationDialog({
   productId,
   shopId,
 }: {
-  productId: string;
+  productId?: string;
   shopId?: string;
 }) {
   const { data: session, status } = useSession();
@@ -29,18 +34,28 @@ export function ReportViolationDialog({
   const addToast = useToastStore((s) => s.addToast);
 
   const [open, setOpen] = useState(false);
-  const [targetType, setTargetType] = useState<ReportTargetType>('PRODUCT');
+  const [targetType, setTargetType] = useState<ReportTargetType>(
+    productId ? 'PRODUCT' : 'SHOP',
+  );
   const [reason, setReason] = useState<ReportReason>('MISLEADING_CONTENT');
   const [description, setDescription] = useState('');
   const [requestId, setRequestId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
+  const effectiveTargetType = productId ? targetType : 'SHOP';
+  const targetId = effectiveTargetType === 'SHOP' ? shopId : productId;
+  const reportLabel = productId ? 'Report listing / shop' : 'Report shop';
+  const callbackUrl = productId
+    ? `/products/${encodeURIComponent(productId)}`
+    : `/shops/${encodeURIComponent(shopId ?? '')}`;
+
   const submitMutation = useMutation({
+    meta: { skipSuccessToast: true, skipErrorToast: true },
     mutationFn: (idempotencyId: string) =>
       reportsApi.create({
         requestId: idempotencyId,
-        targetType,
-        targetId: targetType === 'SHOP' && shopId ? shopId : productId,
+        targetType: effectiveTargetType,
+        targetId: targetId!,
         reason,
         description: description.trim(),
       }),
@@ -59,14 +74,16 @@ export function ReportViolationDialog({
     onError: (err) => setError(getApiErrorMessage(err)),
   });
 
+  if (!productId && !shopId) return null;
+
   if (!enabled) {
     return (
       <Link
-        href={`/login?callbackUrl=${encodeURIComponent(`/products/${productId}`)}`}
-        className="text-rewear-muted hover:text-rewear-text inline-flex min-h-10 items-center gap-1.5 text-xs font-semibold"
+        href={`/login?callbackUrl=${encodeURIComponent(callbackUrl)}`}
+        className="text-rewear-muted hover:text-rewear-text inline-flex min-h-11 items-center justify-center gap-1.5 text-xs font-semibold"
       >
         <Flag size={14} aria-hidden="true" />
-        Report
+        {productId ? 'Report' : reportLabel}
       </Link>
     );
   }
@@ -92,10 +109,10 @@ export function ReportViolationDialog({
           setRequestId(null);
           setOpen(true);
         }}
-        className="text-rewear-muted hover:text-rewear-text inline-flex min-h-10 items-center gap-1.5 text-xs font-semibold"
+        className="text-rewear-muted hover:text-rewear-text inline-flex min-h-11 items-center justify-center gap-1.5 text-xs font-semibold"
       >
         <Flag size={14} aria-hidden="true" />
-        Report listing / shop
+        {reportLabel}
       </button>
 
       <DialogContent
@@ -112,16 +129,16 @@ export function ReportViolationDialog({
           </button>
 
           <div className="space-y-1">
-            <h2 className="text-[28px] leading-[34px] font-semibold tracking-[-0.02em]">
+            <DialogTitle className="text-[28px] leading-[34px] font-semibold tracking-[-0.02em]">
               Report violation
-            </h2>
-            <p className="text-rewear-muted text-sm">
+            </DialogTitle>
+            <DialogDescription className="text-rewear-muted text-sm">
               Help keep RE.WEAR trustworthy by flagging counterfeit, misleading,
               or prohibited items.
-            </p>
+            </DialogDescription>
           </div>
 
-          {shopId && (
+          {productId && shopId && (
             <div className="grid grid-cols-2 gap-2">
               <button
                 type="button"

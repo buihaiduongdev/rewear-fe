@@ -734,3 +734,16 @@ Ghi một mục cho mỗi task có dùng AI. Cập nhật liên kết PR/commit 
 - **Cách kiểm chứng:** `pnpm check` (`tsc --noEmit` + ESLint) pass 100% (0 lỗi, 0 cảnh báo); `pnpm test` pass 20/20 files (54/54 tests); `pnpm build` pass (24/24 routes bao gồm `/wallet`, `/messages`, `/admin/payouts`); `git diff --check` pass 0 lỗi.
 - **Lỗi hoặc đề xuất sai của AI đã phát hiện:** Không phát hiện.
 - **Minh chứng:** PR #24; branch `feat/wallet-payouts-chat-and-social`, commit `21d2399`.
+
+### 2026-11-29 — Xử lý frontend issues #30 và #31
+
+- **Người thực hiện:** Bùi Thành Tâm; Codex hỗ trợ triển khai và kiểm chứng.
+- **Công cụ:** Codex.
+- **Mục đích và phạm vi:** Hiển thị ảnh ngữ cảnh chat; quản lý shop đã theo dõi, report shop và thống nhất số lượt đánh giá. Đã đọc nội dung hai issue và xem cả ba ảnh đính kèm.
+- **Prompt chính:** Xử lý issues #30/#31 trên code mới nhất, lấy thay đổi chat PR #29 làm nền ở local.
+- **Đầu ra được sử dụng:** Chat đọc context riêng với ProductPhoto fallback; trang /account/followed-shops; follow API/client Orval và cache chung theo tài khoản; shop report đúng SHOP target; số lượt reviews và bố cục seller actions trên mobile.
+- **Phần kiểm tra/chỉnh sửa:** Giữ các thay đổi thanh toán/admin đang có. Review phát hiện order-context cache thiếu user ID; đã tái hiện bằng regression rồi sửa, reset trạng thái chat khi đổi tài khoản. Sửa input/card chat gây tràn ngang và bỏ toast mutation trùng.
+- **Kiểm chứng:** 38 Vitest files / 218 tests đạt; TypeScript, ESLint và production build đạt. BE 64 unit suites / 361 tests đạt, TypeScript/Oxlint/Nest build đạt. Browser seed xác nhận ảnh thật tải được, follow/unfollow/list đồng bộ, form shop report và 0 reviews; desktop/mobile 390px không tràn ngang. Không gửi report thử hoặc thực hiện giao dịch tiền.
+- **Giới hạn:** Dedicated database e2e chưa chạy được vì PostgreSQL authentication và Redis của môi trường test; không ghi nhận các case đó là đã pass. PR #29 chỉ tích hợp local; chưa commit/push/merge/đóng issue.
+- **Minh chứng:** docs/issues-30-31-testing.md; tests/messages.test.tsx, tests/followed-shops.test.tsx, tests/shop-storefront.test.tsx, tests/shop-report-and-rating.test.tsx; BE test/unit/modules/shop-follows/shop-follow-routes.spec.ts và test/e2e/shop-follows.spec.ts.
+- **Publication verification:** Publication snapshot: 32 Vitest files / 113 tests, TypeScript and ESLint pass. Issue-only production build is blocked by existing Google Fonts downloads; full local tree with separate font work built successfully.
