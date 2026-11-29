@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { useRouter, useSearchParams } from 'next/navigation';
 
@@ -25,16 +25,13 @@ import { useSession } from 'next-auth/react';
 import {
   type CheckoutWithCoinsData,
   confirmWalletCheckout,
-  createMomoPayment,
-  createPayosPayment,
   fetchCoinBalance,
-  redirectToExternalUrl,
   reserveWalletCheckout,
-  saveLastPaymentSession,
   selectCheckoutCoins,
 } from '../api/checkout-payment.api';
 import type { PaymentMethodId, ReconciliationMode } from '../types';
 import { getShippingEstimateState } from '../utils/shipping-estimate-state';
+import { useOnlineCheckoutPayment } from './use-online-checkout-payment';
 
 type WalletBalanceShape = {
   balance?: number;
@@ -107,6 +104,8 @@ export function useCheckoutPage() {
   const [useWallet, setUseWallet] = useState(false);
   const [coinPending, setCoinPending] = useState(false);
   const [placingPayment, setPlacingPayment] = useState(false);
+  const placementRef = useRef(false);
+  const [now, setNow] = useState(() => Date.now());
   const [paymentError, setPaymentError] = useState('');
   const [coinDiscountOverride, setCoinDiscountOverride] = useState<
     number | null
@@ -155,6 +154,12 @@ export function useCheckoutPage() {
 
   const selectedAddress = selectedAddressObj?.id || '';
   const data = checkout.data?.data as CheckoutWithCoinsData | undefined;
+
+  useEffect(() => {
+    if (data?.status !== 'HELD') return;
+    const timer = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(timer);
+  }, [data?.status]);
 
   useEffect(() => {
     if (
@@ -237,24 +242,59 @@ export function useCheckoutPage() {
   const canCoverWithWallet =
     payableTotal > 0 && availableWalletBalance >= payableTotal;
 
-  // Turn off wallet toggle automatically if balance no longer covers full total
-  const effectiveUseWallet = useWallet && canCoverWithWallet;
+  // A lower balance must not silently change the buyer's chosen payment source.
+  const effectiveUseWallet = useWallet;
 
-  const canPlaceOrder =
-    Boolean(data) &&
+  const reservationActive =
     data?.status === 'HELD' &&
+    !!data.expiresAt &&
+    Date.parse(data.expiresAt) > now;
+  const canCreatePayment =
+    enabled &&
+    Boolean(data) &&
+    reservationActive &&
     shippingState.complete &&
+    Number.isSafeInteger(payableTotal) &&
+    payableTotal > 0 &&
     !placingPayment &&
     !coinPending &&
     !cancel.isPending;
 
+  const online = useOnlineCheckoutPayment({
+    userId: session?.user.id,
+    authenticated: enabled,
+    checkoutId: id,
+    expectedTotal: payableTotal,
+    canCreate: canCreatePayment,
+  });
+  const paymentSelectionLocked =
+    online.locked ||
+    online.busy ||
+    placingPayment ||
+    coinPending ||
+    cancel.isPending;
+  const canPlaceOrder =
+    (online.locked
+      ? enabled
+      : canCreatePayment && (!useWallet || canCoverWithWallet)) &&
+    online.canSubmit &&
+    !coinPending &&
+    !cancel.isPending;
+
   const handleToggleCoins = async (nextEnabled: boolean) => {
-    if (!data || data.status !== 'HELD' || coinPending || placingPayment) {
+    if (
+      !data ||
+      !reservationActive ||
+      coinPending ||
+      paymentSelectionLocked ||
+      placementRef.current
+    ) {
       return;
     }
     const targetAmount = nextEnabled ? maxApplicableCoins : 0;
     if (nextEnabled && targetAmount <= 0) return;
 
+    placementRef.current = true;
     setCoinPending(true);
     setPaymentError('');
     try {
@@ -268,18 +308,41 @@ export function useCheckoutPage() {
     } catch (cause) {
       setPaymentError(getApiErrorMessage(cause));
     } finally {
+      placementRef.current = false;
       setCoinPending(false);
     }
   };
 
   const handleToggleWallet = (nextEnabled: boolean) => {
+    if (paymentSelectionLocked || placementRef.current) return;
     setPaymentError('');
     if (nextEnabled && !canCoverWithWallet) return;
     setUseWallet(nextEnabled);
   };
 
   const handlePlaceOrder = async () => {
-    if (!data || !canPlaceOrder) return;
+    if (!data || !canPlaceOrder || placementRef.current) return;
+    placementRef.current = true;
+    if (online.locked || (!effectiveUseWallet && paymentMethod !== 'COD')) {
+      try {
+        if (
+          !online.locked &&
+          coinDiscount > 0 &&
+          data.coinMode &&
+          data.coinMode !== 'SIMULATION'
+        ) {
+          setPaymentError(
+            'Select Reward Coins again for the online payment balance before paying.',
+          );
+          return;
+        }
+        setPaymentError('');
+        await online.submit(paymentMethod === 'PAYOS' ? 'PAYOS' : 'MOMO');
+      } finally {
+        placementRef.current = false;
+      }
+      return;
+    }
     setPlacingPayment(true);
     setPaymentError('');
 
@@ -300,6 +363,13 @@ export function useCheckoutPage() {
           const nextDiscount = updated.data.coinDiscount ?? alignedAmount;
           setCoinDiscountOverride(nextDiscount);
           finalWalletTotal = Math.max(0, grossTotal - nextDiscount);
+          if (finalWalletTotal !== payableTotal) {
+            setPaymentError(
+              'Reward Coins changed for the wallet balance. Review the updated total before paying.',
+            );
+            void checkout.refetch();
+            return;
+          }
         }
         const holdResponse = await reserveWalletCheckout(data.id, {
           expectedTotal: finalWalletTotal,
@@ -335,61 +405,27 @@ export function useCheckoutPage() {
         router.push('/orders');
         return;
       }
-
-      // Online gateway payment: MoMo Sandbox or PayOS VietQR
-      const requestKey = `rewear.payment.request:${data.id}:${paymentMethod}`;
-      let requestId =
-        typeof window !== 'undefined'
-          ? sessionStorage.getItem(requestKey)
-          : null;
-      if (!requestId) {
-        requestId = crypto.randomUUID();
-        if (typeof window !== 'undefined') {
-          sessionStorage.setItem(requestKey, requestId);
-        }
-      }
-
-      const response =
-        paymentMethod === 'PAYOS'
-          ? await createPayosPayment(data.id, requestId)
-          : await createMomoPayment(data.id, requestId);
-
-      const attempt = response.data;
-      saveLastPaymentSession({
-        paymentId: attempt.id,
-        checkoutId: data.id,
-        provider: paymentMethod,
-        amount: attempt.amount,
-      });
-
-      if (typeof window !== 'undefined') {
-        sessionStorage.removeItem(requestKey);
-      }
-
-      if (attempt.payUrl) {
-        redirectToExternalUrl(attempt.payUrl);
-        return;
-      }
-
-      router.push(
-        `/payment-result?paymentId=${encodeURIComponent(attempt.id)}&checkoutId=${encodeURIComponent(data.id)}`,
-      );
     } catch (cause) {
       setPaymentError(getApiErrorMessage(cause));
+    } finally {
+      placementRef.current = false;
       setPlacingPayment(false);
     }
   };
 
   const handleCancelAndReturnToCart = () => {
+    if (paymentSelectionLocked || placementRef.current) return;
     if (typeof window !== 'undefined') {
       sessionStorage.removeItem('activeCheckoutId');
       window.dispatchEvent(new Event('storage'));
     }
     if (data?.id && data.status === 'HELD') {
+      placementRef.current = true;
       cancel.mutate(
         { id: data.id },
         {
           onSettled: () => {
+            placementRef.current = false;
             void client.invalidateQueries({
               queryKey: cartQueryKey(session?.user.id),
             });
@@ -439,10 +475,14 @@ export function useCheckoutPage() {
   };
 
   const handleCancelCheckout = () => {
-    if (!data) return;
+    if (!data || paymentSelectionLocked || placementRef.current) return;
+    placementRef.current = true;
     cancel.mutate(
       { id: data.id },
       {
+        onSettled: () => {
+          placementRef.current = false;
+        },
         onSuccess: () => {
           if (typeof window !== 'undefined') {
             sessionStorage.removeItem('activeCheckoutId');
@@ -472,9 +512,14 @@ export function useCheckoutPage() {
     addressModalOpen,
     setAddressModalOpen,
     paymentMethod,
-    setPaymentMethod,
+    setPaymentMethod: (method: PaymentMethodId) => {
+      if (!paymentSelectionLocked && !placementRef.current)
+        setPaymentMethod(method);
+    },
     paymentModalOpen,
-    setPaymentModalOpen,
+    setPaymentModalOpen: (open: boolean) => {
+      if (!paymentSelectionLocked) setPaymentModalOpen(open);
+    },
     useWallet: effectiveUseWallet,
     handleToggleWallet,
     availableWalletBalance,
@@ -487,8 +532,15 @@ export function useCheckoutPage() {
     coinDiscount,
     payableTotal,
     canPlaceOrder,
-    placingPayment,
-    paymentError,
+    placingPayment: placingPayment || online.busy,
+    paymentSelectionLocked,
+    paymentActionLabel: online.actionLabel,
+    paymentNotice:
+      online.notice ||
+      (online.locked
+        ? 'Check or continue your existing payment before changing payment method, coins or wallet.'
+        : ''),
+    paymentError: paymentError || online.error,
     handlePlaceOrder,
     handleAddressCreated,
     availableItems,

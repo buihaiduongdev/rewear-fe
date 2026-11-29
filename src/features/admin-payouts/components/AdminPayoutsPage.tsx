@@ -48,6 +48,7 @@ const ADMIN_NAV_ITEMS = [
   { key: 'disputes', label: 'Disputes', href: '/admin/disputes' },
   { key: 'users', label: 'Users & Shops', href: '/admin/users' },
   { key: 'payouts', label: 'Withdrawals', href: '/admin/payouts' },
+  { key: 'refunds', label: 'Refunds', href: '/admin/refunds' },
   { key: 'settings', label: 'COD & Settings', href: '/admin/settings' },
 ] as const;
 
