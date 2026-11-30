@@ -735,6 +735,34 @@ Ghi một mục cho mỗi task có dùng AI. Cập nhật liên kết PR/commit 
 - **Lỗi hoặc đề xuất sai của AI đã phát hiện:** Không phát hiện.
 - **Minh chứng:** PR #24; branch `feat/wallet-payouts-chat-and-social`, commit `21d2399`.
 
+### 2026-11-29 — Hoàn thiện an toàn thanh toán đa phương thức
+
+- **Người thực hiện:** Bùi Thành Tâm; Codex hỗ trợ triển khai và kiểm chứng theo phạm vi đã yêu cầu.
+- **Phạm vi:** Hoàn thiện checkout trên main đã hợp nhất, giữ MoMo/PayOS/COD/Wallet/Coins. Tách hook thanh toán online và dùng chung trang result/cancel xác minh qua backend; không sửa backend hoặc generated clients.
+- **Xử lý chính:** Lưu phiên theo tài khoản, lưu request ID và dấu yêu cầu chưa rõ kết quả qua reload, chống bấm trùng và chặn đổi phương thức/xu/ví khi chưa xác định giao dịch cũ. Chỉ chuyển tới HTTPS đúng host cổng thanh toán sau khi lưu context thành công. Số tiền backend thay đổi yêu cầu xem lại; ví thiếu tiền không tự chuyển sang online.
+- **Tra soát:** Chỉ backend quyết định kết quả; URL cancel/status không chứng minh đã hủy hoặc đã trả. Polling tối đa 24 lần, dừng khi lỗi và cho tra soát thủ công. PAID cập nhật đúng cache buyer-orders/cart/checkout/wallet/coins. Không tự hủy checkout khi quay về cancel.
+- **Phát hiện qua review đã sửa:** Marker không được khóa vĩnh viễn sau phản hồi từ chối rõ ràng của yêu cầu đầu tiên; phản hồi bị mất trước đó vẫn được giữ an toàn dù lần tra lại bị từ chối. Chọn xu, đặt đơn và hủy checkout dùng chung khóa đồng bộ. Polling không lặp vô hạn khi cache PENDING gặp lỗi mạng.
+- **Font:** Dùng font DM Sans/Geist Mono gốc lưu local, giữ nguồn và giấy phép SIL OFL; không tải Google Fonts lúc build.
+- **Kiểm chứng:** 33 Vitest files / 159 tests đạt; TypeScript noEmit, ESLint toàn dự án và production build đạt. Kiểm tra trình duyệt với URL cancel có status=PAID vẫn yêu cầu đăng nhập xác minh. Review độc lập không còn finding Important trong phạm vi sửa.
+- **Giới hạn:** Test giao dịch dùng mock; chưa tạo/chuyển tiền thật và chưa nghiệm thu PayOS/MoMo/GHN end-to-end. Storage cũ không gắn tài khoản không được dùng để suy đoán giao dịch; thiết bị/phiên mới có hướng dẫn tra cứu đơn hàng.
+- **Minh chứng:** Nhánh local feat/payment-flow-hardening; docs/payment-flow-hardening-plan.md. Chưa commit/push/merge trong lần triển khai này.
+### 2026-11-29 — Sửa nhầm payment-link ID PayOS với UUID nội bộ
+
+- **Người thực hiện:** Bùi Thành Tâm; Codex hỗ trợ chẩn đoán và sửa lỗi.
+- **Hiện tượng:** Người dùng tự thanh toán PayOS, đơn đã xuất hiện nhưng trang kết quả báo UUID không hợp lệ.
+- **Nguyên nhân:** Tham số callback id của PayOS là payment-link ID; trang return lấy nó trước context nội bộ và gửi vào endpoint chỉ nhận UUID Rewear.
+- **Sửa:** Bỏ generic id khỏi chọn ID nội bộ. Chỉ dùng paymentId có UUID hợp lệ hoặc UUID trong phiên gắn tài khoản; khi không có context thì hướng dẫn tra cứu Orders. Hook chặn request ID sai định dạng. Backend tiếp tục xác minh quyền sở hữu và trạng thái, không tin status trên URL.
+- **Kiểm chứng:** Regression tests tái hiện lỗi trước sửa rồi đạt sau sửa. 33 files / 162 Vitest tests đạt; TypeScript và ESLint đạt. Tra API local bằng tài khoản seed tái hiện 400/UUID với provider ID và 200/PAID với ID nội bộ. DB xác nhận capture khớp số tiền và có đơn liên kết; không tạo thanh toán hoặc chuyển tiền mới trong quá trình sửa.
+- **Minh chứng:** Nhánh local feat/payment-flow-hardening; tests/payment-return.test.tsx, tests/payment-return-hook.test.tsx. Chưa commit/push/merge.
+### 2026-11-29 — Giao diện Admin xử lý hoàn tiền thanh toán trễ
+
+- **Người thực hiện:** Bùi Thành Tâm; Codex hỗ trợ triển khai và kiểm chứng.
+- **Phạm vi:** Bổ sung /admin/refunds cho API hoàn tiền đã có, gồm lọc trạng thái, danh sách, chi tiết khoản tiền/giao dịch/người mua, lịch sử xử lý và form xác nhận phương án. Thêm liên kết Refunds vào ba biến thể điều hướng Admin hiện có, giữ các liên kết cũ.
+- **Hợp đồng:** Module API riêng kiểm tra schema response/request theo backend; không chỉnh generated client. Chỉ REVIEW_REQUIRED được xử lý trên giao diện; QUEUED/UNKNOWN chờ đối soát và COMPLETED chỉ xem. CREDIT_WALLET ghi rõ ví SIMULATION; MANUAL_TRANSFER chỉ ghi nhận chuyển khoản đã thực hiện ngoài hệ thống, yêu cầu ghi chú hoặc mã tham chiếu.
+- **An toàn thao tác:** Chỉ Admin hợp lệ tải dữ liệu hoặc gửi yêu cầu. Query/selection/feedback gắn tài khoản; đổi tài khoản không giữ dialog cũ. Chặn gửi đồng thời, không retry mutation tự động; lỗi phản hồi yêu cầu tải lại danh sách trước khi cho thao tác tiếp. Không optimistic-update kết quả tài chính.
+- **Kiểm chứng:** 36 files / 201 Vitest tests đạt; TypeScript noEmit, ESLint toàn frontend và Next production build đạt. Kiểm tra trình duyệt bằng Admin seed với hàng đợi trống từ backend và mobile 390x844. Review độc lập không phát hiện Important/Critical trong phạm vi.
+- **Giới hạn:** Chi tiết và các thao tác xử lý được kiểm thử bằng mock; không tạo hay xử lý hoàn tiền thật khi kiểm tra. Danh sách BE giới hạn 100 bản ghi mới nhất theo trạng thái; UI thông báo giới hạn này.
+- **Minh chứng:** src/features/admin/refunds, src/modules/payment/admin-refunds-api.ts, tests/admin-payment-refunds.test.tsx, tests/admin-refunds-api.test.ts, tests/admin-navigation.test.tsx; docs/admin-payment-refunds-testing.md. Nhánh local feat/payment-flow-hardening; chưa commit/push/merge.
 ### 2026-11-29 — Xử lý frontend issues #30 và #31
 
 - **Người thực hiện:** Bùi Thành Tâm; Codex hỗ trợ triển khai và kiểm chứng.
@@ -746,7 +774,23 @@ Ghi một mục cho mỗi task có dùng AI. Cập nhật liên kết PR/commit 
 - **Kiểm chứng:** 38 Vitest files / 218 tests đạt; TypeScript, ESLint và production build đạt. BE 64 unit suites / 361 tests đạt, TypeScript/Oxlint/Nest build đạt. Browser seed xác nhận ảnh thật tải được, follow/unfollow/list đồng bộ, form shop report và 0 reviews; desktop/mobile 390px không tràn ngang. Không gửi report thử hoặc thực hiện giao dịch tiền.
 - **Giới hạn:** Dedicated database e2e chưa chạy được vì PostgreSQL authentication và Redis của môi trường test; không ghi nhận các case đó là đã pass. PR #29 chỉ tích hợp local; chưa commit/push/merge/đóng issue.
 - **Minh chứng:** docs/issues-30-31-testing.md; tests/messages.test.tsx, tests/followed-shops.test.tsx, tests/shop-storefront.test.tsx, tests/shop-report-and-rating.test.tsx; BE test/unit/modules/shop-follows/shop-follow-routes.spec.ts và test/e2e/shop-follows.spec.ts.
+
 - **Publication verification:** Publication snapshot: 32 Vitest files / 113 tests, TypeScript and ESLint pass. Issue-only production build is blocked by existing Google Fonts downloads; full local tree with separate font work built successfully.
+
+### 2026-11-29 — Xuất bản phần thanh toán, font local và Admin hoàn tiền
+
+- **Người thực hiện:** Bùi Thành Tâm; Codex hỗ trợ theo yêu cầu đẩy code lên GitHub.
+- **Phạm vi:** Checkout đa phương thức, xác minh trang return/cancel, sửa nhầm provider ID PayOS với UUID nội bộ, font local có giấy phép và trang Admin xử lý khoản hoàn tiền trễ. Giữ nguyên phần shop/chat đã xuất bản trong FE #32; PR mới nối tiếp nhánh đó.
+- **Kiểm chứng:** 38 Vitest files / 218 tests, TypeScript, ESLint và production build 38 pages đạt. Không thực hiện giao dịch thanh toán/hoàn tiền mới khi xuất bản; các tình huống lỗi/hủy/hết hạn và resolution được kiểm thử tự động.
+- **Minh chứng:** docs/payment-flow-hardening-plan.md và docs/admin-payment-refunds-testing.md. Mô tả PR ghi rõ phụ thuộc FE #32 và giới hạn kiểm thử provider thực tế.
+
+### 2026-11-30 — Tích hợp các PR với backend refactor mới
+
+- **Người thực hiện:** Bùi Thành Tâm; Codex hỗ trợ theo yêu cầu merge các PR.
+- **Phạm vi:** Giữ PayOS là lựa chọn online duy nhất, giữ COD/ví/xu; cập nhật strict API không còn mode cho ví/xu/payout/reviews/return label và số dư thống nhất. Admin giữ cấu hình COD, ngừng gọi các endpoint đối soát thủ công đã bỏ trên BE.
+- **Lỗi phát hiện qua review:** Form tạo nhãn hoàn hàng vẫn gửi mode, bị schema strict từ chối. Regression tái hiện extra mode trước sửa, pass sau sửa. Hai query reviews cũng được đồng bộ trong PR32.
+- **Kiểm chứng:** 40 Vitest files / 222 tests đạt, TypeScript, ESLint và diff check đạt; production build chạy lại trước merge. Không tạo thanh toán, chuyển tiền, kho hay vận đơn thật.
+- **Minh chứng:** tests/latest-finance-contract.test.ts, tests/ratings-api-contract.test.ts và test return-label trong tests/admin-workspace-and-disputes.test.tsx. PR28 là bản cũ trùng phạm vi, giữ draft; không force-push hoặc merge bản đó.
 
 ### 2026-11-28 — Đọc ngữ cảnh sản phẩm và đơn hàng từ tham số đường dẫn trong trò chuyện
 

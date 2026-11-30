@@ -1,11 +1,21 @@
 import { CheckoutPage } from '@/features/checkout/components/CheckoutPage';
+import { useCheckoutPage } from '@/features/checkout/hooks/use-checkout-page';
+import { readPaymentSession } from '@/modules/payment/payment-session';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import {
+  act,
+  fireEvent,
+  render,
+  renderHook,
+  screen,
+  waitFor,
+} from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const routerPush = vi.hoisted(() => vi.fn());
 const routerReplace = vi.hoisted(() => vi.fn());
 const codMutateAsync = vi.hoisted(() => vi.fn());
+const cancelMutate = vi.hoisted(() => vi.fn());
 const checkoutRefetch = vi.hoisted(() => vi.fn());
 const mockApi = vi.hoisted(() => ({
   createMomoPayment: vi.fn(),
@@ -123,7 +133,10 @@ vi.mock('@/shared/api/query-generated/checkout/checkout', () => ({
     },
   }),
   useCheckoutControllerCreate: () => ({ mutate: vi.fn(), isPending: false }),
-  useCheckoutControllerCancel: () => ({ mutate: vi.fn(), isPending: false }),
+  useCheckoutControllerCancel: () => ({
+    mutate: cancelMutate,
+    isPending: false,
+  }),
   useCheckoutControllerQuote: (options?: {
     mutation?: { onSuccess?: (res: unknown) => void };
   }) => ({
@@ -183,8 +196,6 @@ describe('CheckoutPage payments', () => {
       data: {
         balance: 50000,
         heldBalance: 0,
-        simulationBalance: 50000,
-        simulationHeldBalance: 0,
       },
     });
     mockApi.selectCheckoutCoins.mockResolvedValue({
@@ -196,11 +207,11 @@ describe('CheckoutPage payments', () => {
       statusCode: 200,
       message: 'ok',
       data: {
-        id: 'pay-momo-1',
+        id: 'pay-payos-1',
         checkoutId: 'chk-1',
         amount: 225000,
         state: 'PENDING',
-        payUrl: 'https://test-payment.momo.vn/pay/123',
+        payUrl: 'https://pay.payos.vn/web/123',
         paidAt: null,
         refunds: [],
       },
@@ -231,29 +242,29 @@ describe('CheckoutPage payments', () => {
     codMutateAsync.mockResolvedValue({ data: [{ id: 'ord-1' }] });
   });
 
-  it('places a MoMo Sandbox payment and redirects to payUrl', async () => {
+  it('defaults to PayOS payment and redirects to payUrl', async () => {
     renderCheckout();
 
     const payButton = await screen.findByRole('button', {
-      name: /Pay now via MoMo/i,
+      name: /Pay now via PayOS/i,
     });
     expect(payButton).toBeEnabled();
     fireEvent.click(payButton);
 
     await waitFor(() =>
-      expect(mockApi.createMomoPayment).toHaveBeenCalledWith(
+      expect(mockApi.createPayosPayment).toHaveBeenCalledWith(
         'chk-1',
         expect.any(String),
       ),
     );
-    expect(mockApi.saveLastPaymentSession).toHaveBeenCalledWith({
-      paymentId: 'pay-momo-1',
+    expect(readPaymentSession('user-1')).toEqual({
+      paymentId: 'pay-payos-1',
       checkoutId: 'chk-1',
-      provider: 'MOMO',
+      provider: 'PAYOS',
       amount: 225000,
     });
     expect(mockApi.redirectToExternalUrl).toHaveBeenCalledWith(
-      'https://test-payment.momo.vn/pay/123',
+      'https://pay.payos.vn/web/123',
     );
   });
 
@@ -321,7 +332,6 @@ describe('CheckoutPage payments', () => {
       expect(mockApi.selectCheckoutCoins).toHaveBeenCalledWith('chk-1', {
         requestId: expect.any(String),
         amount: 20000,
-        mode: 'SIMULATION',
       }),
     );
 
@@ -337,7 +347,6 @@ describe('CheckoutPage payments', () => {
     await waitFor(() =>
       expect(mockApi.reserveWalletCheckout).toHaveBeenCalledWith('chk-1', {
         expectedTotal: 205000,
-        mode: 'EVIDENCE',
       }),
     );
     expect(mockApi.confirmWalletCheckout).toHaveBeenCalledWith('hold-1');
@@ -353,5 +362,111 @@ describe('CheckoutPage payments', () => {
     fireEvent.click(helpBtn);
 
     expect(await screen.findByText('Buying secondhand')).toBeInTheDocument();
+  });
+
+  it('never redirects to an untrusted gateway URL', async () => {
+    mockApi.createPayosPayment.mockResolvedValueOnce({
+      data: {
+        id: 'pay-unsafe',
+        checkoutId: 'chk-1',
+        amount: 225000,
+        state: 'PENDING',
+        payUrl: 'https://pay.payos.vn.evil.example/pay',
+        paidAt: null,
+        refunds: [],
+      },
+    });
+    renderCheckout();
+    fireEvent.click(
+      await screen.findByRole('button', { name: /Pay now via PayOS/i }),
+    );
+    await waitFor(() => expect(mockApi.createPayosPayment).toHaveBeenCalled());
+    expect(mockApi.redirectToExternalUrl).not.toHaveBeenCalled();
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      /payment|gateway/i,
+    );
+  });
+
+  it('requires explicit review when the server changes the payable amount', async () => {
+    mockApi.createPayosPayment.mockResolvedValueOnce({
+      data: {
+        id: 'pay-changed',
+        checkoutId: 'chk-1',
+        amount: 230000,
+        state: 'PENDING',
+        payUrl: 'https://pay.payos.vn/web/changed',
+        paidAt: null,
+        refunds: [],
+      },
+    });
+    renderCheckout();
+    fireEvent.click(
+      await screen.findByRole('button', { name: /Pay now via PayOS/i }),
+    );
+    await waitFor(() => expect(mockApi.createPayosPayment).toHaveBeenCalled());
+    expect(mockApi.redirectToExternalUrl).not.toHaveBeenCalled();
+    expect(
+      await screen.findByText(/amount.*changed|review.*amount/i),
+    ).toBeInTheDocument();
+  });
+
+  it('keeps wallet selected when its balance falls instead of falling back to MoMo', async () => {
+    const view = renderCheckout();
+    const checkbox = await screen.findByLabelText('Pay with Refund Wallet');
+    await waitFor(() => expect(checkbox).toBeEnabled());
+    fireEvent.click(checkbox);
+    mockWalletData.current = {
+      data: { balance: 1000, currency: 'VND', credits: [] },
+    };
+    const client = new QueryClient();
+    view.rerender(
+      <QueryClientProvider client={client}>
+        <CheckoutPage />
+      </QueryClientProvider>,
+    );
+    expect(
+      screen.getByRole('button', { name: /Pay .*with Wallet/i }),
+    ).toBeDisabled();
+    expect(mockApi.createMomoPayment).not.toHaveBeenCalled();
+  });
+
+  it('does not cancel a checkout while Reward Coins selection is in flight', async () => {
+    let resolve!: (value: unknown) => void;
+    mockApi.selectCheckoutCoins.mockReturnValueOnce(
+      new Promise((r) => {
+        resolve = r;
+      }),
+    );
+    const client = new QueryClient();
+    const { result } = renderHook(() => useCheckoutPage(), {
+      wrapper: ({ children }) => (
+        <QueryClientProvider client={client}>{children}</QueryClientProvider>
+      ),
+    });
+    await waitFor(() => expect(result.current.maxApplicableCoins).toBe(20000));
+    let pending!: Promise<void>;
+    act(() => {
+      pending = result.current.handleToggleCoins(true);
+    });
+    act(() => result.current.handleCancelCheckout());
+    expect(cancelMutate).not.toHaveBeenCalled();
+    await act(async () => {
+      resolve({ data: { coinDiscount: 20000 } });
+      await pending;
+    });
+  });
+
+  it('does not select Reward Coins while checkout cancellation is in flight', async () => {
+    const client = new QueryClient();
+    const { result } = renderHook(() => useCheckoutPage(), {
+      wrapper: ({ children }) => (
+        <QueryClientProvider client={client}>{children}</QueryClientProvider>
+      ),
+    });
+    await waitFor(() => expect(result.current.maxApplicableCoins).toBe(20000));
+    act(() => result.current.handleCancelCheckout());
+    expect(cancelMutate).toHaveBeenCalledTimes(1);
+    await act(() => result.current.handleToggleCoins(true));
+    expect(mockApi.selectCheckoutCoins).not.toHaveBeenCalled();
   });
 });

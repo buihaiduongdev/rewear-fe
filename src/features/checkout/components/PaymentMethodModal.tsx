@@ -24,12 +24,6 @@ export type PaymentMethodOption = {
 
 export const PAYMENT_METHODS: PaymentMethodOption[] = [
   {
-    id: 'MOMO',
-    name: 'MoMo Sandbox',
-    description: 'Pay online via MoMo e-wallet or QR code',
-    badge: 'Instant',
-  },
-  {
     id: 'PAYOS',
     name: 'PayOS VietQR',
     description: 'Bank transfer via VietQR with instant verification',
@@ -44,7 +38,7 @@ export const PAYMENT_METHODS: PaymentMethodOption[] = [
 
 export function getPaymentMethodLabel(method: PaymentMethodId): string {
   const found = PAYMENT_METHODS.find((item) => item.id === method);
-  return found?.name ?? 'MoMo Sandbox';
+  return found?.name ?? 'PayOS VietQR';
 }
 
 export type PaymentMethodModalProps = {

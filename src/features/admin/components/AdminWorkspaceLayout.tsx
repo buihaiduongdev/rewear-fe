@@ -9,7 +9,13 @@ import { Menu, ShieldAlert, X } from 'lucide-react';
 import { useSession } from 'next-auth/react';
 
 export type AdminNavKey =
-  'products' | 'categories' | 'disputes' | 'users' | 'payouts' | 'settings';
+  | 'products'
+  | 'categories'
+  | 'disputes'
+  | 'users'
+  | 'payouts'
+  | 'refunds'
+  | 'settings';
 
 const ADMIN_NAV_ITEMS: Array<{
   key: AdminNavKey;
@@ -21,6 +27,7 @@ const ADMIN_NAV_ITEMS: Array<{
   { key: 'disputes', label: 'Disputes', href: '/admin/disputes' },
   { key: 'users', label: 'Users & shops', href: '/admin/users' },
   { key: 'payouts', label: 'Payouts', href: '/admin/payouts' },
+  { key: 'refunds', label: 'Refunds', href: '/admin/refunds' },
   { key: 'settings', label: 'Settings', href: '/admin/settings' },
 ];
 

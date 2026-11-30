@@ -114,7 +114,7 @@ describe('AdminPayoutsPage', () => {
     expect(screen.getByText('Admin access required')).toBeInTheDocument();
   });
 
-  it('renders all 6 unified admin workspace navigation links with Withdrawals active', async () => {
+  it('renders all 7 unified admin workspace navigation links with Withdrawals active', async () => {
     renderAdminPayouts();
 
     const expectedLinks = [
@@ -123,6 +123,7 @@ describe('AdminPayoutsPage', () => {
       { name: 'Disputes', href: '/admin/disputes', current: null },
       { name: 'Users & Shops', href: '/admin/users', current: null },
       { name: 'Withdrawals', href: '/admin/payouts', current: 'page' },
+      { name: 'Refunds', href: '/admin/refunds', current: null },
       { name: 'COD & Settings', href: '/admin/settings', current: null },
     ];
 

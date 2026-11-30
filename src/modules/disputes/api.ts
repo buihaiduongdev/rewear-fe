@@ -29,7 +29,6 @@ export type DisputeEvidenceTag =
   | 'RETURN_ITEM'
   | 'RETURN_PARCEL'
   | 'RETURN_LABEL';
-export type ReconciliationMode = 'EVIDENCE' | 'SIMULATION';
 
 export interface DisputeEvidenceView {
   id: string;
@@ -101,7 +100,6 @@ export interface ReturnView {
   orderId: string;
   productId: string;
   state: ReturnState;
-  mode: ReconciliationMode | null;
   labelCode: string | null;
   instructions: string | null;
   handoverBy: string | null;
@@ -132,7 +130,6 @@ export interface RefundCreditView {
   id: string;
   decisionId: string;
   orderId: string;
-  mode: ReconciliationMode;
   amount: number;
   commissionReversed: number;
   sellerDebit: number;
@@ -147,7 +144,6 @@ export interface DisputeDecisionInput {
 }
 
 export interface ReturnLabelInput {
-  mode: ReconciliationMode;
   waybillCode?: string;
   instructions?: string;
 }

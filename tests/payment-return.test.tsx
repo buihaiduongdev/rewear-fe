@@ -1,169 +1,159 @@
 import { PaymentCancelPage } from '@/features/checkout/components/PaymentCancelPage';
 import { PaymentResultPage } from '@/features/checkout/components/PaymentResultPage';
+import { savePaymentSession } from '@/modules/payment/payment-session';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const usePaymentFind = vi.hoisted(() => vi.fn());
-const reconcileMutate = vi.hoisted(() => vi.fn());
-const searchParamsValue = vi.hoisted(() => ({
-  current: 'paymentId=pay-1&checkoutId=chk-1',
+const status = vi.hoisted(() => ({
+  requestedPaymentId: '',
+  payment: undefined as
+    | undefined
+    | {
+        state: string;
+        amount: number;
+        checkoutId: string;
+        refunds: { state: string; amount: number }[];
+      },
+  authenticated: true,
+  authLoading: false,
+  userId: 'user-1',
+  query: { isFetching: false, isError: false, refetch: vi.fn() },
+  reconcile: { mutate: vi.fn(), isPending: false, isError: false },
 }));
-
+const params = vi.hoisted(() => ({
+  value:
+    'paymentId=11111111-1111-4111-8111-111111111111&cancel=true&status=CANCELLED',
+}));
 vi.mock('next/navigation', () => ({
-  useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
-  useSearchParams: () => new URLSearchParams(searchParamsValue.current),
+  useRouter: () => ({ push: vi.fn() }),
+  useSearchParams: () => new URLSearchParams(params.value),
 }));
-
 vi.mock('next-auth/react', () => ({
   useSession: () => ({
-    status: 'authenticated',
-    data: { user: { id: 'user-1' } },
+    data: { user: { id: status.userId } },
+    status: status.authenticated ? 'authenticated' : 'unauthenticated',
   }),
 }));
-
+vi.mock('@/modules/payment/hooks/use-payment-status', () => ({
+  usePaymentStatus: (id: string) => {
+    status.requestedPaymentId = id;
+    return status;
+  },
+}));
 vi.mock('@/modules/cart/components/CartLink', () => ({
   CartLink: () => <a href="/cart">Cart</a>,
 }));
-
 vi.mock('@/shared/components/marketplace/MarketplaceHeader', () => ({
   MarketplaceHeader: () => <header>Header</header>,
 }));
-
 vi.mock('@/shared/components/marketplace/MobileNavigation', () => ({
   MobileNavigation: () => null,
 }));
-
-vi.mock('@/shared/api/query-generated/payments/payments', () => ({
-  usePaymentControllerFind: usePaymentFind,
-  usePaymentControllerReconcile: () => ({
-    mutate: reconcileMutate,
-    isPending: false,
-    isError: false,
-  }),
-}));
-
-describe('Payment return pages', () => {
+describe('verified payment returns', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     sessionStorage.clear();
-    searchParamsValue.current = 'paymentId=pay-1&checkoutId=chk-1';
+    status.authenticated = true;
+    status.authLoading = false;
+    status.query.isError = false;
+    status.query.isFetching = false;
+    status.payment = undefined;
+    params.value =
+      'paymentId=11111111-1111-4111-8111-111111111111&cancel=true&status=CANCELLED';
   });
-
-  it('renders PAID confirmation and links to /orders', () => {
-    usePaymentFind.mockReturnValue({
-      isFetching: false,
-      isError: false,
-      refetch: vi.fn(),
-      data: {
-        data: {
-          id: 'pay-1',
-          checkoutId: 'chk-1',
-          amount: 1130000,
-          state: 'PAID',
-          payUrl: null,
-          paidAt: '2026-11-26T10:00:00Z',
-          refunds: [],
-        },
-      },
-    });
-
-    render(<PaymentResultPage />);
+  function payment(state: string) {
+    status.payment = {
+      state,
+      amount: 450000,
+      checkoutId: 'chk-1',
+      refunds: [],
+    };
+  }
+  it('shows server PAID even on cancel URL', () => {
+    payment('PAID');
+    render(<PaymentCancelPage />);
     expect(screen.getByText('Payment confirmed')).toBeInTheDocument();
-    expect(
-      screen.getByRole('link', { name: 'View your orders' }),
-    ).toHaveAttribute('href', '/orders');
+    expect(screen.queryByText('Payment cancelled')).not.toBeInTheDocument();
   });
-
-  it('allows manual status reconciliation while payment is PENDING', () => {
-    usePaymentFind.mockReturnValue({
-      isFetching: false,
-      isError: false,
-      refetch: vi.fn(),
-      data: {
-        data: {
-          id: 'pay-1',
-          checkoutId: 'chk-1',
-          amount: 450000,
-          state: 'PENDING',
-          payUrl: 'https://test-payment.momo.vn/pay/1',
-          paidAt: null,
-          refunds: [],
-        },
-      },
+  it('uses the account-scoped internal UUID rather than the PayOS payment-link id', () => {
+    const internalId = '230fbb01-8a1d-4369-87f2-6523b956b7f2';
+    savePaymentSession('user-1', {
+      paymentId: internalId,
+      checkoutId: 'chk-1',
+      provider: 'PAYOS',
+      amount: 220900,
     });
-
+    params.value =
+      'id=2e4acf1083304877bf1a8c108b30cccd&orderCode=803347&status=PAID&cancel=false';
+    payment('PAID');
     render(<PaymentResultPage />);
+    expect(status.requestedPaymentId).toBe(internalId);
+    expect(screen.getByText('Payment confirmed')).toBeInTheDocument();
+  });
+  it('offers order recovery when a PayOS return has no internal payment context', () => {
+    params.value = 'id=2e4acf1083304877bf1a8c108b30cccd&status=PAID';
+    render(<PaymentResultPage />);
+    expect(status.requestedPaymentId).toBe('');
+    expect(screen.getByText('Find your payment')).toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: 'Check payment status' }),
+    ).not.toBeInTheDocument();
+  });
+  it('keeps cancellation pending until backend settles', () => {
+    payment('PENDING');
+    render(<PaymentCancelPage />);
     expect(screen.getByText('Confirming your payment')).toBeInTheDocument();
-
     fireEvent.click(
       screen.getByRole('button', { name: 'Check payment status' }),
     );
-    expect(reconcileMutate).toHaveBeenCalledWith({ id: 'pay-1' });
-  });
-
-  it('explains automatic refund to MoMo/Wallet when hold expires late', () => {
-    usePaymentFind.mockReturnValue({
-      isFetching: false,
-      isError: false,
-      refetch: vi.fn(),
-      data: {
-        data: {
-          id: 'pay-1',
-          checkoutId: 'chk-1',
-          amount: 450000,
-          state: 'REFUND_REQUIRED',
-          payUrl: null,
-          paidAt: null,
-          refunds: [{ id: 'ref-1', amount: 450000, state: 'QUEUED' }],
-        },
-      },
+    expect(status.reconcile.mutate).toHaveBeenCalledWith({
+      id: '11111111-1111-4111-8111-111111111111',
     });
-
-    render(<PaymentResultPage />);
-    expect(
-      screen.getByText('Late payment refund in progress'),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByText(/automatically refunded to your MoMo account/i),
-    ).toBeInTheDocument();
-    expect(screen.getByText(/Refund status: QUEUED/i)).toBeInTheDocument();
   });
-
-  it('renders PaymentCancelPage with Return to checkout and Back to cart links', () => {
-    render(<PaymentCancelPage />);
-    expect(screen.getByText('Payment cancelled')).toBeInTheDocument();
+  it('ignores fake success and cancellation parameters without server data', () => {
+    params.value =
+      'paymentId=11111111-1111-4111-8111-111111111111&status=PAID&resultCode=0&cancel=true';
+    render(<PaymentResultPage />);
+    expect(screen.getByText('Checking payment status')).toBeInTheDocument();
+    expect(screen.queryByText('Payment confirmed')).not.toBeInTheDocument();
+  });
+  it.each([
+    ['REFUND_REQUIRED', 'Payment needs review'],
+    ['REFUNDED', 'Payment refunded'],
+  ])('renders %s accurately', (state, title) => {
+    payment(state);
+    render(<PaymentResultPage />);
+    expect(screen.getByText(title)).toBeInTheDocument();
     expect(
-      screen.getByRole('link', { name: 'Return to checkout' }),
-    ).toHaveAttribute('href', '/checkout?id=chk-1');
-    expect(screen.getByRole('link', { name: 'Back to cart' })).toHaveAttribute(
+      screen.queryByText(/automatically refunded to your MoMo/i),
+    ).not.toBeInTheDocument();
+  });
+  it('distinguishes network error', () => {
+    status.query.isError = true;
+    render(<PaymentResultPage />);
+    expect(screen.getByText('Unable to verify payment')).toBeInTheDocument();
+    expect(
+      screen.queryByText('Payment was not completed'),
+    ).not.toBeInTheDocument();
+  });
+  it('does not recover another account legacy storage', () => {
+    params.value = 'status=PAID';
+    sessionStorage.setItem(
+      'lastPaymentSession',
+      JSON.stringify({ paymentId: 'other', amount: 999 }),
+    );
+    render(<PaymentResultPage />);
+    expect(screen.getByText('Find your payment')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Go to orders' })).toHaveAttribute(
       'href',
-      '/cart',
+      '/orders',
     );
   });
-
-  it('renders a single Back to cart action on failed payment without checkoutId', () => {
-    searchParamsValue.current = 'paymentId=pay-1&status=CANCELLED';
-    usePaymentFind.mockReturnValue({
-      isFetching: false,
-      isError: false,
-      refetch: vi.fn(),
-      data: {
-        data: {
-          id: 'pay-1',
-          checkoutId: '',
-          amount: 450000,
-          state: 'FAILED',
-          payUrl: null,
-          paidAt: null,
-          refunds: [],
-        },
-      },
-    });
-
+  it('requires sign in before showing a result', () => {
+    status.authenticated = false;
+    payment('PAID');
     render(<PaymentResultPage />);
-    expect(screen.getByText('Payment was not completed')).toBeInTheDocument();
-    const cartLinks = screen.getAllByRole('link', { name: 'Back to cart' });
-    expect(cartLinks).toHaveLength(1);
-    expect(cartLinks[0]).toHaveAttribute('href', '/cart');
+    expect(screen.getByText('Sign in to verify payment')).toBeInTheDocument();
+    expect(screen.queryByText('Payment confirmed')).not.toBeInTheDocument();
   });
 });

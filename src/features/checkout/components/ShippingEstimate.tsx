@@ -135,7 +135,7 @@ export function ShippingEstimateSummary({
   quote,
   state,
   onQuote,
-  selectedPaymentMethod = 'MOMO',
+  selectedPaymentMethod = 'PAYOS',
   onChangePaymentMethod,
   coinDiscount = 0,
   useWallet = false,

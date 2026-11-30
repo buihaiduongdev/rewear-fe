@@ -63,6 +63,9 @@ export function CheckoutPage() {
     canPlaceOrder,
     placingPayment,
     paymentError,
+    paymentSelectionLocked,
+    paymentActionLabel,
+    paymentNotice,
     handlePlaceOrder,
     handleAddressCreated,
     availableItems,
@@ -79,13 +82,14 @@ export function CheckoutPage() {
 
   const placeOrderLabel = placingPayment
     ? 'Processing…'
-    : useWallet
-      ? `Pay ${formatPrice(payableTotal)} with Wallet`
-      : paymentMethod === 'COD'
-        ? `Place COD order · ${formatPrice(payableTotal)}`
-        : paymentMethod === 'PAYOS'
-          ? `Pay now via PayOS · ${formatPrice(payableTotal)}`
-          : `Pay now via MoMo · ${formatPrice(payableTotal)}`;
+    : (paymentActionLabel ??
+      (useWallet
+        ? `Pay ${formatPrice(payableTotal)} with Wallet`
+        : paymentMethod === 'COD'
+          ? `Place COD order · ${formatPrice(payableTotal)}`
+          : paymentMethod === 'PAYOS'
+            ? `Pay now via PayOS · ${formatPrice(payableTotal)}`
+            : `Pay now via MoMo · ${formatPrice(payableTotal)}`));
 
   return (
     <div className="bg-rewear-surface text-rewear-text flex min-h-dvh flex-col">
@@ -105,7 +109,7 @@ export function CheckoutPage() {
             {data?.status === 'HELD' ? (
               <button
                 type="button"
-                disabled={cancel.isPending}
+                disabled={paymentSelectionLocked}
                 onClick={handleCancelAndReturnToCart}
                 className="text-rewear-muted hover:text-rewear-text inline-flex cursor-pointer items-center gap-1.5 text-sm font-semibold disabled:opacity-50"
               >
@@ -321,6 +325,7 @@ export function CheckoutPage() {
                         checked={useCoins}
                         disabled={
                           coinPending ||
+                          paymentSelectionLocked ||
                           placingPayment ||
                           (!useCoins && maxApplicableCoins <= 0)
                         }
@@ -352,7 +357,10 @@ export function CheckoutPage() {
                         type="checkbox"
                         aria-label="Pay with Refund Wallet"
                         checked={useWallet}
-                        disabled={placingPayment || !canCoverWithWallet}
+                        disabled={
+                          paymentSelectionLocked ||
+                          (!canCoverWithWallet && !useWallet)
+                        }
                         onChange={(e) => handleToggleWallet(e.target.checked)}
                         className="accent-rewear-text mt-1 size-4 shrink-0 cursor-pointer disabled:cursor-not-allowed"
                       />
@@ -389,6 +397,15 @@ export function CheckoutPage() {
                   </p>
                 )}
 
+                {paymentNotice && (
+                  <p
+                    role="status"
+                    className="text-rewear-muted text-xs leading-5"
+                  >
+                    {paymentNotice}
+                  </p>
+                )}
+
                 <button
                   type="button"
                   disabled={!canPlaceOrder}
@@ -407,7 +424,7 @@ export function CheckoutPage() {
                   {data.status === 'HELD' && (
                     <button
                       type="button"
-                      disabled={cancel.isPending || placingPayment}
+                      disabled={paymentSelectionLocked}
                       onClick={handleCancelAndReturnToCart}
                       className="text-rewear-text flex min-h-8 cursor-pointer items-center justify-center text-center text-sm font-semibold hover:underline disabled:opacity-50"
                     >
@@ -430,7 +447,7 @@ export function CheckoutPage() {
                           <Dialog.Backdrop className="fixed inset-0 z-50 bg-black/50" />
                           <Dialog.Popup className="bg-rewear-surface text-rewear-text fixed bottom-0 left-0 z-50 flex w-full flex-col gap-6 p-4 outline-none md:top-1/2 md:bottom-auto md:left-1/2 md:w-[440px] md:-translate-x-1/2 md:-translate-y-1/2 md:p-6">
                             <Dialog.Close
-                              disabled={cancel.isPending}
+                              disabled={paymentSelectionLocked}
                               className="min-h-11 cursor-pointer text-left text-sm font-semibold"
                             >
                               Close ×
@@ -443,14 +460,14 @@ export function CheckoutPage() {
                               to the cart.
                             </Dialog.Description>
                             <Dialog.Close
-                              disabled={cancel.isPending}
+                              disabled={paymentSelectionLocked}
                               className={actionClass}
                             >
                               Keep checking out
                             </Dialog.Close>
                             <button
                               className="bg-rewear-soft min-h-[52px] w-full cursor-pointer text-sm font-semibold"
-                              disabled={cancel.isPending}
+                              disabled={paymentSelectionLocked}
                               onClick={handleCancelCheckout}
                             >
                               {cancel.isPending

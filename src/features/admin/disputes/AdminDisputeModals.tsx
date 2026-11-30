@@ -12,7 +12,6 @@ import {
   type DisputeResponsibility,
   extendDisputeSla,
   formatIctDateTime,
-  type ReconciliationMode,
   type ReturnView,
 } from '@/modules/disputes/api';
 import { getApiErrorMessage } from '@/shared/api/api-error';
@@ -258,7 +257,6 @@ export function ReturnLabelDialog({
   onClose: () => void;
   onDone: () => Promise<void>;
 }) {
-  const [mode, setMode] = useState<ReconciliationMode>('SIMULATION');
   const [waybillCode, setWaybillCode] = useState('');
   const [instructions, setInstructions] = useState(
     'Prepaid return label; hand over parcel within 5 days.',
@@ -268,7 +266,6 @@ export function ReturnLabelDialog({
   const mutation = useMutation({
     mutationFn: () =>
       createReturnLabel(returnCase.id, {
-        mode,
         waybillCode: waybillCode.trim(),
         instructions: instructions.trim() || undefined,
       }),
@@ -293,17 +290,6 @@ export function ReturnLabelDialog({
             mutation.mutate();
           }}
         >
-          <label className="grid gap-1.5 text-sm font-semibold">
-            Mode
-            <select
-              value={mode}
-              onChange={(e) => setMode(e.target.value as ReconciliationMode)}
-              className="border-rewear-border min-h-11 rounded-lg border bg-white px-3 font-normal"
-            >
-              <option value="SIMULATION">Simulation</option>
-              <option value="EVIDENCE">Evidence (Live carrier)</option>
-            </select>
-          </label>
           <label className="grid gap-1.5 text-sm font-semibold">
             Waybill / tracking code
             <input
