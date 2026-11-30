@@ -6,8 +6,6 @@ import { orvalRequest } from '@/shared/api/orval-request';
 import { paymentControllerCreate } from '@/shared/api/query-generated/payments/payments';
 import ms from 'ms';
 
-import type { ReconciliationMode } from '../types';
-
 export type PaymentAttemptView = PaymentControllerCreate200Data & {
   provider?: 'MOMO' | 'PAYOS';
 };
@@ -21,15 +19,12 @@ type ApiEnvelope<T> = {
 export type CoinBalanceData = {
   balance: number;
   heldBalance: number;
-  simulationBalance: number;
-  simulationHeldBalance: number;
 };
 
 export type WalletCheckoutHoldData = {
   id: string;
   checkoutId: string;
   amount: number;
-  mode: ReconciliationMode;
   state: 'HELD' | 'CAPTURED' | 'RELEASED' | 'EXPIRED';
   expiresAt: string;
   capturedAt: string | null;
@@ -38,7 +33,6 @@ export type WalletCheckoutHoldData = {
 
 export type CheckoutWithCoinsData = CheckoutControllerFind200['data'] & {
   coinDiscount?: number;
-  coinMode?: ReconciliationMode | null;
 };
 
 const GATEWAY_REQUEST_TIMEOUT = ms('45s');
@@ -70,7 +64,7 @@ export function fetchCoinBalance() {
 
 export function selectCheckoutCoins(
   checkoutId: string,
-  body: { requestId: string; amount: number; mode: ReconciliationMode },
+  body: { requestId: string; amount: number },
 ) {
   return orvalRequest<ApiEnvelope<CheckoutWithCoinsData>>({
     url: `/api/checkouts/${checkoutId}/coins`,
@@ -82,7 +76,7 @@ export function selectCheckoutCoins(
 
 export function reserveWalletCheckout(
   checkoutId: string,
-  body: { expectedTotal: number; mode: ReconciliationMode },
+  body: { expectedTotal: number },
 ) {
   return orvalRequest<ApiEnvelope<WalletCheckoutHoldData>>({
     url: `/api/checkouts/${checkoutId}/payments/wallet`,

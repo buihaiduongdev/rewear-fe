@@ -196,8 +196,6 @@ describe('CheckoutPage payments', () => {
       data: {
         balance: 50000,
         heldBalance: 0,
-        simulationBalance: 50000,
-        simulationHeldBalance: 0,
       },
     });
     mockApi.selectCheckoutCoins.mockResolvedValue({
@@ -209,11 +207,11 @@ describe('CheckoutPage payments', () => {
       statusCode: 200,
       message: 'ok',
       data: {
-        id: 'pay-momo-1',
+        id: 'pay-payos-1',
         checkoutId: 'chk-1',
         amount: 225000,
         state: 'PENDING',
-        payUrl: 'https://test-payment.momo.vn/pay/123',
+        payUrl: 'https://pay.payos.vn/web/123',
         paidAt: null,
         refunds: [],
       },
@@ -244,29 +242,29 @@ describe('CheckoutPage payments', () => {
     codMutateAsync.mockResolvedValue({ data: [{ id: 'ord-1' }] });
   });
 
-  it('places a MoMo Sandbox payment and redirects to payUrl', async () => {
+  it('defaults to PayOS payment and redirects to payUrl', async () => {
     renderCheckout();
 
     const payButton = await screen.findByRole('button', {
-      name: /Pay now via MoMo/i,
+      name: /Pay now via PayOS/i,
     });
     expect(payButton).toBeEnabled();
     fireEvent.click(payButton);
 
     await waitFor(() =>
-      expect(mockApi.createMomoPayment).toHaveBeenCalledWith(
+      expect(mockApi.createPayosPayment).toHaveBeenCalledWith(
         'chk-1',
         expect.any(String),
       ),
     );
     expect(readPaymentSession('user-1')).toEqual({
-      paymentId: 'pay-momo-1',
+      paymentId: 'pay-payos-1',
       checkoutId: 'chk-1',
-      provider: 'MOMO',
+      provider: 'PAYOS',
       amount: 225000,
     });
     expect(mockApi.redirectToExternalUrl).toHaveBeenCalledWith(
-      'https://test-payment.momo.vn/pay/123',
+      'https://pay.payos.vn/web/123',
     );
   });
 
@@ -334,7 +332,6 @@ describe('CheckoutPage payments', () => {
       expect(mockApi.selectCheckoutCoins).toHaveBeenCalledWith('chk-1', {
         requestId: expect.any(String),
         amount: 20000,
-        mode: 'SIMULATION',
       }),
     );
 
@@ -350,7 +347,6 @@ describe('CheckoutPage payments', () => {
     await waitFor(() =>
       expect(mockApi.reserveWalletCheckout).toHaveBeenCalledWith('chk-1', {
         expectedTotal: 205000,
-        mode: 'EVIDENCE',
       }),
     );
     expect(mockApi.confirmWalletCheckout).toHaveBeenCalledWith('hold-1');
@@ -369,22 +365,22 @@ describe('CheckoutPage payments', () => {
   });
 
   it('never redirects to an untrusted gateway URL', async () => {
-    mockApi.createMomoPayment.mockResolvedValueOnce({
+    mockApi.createPayosPayment.mockResolvedValueOnce({
       data: {
         id: 'pay-unsafe',
         checkoutId: 'chk-1',
         amount: 225000,
         state: 'PENDING',
-        payUrl: 'https://test-payment.momo.vn.evil.example/pay',
+        payUrl: 'https://pay.payos.vn.evil.example/pay',
         paidAt: null,
         refunds: [],
       },
     });
     renderCheckout();
     fireEvent.click(
-      await screen.findByRole('button', { name: /Pay now via MoMo/i }),
+      await screen.findByRole('button', { name: /Pay now via PayOS/i }),
     );
-    await waitFor(() => expect(mockApi.createMomoPayment).toHaveBeenCalled());
+    await waitFor(() => expect(mockApi.createPayosPayment).toHaveBeenCalled());
     expect(mockApi.redirectToExternalUrl).not.toHaveBeenCalled();
     expect(await screen.findByRole('alert')).toHaveTextContent(
       /payment|gateway/i,
@@ -392,22 +388,22 @@ describe('CheckoutPage payments', () => {
   });
 
   it('requires explicit review when the server changes the payable amount', async () => {
-    mockApi.createMomoPayment.mockResolvedValueOnce({
+    mockApi.createPayosPayment.mockResolvedValueOnce({
       data: {
         id: 'pay-changed',
         checkoutId: 'chk-1',
         amount: 230000,
         state: 'PENDING',
-        payUrl: 'https://test-payment.momo.vn/pay/changed',
+        payUrl: 'https://pay.payos.vn/web/changed',
         paidAt: null,
         refunds: [],
       },
     });
     renderCheckout();
     fireEvent.click(
-      await screen.findByRole('button', { name: /Pay now via MoMo/i }),
+      await screen.findByRole('button', { name: /Pay now via PayOS/i }),
     );
-    await waitFor(() => expect(mockApi.createMomoPayment).toHaveBeenCalled());
+    await waitFor(() => expect(mockApi.createPayosPayment).toHaveBeenCalled());
     expect(mockApi.redirectToExternalUrl).not.toHaveBeenCalled();
     expect(
       await screen.findByText(/amount.*changed|review.*amount/i),

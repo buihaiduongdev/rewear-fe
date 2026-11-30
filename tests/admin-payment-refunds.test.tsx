@@ -161,14 +161,14 @@ describe('admin late-payment refunds', () => {
       }),
     );
   });
-  it('clearly identifies the test-wallet action and prevents concurrent duplicate submissions', async () => {
+  it('clearly identifies the wallet credit action and prevents concurrent duplicate submissions', async () => {
     mocks.resolve.mockReturnValueOnce(new Promise(() => {}));
     mount();
     const dialog = await openReview();
-    expect(within(dialog).getByText(/SIMULATION/)).toBeInTheDocument();
-    fireEvent.click(within(dialog).getByLabelText('Credit test wallet'));
+    expect(within(dialog).queryByText(/SIMULATION/)).not.toBeInTheDocument();
+    fireEvent.click(within(dialog).getByLabelText('Credit wallet'));
     const submit = within(dialog).getByRole('button', {
-      name: 'Credit test wallet',
+      name: 'Credit wallet',
     });
     fireEvent.click(submit);
     fireEvent.click(submit);
@@ -189,7 +189,7 @@ describe('admin late-payment refunds', () => {
       );
       const dialog = screen.getByRole('dialog');
       expect(
-        within(dialog).queryByLabelText('Credit test wallet'),
+        within(dialog).queryByLabelText('Credit wallet'),
       ).not.toBeInTheDocument();
       expect(
         within(dialog).queryByLabelText('Record completed bank transfer'),
@@ -217,9 +217,9 @@ describe('admin late-payment refunds', () => {
     mocks.resolve.mockRejectedValueOnce(new Error('Resolution response lost'));
     mount();
     const dialog = await openReview();
-    fireEvent.click(within(dialog).getByLabelText('Credit test wallet'));
+    fireEvent.click(within(dialog).getByLabelText('Credit wallet'));
     fireEvent.click(
-      within(dialog).getByRole('button', { name: 'Credit test wallet' }),
+      within(dialog).getByRole('button', { name: 'Credit wallet' }),
     );
     await waitFor(() =>
       expect(mocks.list.mock.calls.length).toBeGreaterThan(1),
@@ -228,7 +228,7 @@ describe('admin late-payment refunds', () => {
       'Resolution response lost',
     );
     expect(
-      within(dialog).getByRole('button', { name: 'Credit test wallet' }),
+      within(dialog).getByRole('button', { name: 'Credit wallet' }),
     ).toBeDisabled();
     expect(mocks.resolve).toHaveBeenCalledTimes(1);
   });
@@ -253,9 +253,9 @@ describe('admin late-payment refunds', () => {
     mocks.resolve.mockRejectedValueOnce(new Error('Resolution response lost'));
     mount();
     const dialog = await openReview();
-    fireEvent.click(within(dialog).getByLabelText('Credit test wallet'));
+    fireEvent.click(within(dialog).getByLabelText('Credit wallet'));
     fireEvent.click(
-      within(dialog).getByRole('button', { name: 'Credit test wallet' }),
+      within(dialog).getByRole('button', { name: 'Credit wallet' }),
     );
     expect(
       await screen.findByText(
@@ -263,9 +263,7 @@ describe('admin late-payment refunds', () => {
       ),
     ).toBeInTheDocument();
     expect(screen.getByText('REF-VERIFIED')).toBeInTheDocument();
-    expect(
-      screen.queryByLabelText('Credit test wallet'),
-    ).not.toBeInTheDocument();
+    expect(screen.queryByLabelText('Credit wallet')).not.toBeInTheDocument();
     expect(mocks.resolve).toHaveBeenCalledTimes(1);
   });
 });

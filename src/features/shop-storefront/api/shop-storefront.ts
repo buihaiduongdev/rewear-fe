@@ -11,7 +11,6 @@ export type PublicShopRatingItem = {
 };
 
 export type PublicShopRatingSummary = {
-  mode: string;
   count: number;
   average: number | null;
   distribution: Record<string, number>;
@@ -31,7 +30,7 @@ export function fetchPublicShopRatings(shopId: string, signal?: AbortSignal) {
   return orvalRequest<PublicShopRatingsResponse>({
     url: `/api/ratings/shops/${shopId}`,
     method: 'GET',
-    params: { mode: 'EVIDENCE', offset: 0 },
+    params: { offset: 0 },
     signal,
   });
 }

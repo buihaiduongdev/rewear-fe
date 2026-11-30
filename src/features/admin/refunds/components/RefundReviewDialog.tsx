@@ -161,12 +161,11 @@ export function RefundReviewDialog({
                       setValidationError('');
                     }}
                   />
-                  Credit test wallet
+                  Credit wallet
                 </label>
                 <p className="text-rewear-muted text-sm">
-                  Credits the buyer’s SIMULATION refund wallet. This does not
-                  transfer money to a bank or return money through the payment
-                  provider.
+                  Credits the buyer’s refund wallet. This does not transfer
+                  money to a bank or return money through the payment provider.
                 </p>
                 <label className="flex min-h-11 items-center gap-3">
                   <input
@@ -223,7 +222,7 @@ export function RefundReviewDialog({
                   ? 'Saving resolution…'
                   : manual
                     ? 'Record transfer completed'
-                    : 'Credit test wallet'}
+                    : 'Credit wallet'}
               </button>
             </form>
           ) : (

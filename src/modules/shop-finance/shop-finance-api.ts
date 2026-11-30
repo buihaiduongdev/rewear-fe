@@ -27,7 +27,6 @@ export type ShopPayout = {
   shopId: string;
   ownerId: string;
   requestId: string;
-  mode: 'EVIDENCE' | 'SIMULATION';
   status: PayoutStatus;
   amount: number;
   bankAccountId: string;
@@ -50,7 +49,6 @@ export type AdminShopPayout = ShopPayout & {
 
 export type ShopFinanceSummary = {
   shopId: string;
-  mode: 'EVIDENCE' | 'SIMULATION';
   held: number;
   receivable: number;
   available: number;
@@ -126,14 +124,13 @@ export const shopFinanceApi = {
     shopId: string,
     input: {
       requestId: string;
-      mode?: 'EVIDENCE' | 'SIMULATION';
       amount: number;
       bankAccountId: string;
     },
   ) =>
     axiosClient.post<never, Envelope<ShopPayout>>(
       `/shops/${shopId}/finance/payouts`,
-      { mode: 'EVIDENCE', ...input },
+      input,
     ),
   cancelPayout: (shopId: string, payoutId: string) =>
     axiosClient.post<never, Envelope<ShopPayout>>(

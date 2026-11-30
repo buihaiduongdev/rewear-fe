@@ -783,3 +783,28 @@ Ghi một mục cho mỗi task có dùng AI. Cập nhật liên kết PR/commit 
 - **Phạm vi:** Checkout đa phương thức, xác minh trang return/cancel, sửa nhầm provider ID PayOS với UUID nội bộ, font local có giấy phép và trang Admin xử lý khoản hoàn tiền trễ. Giữ nguyên phần shop/chat đã xuất bản trong FE #32; PR mới nối tiếp nhánh đó.
 - **Kiểm chứng:** 38 Vitest files / 218 tests, TypeScript, ESLint và production build 38 pages đạt. Không thực hiện giao dịch thanh toán/hoàn tiền mới khi xuất bản; các tình huống lỗi/hủy/hết hạn và resolution được kiểm thử tự động.
 - **Minh chứng:** docs/payment-flow-hardening-plan.md và docs/admin-payment-refunds-testing.md. Mô tả PR ghi rõ phụ thuộc FE #32 và giới hạn kiểm thử provider thực tế.
+
+### 2026-11-30 — Tích hợp các PR với backend refactor mới
+
+- **Người thực hiện:** Bùi Thành Tâm; Codex hỗ trợ theo yêu cầu merge các PR.
+- **Phạm vi:** Giữ PayOS là lựa chọn online duy nhất, giữ COD/ví/xu; cập nhật strict API không còn mode cho ví/xu/payout/reviews/return label và số dư thống nhất. Admin giữ cấu hình COD, ngừng gọi các endpoint đối soát thủ công đã bỏ trên BE.
+- **Lỗi phát hiện qua review:** Form tạo nhãn hoàn hàng vẫn gửi mode, bị schema strict từ chối. Regression tái hiện extra mode trước sửa, pass sau sửa. Hai query reviews cũng được đồng bộ trong PR32.
+- **Kiểm chứng:** 40 Vitest files / 222 tests đạt, TypeScript, ESLint và diff check đạt; production build chạy lại trước merge. Không tạo thanh toán, chuyển tiền, kho hay vận đơn thật.
+- **Minh chứng:** tests/latest-finance-contract.test.ts, tests/ratings-api-contract.test.ts và test return-label trong tests/admin-workspace-and-disputes.test.tsx. PR28 là bản cũ trùng phạm vi, giữ draft; không force-push hoặc merge bản đó.
+
+### 2026-11-28 — Đọc ngữ cảnh sản phẩm và đơn hàng từ tham số đường dẫn trong trò chuyện
+
+- **Người thực hiện:** Bùi Thành Tâm
+- **Công cụ:** Antigravity (Gemini 4 Hydrogen)
+- **Mục đích và phạm vi:** Tinh gọn luồng trò chuyện phía giao diện để không gửi kèm mã sản phẩm hay mã đơn hàng vào API gửi tin nhắn, mà đọc tham số đường dẫn (`productId`, `orderId`) và tự tra cứu qua API sản phẩm/đơn hàng riêng cho đồng bộ với backend.
+- **Prompt chính:** Cập nhật màn hình trò chuyện để bỏ gửi `productId`/`orderId` vào API chat, chuyển sang đọc tham số từ URL và gọi API lấy thông tin sản phẩm/đơn hàng hiển thị ngữ cảnh trực tiếp, đồng thời cập nhật lại kiểm thử liên quan.
+- **Đầu ra AI được sử dụng:** Bỏ `product`/`orderId`/`order` khỏi payload và kiểu tin nhắn trong `src/modules/chat/chat-api.ts` và thêm hàm tra cứu ngữ cảnh sản phẩm/đơn hàng riêng; tinh gọn `src/modules/chat/components/MessageWorkspace.tsx` để hiển thị banner ngữ cảnh từ query param có thể đóng gọn và chỉ gửi nội dung văn bản; xóa `ChatAttachmentBar.tsx` không còn dùng và cập nhật `tests/messages.test.tsx`.
+- **Phần tự làm hoặc đã chỉnh sửa:** Đối chiếu hợp đồng API chat thuần văn bản/tệp đính kèm với backend và xác minh bộ kiểm thử, lint và build trước khi mở PR.
+- **Cách kiểm chứng:** `pnpm check` (`tsc --noEmit` + ESLint) pass 100% (0 lỗi, 0 cảnh báo); `pnpm test` pass 30/30 files (96/96 tests); `pnpm build` pass (36/36 routes).
+- **Lỗi hoặc đề xuất sai của AI đã phát hiện:** Không phát hiện.
+- **Minh chứng:** PR #28; branch `feat/chat-query-param-cards`.
+
+### 2026-11-30 — Pre-merge chat and shop API compatibility
+
+- Integrate PR29 ancestry while retaining PR32 product photos, account-scoped context and mobile fixes. Preserve both AI usage entries.
+- Remove the obsolete ratings mode filter to match the strict unified backend query introduced on latest main. Add HTTP-boundary regression coverage.

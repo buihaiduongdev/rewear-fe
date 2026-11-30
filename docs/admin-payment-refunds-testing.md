@@ -4,7 +4,7 @@ Scope: `/admin/refunds`, using the existing authenticated admin list/resolve end
 
 The list supports server state filtering and refresh, error/loading/empty states, references, provider, amount and resolution history. Only REVIEW_REQUIRED exposes resolution in this UI; QUEUED/UNKNOWN remain with reconciliation and COMPLETED cannot be submitted again.
 
-Resolution methods follow current backend behavior: CREDIT_WALLET credits the buyer's SIMULATION refund wallet; MANUAL_TRANSFER records a transfer already completed externally. No banking transfer is initiated by the page. Manual resolution requires a note or bank reference as specified by backend. Admin sees full refund amount and identifiers before confirming.
+Resolution methods follow current backend behavior: CREDIT_WALLET credits the buyer's refund wallet; MANUAL_TRANSFER records a transfer already completed externally. The backend now has one unified wallet balance, without EVIDENCE/SIMULATION accounts. No banking transfer is initiated by the page. Manual resolution requires a note or bank reference as specified by backend. Admin sees full refund amount and identifiers before confirming.
 
 Implementation plan:
 

@@ -29,13 +29,12 @@ import {
   reserveWalletCheckout,
   selectCheckoutCoins,
 } from '../api/checkout-payment.api';
-import type { PaymentMethodId, ReconciliationMode } from '../types';
+import type { PaymentMethodId } from '../types';
 import { getShippingEstimateState } from '../utils/shipping-estimate-state';
 import { useOnlineCheckoutPayment } from './use-online-checkout-payment';
 
 type WalletBalanceShape = {
   balance?: number;
-  simulationBalance?: number;
 };
 
 export function useCheckoutPage() {
@@ -99,7 +98,7 @@ export function useCheckoutPage() {
   const [addressId, setAddressId] = useState('');
   const [cancelOpen, setCancelOpen] = useState(false);
   const [addressModalOpen, setAddressModalOpen] = useState(false);
-  const [paymentMethod, setPaymentMethod] = useState<PaymentMethodId>('MOMO');
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethodId>('PAYOS');
   const [paymentModalOpen, setPaymentModalOpen] = useState(false);
   const [useWallet, setUseWallet] = useState(false);
   const [coinPending, setCoinPending] = useState(false);
@@ -201,32 +200,9 @@ export function useCheckoutPage() {
     data?.status ?? 'EMPTY',
   );
 
-  // Wallet balance (supports both verified EVIDENCE pool and SIMULATION sandbox pool)
   const walletRaw = walletQuery.data?.data as WalletBalanceShape | undefined;
-  const evidenceWalletBalance = walletRaw?.balance ?? 0;
-  const simulationWalletBalance = walletRaw?.simulationBalance ?? 0;
-  const walletMode: ReconciliationMode =
-    evidenceWalletBalance > 0 || simulationWalletBalance === 0
-      ? 'EVIDENCE'
-      : 'SIMULATION';
-  const availableWalletBalance =
-    walletMode === 'EVIDENCE' ? evidenceWalletBalance : simulationWalletBalance;
-
-  // Reward Coins (0.5% earned, usable up to 10% of item subtotal)
-  const coinRaw = coinsQuery.data?.data;
-  const preferSimulationCoins =
-    !useWallet && (paymentMethod === 'MOMO' || paymentMethod === 'PAYOS');
-  const coinMode: ReconciliationMode = useWallet
-    ? walletMode
-    : preferSimulationCoins
-      ? 'SIMULATION'
-      : (coinRaw?.balance ?? 0) > 0
-        ? 'EVIDENCE'
-        : 'SIMULATION';
-  const availableCoinBalance =
-    coinMode === 'SIMULATION'
-      ? (coinRaw?.simulationBalance ?? 0)
-      : (coinRaw?.balance ?? 0);
+  const availableWalletBalance = walletRaw?.balance ?? 0;
+  const availableCoinBalance = coinsQuery.data?.data.balance ?? 0;
 
   const subtotal = data?.subtotal ?? 0;
   const maxCoinByPolicy = Math.floor(subtotal / 10);
@@ -301,7 +277,6 @@ export function useCheckoutPage() {
       const response = await selectCheckoutCoins(data.id, {
         requestId: crypto.randomUUID(),
         amount: targetAmount,
-        mode: coinMode,
       });
       setCoinDiscountOverride(response.data.coinDiscount ?? targetAmount);
       void checkout.refetch();
@@ -325,19 +300,8 @@ export function useCheckoutPage() {
     placementRef.current = true;
     if (online.locked || (!effectiveUseWallet && paymentMethod !== 'COD')) {
       try {
-        if (
-          !online.locked &&
-          coinDiscount > 0 &&
-          data.coinMode &&
-          data.coinMode !== 'SIMULATION'
-        ) {
-          setPaymentError(
-            'Select Reward Coins again for the online payment balance before paying.',
-          );
-          return;
-        }
         setPaymentError('');
-        await online.submit(paymentMethod === 'PAYOS' ? 'PAYOS' : 'MOMO');
+        await online.submit('PAYOS');
       } finally {
         placementRef.current = false;
       }
@@ -348,32 +312,8 @@ export function useCheckoutPage() {
 
     try {
       if (effectiveUseWallet) {
-        let finalWalletTotal = payableTotal;
-        if (coinDiscount > 0 && data.coinMode && data.coinMode !== walletMode) {
-          const matchingCoins =
-            walletMode === 'SIMULATION'
-              ? (coinRaw?.simulationBalance ?? 0)
-              : (coinRaw?.balance ?? 0);
-          const alignedAmount = Math.min(matchingCoins, maxCoinByPolicy);
-          const updated = await selectCheckoutCoins(data.id, {
-            requestId: crypto.randomUUID(),
-            amount: alignedAmount,
-            mode: walletMode,
-          });
-          const nextDiscount = updated.data.coinDiscount ?? alignedAmount;
-          setCoinDiscountOverride(nextDiscount);
-          finalWalletTotal = Math.max(0, grossTotal - nextDiscount);
-          if (finalWalletTotal !== payableTotal) {
-            setPaymentError(
-              'Reward Coins changed for the wallet balance. Review the updated total before paying.',
-            );
-            void checkout.refetch();
-            return;
-          }
-        }
         const holdResponse = await reserveWalletCheckout(data.id, {
-          expectedTotal: finalWalletTotal,
-          mode: walletMode,
+          expectedTotal: payableTotal,
         });
         await confirmWalletCheckout(holdResponse.data.id);
         if (typeof window !== 'undefined') {

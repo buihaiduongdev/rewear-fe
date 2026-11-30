@@ -1,5 +1,7 @@
 # Payment flow hardening
 
+Integration update (2026-11-30): PayOS is the only visible online payment option; COD, wallet and coins remain. The previous MoMo-capable client is not exposed as a payment choice. Align requests/balances with the backend's unified flow: no mode property for coin selection, wallet reserve, payouts, public reviews or return labels. Obsolete manual COD reconciliation endpoints are no longer called from the Admin settings page; policy settings remain available.
+
 Approved scope: retain MoMo/PayOS/COD/Wallet/Coins on current main; integrate the safety behavior discussed with Tâm, without publishing or transferring money.
 
 Architecture: shared account-scoped payment session/request storage and provider URL validation; a checkout hook that resumes unresolved payments; one authenticated result/cancel status flow. Server status alone establishes success/failure. Local fonts preserve the existing design.

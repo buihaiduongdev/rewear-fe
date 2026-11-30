@@ -1,6 +1,7 @@
 import * as React from 'react';
 
 import { AdminWorkspaceLayout } from '@/features/admin/AdminWorkspaceLayout';
+import { ReturnLabelDialog } from '@/features/admin/disputes/AdminDisputeModals';
 import { AdminDisputesPage } from '@/features/admin/disputes/AdminDisputesPage';
 import { AdminCodSettingsPage } from '@/features/admin/settings/AdminCodSettingsPage';
 import { AdminUsersShopsPage } from '@/features/admin/users/AdminUsersShopsPage';
@@ -22,6 +23,7 @@ const mocks = vi.hoisted(() => ({
   submitDisputeAppeal: vi.fn(),
   decideDisputeIssue: vi.fn(),
   handoverReturn: vi.fn(),
+  createReturnLabel: vi.fn(),
   confirmReturnReceipt: vi.fn(),
   listAdminApplications: vi.fn(),
   getAdminApplicationDetail: vi.fn(),
@@ -54,6 +56,7 @@ vi.mock('@/modules/disputes/api', async (importOriginal) => {
     submitDisputeAppeal: mocks.submitDisputeAppeal,
     decideDisputeIssue: mocks.decideDisputeIssue,
     handoverReturn: mocks.handoverReturn,
+    createReturnLabel: mocks.createReturnLabel,
     confirmReturnReceipt: mocks.confirmReturnReceipt,
   };
 });
@@ -458,7 +461,7 @@ describe('Admin workspace, disputes, KYC & COD reconciliation', () => {
     );
   });
 
-  it('renders COD reconciliations and platform policy parameters in AdminCodSettingsPage', () => {
+  it('explains shipment reconciliation and renders platform policy parameters in AdminCodSettingsPage', () => {
     mocks.useCodList.mockReturnValue({
       isPending: false,
       isError: false,
@@ -496,7 +499,17 @@ describe('Admin workspace, disputes, KYC & COD reconciliation', () => {
 
     renderWithQuery(<AdminCodSettingsPage />);
 
-    expect(screen.getByText(/GHN-COD-9901/)).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        /COD collections are reconciled through shipment updates/i,
+      ),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: 'Record collection' }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: 'Record remittance' }),
+    ).not.toBeInTheDocument();
     expect(screen.getByText('72 hours after delivery')).toBeInTheDocument();
     expect(screen.getByText('3–5 business days')).toBeInTheDocument();
     expect(screen.getByText('2 business days')).toBeInTheDocument();
@@ -551,4 +564,30 @@ describe('Admin workspace, disputes, KYC & COD reconciliation', () => {
     expect(screen.getByText('Upload CCCD Front')).toBeInTheDocument();
     expect(screen.getByText('Upload CCCD Back')).toBeInTheDocument();
   });
+});
+
+it('submits return label without the removed reconciliation mode', async () => {
+  mocks.createReturnLabel.mockResolvedValue({ data: {} });
+  const onDone = vi.fn().mockResolvedValue(undefined);
+  renderWithQuery(
+    <ReturnLabelDialog
+      returnCase={sampleDisputeDetail.returns[0]}
+      onClose={vi.fn()}
+      onDone={onDone}
+    />,
+  );
+  fireEvent.change(screen.getByLabelText('Waybill / tracking code'), {
+    target: { value: ' GHN-RET-123 ' },
+  });
+  fireEvent.click(screen.getByRole('button', { name: 'Issue label' }));
+  await waitFor(() =>
+    expect(mocks.createReturnLabel).toHaveBeenCalledWith(
+      sampleDisputeDetail.returns[0].id,
+      {
+        waybillCode: 'GHN-RET-123',
+        instructions: 'Prepaid return label; hand over parcel within 5 days.',
+      },
+    ),
+  );
+  expect(screen.queryByLabelText('Mode')).not.toBeInTheDocument();
 });
