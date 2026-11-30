@@ -747,3 +747,20 @@ Ghi một mục cho mỗi task có dùng AI. Cập nhật liên kết PR/commit 
 - **Giới hạn:** Dedicated database e2e chưa chạy được vì PostgreSQL authentication và Redis của môi trường test; không ghi nhận các case đó là đã pass. PR #29 chỉ tích hợp local; chưa commit/push/merge/đóng issue.
 - **Minh chứng:** docs/issues-30-31-testing.md; tests/messages.test.tsx, tests/followed-shops.test.tsx, tests/shop-storefront.test.tsx, tests/shop-report-and-rating.test.tsx; BE test/unit/modules/shop-follows/shop-follow-routes.spec.ts và test/e2e/shop-follows.spec.ts.
 - **Publication verification:** Publication snapshot: 32 Vitest files / 113 tests, TypeScript and ESLint pass. Issue-only production build is blocked by existing Google Fonts downloads; full local tree with separate font work built successfully.
+
+### 2026-11-28 — Đọc ngữ cảnh sản phẩm và đơn hàng từ tham số đường dẫn trong trò chuyện
+
+- **Người thực hiện:** Bùi Thành Tâm
+- **Công cụ:** Antigravity (Gemini 4 Hydrogen)
+- **Mục đích và phạm vi:** Tinh gọn luồng trò chuyện phía giao diện để không gửi kèm mã sản phẩm hay mã đơn hàng vào API gửi tin nhắn, mà đọc tham số đường dẫn (`productId`, `orderId`) và tự tra cứu qua API sản phẩm/đơn hàng riêng cho đồng bộ với backend.
+- **Prompt chính:** Cập nhật màn hình trò chuyện để bỏ gửi `productId`/`orderId` vào API chat, chuyển sang đọc tham số từ URL và gọi API lấy thông tin sản phẩm/đơn hàng hiển thị ngữ cảnh trực tiếp, đồng thời cập nhật lại kiểm thử liên quan.
+- **Đầu ra AI được sử dụng:** Bỏ `product`/`orderId`/`order` khỏi payload và kiểu tin nhắn trong `src/modules/chat/chat-api.ts` và thêm hàm tra cứu ngữ cảnh sản phẩm/đơn hàng riêng; tinh gọn `src/modules/chat/components/MessageWorkspace.tsx` để hiển thị banner ngữ cảnh từ query param có thể đóng gọn và chỉ gửi nội dung văn bản; xóa `ChatAttachmentBar.tsx` không còn dùng và cập nhật `tests/messages.test.tsx`.
+- **Phần tự làm hoặc đã chỉnh sửa:** Đối chiếu hợp đồng API chat thuần văn bản/tệp đính kèm với backend và xác minh bộ kiểm thử, lint và build trước khi mở PR.
+- **Cách kiểm chứng:** `pnpm check` (`tsc --noEmit` + ESLint) pass 100% (0 lỗi, 0 cảnh báo); `pnpm test` pass 30/30 files (96/96 tests); `pnpm build` pass (36/36 routes).
+- **Lỗi hoặc đề xuất sai của AI đã phát hiện:** Không phát hiện.
+- **Minh chứng:** PR #28; branch `feat/chat-query-param-cards`.
+
+### 2026-11-30 — Pre-merge chat and shop API compatibility
+
+- Integrate PR29 ancestry while retaining PR32 product photos, account-scoped context and mobile fixes. Preserve both AI usage entries.
+- Remove the obsolete ratings mode filter to match the strict unified backend query introduced on latest main. Add HTTP-boundary regression coverage.
