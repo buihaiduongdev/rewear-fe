@@ -75,16 +75,17 @@ export function ProductDetailsSection({
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center gap-3">
+            <div className="grid w-full grid-cols-2 items-center gap-2 sm:flex sm:w-auto sm:flex-wrap sm:gap-3">
               {product.shopId && (
                 <>
                   <FollowShopButton
                     shopId={product.shopId}
                     shopName={product.shop?.name || 'Seller'}
+                    className="min-h-11 justify-center"
                   />
                   <Link
                     href={`/messages?shopId=${encodeURIComponent(product.shopId)}&productId=${encodeURIComponent(product.id)}`}
-                    className="border-rewear-border bg-rewear-surface hover:bg-rewear-soft inline-flex min-h-10 items-center gap-1.5 border px-3.5 text-xs font-semibold transition"
+                    className="border-rewear-border bg-rewear-surface hover:bg-rewear-soft inline-flex min-h-11 items-center justify-center gap-1.5 border px-3.5 text-xs font-semibold transition"
                   >
                     <MessageSquare size={14} aria-hidden="true" />
                     Message seller

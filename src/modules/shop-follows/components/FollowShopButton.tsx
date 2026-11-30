@@ -9,20 +9,38 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { UserCheck, UserPlus } from 'lucide-react';
 import { useSession } from 'next-auth/react';
 
-export function FollowShopButton({
-  shopId,
-  shopName,
-}: {
+import { followedShopsQueryKey, shopFollowQueryKey } from '../query-keys';
+
+type FollowShopButtonProps = {
   shopId: string;
   shopName: string;
-}) {
+  variant?: 'default' | 'accent';
+  className?: string;
+};
+
+export function FollowShopButton(props: FollowShopButtonProps) {
+  const { data: session, status } = useSession();
+  return (
+    <AccountFollowShopButton
+      key={`${session?.user.id ?? status}:${props.shopId}`}
+      {...props}
+    />
+  );
+}
+
+function AccountFollowShopButton({
+  shopId,
+  shopName,
+  variant = 'default',
+  className = '',
+}: FollowShopButtonProps) {
   const { data: session, status } = useSession();
   const enabled = status === 'authenticated' && !session?.error;
   const queryClient = useQueryClient();
   const addToast = useToastStore((s) => s.addToast);
 
   const stateQuery = useQuery({
-    queryKey: ['shop-follow', session?.user.id, shopId],
+    queryKey: shopFollowQueryKey(session?.user.id, shopId),
     queryFn: () => shopFollowApi.getState(shopId),
     enabled: Boolean(enabled && shopId),
   });
@@ -30,10 +48,20 @@ export function FollowShopButton({
   const following = stateQuery.data?.data.following ?? false;
 
   const toggleMutation = useMutation({
+    meta: { skipSuccessToast: true, skipErrorToast: true },
     mutationFn: () =>
       following ? shopFollowApi.unfollow(shopId) : shopFollowApi.follow(shopId),
-    onSuccess: (res) => {
-      queryClient.setQueryData(['shop-follow', session?.user.id, shopId], res);
+    onSuccess: async (res) => {
+      await queryClient.cancelQueries({
+        queryKey: shopFollowQueryKey(session?.user.id, shopId),
+      });
+      queryClient.setQueryData(
+        shopFollowQueryKey(session?.user.id, shopId),
+        res,
+      );
+      void queryClient.invalidateQueries({
+        queryKey: followedShopsQueryKey(session?.user.id),
+      });
       addToast({
         type: 'info',
         title: res.data.following
@@ -52,11 +80,18 @@ export function FollowShopButton({
     },
   });
 
+  if (status === 'loading')
+    return (
+      <button disabled className="min-h-10 px-3.5 text-xs">
+        Loading follow status…
+      </button>
+    );
+
   if (!enabled) {
     return (
       <Link
-        href={`/login?callbackUrl=${encodeURIComponent(`/products?shopId=${shopId}`)}`}
-        className="border-rewear-border bg-rewear-surface hover:bg-rewear-soft inline-flex min-h-10 items-center gap-1.5 border px-3.5 text-xs font-semibold transition"
+        href={`/login?callbackUrl=${encodeURIComponent(`/shops/${shopId}`)}`}
+        className={`border-rewear-border bg-rewear-surface hover:bg-rewear-soft inline-flex min-h-10 items-center justify-center gap-1.5 border px-3.5 text-xs font-semibold transition ${className}`}
       >
         <UserPlus size={14} aria-hidden="true" />
         Follow shop
@@ -64,17 +99,30 @@ export function FollowShopButton({
     );
   }
 
+  if (stateQuery.isError)
+    return (
+      <button
+        type="button"
+        onClick={() => void stateQuery.refetch()}
+        className={`min-h-10 px-3.5 text-xs underline ${className}`}
+      >
+        Retry follow status
+      </button>
+    );
+
   return (
     <button
       type="button"
       disabled={stateQuery.isPending || toggleMutation.isPending}
       aria-pressed={following}
       onClick={() => toggleMutation.mutate()}
-      className={`inline-flex min-h-10 items-center gap-1.5 border px-3.5 text-xs font-semibold transition disabled:opacity-50 ${
+      className={`inline-flex min-h-10 items-center justify-center gap-1.5 border px-3.5 text-xs font-semibold transition disabled:opacity-50 ${
         following
           ? 'border-rewear-text bg-rewear-text text-white'
-          : 'border-rewear-border bg-rewear-surface text-rewear-text hover:bg-rewear-soft'
-      }`}
+          : variant === 'accent'
+            ? 'border-rewear-accent bg-rewear-accent text-rewear-text hover:opacity-80'
+            : 'border-rewear-border bg-rewear-surface text-rewear-text hover:bg-rewear-soft'
+      } ${className}`}
     >
       {following ? (
         <>

@@ -16730,3 +16730,374 @@ export type ShopLogoControllerConfirm200 = {
   message: string;
   data: ShopLogoControllerConfirm200Data;
 };
+
+export type ShopFollowControllerListParams = {
+  /**
+   * @minimum 1
+   * @maximum 100
+   */
+  limit?: number;
+  /**
+   * @minimum 0
+   * @maximum 9007199254740991
+   */
+  offset?: number;
+};
+
+export type ShopFollowControllerList200StatusCode =
+  (typeof ShopFollowControllerList200StatusCode)[keyof typeof ShopFollowControllerList200StatusCode];
+
+export const ShopFollowControllerList200StatusCode = {
+  NUMBER_200: 200,
+} as const;
+
+export type ShopFollowControllerList200DataItemsItemShopStatus =
+  (typeof ShopFollowControllerList200DataItemsItemShopStatus)[keyof typeof ShopFollowControllerList200DataItemsItemShopStatus];
+
+export const ShopFollowControllerList200DataItemsItemShopStatus = {
+  PENDING: 'PENDING',
+  ACTIVE: 'ACTIVE',
+  INACTIVE: 'INACTIVE',
+} as const;
+
+export type ShopFollowControllerList200DataItemsItemShop = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  name: string;
+  status: ShopFollowControllerList200DataItemsItemShopStatus;
+};
+
+export type ShopFollowControllerList200DataItemsItem = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  shopId: string;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
+  followedAt: string;
+  shop: ShopFollowControllerList200DataItemsItemShop;
+};
+
+export type ShopFollowControllerList200Data = {
+  items: ShopFollowControllerList200DataItemsItem[];
+  /**
+   * @minimum 0
+   * @maximum 9007199254740991
+   */
+  totalCount: number;
+  /**
+   * @minimum -9007199254740991
+   * @maximum 9007199254740991
+   */
+  limit: number;
+  /**
+   * @minimum -9007199254740991
+   * @maximum 9007199254740991
+   */
+  offset: number;
+};
+
+export type ShopFollowControllerList200 = {
+  statusCode: ShopFollowControllerList200StatusCode;
+  message: string;
+  data: ShopFollowControllerList200Data;
+};
+
+export type ShopFollowControllerProductsParams = {
+  /**
+   * @minimum 1
+   * @maximum 100
+   */
+  limit?: number;
+  /**
+   * @minimum 0
+   * @maximum 9007199254740991
+   */
+  offset?: number;
+};
+
+export type ShopFollowControllerProducts200StatusCode =
+  (typeof ShopFollowControllerProducts200StatusCode)[keyof typeof ShopFollowControllerProducts200StatusCode];
+
+export const ShopFollowControllerProducts200StatusCode = {
+  NUMBER_200: 200,
+} as const;
+
+/**
+ * @nullable
+ */
+export type ShopFollowControllerProducts200DataItemsItemCondition =
+  | (typeof ShopFollowControllerProducts200DataItemsItemCondition)[keyof typeof ShopFollowControllerProducts200DataItemsItemCondition]
+  | null;
+
+export const ShopFollowControllerProducts200DataItemsItemCondition = {
+  FAIR: 'FAIR',
+  GOOD: 'GOOD',
+  EXCELLENT: 'EXCELLENT',
+  PRISTINE: 'PRISTINE',
+} as const;
+
+export type ShopFollowControllerProducts200DataItemsItemShop = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  name: string;
+};
+
+export type ShopFollowControllerProducts200DataItemsItem = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  title: string;
+  /**
+   * @maximum 9007199254740991
+   * @exclusiveMinimum 0
+   */
+  price: number;
+  /** @nullable */
+  condition: ShopFollowControllerProducts200DataItemsItemCondition;
+  /** @nullable */
+  size: string | null;
+  /** @nullable */
+  coverUrl: string | null;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
+  publishedAt: string;
+  shop: ShopFollowControllerProducts200DataItemsItemShop;
+};
+
+export type ShopFollowControllerProducts200Data = {
+  items: ShopFollowControllerProducts200DataItemsItem[];
+  /**
+   * @minimum 0
+   * @maximum 9007199254740991
+   */
+  totalCount: number;
+  /**
+   * @minimum -9007199254740991
+   * @maximum 9007199254740991
+   */
+  limit: number;
+  /**
+   * @minimum -9007199254740991
+   * @maximum 9007199254740991
+   */
+  offset: number;
+};
+
+export type ShopFollowControllerProducts200 = {
+  statusCode: ShopFollowControllerProducts200StatusCode;
+  message: string;
+  data: ShopFollowControllerProducts200Data;
+};
+
+export type ShopFollowControllerState200StatusCode =
+  (typeof ShopFollowControllerState200StatusCode)[keyof typeof ShopFollowControllerState200StatusCode];
+
+export const ShopFollowControllerState200StatusCode = {
+  NUMBER_200: 200,
+} as const;
+
+export type ShopFollowControllerState200Data = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  shopId: string;
+  following: boolean;
+  /**
+   * @nullable
+   * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
+   */
+  followedAt: string | null;
+};
+
+export type ShopFollowControllerState200 = {
+  statusCode: ShopFollowControllerState200StatusCode;
+  message: string;
+  data: ShopFollowControllerState200Data;
+};
+
+export type ShopFollowControllerFollowBody = { [key: string]: unknown };
+
+export type ShopFollowControllerFollow200StatusCode =
+  (typeof ShopFollowControllerFollow200StatusCode)[keyof typeof ShopFollowControllerFollow200StatusCode];
+
+export const ShopFollowControllerFollow200StatusCode = {
+  NUMBER_200: 200,
+} as const;
+
+export type ShopFollowControllerFollow200Data = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  shopId: string;
+  following: boolean;
+  /**
+   * @nullable
+   * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
+   */
+  followedAt: string | null;
+};
+
+export type ShopFollowControllerFollow200 = {
+  statusCode: ShopFollowControllerFollow200StatusCode;
+  message: string;
+  data: ShopFollowControllerFollow200Data;
+};
+
+export type ShopFollowControllerUnfollow200StatusCode =
+  (typeof ShopFollowControllerUnfollow200StatusCode)[keyof typeof ShopFollowControllerUnfollow200StatusCode];
+
+export const ShopFollowControllerUnfollow200StatusCode = {
+  NUMBER_200: 200,
+} as const;
+
+export type ShopFollowControllerUnfollow200Data = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  shopId: string;
+  following: boolean;
+  /**
+   * @nullable
+   * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
+   */
+  followedAt: string | null;
+};
+
+export type ShopFollowControllerUnfollow200 = {
+  statusCode: ShopFollowControllerUnfollow200StatusCode;
+  message: string;
+  data: ShopFollowControllerUnfollow200Data;
+};
+
+export type FollowedShopsControllerListParams = {
+  /**
+   * @minimum 1
+   * @maximum 100
+   */
+  limit?: number;
+  /**
+   * @minimum 0
+   * @maximum 9007199254740991
+   */
+  offset?: number;
+};
+
+export type FollowedShopsControllerList200StatusCode =
+  (typeof FollowedShopsControllerList200StatusCode)[keyof typeof FollowedShopsControllerList200StatusCode];
+
+export const FollowedShopsControllerList200StatusCode = {
+  NUMBER_200: 200,
+} as const;
+
+export type FollowedShopsControllerList200DataItemsItemShopStatus =
+  (typeof FollowedShopsControllerList200DataItemsItemShopStatus)[keyof typeof FollowedShopsControllerList200DataItemsItemShopStatus];
+
+export const FollowedShopsControllerList200DataItemsItemShopStatus = {
+  PENDING: 'PENDING',
+  ACTIVE: 'ACTIVE',
+  INACTIVE: 'INACTIVE',
+} as const;
+
+export type FollowedShopsControllerList200DataItemsItemShop = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  name: string;
+  status: FollowedShopsControllerList200DataItemsItemShopStatus;
+};
+
+export type FollowedShopsControllerList200DataItemsItem = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  shopId: string;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
+  followedAt: string;
+  shop: FollowedShopsControllerList200DataItemsItemShop;
+};
+
+export type FollowedShopsControllerList200Data = {
+  items: FollowedShopsControllerList200DataItemsItem[];
+  /**
+   * @minimum 0
+   * @maximum 9007199254740991
+   */
+  totalCount: number;
+  /**
+   * @minimum -9007199254740991
+   * @maximum 9007199254740991
+   */
+  limit: number;
+  /**
+   * @minimum -9007199254740991
+   * @maximum 9007199254740991
+   */
+  offset: number;
+};
+
+export type FollowedShopsControllerList200 = {
+  statusCode: FollowedShopsControllerList200StatusCode;
+  message: string;
+  data: FollowedShopsControllerList200Data;
+};
+
+export type ShopFollowAliasControllerState200StatusCode =
+  (typeof ShopFollowAliasControllerState200StatusCode)[keyof typeof ShopFollowAliasControllerState200StatusCode];
+
+export const ShopFollowAliasControllerState200StatusCode = {
+  NUMBER_200: 200,
+} as const;
+
+export type ShopFollowAliasControllerState200Data = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  shopId: string;
+  following: boolean;
+  /**
+   * @nullable
+   * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
+   */
+  followedAt: string | null;
+};
+
+export type ShopFollowAliasControllerState200 = {
+  statusCode: ShopFollowAliasControllerState200StatusCode;
+  message: string;
+  data: ShopFollowAliasControllerState200Data;
+};
+
+export type ShopFollowAliasControllerFollowBody = { [key: string]: unknown };
+
+export type ShopFollowAliasControllerFollow200StatusCode =
+  (typeof ShopFollowAliasControllerFollow200StatusCode)[keyof typeof ShopFollowAliasControllerFollow200StatusCode];
+
+export const ShopFollowAliasControllerFollow200StatusCode = {
+  NUMBER_200: 200,
+} as const;
+
+export type ShopFollowAliasControllerFollow200Data = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  shopId: string;
+  following: boolean;
+  /**
+   * @nullable
+   * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
+   */
+  followedAt: string | null;
+};
+
+export type ShopFollowAliasControllerFollow200 = {
+  statusCode: ShopFollowAliasControllerFollow200StatusCode;
+  message: string;
+  data: ShopFollowAliasControllerFollow200Data;
+};
+
+export type ShopFollowAliasControllerUnfollow200StatusCode =
+  (typeof ShopFollowAliasControllerUnfollow200StatusCode)[keyof typeof ShopFollowAliasControllerUnfollow200StatusCode];
+
+export const ShopFollowAliasControllerUnfollow200StatusCode = {
+  NUMBER_200: 200,
+} as const;
+
+export type ShopFollowAliasControllerUnfollow200Data = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  shopId: string;
+  following: boolean;
+  /**
+   * @nullable
+   * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
+   */
+  followedAt: string | null;
+};
+
+export type ShopFollowAliasControllerUnfollow200 = {
+  statusCode: ShopFollowAliasControllerUnfollow200StatusCode;
+  message: string;
+  data: ShopFollowAliasControllerUnfollow200Data;
+};

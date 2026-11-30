@@ -7,6 +7,7 @@ export * from './cod/cod';
 export * from './cod-reconciliation/cod-reconciliation';
 export * from './dispute-adjudication/dispute-adjudication';
 export * from './disputes/disputes';
+export * from './follow-shop/follow-shop';
 export * from './fulfillment-recovery/fulfillment-recovery';
 export * from './order-receipt-and-settlement/order-receipt-and-settlement';
 export * from './orders/orders';

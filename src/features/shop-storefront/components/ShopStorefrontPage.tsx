@@ -6,25 +6,18 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 
 import { CartLink } from '@/modules/cart/components/CartLink';
-import { SellerVerifiedBadge } from '@/modules/shop/components/SellerVerifiedBadge';
-import { getApiErrorMessage } from '@/shared/api/api-error';
+import { ReportViolationDialog } from '@/modules/reports/components/ReportViolationDialog';
+import { FollowShopButton } from '@/modules/shop-follows/components/FollowShopButton';
 import { useProductControllerFindAll } from '@/shared/api/query-generated/products/products';
 import { useShopControllerFindOne } from '@/shared/api/query-generated/shops/shops';
 import { MarketplaceFooter } from '@/shared/components/marketplace/MarketplaceFooter';
 import { MarketplaceHeader } from '@/shared/components/marketplace/MarketplaceHeader';
 import { MobileNavigation } from '@/shared/components/marketplace/MobileNavigation';
 import { ProductCard } from '@/shared/components/marketplace/ProductCard';
-import { useToastStore } from '@/shared/stores/toast.store';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Check, Heart, Star, Store } from 'lucide-react';
-import { useSession } from 'next-auth/react';
+import { useQuery } from '@tanstack/react-query';
+import { Star, Store } from 'lucide-react';
 
-import {
-  fetchPublicShopRatings,
-  fetchShopFollowState,
-  followShop,
-  unfollowShop,
-} from '../api/shop-storefront';
+import { fetchPublicShopRatings } from '../api/shop-storefront';
 
 const PAGE_LIMIT = 12;
 
@@ -42,12 +35,7 @@ function formatJoinedDate(iso: string) {
 
 export function ShopStorefrontPage({ shopId }: { shopId: string }) {
   const router = useRouter();
-  const queryClient = useQueryClient();
-  const { data: session, status: sessionStatus } = useSession();
-  const addToast = useToastStore((s) => s.addToast);
   const [page, setPage] = useState(1);
-
-  const isAuthenticated = sessionStatus === 'authenticated' && !session?.error;
 
   const shopQuery = useShopControllerFindOne(shopId, {
     query: { retry: false, meta: { skipErrorToast: true } },
@@ -71,37 +59,6 @@ export function ShopStorefrontPage({ shopId }: { shopId: string }) {
     meta: { skipErrorToast: true },
   });
 
-  const followQueryKey = ['/api/shop-follows/shops', shopId, session?.user.id];
-  const followStateQuery = useQuery({
-    queryKey: followQueryKey,
-    queryFn: ({ signal }) => fetchShopFollowState(shopId, signal),
-    enabled: Boolean(isAuthenticated && shopQuery.data?.data.id),
-    retry: false,
-    meta: { skipErrorToast: true },
-  });
-
-  const toggleFollow = useMutation({
-    mutationFn: (currentlyFollowing: boolean) =>
-      currentlyFollowing ? unfollowShop(shopId) : followShop(shopId),
-    onSuccess: (response) => {
-      queryClient.setQueryData(followQueryKey, response);
-      addToast({
-        type: 'success',
-        title: response.data.following ? 'Following shop' : 'Unfollowed shop',
-        durationMs: 2500,
-      });
-    },
-    onError: (error) => {
-      addToast({
-        type: 'error',
-        title: 'Could not update follow status',
-        description: getApiErrorMessage(error),
-        durationMs: 4000,
-      });
-    },
-    meta: { skipSuccessToast: true, skipErrorToast: true },
-  });
-
   const shop = shopQuery.data?.data;
   const shopLogo = (shop as { logoUrl?: string | null } | undefined)?.logoUrl;
   const products = productsQuery.data?.data.data ?? [];
@@ -110,18 +67,6 @@ export function ShopStorefrontPage({ shopId }: { shopId: string }) {
   const totalPages = Math.max(1, productsQuery.data?.data.meta.totalPages ?? 1);
   const ratingSummary = ratingsQuery.data?.data.summary;
   const reviews = ratingsQuery.data?.data.ratings.slice(0, 4) ?? [];
-  const isFollowing = Boolean(followStateQuery.data?.data.following);
-
-  const handleFollowClick = () => {
-    if (!isAuthenticated) {
-      router.push(
-        `/login?callbackUrl=${encodeURIComponent(`/shops/${shopId}`)}`,
-      );
-      return;
-    }
-    toggleFollow.mutate(isFollowing);
-  };
-
   return (
     <div className="bg-rewear-surface text-rewear-text flex min-h-dvh flex-col">
       <MarketplaceHeader
@@ -197,7 +142,6 @@ export function ShopStorefrontPage({ shopId }: { shopId: string }) {
                     >
                       {shop.name}
                     </h1>
-                    {shop.status === 'ACTIVE' && <SellerVerifiedBadge />}
                   </div>
 
                   {shop.description && (
@@ -229,7 +173,13 @@ export function ShopStorefrontPage({ shopId }: { shopId: string }) {
                         </span>
                       </span>
                     ) : (
-                      <span>New independent shop</span>
+                      <span>
+                        {ratingSummary
+                          ? `${ratingSummary.count} ${ratingSummary.count === 1 ? 'review' : 'reviews'}`
+                          : ratingsQuery.isError
+                            ? 'Reviews unavailable'
+                            : 'Loading reviews...'}
+                      </span>
                     )}
                     {formatJoinedDate(shop.createdAt) && (
                       <span>Joined {formatJoinedDate(shop.createdAt)}</span>
@@ -238,30 +188,13 @@ export function ShopStorefrontPage({ shopId }: { shopId: string }) {
                 </div>
               </div>
 
-              <div className="flex shrink-0 items-center gap-3">
-                <button
-                  type="button"
-                  disabled={toggleFollow.isPending}
-                  onClick={handleFollowClick}
-                  aria-pressed={isFollowing}
-                  className={`inline-flex min-h-11 cursor-pointer items-center gap-2 px-6 text-sm font-semibold transition disabled:opacity-50 ${
-                    isFollowing
-                      ? 'border-rewear-text bg-rewear-surface text-rewear-text hover:bg-rewear-soft border'
-                      : 'bg-rewear-accent text-rewear-text hover:bg-rewear-accent/90'
-                  }`}
-                >
-                  {isFollowing ? (
-                    <>
-                      <Check size={15} aria-hidden="true" />
-                      Following
-                    </>
-                  ) : (
-                    <>
-                      <Heart size={15} aria-hidden="true" />
-                      Follow shop
-                    </>
-                  )}
-                </button>
+              <div className="flex shrink-0 flex-wrap items-center gap-3">
+                <FollowShopButton
+                  shopId={shop.id}
+                  shopName={shop.name}
+                  variant="accent"
+                />
+                <ReportViolationDialog shopId={shop.id} />
               </div>
             </section>
 

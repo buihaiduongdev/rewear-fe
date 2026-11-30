@@ -41,6 +41,7 @@ export type ChatProductContext = {
   title: string;
   price: number | null;
   status: string;
+  coverUrl?: string | null;
 };
 
 export type ChatOrderContext = {

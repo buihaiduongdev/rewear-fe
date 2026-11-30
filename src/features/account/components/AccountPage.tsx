@@ -129,6 +129,12 @@ export function AccountPage() {
               Wishlist
             </Link>
             <Link
+              href="/account/followed-shops"
+              className="bg-rewear-soft text-rewear-text inline-flex min-h-11 items-center px-5 text-sm font-semibold hover:opacity-80"
+            >
+              Followed shops
+            </Link>
+            <Link
               href="/selling"
               className="bg-rewear-soft text-rewear-text inline-flex min-h-11 items-center px-5 text-sm font-semibold hover:opacity-80"
             >

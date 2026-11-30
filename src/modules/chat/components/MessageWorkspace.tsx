@@ -10,6 +10,7 @@ import {
   type ChatSide,
 } from '@/modules/chat/chat-api';
 import { getApiErrorMessage } from '@/shared/api/api-error';
+import { ProductPhoto } from '@/shared/components/marketplace/ProductPhoto';
 import { formatPrice } from '@/shared/utils/product';
 import {
   useInfiniteQuery,
@@ -17,22 +18,34 @@ import {
   useQuery,
   useQueryClient,
 } from '@tanstack/react-query';
-import { Package, ReceiptText, Send, X } from 'lucide-react';
+import { ReceiptText, Send, X } from 'lucide-react';
 import { useSession } from 'next-auth/react';
 
-export function MessageWorkspace({
-  side,
-  shopId,
-  initialShopId,
-  initialProductId,
-  initialOrderId,
-}: {
+type MessageWorkspaceProps = {
   side: ChatSide;
   shopId?: string;
   initialShopId?: string;
   initialProductId?: string;
   initialOrderId?: string;
-}) {
+};
+
+export function MessageWorkspace(props: MessageWorkspaceProps) {
+  const { data: session, status } = useSession();
+  return (
+    <AccountMessageWorkspace
+      key={`${status}:${session?.user.id ?? ''}:${session?.error ?? ''}`}
+      {...props}
+    />
+  );
+}
+
+function AccountMessageWorkspace({
+  side,
+  shopId,
+  initialShopId,
+  initialProductId,
+  initialOrderId,
+}: MessageWorkspaceProps) {
   const { data: session, status } = useSession();
   const enabled = status === 'authenticated' && !session?.error;
   const queryClient = useQueryClient();
@@ -46,13 +59,13 @@ export function MessageWorkspace({
   const openedShopRef = useRef<string | null>(null);
 
   const productContextQuery = useQuery({
-    queryKey: ['chat', 'context-product', initialProductId],
+    queryKey: ['chat', 'context-product', session?.user.id, initialProductId],
     queryFn: () => chatApi.getProductContext(initialProductId!),
     enabled: enabled && Boolean(initialProductId) && !dismissedProduct,
   });
 
   const orderContextQuery = useQuery({
-    queryKey: ['chat', 'context-order', initialOrderId],
+    queryKey: ['chat', 'context-order', session?.user.id, initialOrderId],
     queryFn: () => chatApi.getOrderContext(initialOrderId!),
     enabled: enabled && Boolean(initialOrderId) && !dismissedOrder,
   });
@@ -70,6 +83,7 @@ export function MessageWorkspace({
   });
 
   const openMutation = useMutation({
+    meta: { skipSuccessToast: true },
     mutationFn: (targetShopId: string) =>
       chatApi.openConversation(targetShopId),
     onSuccess: (response) => {
@@ -265,7 +279,7 @@ export function MessageWorkspace({
           )}
         </aside>
 
-        <div className="flex min-h-[560px] flex-col p-5">
+        <div className="flex min-h-[560px] min-w-0 flex-col p-5">
           {!selectedId ? (
             <p className="text-rewear-muted m-auto text-sm">
               Select a conversation to start messaging.
@@ -298,12 +312,20 @@ export function MessageWorkspace({
                         href={`/products/${productContext.id}`}
                         className="flex min-w-0 items-center gap-2 text-xs hover:underline"
                       >
-                        <Package size={14} aria-hidden="true" />
-                        <span className="truncate font-semibold">
-                          {productContext.title}
+                        <span className="relative size-14 shrink-0 overflow-hidden">
+                          <ProductPhoto
+                            url={productContext.coverUrl ?? null}
+                            title={productContext.title}
+                            sizes="56px"
+                          />
                         </span>
-                        <span className="font-mono tabular-nums">
-                          {formatPrice(productContext.price)}
+                        <span className="min-w-0">
+                          <span className="block truncate font-semibold">
+                            {productContext.title}
+                          </span>
+                          <span className="block font-mono tabular-nums">
+                            {formatPrice(productContext.price)}
+                          </span>
                         </span>
                       </Link>
                       <button
@@ -424,7 +446,7 @@ export function MessageWorkspace({
                     onChange={(e) => setText(e.target.value)}
                     maxLength={4000}
                     placeholder="Write a message…"
-                    className="bg-rewear-soft min-h-12 flex-1 px-4 text-sm outline-none"
+                    className="bg-rewear-soft min-h-12 min-w-0 flex-1 px-4 text-sm outline-none"
                   />
                   <button
                     type="submit"

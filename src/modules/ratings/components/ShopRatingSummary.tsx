@@ -27,7 +27,7 @@ export function ShopRatingSummary({
   const { summary, ratings } = query.data.data;
 
   if (summary.count === 0) {
-    return <p className="text-rewear-muted text-xs">No verified reviews yet</p>;
+    return <p className="text-rewear-muted text-xs">0 reviews</p>;
   }
 
   return (

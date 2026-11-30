@@ -11,7 +11,6 @@ export type PublicShopRating = {
   reply: string | null;
   revision: number;
   updatedAt: string;
-  mode: 'EVIDENCE' | 'SIMULATION';
   verifiedTransaction: boolean;
 };
 
@@ -27,7 +26,6 @@ export type PrivateShopRating = PublicShopRating & {
 
 export type ShopRatingPage = {
   summary: {
-    mode: 'EVIDENCE' | 'SIMULATION';
     count: number;
     average: number | null;
     distribution: Record<string, number>;
@@ -40,7 +38,7 @@ export const ratingsApi = {
   getShopRatings: (shopId: string, offset = 0) =>
     axiosClient.get<never, Envelope<ShopRatingPage>>(
       `/ratings/shops/${shopId}`,
-      { params: { mode: 'EVIDENCE', offset } },
+      { params: { offset } },
     ),
   getMyRatings: (offset = 0) =>
     axiosClient.get<never, Envelope<PrivateShopRating[]>>('/ratings/mine', {
