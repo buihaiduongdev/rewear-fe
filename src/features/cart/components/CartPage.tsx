@@ -36,6 +36,8 @@ export function CartPage() {
     create,
     displayCount,
     displayTotal,
+    selectedIds,
+    toggleSelection,
     handleContinueToCheckout,
     handleSaveForLater,
   } = useCartPage();
@@ -163,6 +165,25 @@ export function CartPage() {
                           </div>
 
                           <div className="col-span-2 flex items-center gap-6 pt-1 md:col-span-2 md:col-start-1">
+                            {item.availability === 'AVAILABLE' &&
+                              item.product &&
+                              !activeCheckoutId && (
+                                <label className="inline-flex min-h-10 cursor-pointer items-center gap-2 text-sm font-semibold">
+                                  <input
+                                    type="checkbox"
+                                    aria-label={`Select ${item.product.title}`}
+                                    checked={selectedIds.has(item.productId)}
+                                    disabled={create.isPending}
+                                    onChange={(event) =>
+                                      toggleSelection(
+                                        item.productId,
+                                        event.target.checked,
+                                      )
+                                    }
+                                  />
+                                  Select
+                                </label>
+                              )}
                             <button
                               type="button"
                               disabled={

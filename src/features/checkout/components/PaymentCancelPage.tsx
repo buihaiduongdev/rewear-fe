@@ -1,2 +1,6 @@
 'use client';
-export { PaymentReturnPage as PaymentCancelPage } from './PaymentReturnPage';
+import { PaymentReturnPage } from './PaymentReturnPage';
+
+export function PaymentCancelPage() {
+  return <PaymentReturnPage cancellationReturn />;
+}

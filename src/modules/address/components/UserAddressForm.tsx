@@ -104,9 +104,9 @@ export function UserAddressForm({
           appearance="filled"
           autoComplete="street-address"
           maxLength={255}
-          error={errors.addressLine1?.message}
+          error={errors.addressLine?.message}
           required
-          {...register('addressLine1')}
+          {...register('addressLine')}
         />
 
         <label className="flex min-h-11 items-center gap-3 text-sm font-medium">

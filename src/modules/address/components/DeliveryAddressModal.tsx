@@ -106,7 +106,7 @@ export function DeliveryAddressModal({
                   )}
                 </div>
                 <p className="text-rewear-muted mt-1 text-sm leading-relaxed">
-                  {address.addressLine1}, {address.wardName},{' '}
+                  {address.addressLine}, {address.wardName},{' '}
                   {address.provinceName}
                 </p>
               </div>

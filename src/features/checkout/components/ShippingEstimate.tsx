@@ -31,40 +31,34 @@ const reasons: Record<string, string> = {
   ADDRESS_MAPPING_UNAVAILABLE:
     'This address could not be matched to the carrier directory.',
   CARRIER_NOT_CONFIGURED: 'Shipping estimates are not configured yet.',
-  CARRIER_REJECTED: 'The carrier could not quote this route or parcel.',
-  CARRIER_UNAVAILABLE: 'The carrier is temporarily unavailable. Try again.',
+  CARRIER_REJECTED: 'GHN could not confirm shipping for this order.',
+  CARRIER_UNAVAILABLE: 'GHN is temporarily unavailable.',
 };
 
-export function formatEstimatedDelivery(estimatedDeliveryAt?: string | null) {
-  const months = [
-    'Jan',
-    'Feb',
-    'Mar',
-    'Apr',
-    'May',
-    'Jun',
-    'Jul',
-    'Aug',
-    'Sep',
-    'Oct',
-    'Nov',
-    'Dec',
-  ];
-  if (estimatedDeliveryAt) {
-    const target = new Date(estimatedDeliveryAt);
-    if (!isNaN(target.getTime())) {
-      const start = new Date(target.getTime() - 2 * 24 * 60 * 60 * 1000);
-      return `${start.getDate()}–${target.getDate()} ${months[target.getMonth()]}`;
-    }
-  }
-  const now = new Date();
-  const d1 = new Date(now.getTime() + 2 * 24 * 60 * 60 * 1000);
-  const d2 = new Date(now.getTime() + 4 * 24 * 60 * 60 * 1000);
-  return `${d1.getDate()}–${d2.getDate()} ${months[d2.getMonth()]}`;
-}
+const vietnamTimeZone = 'Asia/Ho_Chi_Minh';
+const deliveryDay = new Intl.DateTimeFormat('en-GB', {
+  timeZone: vietnamTimeZone,
+  day: 'numeric',
+  month: 'short',
+});
+const deliveryCalendarDate = new Intl.DateTimeFormat('en-CA', {
+  timeZone: vietnamTimeZone,
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+});
 
-export function getEstimatedDeliveryText(estimatedDeliveryAt?: string | null) {
-  return `GHN Standard · Estimated ${formatEstimatedDelivery(estimatedDeliveryAt)}`;
+export function formatEstimatedDelivery(estimatedDeliveryAt?: string | null) {
+  if (!estimatedDeliveryAt) return null;
+  const date = new Date(estimatedDeliveryAt);
+  if (!Number.isFinite(date.getTime())) return null;
+  if (
+    date.getTime() < Date.now() &&
+    deliveryCalendarDate.format(date) !==
+      deliveryCalendarDate.format(new Date())
+  )
+    return null;
+  return deliveryDay.format(date);
 }
 
 export function ShippingEstimateForOrder({
@@ -82,6 +76,9 @@ export function ShippingEstimateForOrder({
   const order = quote?.orders.find((row) => row.orderId === orderId);
   const quoted =
     state.fresh && order?.status === 'QUOTED' && order.fee !== null;
+  const estimatedDate = quoted
+    ? formatEstimatedDelivery(order.estimatedDeliveryAt)
+    : null;
 
   return (
     <div className="bg-rewear-soft/40 border-rewear-text/70 mt-3 space-y-1.5 border p-4 transition-colors">
@@ -102,7 +99,9 @@ export function ShippingEstimateForOrder({
         </span>
       </div>
       <p className="text-rewear-muted text-sm">
-        {getEstimatedDeliveryText(order?.estimatedDeliveryAt)}
+        {estimatedDate
+          ? `GHN Standard · Estimated ${estimatedDate}`
+          : 'GHN Standard'}
       </p>
       <div className="pt-1">
         <button
@@ -123,8 +122,8 @@ export function ShippingEstimateForOrder({
         open={deliveryModalOpen}
         onOpenChange={setDeliveryModalOpen}
         shopName={shopName ?? 'Order'}
-        fee={order?.fee ?? null}
-        estimatedDateText={formatEstimatedDelivery(order?.estimatedDeliveryAt)}
+        fee={quoted ? order.fee : null}
+        estimatedDateText={estimatedDate}
       />
     </div>
   );
@@ -140,6 +139,7 @@ export function ShippingEstimateSummary({
   coinDiscount = 0,
   useWallet = false,
   payableTotal,
+  addressPending = false,
 }: {
   checkout: Checkout;
   state: State;
@@ -150,6 +150,7 @@ export function ShippingEstimateSummary({
   coinDiscount?: number;
   useWallet?: boolean;
   payableTotal?: number;
+  addressPending?: boolean;
 }) {
   const refresh = useCheckoutControllerQuote({
     mutation: {
@@ -162,6 +163,7 @@ export function ShippingEstimateSummary({
   useEffect(() => {
     if (
       checkout.status === 'HELD' &&
+      !addressPending &&
       !quote &&
       !refresh.isPending &&
       !refresh.isSuccess &&
@@ -169,9 +171,13 @@ export function ShippingEstimateSummary({
     ) {
       refresh.mutate({ id: checkout.id, data: {} });
     }
-  }, [checkout.id, checkout.status, quote, refresh]);
+  }, [checkout.id, checkout.status, addressPending, quote, refresh]);
 
   const sellerCount = checkout.orders.length;
+  const carrierQuoteFailed = quote?.orders.some(
+    ({ reason }) =>
+      reason === 'CARRIER_REJECTED' || reason === 'CARRIER_UNAVAILABLE',
+  );
   const hasQuotedFee = state.complete && quote?.totalShippingFee !== null;
   const grossTotal =
     hasQuotedFee && quote?.grandTotal !== null
@@ -264,18 +270,22 @@ export function ShippingEstimateSummary({
         </p>
       )}
 
-      {refresh.isError && (
-        <div className="flex items-center justify-between text-xs text-red-600">
-          <span>{getApiErrorMessage(refresh.error)}</span>
-          <button
-            type="button"
-            className="cursor-pointer font-semibold underline"
-            onClick={() => refresh.mutate({ id: checkout.id, data: {} })}
-          >
-            Retry
-          </button>
-        </div>
-      )}
+      {checkout.status === 'HELD' &&
+        (refresh.isError || carrierQuoteFailed) && (
+          <div className="flex items-center justify-between text-xs text-red-600">
+            {refresh.isError && (
+              <span>{getApiErrorMessage(refresh.error)}</span>
+            )}
+            <button
+              type="button"
+              disabled={refresh.isPending}
+              className="cursor-pointer font-semibold underline disabled:opacity-50"
+              onClick={() => refresh.mutate({ id: checkout.id, data: {} })}
+            >
+              Retry shipping estimate
+            </button>
+          </div>
+        )}
     </div>
   );
 }

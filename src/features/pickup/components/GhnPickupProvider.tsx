@@ -36,6 +36,8 @@ export function GhnPickupProvider({
   const syncStatus = status;
   const isConnected = syncStatus === 'CONNECTED';
   const isStale = syncStatus === 'STALE';
+  const needsReview = syncStatus === 'UNKNOWN';
+  const isCreating = syncStatus === 'CREATING';
   const canConnect =
     !syncStatus || ['NOT_CONNECTED', 'STALE'].includes(syncStatus);
 
@@ -49,7 +51,7 @@ export function GhnPickupProvider({
             className={
               isConnected
                 ? 'font-semibold text-emerald-700'
-                : isStale
+                : isStale || needsReview
                   ? 'font-semibold text-amber-700'
                   : 'text-rewear-muted'
             }
@@ -58,10 +60,21 @@ export function GhnPickupProvider({
               ? 'Connected'
               : isStale
                 ? 'Update required'
-                : 'Not connected'}
+                : needsReview
+                  ? 'Needs review'
+                  : isCreating
+                    ? 'Connecting…'
+                    : 'Not connected'}
           </span>
         </p>
       </div>
+
+      {needsReview && (
+        <p className="text-rewear-muted text-xs">
+          GHN did not confirm the last connection. Ask an admin to review it
+          before updating the address or trying again.
+        </p>
+      )}
 
       {isStale && (
         <p className="text-rewear-muted text-xs">

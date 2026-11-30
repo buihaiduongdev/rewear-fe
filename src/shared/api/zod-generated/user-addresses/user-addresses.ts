@@ -10,6 +10,12 @@ import * as zod from 'zod';
 export const userAddressControllerFindAllResponseDataItemIdRegExp = new RegExp(
   '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
 );
+export const userAddressControllerFindAllResponseDataItemProvinceIdExclusiveMin = 0;
+export const userAddressControllerFindAllResponseDataItemProvinceIdMax = 9007199254740991;
+
+export const userAddressControllerFindAllResponseDataItemDistrictIdExclusiveMin = 0;
+export const userAddressControllerFindAllResponseDataItemDistrictIdMax = 9007199254740991;
+
 export const userAddressControllerFindAllResponseDataItemCreatedAtRegExp =
   new RegExp(
     '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
@@ -28,17 +34,20 @@ export const UserAddressControllerFindAllResponse = zod.object({
         .uuid()
         .regex(userAddressControllerFindAllResponseDataItemIdRegExp),
       recipientName: zod.string(),
-      label: zod.string().nullable(),
       phone: zod.string(),
-      addressLine1: zod.string(),
-      addressLine2: zod.string().nullable(),
-      countryCode: zod.string(),
-      provinceCode: zod.string(),
+      addressLine: zod.string(),
+      provinceId: zod
+        .int()
+        .gt(userAddressControllerFindAllResponseDataItemProvinceIdExclusiveMin)
+        .max(userAddressControllerFindAllResponseDataItemProvinceIdMax),
       provinceName: zod.string(),
+      districtId: zod
+        .int()
+        .gt(userAddressControllerFindAllResponseDataItemDistrictIdExclusiveMin)
+        .max(userAddressControllerFindAllResponseDataItemDistrictIdMax),
+      districtName: zod.string(),
       wardCode: zod.string(),
       wardName: zod.string(),
-      postalCode: zod.string().nullable(),
-      deliveryInstructions: zod.string().nullable(),
       isDefault: zod.boolean(),
       createdAt: zod.iso
         .datetime({ offset: true })
@@ -52,66 +61,50 @@ export const UserAddressControllerFindAllResponse = zod.object({
 
 export const userAddressControllerCreateBodyRecipientNameMax = 100;
 
-export const userAddressControllerCreateBodyLabelMax = 50;
-
 export const userAddressControllerCreateBodyPhoneRegExp = new RegExp(
   '^\\+?[0-9]{8,15}$',
 );
-export const userAddressControllerCreateBodyAddressLine1Max = 255;
+export const userAddressControllerCreateBodyAddressLineMax = 255;
 
-export const userAddressControllerCreateBodyAddressLine2Max = 255;
+export const userAddressControllerCreateBodyProvinceIdExclusiveMin = 0;
+export const userAddressControllerCreateBodyProvinceIdMax = 9007199254740991;
 
-export const userAddressControllerCreateBodyProvinceCodeRegExp = new RegExp(
-  '^\\d{2}$',
-);
-export const userAddressControllerCreateBodyWardCodeRegExp = new RegExp(
-  '^\\d{5}$',
-);
-export const userAddressControllerCreateBodyPostalCodeMax = 20;
+export const userAddressControllerCreateBodyDistrictIdExclusiveMin = 0;
+export const userAddressControllerCreateBodyDistrictIdMax = 9007199254740991;
 
-export const userAddressControllerCreateBodyDeliveryInstructionsMax = 255;
+export const userAddressControllerCreateBodyWardCodeMax = 20;
 
 export const UserAddressControllerCreateBody = zod.strictObject({
   recipientName: zod
     .string()
     .min(1)
     .max(userAddressControllerCreateBodyRecipientNameMax),
-  label: zod
-    .string()
-    .min(1)
-    .max(userAddressControllerCreateBodyLabelMax)
-    .nullish(),
   phone: zod.string().regex(userAddressControllerCreateBodyPhoneRegExp),
-  addressLine1: zod
+  addressLine: zod
     .string()
     .min(1)
-    .max(userAddressControllerCreateBodyAddressLine1Max),
-  addressLine2: zod
-    .string()
-    .min(1)
-    .max(userAddressControllerCreateBodyAddressLine2Max)
-    .nullish(),
-  countryCode: zod.string().nullish(),
-  provinceCode: zod
-    .string()
-    .regex(userAddressControllerCreateBodyProvinceCodeRegExp),
-  wardCode: zod.string().regex(userAddressControllerCreateBodyWardCodeRegExp),
-  postalCode: zod
-    .string()
-    .min(1)
-    .max(userAddressControllerCreateBodyPostalCodeMax)
-    .nullish(),
-  deliveryInstructions: zod
-    .string()
-    .min(1)
-    .max(userAddressControllerCreateBodyDeliveryInstructionsMax)
-    .nullish(),
+    .max(userAddressControllerCreateBodyAddressLineMax),
+  provinceId: zod
+    .int()
+    .gt(userAddressControllerCreateBodyProvinceIdExclusiveMin)
+    .max(userAddressControllerCreateBodyProvinceIdMax),
+  districtId: zod
+    .int()
+    .gt(userAddressControllerCreateBodyDistrictIdExclusiveMin)
+    .max(userAddressControllerCreateBodyDistrictIdMax),
+  wardCode: zod.string().min(1).max(userAddressControllerCreateBodyWardCodeMax),
   isDefault: zod.boolean().nullish(),
 });
 
 export const userAddressControllerCreateResponseDataIdRegExp = new RegExp(
   '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
 );
+export const userAddressControllerCreateResponseDataProvinceIdExclusiveMin = 0;
+export const userAddressControllerCreateResponseDataProvinceIdMax = 9007199254740991;
+
+export const userAddressControllerCreateResponseDataDistrictIdExclusiveMin = 0;
+export const userAddressControllerCreateResponseDataDistrictIdMax = 9007199254740991;
+
 export const userAddressControllerCreateResponseDataCreatedAtRegExp =
   new RegExp(
     '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
@@ -127,17 +120,20 @@ export const UserAddressControllerCreateResponse = zod.object({
   data: zod.object({
     id: zod.uuid().regex(userAddressControllerCreateResponseDataIdRegExp),
     recipientName: zod.string(),
-    label: zod.string().nullable(),
     phone: zod.string(),
-    addressLine1: zod.string(),
-    addressLine2: zod.string().nullable(),
-    countryCode: zod.string(),
-    provinceCode: zod.string(),
+    addressLine: zod.string(),
+    provinceId: zod
+      .int()
+      .gt(userAddressControllerCreateResponseDataProvinceIdExclusiveMin)
+      .max(userAddressControllerCreateResponseDataProvinceIdMax),
     provinceName: zod.string(),
+    districtId: zod
+      .int()
+      .gt(userAddressControllerCreateResponseDataDistrictIdExclusiveMin)
+      .max(userAddressControllerCreateResponseDataDistrictIdMax),
+    districtName: zod.string(),
     wardCode: zod.string(),
     wardName: zod.string(),
-    postalCode: zod.string().nullable(),
-    deliveryInstructions: zod.string().nullable(),
     isDefault: zod.boolean(),
     createdAt: zod.iso
       .datetime({ offset: true })
@@ -159,6 +155,12 @@ export const UserAddressControllerFindOneParams = zod.object({
 export const userAddressControllerFindOneResponseDataIdRegExp = new RegExp(
   '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
 );
+export const userAddressControllerFindOneResponseDataProvinceIdExclusiveMin = 0;
+export const userAddressControllerFindOneResponseDataProvinceIdMax = 9007199254740991;
+
+export const userAddressControllerFindOneResponseDataDistrictIdExclusiveMin = 0;
+export const userAddressControllerFindOneResponseDataDistrictIdMax = 9007199254740991;
+
 export const userAddressControllerFindOneResponseDataCreatedAtRegExp =
   new RegExp(
     '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
@@ -174,17 +176,20 @@ export const UserAddressControllerFindOneResponse = zod.object({
   data: zod.object({
     id: zod.uuid().regex(userAddressControllerFindOneResponseDataIdRegExp),
     recipientName: zod.string(),
-    label: zod.string().nullable(),
     phone: zod.string(),
-    addressLine1: zod.string(),
-    addressLine2: zod.string().nullable(),
-    countryCode: zod.string(),
-    provinceCode: zod.string(),
+    addressLine: zod.string(),
+    provinceId: zod
+      .int()
+      .gt(userAddressControllerFindOneResponseDataProvinceIdExclusiveMin)
+      .max(userAddressControllerFindOneResponseDataProvinceIdMax),
     provinceName: zod.string(),
+    districtId: zod
+      .int()
+      .gt(userAddressControllerFindOneResponseDataDistrictIdExclusiveMin)
+      .max(userAddressControllerFindOneResponseDataDistrictIdMax),
+    districtName: zod.string(),
     wardCode: zod.string(),
     wardName: zod.string(),
-    postalCode: zod.string().nullable(),
-    deliveryInstructions: zod.string().nullable(),
     isDefault: zod.boolean(),
     createdAt: zod.iso
       .datetime({ offset: true })
@@ -205,24 +210,18 @@ export const UserAddressControllerUpdateParams = zod.object({
 
 export const userAddressControllerUpdateBodyRecipientNameMax = 100;
 
-export const userAddressControllerUpdateBodyLabelMax = 50;
-
 export const userAddressControllerUpdateBodyPhoneRegExp = new RegExp(
   '^\\+?[0-9]{8,15}$',
 );
-export const userAddressControllerUpdateBodyAddressLine1Max = 255;
+export const userAddressControllerUpdateBodyAddressLineMax = 255;
 
-export const userAddressControllerUpdateBodyAddressLine2Max = 255;
+export const userAddressControllerUpdateBodyProvinceIdExclusiveMin = 0;
+export const userAddressControllerUpdateBodyProvinceIdMax = 9007199254740991;
 
-export const userAddressControllerUpdateBodyProvinceCodeRegExp = new RegExp(
-  '^\\d{2}$',
-);
-export const userAddressControllerUpdateBodyWardCodeRegExp = new RegExp(
-  '^\\d{5}$',
-);
-export const userAddressControllerUpdateBodyPostalCodeMax = 20;
+export const userAddressControllerUpdateBodyDistrictIdExclusiveMin = 0;
+export const userAddressControllerUpdateBodyDistrictIdMax = 9007199254740991;
 
-export const userAddressControllerUpdateBodyDeliveryInstructionsMax = 255;
+export const userAddressControllerUpdateBodyWardCodeMax = 20;
 
 export const UserAddressControllerUpdateBody = zod.strictObject({
   recipientName: zod
@@ -230,43 +229,29 @@ export const UserAddressControllerUpdateBody = zod.strictObject({
     .min(1)
     .max(userAddressControllerUpdateBodyRecipientNameMax)
     .nullish(),
-  label: zod
-    .string()
-    .min(1)
-    .max(userAddressControllerUpdateBodyLabelMax)
-    .nullish(),
   phone: zod
     .string()
     .regex(userAddressControllerUpdateBodyPhoneRegExp)
     .nullish(),
-  addressLine1: zod
+  addressLine: zod
     .string()
     .min(1)
-    .max(userAddressControllerUpdateBodyAddressLine1Max)
+    .max(userAddressControllerUpdateBodyAddressLineMax)
     .nullish(),
-  addressLine2: zod
-    .string()
-    .min(1)
-    .max(userAddressControllerUpdateBodyAddressLine2Max)
+  provinceId: zod
+    .int()
+    .gt(userAddressControllerUpdateBodyProvinceIdExclusiveMin)
+    .max(userAddressControllerUpdateBodyProvinceIdMax)
     .nullish(),
-  countryCode: zod.string().nullish(),
-  provinceCode: zod
-    .string()
-    .regex(userAddressControllerUpdateBodyProvinceCodeRegExp)
+  districtId: zod
+    .int()
+    .gt(userAddressControllerUpdateBodyDistrictIdExclusiveMin)
+    .max(userAddressControllerUpdateBodyDistrictIdMax)
     .nullish(),
   wardCode: zod
     .string()
-    .regex(userAddressControllerUpdateBodyWardCodeRegExp)
-    .nullish(),
-  postalCode: zod
-    .string()
     .min(1)
-    .max(userAddressControllerUpdateBodyPostalCodeMax)
-    .nullish(),
-  deliveryInstructions: zod
-    .string()
-    .min(1)
-    .max(userAddressControllerUpdateBodyDeliveryInstructionsMax)
+    .max(userAddressControllerUpdateBodyWardCodeMax)
     .nullish(),
   isDefault: zod.boolean().nullish(),
 });
@@ -274,6 +259,12 @@ export const UserAddressControllerUpdateBody = zod.strictObject({
 export const userAddressControllerUpdateResponseDataIdRegExp = new RegExp(
   '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
 );
+export const userAddressControllerUpdateResponseDataProvinceIdExclusiveMin = 0;
+export const userAddressControllerUpdateResponseDataProvinceIdMax = 9007199254740991;
+
+export const userAddressControllerUpdateResponseDataDistrictIdExclusiveMin = 0;
+export const userAddressControllerUpdateResponseDataDistrictIdMax = 9007199254740991;
+
 export const userAddressControllerUpdateResponseDataCreatedAtRegExp =
   new RegExp(
     '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
@@ -289,17 +280,20 @@ export const UserAddressControllerUpdateResponse = zod.object({
   data: zod.object({
     id: zod.uuid().regex(userAddressControllerUpdateResponseDataIdRegExp),
     recipientName: zod.string(),
-    label: zod.string().nullable(),
     phone: zod.string(),
-    addressLine1: zod.string(),
-    addressLine2: zod.string().nullable(),
-    countryCode: zod.string(),
-    provinceCode: zod.string(),
+    addressLine: zod.string(),
+    provinceId: zod
+      .int()
+      .gt(userAddressControllerUpdateResponseDataProvinceIdExclusiveMin)
+      .max(userAddressControllerUpdateResponseDataProvinceIdMax),
     provinceName: zod.string(),
+    districtId: zod
+      .int()
+      .gt(userAddressControllerUpdateResponseDataDistrictIdExclusiveMin)
+      .max(userAddressControllerUpdateResponseDataDistrictIdMax),
+    districtName: zod.string(),
     wardCode: zod.string(),
     wardName: zod.string(),
-    postalCode: zod.string().nullable(),
-    deliveryInstructions: zod.string().nullable(),
     isDefault: zod.boolean(),
     createdAt: zod.iso
       .datetime({ offset: true })

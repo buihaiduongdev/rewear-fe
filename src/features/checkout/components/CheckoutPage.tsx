@@ -68,6 +68,10 @@ export function CheckoutPage() {
     paymentNotice,
     handlePlaceOrder,
     handleAddressCreated,
+    handleAddressSelect,
+    addressPending,
+    canChangeAddress,
+    quoteRevision,
     availableItems,
     selectedAddressObj,
     selectedAddress,
@@ -153,7 +157,7 @@ export function CheckoutPage() {
             >
               {addresses.data?.data.map((a) => (
                 <option key={a.id} value={a.id}>
-                  {a.recipientName} ({a.phone}) · {a.addressLine1}
+                  {a.recipientName} ({a.phone}) · {a.addressLine}
                 </option>
               ))}
             </select>
@@ -225,8 +229,9 @@ export function CheckoutPage() {
                     <div className="pt-1">
                       <button
                         type="button"
+                        disabled={!canChangeAddress}
                         onClick={() => setAddressModalOpen(true)}
-                        className="text-rewear-text cursor-pointer text-sm font-semibold hover:underline"
+                        className="text-rewear-text cursor-pointer text-sm font-semibold hover:underline disabled:opacity-50"
                       >
                         Change
                       </button>
@@ -376,7 +381,7 @@ export function CheckoutPage() {
                 </div>
 
                 <ShippingEstimateSummary
-                  key={data.id}
+                  key={`${data.id}:${quoteRevision}`}
                   checkout={data}
                   state={shippingState}
                   quote={quote}
@@ -386,6 +391,7 @@ export function CheckoutPage() {
                   coinDiscount={coinDiscount}
                   useWallet={useWallet}
                   payableTotal={payableTotal}
+                  addressPending={addressPending}
                 />
 
                 {paymentError && (
@@ -491,15 +497,19 @@ export function CheckoutPage() {
             </div>
           </>
         )}
-        <DeliveryAddressModal
-          open={addressModalOpen}
-          onOpenChange={setAddressModalOpen}
-          addresses={addresses.data?.data ?? []}
-          selectedId={selectedAddress}
-          onSelect={setAddressId}
-          onAddressCreated={handleAddressCreated}
-          disabled={create.isPending}
-        />
+        {addressModalOpen && (
+          <DeliveryAddressModal
+            open={addressModalOpen}
+            onOpenChange={setAddressModalOpen}
+            addresses={addresses.data?.data ?? []}
+            selectedId={data?.deliveryAddressId ?? selectedAddress}
+            onSelect={(nextAddressId) =>
+              void handleAddressSelect(nextAddressId)
+            }
+            onAddressCreated={handleAddressCreated}
+            disabled={data ? !canChangeAddress : create.isPending}
+          />
+        )}
         <PaymentMethodModal
           key={paymentMethod}
           open={paymentModalOpen}

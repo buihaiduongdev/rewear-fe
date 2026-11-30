@@ -17,11 +17,13 @@ const routerReplace = vi.hoisted(() => vi.fn());
 const codMutateAsync = vi.hoisted(() => vi.fn());
 const cancelMutate = vi.hoisted(() => vi.fn());
 const checkoutRefetch = vi.hoisted(() => vi.fn());
+const quoteMutate = vi.hoisted(() => vi.fn());
 const mockApi = vi.hoisted(() => ({
   createMomoPayment: vi.fn(),
   createPayosPayment: vi.fn(),
   fetchCoinBalance: vi.fn(),
   selectCheckoutCoins: vi.fn(),
+  changeCheckoutAddress: vi.fn(),
   reserveWalletCheckout: vi.fn(),
   confirmWalletCheckout: vi.fn(),
   saveLastPaymentSession: vi.fn(),
@@ -70,7 +72,18 @@ vi.mock('@/shared/components/marketplace/ProductPhoto', () => ({
 
 vi.mock('@/modules/address', () => ({
   AddAddressDialog: () => null,
-  DeliveryAddressModal: () => null,
+  DeliveryAddressModal: ({
+    open,
+    onSelect,
+  }: {
+    open: boolean;
+    onSelect: (id: string) => void;
+  }) =>
+    open ? (
+      <button onClick={() => onSelect('address-hanoi')}>
+        Use Hanoi address
+      </button>
+    ) : null,
 }));
 
 vi.mock('@/shared/api/query-generated/user-addresses/user-addresses', () => ({
@@ -145,7 +158,7 @@ vi.mock('@/shared/api/query-generated/checkout/checkout', () => ({
     isError: false,
     mutate: () => {
       options?.mutation?.onSuccess?.({
-        data: {
+        data: quoteMutate() ?? {
           status: 'READY',
           environment: 'SANDBOX',
           carrier: 'GHN',
@@ -186,6 +199,7 @@ function renderCheckout() {
 describe('CheckoutPage payments', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    quoteMutate.mockReset();
     sessionStorage.clear();
     mockWalletData.current = {
       data: { balance: 250000, currency: 'VND', credits: [] },
@@ -240,6 +254,75 @@ describe('CheckoutPage payments', () => {
       data: { id: 'hold-1', amount: 225000, state: 'CAPTURED' },
     });
     codMutateAsync.mockResolvedValue({ data: [{ id: 'ord-1' }] });
+  });
+
+  it('lets the buyer retry a rejected GHN quote while keeping payment disabled', async () => {
+    quoteMutate.mockReturnValueOnce({
+      status: 'UNAVAILABLE',
+      orders: [
+        {
+          orderId: 'co-1',
+          status: 'UNAVAILABLE',
+          reason: 'CARRIER_REJECTED',
+          fee: null,
+        },
+      ],
+      totalShippingFee: null,
+      grandTotal: null,
+    });
+    renderCheckout();
+
+    expect(
+      await screen.findByText('GHN could not confirm shipping for this order.'),
+    ).toBeInTheDocument();
+    const pay = screen.getByRole('button', { name: /payos/i });
+    expect(pay).toBeDisabled();
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Retry shipping estimate' }),
+    );
+    await waitFor(() => expect(pay).toBeEnabled());
+  });
+
+  it('saves the selected delivery address and re-quotes the held checkout', async () => {
+    const original = renderHook(() => useCheckoutPage(), {
+      wrapper: ({ children }) => (
+        <QueryClientProvider client={new QueryClient()}>
+          {children}
+        </QueryClientProvider>
+      ),
+    });
+    const newAddress = {
+      ...original.result.current.data!.address,
+      addressLine1: '1 Hoang Dieu',
+    };
+    mockApi.changeCheckoutAddress.mockResolvedValue({
+      data: {
+        ...original.result.current.data,
+        deliveryAddressId: 'address-hanoi',
+        address: newAddress,
+      },
+    });
+    original.unmount();
+    renderCheckout();
+    await waitFor(() => expect(quoteMutate).toHaveBeenCalledTimes(1));
+    quoteMutate.mockReturnValueOnce({
+      status: 'READY',
+      orders: [{ orderId: 'co-1', status: 'QUOTED', fee: 53900, reason: null }],
+      totalShippingFee: 53900,
+      grandTotal: 253900,
+    });
+    fireEvent.click(screen.getAllByRole('button', { name: 'Change' })[0]);
+    fireEvent.click(screen.getByRole('button', { name: 'Use Hanoi address' }));
+    await waitFor(() =>
+      expect(mockApi.changeCheckoutAddress).toHaveBeenCalledWith(
+        'chk-1',
+        'address-hanoi',
+      ),
+    );
+    await waitFor(() => expect(quoteMutate).toHaveBeenCalledTimes(2));
+    expect(screen.getByLabelText('Estimated checkout total')).toHaveTextContent(
+      /253[.,]900/,
+    );
   });
 
   it('defaults to PayOS payment and redirects to payUrl', async () => {

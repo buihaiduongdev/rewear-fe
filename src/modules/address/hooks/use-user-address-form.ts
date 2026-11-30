@@ -12,12 +12,10 @@ import { useAdministrativeDivisions } from './use-administrative-divisions';
 export type UserAddressFormValues = {
   recipientName: string;
   phone: string;
-  addressLine1: string;
-  addressLine2?: string | null;
+  addressLine: string;
   provinceId: number | '';
   districtId: number | '';
   wardCode: string;
-  countryCode?: 'VN';
   isDefault?: boolean;
 };
 
@@ -46,11 +44,10 @@ export function useUserAddressForm({
     defaultValues: {
       recipientName: initialValues?.recipientName ?? '',
       phone: initialValues?.phone ?? '',
-      addressLine1: initialValues?.addressLine1 ?? '',
+      addressLine: initialValues?.addressLine ?? '',
       provinceId: initialValues?.provinceId ?? '',
       districtId: initialValues?.districtId ?? '',
       wardCode: initialValues?.wardCode ?? '',
-      countryCode: 'VN',
       isDefault: initialValues?.isDefault ?? false,
     },
     mode: 'onTouched',
@@ -102,7 +99,7 @@ export function useUserAddressForm({
   const onSubmit = handleSubmit((rawData) => {
     const recipientName = rawData.recipientName.trim();
     const phone = rawData.phone.replace(/\s+/g, '');
-    const addressLine1 = rawData.addressLine1.trim();
+    const addressLine = rawData.addressLine.trim();
 
     let hasError = false;
     if (!recipientName) {
@@ -127,8 +124,8 @@ export function useUserAddressForm({
       setError('wardCode', { message: 'Select a ward or commune.' });
       hasError = true;
     }
-    if (!addressLine1) {
-      setError('addressLine1', { message: 'Street address is required.' });
+    if (!addressLine) {
+      setError('addressLine', { message: 'Street address is required.' });
       hasError = true;
     }
     if (hasError) return;
@@ -136,18 +133,16 @@ export function useUserAddressForm({
     const payload = {
       recipientName,
       phone,
-      addressLine1,
+      addressLine,
       provinceId: Number(rawData.provinceId),
       districtId: Number(rawData.districtId),
       wardCode: rawData.wardCode,
-      countryCode: 'VN' as const,
       isDefault: Boolean(rawData.isDefault),
     };
 
     if (addressId) {
       update.mutate(
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        { id: addressId, data: payload as any },
+        { id: addressId, data: payload },
         {
           onSuccess: (response) => {
             onSuccess?.(response.data);
@@ -158,8 +153,7 @@ export function useUserAddressForm({
     }
 
     create.mutate(
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      { data: payload as any },
+      { data: payload },
       {
         onSuccess: (response) => {
           onSuccess?.(response.data);

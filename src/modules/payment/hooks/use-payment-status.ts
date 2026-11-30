@@ -4,6 +4,7 @@ import { useEffect } from 'react';
 
 import { getCartControllerFindMineQueryKey } from '@/shared/api/query-generated/cart/cart';
 import {
+  paymentControllerReconcile,
   usePaymentControllerFind,
   usePaymentControllerReconcile,
 } from '@/shared/api/query-generated/payments/payments';
@@ -17,7 +18,10 @@ import {
   PAYMENT_POLL_LIMIT,
 } from '../payment-session';
 
-export function usePaymentStatus(paymentId: string) {
+export function usePaymentStatus(
+  paymentId: string,
+  cancellationReturn = false,
+) {
   const { data: session, status } = useSession();
   const userId = session?.user?.id;
   const authenticated =
@@ -30,6 +34,12 @@ export function usePaymentStatus(paymentId: string) {
       enabled: authenticated && Boolean(internalId),
       retry: false,
       placeholderData: undefined,
+      ...(cancellationReturn
+        ? {
+            queryFn: ({ signal }) =>
+              paymentControllerReconcile(internalId, undefined, signal),
+          }
+        : {}),
       refetchInterval: (current) => {
         const state = current.state.data?.data?.state;
         return authenticated &&

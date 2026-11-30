@@ -6,6 +6,7 @@ import { beforeEach, expect, it, vi } from 'vitest';
 const auth = vi.hoisted(() => ({ userId: 'buyer-1', status: 'authenticated' }));
 const find = vi.hoisted(() => vi.fn());
 const reconcileHook = vi.hoisted(() => vi.fn());
+const reconcilePayment = vi.hoisted(() => vi.fn());
 vi.mock('next-auth/react', () => ({
   useSession: () => ({
     data: { user: { id: auth.userId } },
@@ -15,6 +16,7 @@ vi.mock('next-auth/react', () => ({
 vi.mock('@/shared/api/query-generated/payments/payments', () => ({
   usePaymentControllerFind: find,
   usePaymentControllerReconcile: reconcileHook,
+  paymentControllerReconcile: reconcilePayment,
 }));
 let client: QueryClient;
 beforeEach(() => {
@@ -25,13 +27,26 @@ beforeEach(() => {
   find.mockReturnValue({ data: undefined, refetch: vi.fn() });
   reconcileHook.mockReturnValue({ mutate: vi.fn() });
 });
-function mount(paymentId = '11111111-1111-4111-8111-111111111111') {
-  return renderHook(() => usePaymentStatus(paymentId), {
+function mount(
+  paymentId = '11111111-1111-4111-8111-111111111111',
+  cancellationReturn = false,
+) {
+  return renderHook(() => usePaymentStatus(paymentId, cancellationReturn), {
     wrapper: ({ children }) => (
       <QueryClientProvider client={client}>{children}</QueryClientProvider>
     ),
   });
 }
+it('reconciles on the cancellation return while regular returns keep the status-only query', async () => {
+  const id = '11111111-1111-4111-8111-111111111111';
+  const regular = mount(id);
+  expect(find.mock.lastCall?.[1].query.queryFn).toBeUndefined();
+  regular.unmount();
+  mount(id, true);
+  const signal = new AbortController().signal;
+  await find.mock.lastCall?.[1].query.queryFn({ signal });
+  expect(reconcilePayment).toHaveBeenCalledWith(id, undefined, signal);
+});
 it('does not request payment status with a provider link id instead of an internal UUID', () => {
   mount('2e4acf1083304877bf1a8c108b30cccd');
   expect(find.mock.lastCall?.[1].query.enabled).toBe(false);

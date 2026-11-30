@@ -6,6 +6,7 @@ const mocks = vi.hoisted(() => ({
   cart: vi.fn(),
   save: vi.fn(),
   remove: vi.fn(),
+  create: vi.fn(),
 }));
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }) }));
 vi.mock('next-auth/react', () => ({
@@ -26,10 +27,12 @@ vi.mock('@/modules/wishlist/hooks/use-wishlist', () => ({
   useAddToWishlist: () => ({ mutate: mocks.save }),
 }));
 vi.mock('@/shared/api/query-generated/checkout/checkout', () => ({
-  useCheckoutControllerCreate: () => ({ mutate: vi.fn() }),
+  useCheckoutControllerCreate: () => ({ mutate: mocks.create }),
 }));
 vi.mock('@/shared/api/query-generated/user-addresses/user-addresses', () => ({
-  useUserAddressControllerFindAll: () => ({ data: { data: [] } }),
+  useUserAddressControllerFindAll: () => ({
+    data: { data: [{ id: 'address-1', isDefault: true }] },
+  }),
 }));
 vi.mock('@/modules/address', () => ({ DeliveryAddressModal: () => null }));
 vi.mock('@/modules/cart/components/CartLink', () => ({ CartLink: () => null }));
@@ -94,5 +97,53 @@ describe('CartPage', () => {
     expect(mocks.remove).not.toHaveBeenCalled();
     mocks.save.mock.calls[0][1].onSuccess();
     expect(mocks.remove).toHaveBeenCalledWith({ productId: 'product-1' });
+  });
+
+  it('reserves only selected items and disables checkout when none are selected', () => {
+    mocks.cart.mockReturnValue({
+      data: {
+        data: {
+          summary: { itemCount: 2, availableItemCount: 2, totalPrice: 300000 },
+          groups: [
+            {
+              shop: { id: 'shop-1', name: 'Shop' },
+              items: [
+                {
+                  productId: 'coat',
+                  availability: 'AVAILABLE',
+                  product: { title: 'Coat', price: 100000 },
+                },
+                {
+                  productId: 'dress',
+                  availability: 'AVAILABLE',
+                  product: { title: 'Dress', price: 200000 },
+                },
+              ],
+            },
+          ],
+        },
+      },
+    });
+    render(<CartPage />);
+    const coat = screen.getByRole('checkbox', { name: 'Select Coat' });
+    const dress = screen.getByRole('checkbox', { name: 'Select Dress' });
+    const checkout = screen.getByRole('button', {
+      name: 'Continue to checkout',
+    });
+    fireEvent.click(dress);
+    fireEvent.click(coat);
+    expect(checkout).toBeDisabled();
+    fireEvent.click(coat);
+    fireEvent.click(checkout);
+    expect(mocks.create).toHaveBeenCalledWith(
+      {
+        data: {
+          addressId: 'address-1',
+          requestId: expect.any(String),
+          productIds: ['coat'],
+        },
+      },
+      expect.anything(),
+    );
   });
 });

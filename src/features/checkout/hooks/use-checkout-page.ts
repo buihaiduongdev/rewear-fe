@@ -23,6 +23,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useSession } from 'next-auth/react';
 
 import {
+  changeCheckoutAddress,
   type CheckoutWithCoinsData,
   confirmWalletCheckout,
   fetchCoinBalance,
@@ -48,15 +49,16 @@ export function useCheckoutPage() {
 
   const addresses = useUserAddressControllerFindAll({
     query: {
-      enabled: enabled && !id,
+      enabled,
       queryKey: ['/api/user-addresses', session?.user.id],
     },
   });
 
+  const checkoutQueryKey = ['/api/checkouts', id, session?.user.id];
   const checkout = useCheckoutControllerFind(id, {
     query: {
       enabled: enabled && !!id,
-      queryKey: ['/api/checkouts', id, session?.user.id],
+      queryKey: checkoutQueryKey,
       refetchInterval: 5000,
       retry: false,
     },
@@ -94,7 +96,13 @@ export function useCheckoutPage() {
     checkoutId: string;
     data: CheckoutControllerQuote200Data;
   }>();
-  const quote = lastQuote?.checkoutId === id ? lastQuote.data : undefined;
+  const [addressPending, setAddressPending] = useState(false);
+  const [quoteRevision, setQuoteRevision] = useState(0);
+  const currentQuoteRevision = useRef(0);
+  const quote =
+    !addressPending && lastQuote?.checkoutId === id
+      ? lastQuote.data
+      : undefined;
   const [addressId, setAddressId] = useState('');
   const [cancelOpen, setCancelOpen] = useState(false);
   const [addressModalOpen, setAddressModalOpen] = useState(false);
@@ -242,13 +250,17 @@ export function useCheckoutPage() {
     checkoutId: id,
     expectedTotal: payableTotal,
     canCreate: canCreatePayment,
+    reservationActive,
+    checkPaymentId: params.get('checkPayment'),
   });
   const paymentSelectionLocked =
     online.locked ||
     online.busy ||
     placingPayment ||
     coinPending ||
+    addressPending ||
     cancel.isPending;
+  const canChangeAddress = reservationActive && !paymentSelectionLocked;
   const canPlaceOrder =
     (online.locked
       ? enabled
@@ -410,8 +422,36 @@ export function useCheckoutPage() {
     );
   };
 
+  const handleAddressSelect = async (nextAddressId: string) => {
+    if (!id) {
+      setAddressId(nextAddressId);
+      return;
+    }
+    if (!canChangeAddress || placementRef.current) return;
+
+    placementRef.current = true;
+    setAddressPending(true);
+    setPaymentError('');
+    setAddressModalOpen(false);
+    try {
+      const response = await changeCheckoutAddress(id, nextAddressId);
+      await client.cancelQueries({ queryKey: checkoutQueryKey, exact: true });
+      client.setQueryData(checkoutQueryKey, response);
+      currentQuoteRevision.current += 1;
+      setLastQuote(undefined);
+      setQuoteRevision(currentQuoteRevision.current);
+    } catch (cause) {
+      setPaymentError(getApiErrorMessage(cause));
+    } finally {
+      placementRef.current = false;
+      setAddressPending(false);
+    }
+  };
+
   const handleQuote = (quoteData: CheckoutControllerQuote200Data) => {
-    if (id) setLastQuote({ checkoutId: id, data: quoteData });
+    if (id && quoteRevision === currentQuoteRevision.current) {
+      setLastQuote({ checkoutId: id, data: quoteData });
+    }
   };
 
   const handleCancelCheckout = () => {
@@ -482,7 +522,11 @@ export function useCheckoutPage() {
         : ''),
     paymentError: paymentError || online.error,
     handlePlaceOrder,
+    handleAddressSelect,
     handleAddressCreated,
+    addressPending,
+    canChangeAddress,
+    quoteRevision,
     availableItems,
     selectedAddressObj,
     selectedAddress,

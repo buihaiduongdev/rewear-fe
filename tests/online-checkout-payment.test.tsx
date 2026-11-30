@@ -18,6 +18,7 @@ const api = vi.hoisted(() => ({
   payos: vi.fn(),
   redirect: vi.fn(),
   find: vi.fn(),
+  reconcile: vi.fn(),
   push: vi.fn(),
 }));
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: api.push }) }));
@@ -28,6 +29,7 @@ vi.mock('@/features/checkout/api/checkout-payment.api', () => ({
 }));
 vi.mock('@/shared/api/query-generated/payments/payments', () => ({
   paymentControllerFind: api.find,
+  paymentControllerReconcile: api.reconcile,
 }));
 
 const payment = (overrides: Record<string, unknown> = {}) => ({
@@ -168,6 +170,43 @@ describe('online checkout payment recovery', () => {
     expect(api.push).toHaveBeenCalledWith(
       '/payment-result?paymentId=payment-1',
     );
+  });
+
+  it('checks PayOS after an explicit cancellation without reopening its previous QR', async () => {
+    savePaymentSession('buyer-1', {
+      paymentId: 'payment-1',
+      checkoutId: 'checkout-1',
+      provider: 'PAYOS',
+      amount: 225000,
+      verifyBeforeResume: true,
+    });
+    api.reconcile.mockResolvedValue(payment({ state: 'FAILED', payUrl: null }));
+    const { result } = setup();
+    await waitFor(() => expect(result.current.canSubmit).toBe(true));
+    expect(result.current.actionLabel).toBe('Check payment status');
+    await act(() => result.current.submit('PAYOS'));
+    expect(api.reconcile).toHaveBeenCalledWith('payment-1');
+    expect(api.redirect).not.toHaveBeenCalled();
+    expect(api.payos).not.toHaveBeenCalled();
+    expect(result.current.locked).toBe(false);
+  });
+
+  it('keeps the existing attempt locked while PayOS has not confirmed cancellation', async () => {
+    savePaymentSession('buyer-1', {
+      paymentId: 'payment-1',
+      checkoutId: 'checkout-1',
+      provider: 'PAYOS',
+      amount: 225000,
+      verifyBeforeResume: true,
+    });
+    api.reconcile.mockResolvedValue(payment());
+    const { result } = setup();
+    await waitFor(() => expect(result.current.canSubmit).toBe(true));
+    await act(() => result.current.submit('PAYOS'));
+    expect(result.current.locked).toBe(true);
+    expect(result.current.actionLabel).toBe('Check payment status');
+    expect(api.redirect).not.toHaveBeenCalled();
+    expect(api.payos).not.toHaveBeenCalled();
   });
 
   it('does not create when the reservation or quote is no longer valid', async () => {

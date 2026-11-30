@@ -36,7 +36,6 @@ export function useAddToWishlist() {
     mutation: {
       meta: { skipSuccessToast: true, skipErrorToast: true },
       onMutate: () => client.cancelQueries({ queryKey }),
-      onSuccess: (response) => client.setQueryData(queryKey, response),
       onSettled: () => client.invalidateQueries({ queryKey }),
     },
   });
@@ -51,7 +50,6 @@ export function useRemoveFromWishlist() {
     mutation: {
       meta: { skipSuccessToast: true, skipErrorToast: true },
       onMutate: () => client.cancelQueries({ queryKey }),
-      onSuccess: (response) => client.setQueryData(queryKey, response),
       onSettled: () => client.invalidateQueries({ queryKey }),
     },
   });

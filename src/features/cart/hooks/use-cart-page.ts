@@ -36,6 +36,10 @@ export function useCartPage() {
   const client = useQueryClient();
   const [addressModalOpen, setAddressModalOpen] = useState(false);
   const [createError, setCreateError] = useState<string | null>(null);
+  const [excluded, setExcluded] = useState<{
+    userId?: string;
+    ids: Set<string>;
+  }>();
 
   const addresses = useUserAddressControllerFindAll({
     query: {
@@ -49,8 +53,31 @@ export function useCartPage() {
   });
 
   const allCartItems = data?.groups.flatMap((g) => g.items) ?? [];
-  const displayCount = data?.summary.availableItemCount ?? 0;
-  const displayTotal = data?.summary.totalPrice ?? 0;
+  const userId = session?.user.id;
+  const excludedIds = excluded?.userId === userId ? excluded?.ids : undefined;
+  const selectedItems = allCartItems.filter(
+    (item) =>
+      item.availability === 'AVAILABLE' &&
+      item.product &&
+      !excludedIds?.has(item.productId),
+  );
+  const selectedIds = new Set(selectedItems.map((item) => item.productId));
+  const displayCount = selectedItems.length;
+  const displayTotal = selectedItems.reduce(
+    (total, item) => total + (item.product?.price ?? 0),
+    0,
+  );
+
+  const toggleSelection = (productId: string, checked: boolean) => {
+    setExcluded((previous) => {
+      const ids = new Set(
+        previous?.userId === userId ? previous?.ids : undefined,
+      );
+      if (checked) ids.delete(productId);
+      else ids.add(productId);
+      return { userId, ids };
+    });
+  };
 
   const handleContinueToCheckout = (customAddressId?: string) => {
     setCreateError(null);
@@ -59,10 +86,7 @@ export function useCartPage() {
       return;
     }
 
-    const available = allCartItems.filter(
-      (i) => i.availability === 'AVAILABLE' && i.product,
-    );
-    if (!available.length) return;
+    if (activeCheckoutId || create.isPending || !selectedItems.length) return;
 
     const chosenAddressId =
       customAddressId ||
@@ -74,7 +98,7 @@ export function useCartPage() {
       return;
     }
 
-    const productIds = available.map((i) => i.productId).sort();
+    const productIds = selectedItems.map((item) => item.productId).sort();
     const key = `rewear.checkout.request:${session?.user.id}:${chosenAddressId}:${productIds.join(',')}`;
     let requestId =
       typeof window !== 'undefined' ? sessionStorage.getItem(key) : null;
@@ -130,6 +154,8 @@ export function useCartPage() {
     create,
     displayCount,
     displayTotal,
+    selectedIds,
+    toggleSelection,
     handleContinueToCheckout,
     handleSaveForLater,
   };

@@ -102,13 +102,25 @@ describe('verified payment returns', () => {
   it('keeps cancellation pending until backend settles', () => {
     payment('PENDING');
     render(<PaymentCancelPage />);
-    expect(screen.getByText('Confirming your payment')).toBeInTheDocument();
+    expect(
+      screen.getByText('Checking cancellation with PayOS'),
+    ).toBeInTheDocument();
     fireEvent.click(
       screen.getByRole('button', { name: 'Check payment status' }),
     );
     expect(status.reconcile.mutate).toHaveBeenCalledWith({
       id: '11111111-1111-4111-8111-111111111111',
     });
+  });
+  it('carries the cancellation check back to the same checkout', () => {
+    payment('PENDING');
+    render(<PaymentCancelPage />);
+    const href = screen
+      .getByRole('link', { name: 'Return to checkout' })
+      .getAttribute('href');
+    expect(href).toBe(
+      '/checkout?id=chk-1&checkPayment=11111111-1111-4111-8111-111111111111',
+    );
   });
   it('ignores fake success and cancellation parameters without server data', () => {
     params.value =
