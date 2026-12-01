@@ -20,6 +20,7 @@ export type PaymentSession = {
   checkoutId: string;
   provider: OnlinePaymentProvider;
   amount: number;
+  verifyBeforeResume?: boolean;
 };
 export type PaymentAttempt = PaymentControllerFind200Data & {
   provider?: OnlinePaymentProvider;

@@ -22,7 +22,10 @@ import {
 } from '@/modules/payment/payment-session';
 import { getApiErrorMessage } from '@/shared/api/api-error';
 import { getCartControllerFindMineQueryKey } from '@/shared/api/query-generated/cart/cart';
-import { paymentControllerFind } from '@/shared/api/query-generated/payments/payments';
+import {
+  paymentControllerFind,
+  paymentControllerReconcile,
+} from '@/shared/api/query-generated/payments/payments';
 import { formatPrice } from '@/shared/utils/product';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 
@@ -46,12 +49,16 @@ export function useOnlineCheckoutPayment({
   checkoutId,
   expectedTotal,
   canCreate,
+  reservationActive = true,
+  checkPaymentId,
 }: {
   userId?: string;
   authenticated: boolean;
   checkoutId: string;
   expectedTotal: number;
   canCreate: boolean;
+  reservationActive?: boolean;
+  checkPaymentId?: string | null;
 }) {
   const router = useRouter();
   const client = useQueryClient();
@@ -87,6 +94,11 @@ export function useOnlineCheckoutPayment({
   const pointer = record.session;
   const pendingRequest = record.request;
   const paymentId = pointer?.paymentId ?? '';
+  const verificationRequired = Boolean(
+    pointer &&
+    (pointer.verifyBeforeResume === true ||
+      checkPaymentId === pointer.paymentId),
+  );
   const queryKey = ['payment-status', userId, paymentId];
   const query = useQuery({
     queryKey,
@@ -152,7 +164,40 @@ export function useOnlineCheckoutPayment({
     setNotice('');
     try {
       if (pointer && attempt?.state !== 'FAILED') {
+        const saved = readPaymentSession(userId, checkoutId);
+        const verify =
+          verificationRequired ||
+          (saved?.paymentId === pointer.paymentId &&
+            saved.verifyBeforeResume === true);
+        if (verify) {
+          const response = await paymentControllerReconcile(pointer.paymentId);
+          await client.cancelQueries({ queryKey, exact: true });
+          client.setQueryData(queryKey, response);
+          const current = identityRef.current;
+          if (
+            current.userId !== userId ||
+            current.checkoutId !== checkoutId ||
+            !current.authenticated
+          )
+            return;
+          if (response.data.state === 'FAILED') {
+            setNotice(
+              'The previous payment ended. You can try again if your reservation is still active.',
+            );
+          } else if (isPendingPayment(response.data.state)) {
+            setNotice(
+              'PayOS has not confirmed the cancellation yet. Check the payment status again shortly.',
+            );
+          } else {
+            router.push(resultUrl(pointer.paymentId));
+          }
+          return;
+        }
         if (!attempt || query.isError || query.isFetching) {
+          router.push(resultUrl(pointer.paymentId));
+          return;
+        }
+        if (!reservationActive) {
           router.push(resultUrl(pointer.paymentId));
           return;
         }
@@ -229,7 +274,10 @@ export function useOnlineCheckoutPayment({
   const actionLabel = locked
     ? pendingRequest && !pointer
       ? `Check existing ${pendingRequest.provider} payment`
-      : attempt?.state === 'PENDING' && pointer
+      : attempt?.state === 'PENDING' &&
+          pointer &&
+          reservationActive &&
+          !verificationRequired
         ? `Continue via ${pointer.provider} · ${formatPrice(attempt.amount)}`
         : 'Check payment status'
     : undefined;

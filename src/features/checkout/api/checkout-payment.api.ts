@@ -33,7 +33,17 @@ export type WalletCheckoutHoldData = {
 
 export type CheckoutWithCoinsData = CheckoutControllerFind200['data'] & {
   coinDiscount?: number;
+  deliveryAddressId?: string;
 };
+
+export function changeCheckoutAddress(checkoutId: string, addressId: string) {
+  return orvalRequest<ApiEnvelope<CheckoutWithCoinsData>>({
+    url: `/api/checkouts/${checkoutId}/address`,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    data: { addressId },
+  });
+}
 
 const GATEWAY_REQUEST_TIMEOUT = ms('45s');
 

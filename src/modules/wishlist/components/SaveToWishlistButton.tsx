@@ -3,6 +3,9 @@
 import Link from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';
 
+import { getApiErrorMessage } from '@/shared/api/api-error';
+import { TOAST_DURATION_MS } from '@/shared/constants/toast';
+import { useToastStore } from '@/shared/stores/toast.store';
 import { Bookmark } from 'lucide-react';
 import { useSession } from 'next-auth/react';
 
@@ -25,8 +28,9 @@ export function SaveToWishlistButton({
   const wishlist = useWishlist();
   const add = useAddToWishlist();
   const remove = useRemoveFromWishlist();
+  const addToast = useToastStore((state) => state.addToast);
 
-  const isSaved = wishlist.data?.data.items.some(
+  const isSaved = wishlist.data?.data?.items.some(
     (item) => item.productId === productId,
   );
 
@@ -49,10 +53,17 @@ export function SaveToWishlistButton({
   const isPending = add.isPending || remove.isPending;
 
   const handleToggle = () => {
+    const onError = (error: unknown) =>
+      addToast({
+        type: 'error',
+        title: 'Could not update your wishlist',
+        description: getApiErrorMessage(error),
+        durationMs: TOAST_DURATION_MS.DEFAULT,
+      });
     if (isSaved) {
-      remove.mutate({ productId });
+      remove.mutate({ productId }, { onError });
     } else {
-      add.mutate({ productId, data: {} });
+      add.mutate({ productId, data: {} }, { onError });
     }
   };
 

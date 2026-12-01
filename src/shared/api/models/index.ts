@@ -15788,21 +15788,22 @@ export type UserAddressControllerFindAll200DataItem = {
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
   id: string;
   recipientName: string;
-  /** @nullable */
-  label: string | null;
   phone: string;
-  addressLine1: string;
-  /** @nullable */
-  addressLine2: string | null;
-  countryCode: string;
-  provinceCode: string;
+  addressLine: string;
+  /**
+   * @maximum 9007199254740991
+   * @exclusiveMinimum 0
+   */
+  provinceId: number;
   provinceName: string;
+  /**
+   * @maximum 9007199254740991
+   * @exclusiveMinimum 0
+   */
+  districtId: number;
+  districtName: string;
   wardCode: string;
   wardName: string;
-  /** @nullable */
-  postalCode: string | null;
-  /** @nullable */
-  deliveryInstructions: string | null;
   isDefault: boolean;
   /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
   createdAt: string;
@@ -15822,43 +15823,28 @@ export type UserAddressControllerCreateBody = {
    * @maxLength 100
    */
   recipientName: string;
-  /**
-   * @minLength 1
-   * @maxLength 50
-   * @nullable
-   */
-  label?: string | null;
   /** @pattern ^\+?[0-9]{8,15}$ */
   phone: string;
   /**
    * @minLength 1
    * @maxLength 255
    */
-  addressLine1: string;
+  addressLine: string;
   /**
-   * @minLength 1
-   * @maxLength 255
-   * @nullable
+   * @maximum 9007199254740991
+   * @exclusiveMinimum 0
    */
-  addressLine2?: string | null;
-  /** @nullable */
-  countryCode?: string | null;
-  /** @pattern ^\d{2}$ */
-  provinceCode: string;
-  /** @pattern ^\d{5}$ */
-  wardCode: string;
+  provinceId: number;
+  /**
+   * @maximum 9007199254740991
+   * @exclusiveMinimum 0
+   */
+  districtId: number;
   /**
    * @minLength 1
    * @maxLength 20
-   * @nullable
    */
-  postalCode?: string | null;
-  /**
-   * @minLength 1
-   * @maxLength 255
-   * @nullable
-   */
-  deliveryInstructions?: string | null;
+  wardCode: string;
   /** @nullable */
   isDefault?: boolean | null;
 };
@@ -15874,21 +15860,22 @@ export type UserAddressControllerCreate201Data = {
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
   id: string;
   recipientName: string;
-  /** @nullable */
-  label: string | null;
   phone: string;
-  addressLine1: string;
-  /** @nullable */
-  addressLine2: string | null;
-  countryCode: string;
-  provinceCode: string;
+  addressLine: string;
+  /**
+   * @maximum 9007199254740991
+   * @exclusiveMinimum 0
+   */
+  provinceId: number;
   provinceName: string;
+  /**
+   * @maximum 9007199254740991
+   * @exclusiveMinimum 0
+   */
+  districtId: number;
+  districtName: string;
   wardCode: string;
   wardName: string;
-  /** @nullable */
-  postalCode: string | null;
-  /** @nullable */
-  deliveryInstructions: string | null;
   isDefault: boolean;
   /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
   createdAt: string;
@@ -15913,21 +15900,22 @@ export type UserAddressControllerFindOne200Data = {
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
   id: string;
   recipientName: string;
-  /** @nullable */
-  label: string | null;
   phone: string;
-  addressLine1: string;
-  /** @nullable */
-  addressLine2: string | null;
-  countryCode: string;
-  provinceCode: string;
+  addressLine: string;
+  /**
+   * @maximum 9007199254740991
+   * @exclusiveMinimum 0
+   */
+  provinceId: number;
   provinceName: string;
+  /**
+   * @maximum 9007199254740991
+   * @exclusiveMinimum 0
+   */
+  districtId: number;
+  districtName: string;
   wardCode: string;
   wardName: string;
-  /** @nullable */
-  postalCode: string | null;
-  /** @nullable */
-  deliveryInstructions: string | null;
   isDefault: boolean;
   /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
   createdAt: string;
@@ -15949,12 +15937,6 @@ export type UserAddressControllerUpdateBody = {
    */
   recipientName?: string | null;
   /**
-   * @minLength 1
-   * @maxLength 50
-   * @nullable
-   */
-  label?: string | null;
-  /**
    * @nullable
    * @pattern ^\+?[0-9]{8,15}$
    */
@@ -15964,37 +15946,25 @@ export type UserAddressControllerUpdateBody = {
    * @maxLength 255
    * @nullable
    */
-  addressLine1?: string | null;
+  addressLine?: string | null;
   /**
-   * @minLength 1
-   * @maxLength 255
+   * @maximum 9007199254740991
+   * @exclusiveMinimum 0
    * @nullable
    */
-  addressLine2?: string | null;
-  /** @nullable */
-  countryCode?: string | null;
+  provinceId?: number | null;
   /**
+   * @maximum 9007199254740991
+   * @exclusiveMinimum 0
    * @nullable
-   * @pattern ^\d{2}$
    */
-  provinceCode?: string | null;
-  /**
-   * @nullable
-   * @pattern ^\d{5}$
-   */
-  wardCode?: string | null;
+  districtId?: number | null;
   /**
    * @minLength 1
    * @maxLength 20
    * @nullable
    */
-  postalCode?: string | null;
-  /**
-   * @minLength 1
-   * @maxLength 255
-   * @nullable
-   */
-  deliveryInstructions?: string | null;
+  wardCode?: string | null;
   /** @nullable */
   isDefault?: boolean | null;
 };
@@ -16010,21 +15980,22 @@ export type UserAddressControllerUpdate200Data = {
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
   id: string;
   recipientName: string;
-  /** @nullable */
-  label: string | null;
   phone: string;
-  addressLine1: string;
-  /** @nullable */
-  addressLine2: string | null;
-  countryCode: string;
-  provinceCode: string;
+  addressLine: string;
+  /**
+   * @maximum 9007199254740991
+   * @exclusiveMinimum 0
+   */
+  provinceId: number;
   provinceName: string;
+  /**
+   * @maximum 9007199254740991
+   * @exclusiveMinimum 0
+   */
+  districtId: number;
+  districtName: string;
   wardCode: string;
   wardName: string;
-  /** @nullable */
-  postalCode: string | null;
-  /** @nullable */
-  deliveryInstructions: string | null;
   isDefault: boolean;
   /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
   createdAt: string;

@@ -18,15 +18,11 @@ import { MapPin, Plus, Trash2 } from 'lucide-react';
 
 import { AddressFormDialog } from './AddressFormDialog';
 
-type AddressRecord = UserAddressControllerFindAll200DataItem & {
-  provinceId?: number;
-  districtId?: number;
-  districtName?: string;
-};
+type AddressRecord = UserAddressControllerFindAll200DataItem;
 
 function formatFullAddress(address: AddressRecord) {
   return [
-    address.addressLine1,
+    address.addressLine,
     address.wardName,
     address.districtName,
     address.provinceName,
@@ -64,7 +60,7 @@ export function AccountAddressesSection({
     mutation: { meta: { skipSuccessToast: true, skipErrorToast: true } },
   });
 
-  const addresses = (addressesQuery.data?.data ?? []) as AddressRecord[];
+  const addresses = addressesQuery.data?.data ?? [];
 
   const invalidateAddresses = async () => {
     await queryClient.invalidateQueries({
@@ -114,7 +110,7 @@ export function AccountAddressesSection({
       ? {
           recipientName: editingAddress.recipientName,
           phone: editingAddress.phone,
-          addressLine1: editingAddress.addressLine1,
+          addressLine: editingAddress.addressLine,
           provinceId: editingAddress.provinceId ?? '',
           districtId: editingAddress.districtId ?? '',
           wardCode: editingAddress.wardCode ?? '',

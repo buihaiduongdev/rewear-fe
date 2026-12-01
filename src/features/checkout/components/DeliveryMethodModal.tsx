@@ -15,7 +15,7 @@ export type DeliveryMethodModalProps = {
   onOpenChange: (open: boolean) => void;
   shopName: string;
   fee: number | null;
-  estimatedDateText: string;
+  estimatedDateText: string | null;
 };
 
 export function DeliveryMethodModal({
@@ -59,7 +59,9 @@ export function DeliveryMethodModal({
               </span>
             </div>
             <p className="text-rewear-muted pl-7 text-xs">
-              Estimated arrival: {estimatedDateText}
+              {estimatedDateText
+                ? `Estimated arrival: ${estimatedDateText}`
+                : 'Estimated arrival unavailable'}
             </p>
           </div>
 

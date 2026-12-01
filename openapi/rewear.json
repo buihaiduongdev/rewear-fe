@@ -29611,41 +29611,34 @@
                           "recipientName": {
                             "type": "string"
                           },
-                          "label": {
-                            "nullable": true,
-                            "type": "string"
-                          },
                           "phone": {
                             "type": "string"
                           },
-                          "addressLine1": {
+                          "addressLine": {
                             "type": "string"
                           },
-                          "addressLine2": {
-                            "nullable": true,
-                            "type": "string"
-                          },
-                          "countryCode": {
-                            "type": "string"
-                          },
-                          "provinceCode": {
-                            "type": "string"
+                          "provinceId": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "exclusiveMinimum": true,
+                            "maximum": 9007199254740991
                           },
                           "provinceName": {
+                            "type": "string"
+                          },
+                          "districtId": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "exclusiveMinimum": true,
+                            "maximum": 9007199254740991
+                          },
+                          "districtName": {
                             "type": "string"
                           },
                           "wardCode": {
                             "type": "string"
                           },
                           "wardName": {
-                            "type": "string"
-                          },
-                          "postalCode": {
-                            "nullable": true,
-                            "type": "string"
-                          },
-                          "deliveryInstructions": {
-                            "nullable": true,
                             "type": "string"
                           },
                           "isDefault": {
@@ -29665,17 +29658,14 @@
                         "required": [
                           "id",
                           "recipientName",
-                          "label",
                           "phone",
-                          "addressLine1",
-                          "addressLine2",
-                          "countryCode",
-                          "provinceCode",
+                          "addressLine",
+                          "provinceId",
                           "provinceName",
+                          "districtId",
+                          "districtName",
                           "wardCode",
                           "wardName",
-                          "postalCode",
-                          "deliveryInstructions",
                           "isDefault",
                           "createdAt",
                           "updatedAt"
@@ -29719,50 +29709,31 @@
                     "minLength": 1,
                     "maxLength": 100
                   },
-                  "label": {
-                    "nullable": true,
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 50
-                  },
                   "phone": {
                     "type": "string",
                     "pattern": "^\\+?[0-9]{8,15}$"
                   },
-                  "addressLine1": {
+                  "addressLine": {
                     "type": "string",
                     "minLength": 1,
                     "maxLength": 255
                   },
-                  "addressLine2": {
-                    "nullable": true,
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 255
+                  "provinceId": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "exclusiveMinimum": true,
+                    "maximum": 9007199254740991
                   },
-                  "countryCode": {
-                    "nullable": true,
-                    "type": "string"
-                  },
-                  "provinceCode": {
-                    "type": "string",
-                    "pattern": "^\\d{2}$"
+                  "districtId": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "exclusiveMinimum": true,
+                    "maximum": 9007199254740991
                   },
                   "wardCode": {
                     "type": "string",
-                    "pattern": "^\\d{5}$"
-                  },
-                  "postalCode": {
-                    "nullable": true,
-                    "type": "string",
                     "minLength": 1,
                     "maxLength": 20
-                  },
-                  "deliveryInstructions": {
-                    "nullable": true,
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 255
                   },
                   "isDefault": {
                     "nullable": true,
@@ -29772,8 +29743,9 @@
                 "required": [
                   "recipientName",
                   "phone",
-                  "addressLine1",
-                  "provinceCode",
+                  "addressLine",
+                  "provinceId",
+                  "districtId",
                   "wardCode"
                 ],
                 "additionalProperties": false
@@ -29809,41 +29781,34 @@
                         "recipientName": {
                           "type": "string"
                         },
-                        "label": {
-                          "nullable": true,
-                          "type": "string"
-                        },
                         "phone": {
                           "type": "string"
                         },
-                        "addressLine1": {
+                        "addressLine": {
                           "type": "string"
                         },
-                        "addressLine2": {
-                          "nullable": true,
-                          "type": "string"
-                        },
-                        "countryCode": {
-                          "type": "string"
-                        },
-                        "provinceCode": {
-                          "type": "string"
+                        "provinceId": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "exclusiveMinimum": true,
+                          "maximum": 9007199254740991
                         },
                         "provinceName": {
+                          "type": "string"
+                        },
+                        "districtId": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "exclusiveMinimum": true,
+                          "maximum": 9007199254740991
+                        },
+                        "districtName": {
                           "type": "string"
                         },
                         "wardCode": {
                           "type": "string"
                         },
                         "wardName": {
-                          "type": "string"
-                        },
-                        "postalCode": {
-                          "nullable": true,
-                          "type": "string"
-                        },
-                        "deliveryInstructions": {
-                          "nullable": true,
                           "type": "string"
                         },
                         "isDefault": {
@@ -29863,17 +29828,14 @@
                       "required": [
                         "id",
                         "recipientName",
-                        "label",
                         "phone",
-                        "addressLine1",
-                        "addressLine2",
-                        "countryCode",
-                        "provinceCode",
+                        "addressLine",
+                        "provinceId",
                         "provinceName",
+                        "districtId",
+                        "districtName",
                         "wardCode",
                         "wardName",
-                        "postalCode",
-                        "deliveryInstructions",
                         "isDefault",
                         "createdAt",
                         "updatedAt"
@@ -29945,41 +29907,34 @@
                         "recipientName": {
                           "type": "string"
                         },
-                        "label": {
-                          "nullable": true,
-                          "type": "string"
-                        },
                         "phone": {
                           "type": "string"
                         },
-                        "addressLine1": {
+                        "addressLine": {
                           "type": "string"
                         },
-                        "addressLine2": {
-                          "nullable": true,
-                          "type": "string"
-                        },
-                        "countryCode": {
-                          "type": "string"
-                        },
-                        "provinceCode": {
-                          "type": "string"
+                        "provinceId": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "exclusiveMinimum": true,
+                          "maximum": 9007199254740991
                         },
                         "provinceName": {
+                          "type": "string"
+                        },
+                        "districtId": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "exclusiveMinimum": true,
+                          "maximum": 9007199254740991
+                        },
+                        "districtName": {
                           "type": "string"
                         },
                         "wardCode": {
                           "type": "string"
                         },
                         "wardName": {
-                          "type": "string"
-                        },
-                        "postalCode": {
-                          "nullable": true,
-                          "type": "string"
-                        },
-                        "deliveryInstructions": {
-                          "nullable": true,
                           "type": "string"
                         },
                         "isDefault": {
@@ -29999,17 +29954,14 @@
                       "required": [
                         "id",
                         "recipientName",
-                        "label",
                         "phone",
-                        "addressLine1",
-                        "addressLine2",
-                        "countryCode",
-                        "provinceCode",
+                        "addressLine",
+                        "provinceId",
                         "provinceName",
+                        "districtId",
+                        "districtName",
                         "wardCode",
                         "wardName",
-                        "postalCode",
-                        "deliveryInstructions",
                         "isDefault",
                         "createdAt",
                         "updatedAt"
@@ -30064,54 +30016,36 @@
                     "minLength": 1,
                     "maxLength": 100
                   },
-                  "label": {
-                    "nullable": true,
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 50
-                  },
                   "phone": {
                     "nullable": true,
                     "type": "string",
                     "pattern": "^\\+?[0-9]{8,15}$"
                   },
-                  "addressLine1": {
+                  "addressLine": {
                     "nullable": true,
                     "type": "string",
                     "minLength": 1,
                     "maxLength": 255
                   },
-                  "addressLine2": {
+                  "provinceId": {
                     "nullable": true,
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 255
+                    "type": "integer",
+                    "minimum": 0,
+                    "exclusiveMinimum": true,
+                    "maximum": 9007199254740991
                   },
-                  "countryCode": {
+                  "districtId": {
                     "nullable": true,
-                    "type": "string"
-                  },
-                  "provinceCode": {
-                    "nullable": true,
-                    "type": "string",
-                    "pattern": "^\\d{2}$"
+                    "type": "integer",
+                    "minimum": 0,
+                    "exclusiveMinimum": true,
+                    "maximum": 9007199254740991
                   },
                   "wardCode": {
                     "nullable": true,
                     "type": "string",
-                    "pattern": "^\\d{5}$"
-                  },
-                  "postalCode": {
-                    "nullable": true,
-                    "type": "string",
                     "minLength": 1,
                     "maxLength": 20
-                  },
-                  "deliveryInstructions": {
-                    "nullable": true,
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 255
                   },
                   "isDefault": {
                     "nullable": true,
@@ -30151,41 +30085,34 @@
                         "recipientName": {
                           "type": "string"
                         },
-                        "label": {
-                          "nullable": true,
-                          "type": "string"
-                        },
                         "phone": {
                           "type": "string"
                         },
-                        "addressLine1": {
+                        "addressLine": {
                           "type": "string"
                         },
-                        "addressLine2": {
-                          "nullable": true,
-                          "type": "string"
-                        },
-                        "countryCode": {
-                          "type": "string"
-                        },
-                        "provinceCode": {
-                          "type": "string"
+                        "provinceId": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "exclusiveMinimum": true,
+                          "maximum": 9007199254740991
                         },
                         "provinceName": {
+                          "type": "string"
+                        },
+                        "districtId": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "exclusiveMinimum": true,
+                          "maximum": 9007199254740991
+                        },
+                        "districtName": {
                           "type": "string"
                         },
                         "wardCode": {
                           "type": "string"
                         },
                         "wardName": {
-                          "type": "string"
-                        },
-                        "postalCode": {
-                          "nullable": true,
-                          "type": "string"
-                        },
-                        "deliveryInstructions": {
-                          "nullable": true,
                           "type": "string"
                         },
                         "isDefault": {
@@ -30205,17 +30132,14 @@
                       "required": [
                         "id",
                         "recipientName",
-                        "label",
                         "phone",
-                        "addressLine1",
-                        "addressLine2",
-                        "countryCode",
-                        "provinceCode",
+                        "addressLine",
+                        "provinceId",
                         "provinceName",
+                        "districtId",
+                        "districtName",
                         "wardCode",
                         "wardName",
-                        "postalCode",
-                        "deliveryInstructions",
                         "isDefault",
                         "createdAt",
                         "updatedAt"

@@ -808,3 +808,18 @@ Ghi một mục cho mỗi task có dùng AI. Cập nhật liên kết PR/commit 
 
 - Integrate PR29 ancestry while retaining PR32 product photos, account-scoped context and mobile fixes. Preserve both AI usage entries.
 - Remove the obsolete ratings mode filter to match the strict unified backend query introduced on latest main. Add HTTP-boundary regression coverage.
+
+### 2026-11-30 — Đồng bộ frontend địa chỉ sau refactor
+
+- **Người thực hiện:** Bùi Thành Tâm; Codex hỗ trợ khôi phục luồng địa chỉ.
+- **Nguyên nhân:** API mới dùng addressLine và strict body đã bỏ các trường cũ, trong khi form/list frontend vẫn gửi/đọc addressLine1 và countryCode.
+- **Sửa:** Cập nhật riêng hợp đồng User Addresses trong OpenAPI/models/Zod; form gửi đúng các trường mới, danh sách/chỉnh sửa/modal chọn địa chỉ/checkout đọc addressLine. Giữ addressLine1 cho pickup và checkout snapshot theo API riêng.
+- **Kiểm chứng:** Regression create/update payload và hiển thị đường phố đã fail trước sửa rồi pass sau sửa. 41 files / 224 tests, TypeScript, ESLint và production build 38 pages đạt. Browser seed: trang chủ tải dữ liệu, địa chỉ đầy đủ, form Edit có street; lưu lại cùng dữ liệu nhận PATCH200 và Address updated. 13/13 street values vẫn khớp backup sau thử lưu; không tạo kho GHN hay giao dịch tiền.
+- **Minh chứng:** tests/user-address-contract.test.tsx, tests/account-and-help.test.tsx và thay đổi trong src/modules/address. Chỉ sửa local, chưa push/merge trong lần khôi phục này.
+
+### 2026-11-30 — Hoàn thiện checkout, giỏ hàng và luồng quay về từ PayOS
+
+- **Người thực hiện:** Bùi Thành Tâm; Codex hỗ trợ triển khai và kiểm chứng.
+- **Thay đổi:** Lưu địa chỉ mới cho checkout, làm mới báo phí GHN, hiển thị ngày giao theo giờ Việt Nam và cho phép thử lại khi GHN từ chối. Điều chỉnh thanh toán theo sản phẩm đã chọn, Buy now, Save for later, và xử lý phiên khi người mua hủy trên PayOS.
+- **Kiểm chứng:** Vitest 42 tệp và 234 bài kiểm thử, TypeScript và ESLint đạt. Đổi địa chỉ qua backend local với GHN Sandbox cho kết quả phí 20.900 đ và 53.900 đ trên cùng checkout.
+- **Giới hạn:** Chưa tạo giao dịch PayOS hoặc vận đơn trong lượt kiểm chứng cho PR này.

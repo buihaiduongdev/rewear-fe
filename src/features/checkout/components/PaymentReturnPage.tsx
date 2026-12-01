@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -10,6 +10,7 @@ import {
   isPendingPayment,
   readPaymentSession,
   resolvePaymentReturnId,
+  savePaymentSession,
 } from '@/modules/payment/payment-session';
 import { MarketplaceHeader } from '@/shared/components/marketplace/MarketplaceHeader';
 import { MobileNavigation } from '@/shared/components/marketplace/MobileNavigation';
@@ -22,7 +23,11 @@ import { useSession } from 'next-auth/react';
 
 const actionClass =
   'bg-rewear-accent text-rewear-text flex min-h-12 w-full items-center justify-center px-4 text-sm font-semibold disabled:opacity-50';
-export function PaymentReturnPage() {
+export function PaymentReturnPage({
+  cancellationReturn = false,
+}: {
+  cancellationReturn?: boolean;
+}) {
   const router = useRouter();
   const params = useSearchParams();
   const { data: session, status } = useSession();
@@ -40,12 +45,29 @@ export function PaymentReturnPage() {
     stored?.paymentId,
   );
   const { payment, query, reconcile, authenticated, authLoading } =
-    usePaymentStatus(paymentId);
+    usePaymentStatus(paymentId, cancellationReturn);
   const state = authenticated ? payment?.state : undefined;
   const checkoutId =
     payment?.checkoutId ||
     (stored?.paymentId === paymentId ? stored.checkoutId : '');
   const pending = Boolean(state && isPendingPayment(state));
+  const checkedCancellation = useRef('');
+  const userId = session?.user?.id;
+  useEffect(() => {
+    if (!cancellationReturn || !authenticated || !userId || !paymentId) return;
+    const key = `${userId}:${paymentId}`;
+    if (checkedCancellation.current === key) return;
+    checkedCancellation.current = key;
+
+    const saved = readPaymentSession(userId);
+    if (saved?.paymentId === paymentId && saved.provider === 'PAYOS') {
+      try {
+        savePaymentSession(userId, { ...saved, verifyBeforeResume: true });
+      } catch {
+        // The return link still carries the instruction to verify this attempt.
+      }
+    }
+  }, [authenticated, cancellationReturn, paymentId, userId]);
   const error = authenticated && query.isError;
   const title = authLoading
     ? 'Loading your account'
@@ -64,7 +86,9 @@ export function PaymentReturnPage() {
                 : state === 'REFUNDED'
                   ? 'Payment refunded'
                   : pending
-                    ? 'Confirming your payment'
+                    ? cancellationReturn
+                      ? 'Checking cancellation with PayOS'
+                      : 'Confirming your payment'
                     : 'Checking payment status';
   return (
     <div className="bg-rewear-surface text-rewear-text flex min-h-dvh flex-col">
@@ -95,7 +119,7 @@ export function PaymentReturnPage() {
                 </p>
                 <Link
                   className={actionClass}
-                  href={`/login?callbackUrl=${encodeURIComponent(`/payment-result${paymentId ? `?paymentId=${encodeURIComponent(paymentId)}` : ''}`)}`}
+                  href={`/login?callbackUrl=${encodeURIComponent(`${cancellationReturn ? '/payment-cancel' : '/payment-result'}${paymentId ? `?paymentId=${encodeURIComponent(paymentId)}` : ''}`)}`}
                 >
                   Sign in to check payment
                 </Link>
@@ -185,7 +209,7 @@ export function PaymentReturnPage() {
             {authenticated && checkoutId && state !== 'PAID' && (
               <Link
                 className="flex min-h-11 items-center justify-center text-sm font-semibold hover:underline"
-                href={`/checkout?id=${encodeURIComponent(checkoutId)}`}
+                href={`/checkout?id=${encodeURIComponent(checkoutId)}${cancellationReturn ? `&checkPayment=${encodeURIComponent(paymentId)}` : ''}`}
               >
                 Return to checkout
               </Link>

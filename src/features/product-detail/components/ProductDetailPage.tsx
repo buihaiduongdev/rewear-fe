@@ -4,6 +4,7 @@ import { useState } from 'react';
 
 import Link from 'next/link';
 
+import { DeliveryAddressModal } from '@/modules/address';
 import { SaveToWishlistButton } from '@/modules/wishlist/components/SaveToWishlistButton';
 import { Button } from '@/shared/components/ui/button';
 import { formatCondition, formatPrice } from '@/shared/utils/product';
@@ -33,6 +34,11 @@ export function ProductDetailPage({ id }: { id: string }) {
     isPending,
     handleAddToCart,
     handleBuyNow,
+    addressModalOpen,
+    setAddressModalOpen,
+    savedAddresses,
+    preferredAddressId,
+    buyWithAddress,
   } = useProductPurchase(product);
   const isSoldOut = product?.status && product.status !== 'ACTIVE';
 
@@ -240,6 +246,15 @@ export function ProductDetailPage({ id }: { id: string }) {
       </div>
 
       {/* Modals */}
+      <DeliveryAddressModal
+        open={addressModalOpen}
+        onOpenChange={setAddressModalOpen}
+        addresses={savedAddresses}
+        selectedId={preferredAddressId}
+        onSelect={buyWithAddress}
+        onAddressCreated={(address) => buyWithAddress(address.id)}
+        disabled={isBuyingNow}
+      />
       <ProductHowToMeasureModal
         isOpen={howToMeasureOpen}
         onClose={() => setHowToMeasureOpen(false)}
