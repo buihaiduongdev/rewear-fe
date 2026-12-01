@@ -6,12 +6,6 @@
  * OpenAPI spec version: 1.0
  */
 import type {
-  FollowedShopsControllerList200,
-  FollowedShopsControllerListParams,
-  ShopFollowAliasControllerFollow200,
-  ShopFollowAliasControllerFollowBody,
-  ShopFollowAliasControllerState200,
-  ShopFollowAliasControllerUnfollow200,
   ShopFollowControllerFollow200,
   ShopFollowControllerFollowBody,
   ShopFollowControllerList200,
@@ -80,56 +74,6 @@ export const shopFollowControllerUnfollow = (
     options,
   );
 };
-export const followedShopsControllerList = (
-  params?: FollowedShopsControllerListParams,
-  options?: SecondParameter<
-    typeof orvalRequest<FollowedShopsControllerList200>
-  >,
-) => {
-  return orvalRequest<FollowedShopsControllerList200>(
-    { url: `/api/users/me/followed-shops`, method: 'GET', params },
-    options,
-  );
-};
-export const shopFollowAliasControllerState = (
-  shopId: string,
-  options?: SecondParameter<
-    typeof orvalRequest<ShopFollowAliasControllerState200>
-  >,
-) => {
-  return orvalRequest<ShopFollowAliasControllerState200>(
-    { url: `/api/shops/${shopId}/follow`, method: 'GET' },
-    options,
-  );
-};
-export const shopFollowAliasControllerFollow = (
-  shopId: string,
-  shopFollowAliasControllerFollowBody: ShopFollowAliasControllerFollowBody,
-  options?: SecondParameter<
-    typeof orvalRequest<ShopFollowAliasControllerFollow200>
-  >,
-) => {
-  return orvalRequest<ShopFollowAliasControllerFollow200>(
-    {
-      url: `/api/shops/${shopId}/follow`,
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      data: shopFollowAliasControllerFollowBody,
-    },
-    options,
-  );
-};
-export const shopFollowAliasControllerUnfollow = (
-  shopId: string,
-  options?: SecondParameter<
-    typeof orvalRequest<ShopFollowAliasControllerUnfollow200>
-  >,
-) => {
-  return orvalRequest<ShopFollowAliasControllerUnfollow200>(
-    { url: `/api/shops/${shopId}/follow`, method: 'DELETE' },
-    options,
-  );
-};
 export type ShopFollowControllerListResult = NonNullable<
   Awaited<ReturnType<typeof shopFollowControllerList>>
 >;
@@ -144,16 +88,4 @@ export type ShopFollowControllerFollowResult = NonNullable<
 >;
 export type ShopFollowControllerUnfollowResult = NonNullable<
   Awaited<ReturnType<typeof shopFollowControllerUnfollow>>
->;
-export type FollowedShopsControllerListResult = NonNullable<
-  Awaited<ReturnType<typeof followedShopsControllerList>>
->;
-export type ShopFollowAliasControllerStateResult = NonNullable<
-  Awaited<ReturnType<typeof shopFollowAliasControllerState>>
->;
-export type ShopFollowAliasControllerFollowResult = NonNullable<
-  Awaited<ReturnType<typeof shopFollowAliasControllerFollow>>
->;
-export type ShopFollowAliasControllerUnfollowResult = NonNullable<
-  Awaited<ReturnType<typeof shopFollowAliasControllerUnfollow>>
 >;

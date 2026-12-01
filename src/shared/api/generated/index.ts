@@ -4,7 +4,6 @@ export * from './cart/cart';
 export * from './categories/categories';
 export * from './checkout/checkout';
 export * from './cod/cod';
-export * from './cod-reconciliation/cod-reconciliation';
 export * from './dispute-adjudication/dispute-adjudication';
 export * from './disputes/disputes';
 export * from './follow-shop/follow-shop';

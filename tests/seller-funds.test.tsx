@@ -18,7 +18,7 @@ vi.mock('@/modules/shop-finance/shop-finance-api', () => ({
   shopFinanceApi: api,
 }));
 vi.mock('@/shared/api/query-generated/shop-finance/shop-finance', () => ({
-  useShopFinanceControllerView: useFinance,
+  useShopFinanceControllerViewFinance: useFinance,
 }));
 
 function renderFunds() {
