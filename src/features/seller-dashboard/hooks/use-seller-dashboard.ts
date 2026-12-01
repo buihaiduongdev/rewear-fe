@@ -40,13 +40,7 @@ export function useSellerDashboard() {
 
   const memberships = useShopMemberships(enabled, session?.user.id);
 
-  const activeShop = useMemo(() => {
-    const list = memberships.data?.data ?? [];
-    return (
-      list.find((m) => m.memberRole === 'OWNER' && m.status === 'ACTIVE') ??
-      list.find((m) => m.status === 'ACTIVE')
-    );
-  }, [memberships.data?.data]);
+  const activeShop = memberships.data?.data;
 
   const isOwner = activeShop?.memberRole === 'OWNER';
   const shopName = activeShop?.shop.name || 'Seller workspace';

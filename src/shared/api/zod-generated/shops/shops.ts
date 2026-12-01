@@ -75,66 +75,57 @@ export const ShopControllerCreateResponse = zod.object({
   }),
 });
 
-export const shopControllerFindMineResponseDataItemIdRegExp = new RegExp(
+export const shopControllerFindMineResponseDataIdRegExp = new RegExp(
   '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
 );
-export const shopControllerFindMineResponseDataItemShopIdRegExp = new RegExp(
+export const shopControllerFindMineResponseDataShopIdRegExp = new RegExp(
   '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
 );
-export const shopControllerFindMineResponseDataItemUserIdRegExp = new RegExp(
+export const shopControllerFindMineResponseDataUserIdRegExp = new RegExp(
   '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
 );
-export const shopControllerFindMineResponseDataItemStatusDefault = `ACTIVE`;
-export const shopControllerFindMineResponseDataItemJoinedAtRegExp = new RegExp(
+export const shopControllerFindMineResponseDataShopIdRegExpOne = new RegExp(
+  '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+);
+export const shopControllerFindMineResponseDataShopCreatedAtRegExp = new RegExp(
   '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
 );
-export const shopControllerFindMineResponseDataItemShopIdRegExpOne = new RegExp(
-  '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+export const shopControllerFindMineResponseDataShopUpdatedAtRegExp = new RegExp(
+  '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
 );
-export const shopControllerFindMineResponseDataItemShopCreatedAtRegExp =
-  new RegExp(
-    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
-  );
-export const shopControllerFindMineResponseDataItemShopUpdatedAtRegExp =
-  new RegExp(
-    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
-  );
+export const shopControllerFindMineResponseDataShopLogoUrlDefault = null;
+export const shopControllerFindMineResponseDataCreatedAtRegExp = new RegExp(
+  '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+);
 
 export const ShopControllerFindMineResponse = zod.object({
   statusCode: zod.literal(200),
   message: zod.string(),
-  data: zod.array(
-    zod.object({
-      id: zod.uuid().regex(shopControllerFindMineResponseDataItemIdRegExp),
-      shopId: zod
-        .uuid()
-        .regex(shopControllerFindMineResponseDataItemShopIdRegExp),
-      userId: zod
-        .uuid()
-        .regex(shopControllerFindMineResponseDataItemUserIdRegExp),
-      memberRole: zod.enum(['OWNER', 'STAFF']),
-      status: zod
-        .string()
-        .default(shopControllerFindMineResponseDataItemStatusDefault),
-      joinedAt: zod.iso
+  data: zod.object({
+    id: zod.uuid().regex(shopControllerFindMineResponseDataIdRegExp),
+    shopId: zod.uuid().regex(shopControllerFindMineResponseDataShopIdRegExp),
+    userId: zod.uuid().regex(shopControllerFindMineResponseDataUserIdRegExp),
+    memberRole: zod.enum(['OWNER', 'STAFF']),
+    shop: zod.object({
+      id: zod.uuid().regex(shopControllerFindMineResponseDataShopIdRegExpOne),
+      name: zod.string(),
+      description: zod.string().nullable(),
+      status: zod.enum(['ACTIVE', 'INACTIVE']),
+      createdAt: zod.iso
         .datetime({ offset: true })
-        .regex(shopControllerFindMineResponseDataItemJoinedAtRegExp),
-      shop: zod.object({
-        id: zod
-          .uuid()
-          .regex(shopControllerFindMineResponseDataItemShopIdRegExpOne),
-        name: zod.string(),
-        description: zod.string().nullable(),
-        status: zod.enum(['ACTIVE', 'INACTIVE']),
-        createdAt: zod.iso
-          .datetime({ offset: true })
-          .regex(shopControllerFindMineResponseDataItemShopCreatedAtRegExp),
-        updatedAt: zod.iso
-          .datetime({ offset: true })
-          .regex(shopControllerFindMineResponseDataItemShopUpdatedAtRegExp),
-      }),
+        .regex(shopControllerFindMineResponseDataShopCreatedAtRegExp),
+      updatedAt: zod.iso
+        .datetime({ offset: true })
+        .regex(shopControllerFindMineResponseDataShopUpdatedAtRegExp),
+      logoUrl: zod
+        .string()
+        .nullish()
+        .default(shopControllerFindMineResponseDataShopLogoUrlDefault),
     }),
-  ),
+    createdAt: zod.iso
+      .datetime({ offset: true })
+      .regex(shopControllerFindMineResponseDataCreatedAtRegExp),
+  }),
 });
 
 export const shopControllerFindOnePathShopIdRegExp = new RegExp(
@@ -251,10 +242,6 @@ export const shopControllerFindMembersResponseDataItemRolesItemIdRegExp =
   new RegExp(
     '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
   );
-export const shopControllerFindMembersResponseDataItemJoinedAtRegExp =
-  new RegExp(
-    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
-  );
 export const shopControllerFindMembersResponseDataItemCreatedAtRegExp =
   new RegExp(
     '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
@@ -293,9 +280,6 @@ export const ShopControllerFindMembersResponse = zod.object({
           name: zod.string(),
         }),
       ),
-      joinedAt: zod.iso
-        .datetime({ offset: true })
-        .regex(shopControllerFindMembersResponseDataItemJoinedAtRegExp),
       createdAt: zod.iso
         .datetime({ offset: true })
         .regex(shopControllerFindMembersResponseDataItemCreatedAtRegExp),
@@ -397,7 +381,6 @@ export const ShopControllerInviteResponse = zod.object({
     id: zod.uuid().regex(shopControllerInviteResponseDataIdRegExp),
     shopId: zod.uuid().regex(shopControllerInviteResponseDataShopIdRegExp),
     userId: zod.uuid().regex(shopControllerInviteResponseDataUserIdRegExp),
-    status: zod.enum(['PENDING', 'ACCEPTED', 'REVOKED']),
     expiresAt: zod.iso
       .datetime({ offset: true })
       .regex(shopControllerInviteResponseDataExpiresAtRegExp),
@@ -479,7 +462,6 @@ export const ShopControllerListResponse = zod.object({
       id: zod.uuid().regex(shopControllerListResponseDataItemIdRegExp),
       shopId: zod.uuid().regex(shopControllerListResponseDataItemShopIdRegExp),
       userId: zod.uuid().regex(shopControllerListResponseDataItemUserIdRegExp),
-      status: zod.enum(['PENDING', 'ACCEPTED', 'REVOKED']),
       expiresAt: zod.iso
         .datetime({ offset: true })
         .regex(shopControllerListResponseDataItemExpiresAtRegExp),
@@ -580,7 +562,6 @@ export const ShopControllerFindMyInvitationsResponse = zod.object({
       userId: zod
         .uuid()
         .regex(shopControllerFindMyInvitationsResponseDataItemUserIdRegExp),
-      status: zod.enum(['PENDING', 'ACCEPTED', 'REVOKED']),
       expiresAt: zod.iso
         .datetime({ offset: true })
         .regex(shopControllerFindMyInvitationsResponseDataItemExpiresAtRegExp),
@@ -642,74 +623,7 @@ export const ShopControllerRevokeHeader = zod.object({
   'X-Shop-Id': zod.uuid(),
 });
 
-export const shopControllerRevokeResponseDataIdRegExp = new RegExp(
-  '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
-);
-export const shopControllerRevokeResponseDataShopIdRegExp = new RegExp(
-  '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
-);
-export const shopControllerRevokeResponseDataUserIdRegExp = new RegExp(
-  '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
-);
-export const shopControllerRevokeResponseDataExpiresAtRegExp = new RegExp(
-  '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
-);
-export const shopControllerRevokeResponseDataCreatedAtRegExp = new RegExp(
-  '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
-);
-export const shopControllerRevokeResponseDataUpdatedAtRegExp = new RegExp(
-  '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
-);
-export const shopControllerRevokeResponseDataRoleIdsItemRegExp = new RegExp(
-  '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
-);
-export const shopControllerRevokeResponseDataUserIdRegExpOne = new RegExp(
-  '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
-);
-export const shopControllerRevokeResponseDataUserEmailRegExp = new RegExp(
-  "^(?!\\.)(?!.*\\.\\.)([A-Za-z0-9_'+\\-\\.]*)[A-Za-z0-9_+-]@([A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$",
-);
-export const shopControllerRevokeResponseDataShopIdRegExpOne = new RegExp(
-  '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
-);
-
-export const ShopControllerRevokeResponse = zod.object({
-  statusCode: zod.literal(200),
-  message: zod.string(),
-  data: zod.object({
-    id: zod.uuid().regex(shopControllerRevokeResponseDataIdRegExp),
-    shopId: zod.uuid().regex(shopControllerRevokeResponseDataShopIdRegExp),
-    userId: zod.uuid().regex(shopControllerRevokeResponseDataUserIdRegExp),
-    status: zod.enum(['PENDING', 'ACCEPTED', 'REVOKED']),
-    expiresAt: zod.iso
-      .datetime({ offset: true })
-      .regex(shopControllerRevokeResponseDataExpiresAtRegExp),
-    createdAt: zod.iso
-      .datetime({ offset: true })
-      .regex(shopControllerRevokeResponseDataCreatedAtRegExp),
-    updatedAt: zod.iso
-      .datetime({ offset: true })
-      .regex(shopControllerRevokeResponseDataUpdatedAtRegExp),
-    roleIds: zod.array(
-      zod.uuid().regex(shopControllerRevokeResponseDataRoleIdsItemRegExp),
-    ),
-    user: zod
-      .object({
-        id: zod.uuid().regex(shopControllerRevokeResponseDataUserIdRegExpOne),
-        email: zod
-          .email()
-          .regex(shopControllerRevokeResponseDataUserEmailRegExp),
-        fullName: zod.string(),
-      })
-      .optional(),
-    shop: zod
-      .object({
-        id: zod.uuid().regex(shopControllerRevokeResponseDataShopIdRegExpOne),
-        name: zod.string(),
-      })
-      .optional(),
-  }),
-});
+export const ShopControllerRevokeResponse = zod.void();
 
 export const shopControllerAcceptPathInvitationIdRegExp = new RegExp(
   '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
@@ -728,7 +642,7 @@ export const shopControllerAcceptResponseDataShopIdRegExp = new RegExp(
 export const shopControllerAcceptResponseDataUserIdRegExp = new RegExp(
   '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
 );
-export const shopControllerAcceptResponseDataJoinedAtRegExp = new RegExp(
+export const shopControllerAcceptResponseDataCreatedAtRegExp = new RegExp(
   '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
 );
 
@@ -740,9 +654,9 @@ export const ShopControllerAcceptResponse = zod.object({
     shopId: zod.uuid().regex(shopControllerAcceptResponseDataShopIdRegExp),
     userId: zod.uuid().regex(shopControllerAcceptResponseDataUserIdRegExp),
     memberRole: zod.string(),
-    joinedAt: zod.iso
+    createdAt: zod.iso
       .datetime({ offset: true })
-      .regex(shopControllerAcceptResponseDataJoinedAtRegExp),
+      .regex(shopControllerAcceptResponseDataCreatedAtRegExp),
   }),
 });
 

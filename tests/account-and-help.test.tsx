@@ -170,12 +170,16 @@ vi.mock('@/shared/api/query-generated/shops/shops', () => ({
           id: 'inv-1',
           shopId: 'shop-1',
           userId: 'user-1',
-          status: 'PENDING',
-          expiresAt: '2026-12-01T00:00:00.000Z',
+          expiresAt: '2099-12-01T00:00:00.000Z',
           createdAt: '2026-11-01T00:00:00.000Z',
           updatedAt: '2026-11-01T00:00:00.000Z',
           roleIds: [],
           shop: { id: 'shop-1', name: 'Saigon Vintage' },
+        },
+        {
+          id: 'inv-expired',
+          expiresAt: '2020-12-01T00:00:00.000Z',
+          shop: { id: 'shop-2', name: 'Expired Shop' },
         },
       ],
     },
@@ -211,6 +215,20 @@ describe('AccountPage & HelpPage', () => {
       screen.getByText('12 Hang Bac, Hang Bac, Hoan Kiem, Ha Noi'),
     ).toBeInTheDocument();
     expect(screen.getByText('Saigon Vintage')).toBeInTheDocument();
+    expect(
+      await screen.findByText(/Expired Dec|Expired Nov/),
+    ).toBeInTheDocument();
+    const [activeInvitation, expiredInvitation] = screen.getAllByRole(
+      'button',
+      { name: 'Accept invitation' },
+    );
+    expect(expiredInvitation).toBeDisabled();
+    fireEvent.click(activeInvitation);
+    await waitFor(() =>
+      expect(acceptInvitationMutateAsync).toHaveBeenCalledWith({
+        invitationId: 'inv-1',
+      }),
+    );
     expect(screen.getByText('RW-2026-0001')).toBeInTheDocument();
 
     // Set non-default address as default

@@ -35,13 +35,9 @@ export function SellerKycPage() {
   const enabled = status === 'authenticated' && !session?.error;
   const memberships = useShopMemberships(enabled, session?.user.id);
 
-  const activeShop = useMemo(
-    () =>
-      memberships.data?.data.find(
-        (m) => m.memberRole === 'OWNER' && m.status === 'ACTIVE',
-      ),
-    [memberships.data?.data],
-  );
+  const membership = memberships.data?.data;
+  const activeShop =
+    membership?.memberRole === 'OWNER' ? membership : undefined;
   const shopId = activeShop?.shopId ?? '';
   const shopName = activeShop?.shop.name ?? 'Seller workspace';
 

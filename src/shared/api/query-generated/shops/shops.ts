@@ -38,7 +38,6 @@ import type {
   ShopControllerList200,
   ShopControllerListFollowedShops200,
   ShopControllerListFollowedShopsParams,
-  ShopControllerRevoke200,
   ShopControllerUnfollow200,
   ShopControllerUpdate200,
   ShopControllerUpdateBody,
@@ -316,7 +315,7 @@ export const getShopControllerFindMineQueryKey = () => {
 
 export const getShopControllerFindMineQueryOptions = <
   TData = Awaited<ReturnType<typeof shopControllerFindMine>>,
-  TError = unknown,
+  TError = void,
 >(options?: {
   query?: Partial<
     UseQueryOptions<
@@ -346,11 +345,11 @@ export const getShopControllerFindMineQueryOptions = <
 export type ShopControllerFindMineQueryResult = NonNullable<
   Awaited<ReturnType<typeof shopControllerFindMine>>
 >;
-export type ShopControllerFindMineQueryError = unknown;
+export type ShopControllerFindMineQueryError = void;
 
 export function useShopControllerFindMine<
   TData = Awaited<ReturnType<typeof shopControllerFindMine>>,
-  TError = unknown,
+  TError = void,
 >(
   options: {
     query: Partial<
@@ -376,7 +375,7 @@ export function useShopControllerFindMine<
 };
 export function useShopControllerFindMine<
   TData = Awaited<ReturnType<typeof shopControllerFindMine>>,
-  TError = unknown,
+  TError = void,
 >(
   options?: {
     query?: Partial<
@@ -402,7 +401,7 @@ export function useShopControllerFindMine<
 };
 export function useShopControllerFindMine<
   TData = Awaited<ReturnType<typeof shopControllerFindMine>>,
-  TError = unknown,
+  TError = void,
 >(
   options?: {
     query?: Partial<
@@ -421,7 +420,7 @@ export function useShopControllerFindMine<
 
 export function useShopControllerFindMine<
   TData = Awaited<ReturnType<typeof shopControllerFindMine>>,
-  TError = unknown,
+  TError = void,
 >(
   options?: {
     query?: Partial<
@@ -1438,7 +1437,7 @@ export const shopControllerRevoke = (
   options?: SecondParameter<typeof orvalRequest>,
   signal?: AbortSignal,
 ) => {
-  return orvalRequest<ShopControllerRevoke200>(
+  return orvalRequest<void>(
     {
       url: `/api/shops/${shopId}/invitations/${invitationId}/revoke`,
       method: 'POST',

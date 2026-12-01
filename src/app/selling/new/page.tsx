@@ -1,6 +1,6 @@
 'use client';
 
-import * as React from 'react';
+import { Suspense } from 'react';
 
 import { SellerListingEditorPage } from '@/features/seller-dashboard/components/SellerListingEditorPage';
 import { SellerWorkspaceLayout } from '@/features/seller-dashboard/components/SellerWorkspaceLayout';
@@ -13,11 +13,9 @@ export default function NewListingPage() {
 
   const memberships = useShopMemberships(enabled, session?.user.id);
 
-  const activeShop = React.useMemo(() => {
-    return memberships.data?.data.find(
-      (m) => m.memberRole === 'OWNER' && m.status === 'ACTIVE',
-    );
-  }, [memberships.data?.data]);
+  const membership = memberships.data?.data;
+  const activeShop =
+    membership?.memberRole === 'OWNER' ? membership : undefined;
 
   const shopName = activeShop?.shop.name || 'Seller workspace';
   const shopId = activeShop?.shopId || '';
@@ -55,7 +53,7 @@ export default function NewListingPage() {
           </button>
         </div>
       ) : (
-        <React.Suspense
+        <Suspense
           fallback={
             <div className="flex h-64 items-center justify-center">
               <span className="text-rewear-muted text-sm">
@@ -65,7 +63,7 @@ export default function NewListingPage() {
           }
         >
           <SellerListingEditorPage shopId={shopId} />
-        </React.Suspense>
+        </Suspense>
       )}
     </SellerWorkspaceLayout>
   );

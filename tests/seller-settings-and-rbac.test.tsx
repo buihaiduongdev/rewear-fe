@@ -10,6 +10,7 @@ const updateShopMutateAsync = vi.hoisted(() =>
 const inviteMutateAsync = vi.hoisted(() =>
   vi.fn().mockResolvedValue({ data: {} }),
 );
+const revokeInvitation = vi.hoisted(() => vi.fn().mockResolvedValue(undefined));
 const assignRoleMutateAsync = vi.hoisted(() =>
   vi.fn().mockResolvedValue({ data: {} }),
 );
@@ -76,7 +77,6 @@ vi.mock('@/shared/api/query-generated/shops/shops', () => ({
           userId: 'user-1',
           memberRole: 'OWNER',
           roles: [],
-          joinedAt: '2026-01-01T00:00:00.000Z',
           createdAt: '2026-01-01T00:00:00.000Z',
           updatedAt: '2026-01-01T00:00:00.000Z',
           user: {
@@ -91,7 +91,6 @@ vi.mock('@/shared/api/query-generated/shops/shops', () => ({
           userId: 'user-2',
           memberRole: 'STAFF',
           roles: [{ id: 'role-1', name: 'Catalog manager' }],
-          joinedAt: '2026-02-01T00:00:00.000Z',
           createdAt: '2026-02-01T00:00:00.000Z',
           updatedAt: '2026-02-01T00:00:00.000Z',
           user: {
@@ -107,7 +106,16 @@ vi.mock('@/shared/api/query-generated/shops/shops', () => ({
   useShopControllerList: () => ({
     isPending: false,
     isError: false,
-    data: { data: [] },
+    data: {
+      data: [
+        {
+          id: 'expired-invite',
+          userId: 'user-3',
+          expiresAt: '2020-12-01T00:00:00Z',
+          user: { email: 'expired@example.test' },
+        },
+      ],
+    },
   }),
   useShopControllerInvite: () => ({
     isPending: false,
@@ -117,7 +125,7 @@ vi.mock('@/shared/api/query-generated/shops/shops', () => ({
   }),
   useShopControllerRevoke: () => ({
     isPending: false,
-    mutateAsync: vi.fn(),
+    mutateAsync: revokeInvitation,
   }),
   useShopControllerRemoveMember: () => ({
     isPending: false,
@@ -234,6 +242,14 @@ describe('SellerSettingsSection & bank account validation', () => {
     // Team members & RBAC roles render
     expect(screen.getByText('Le Hoang Yen')).toBeInTheDocument();
     expect(screen.getAllByText('Catalog manager').length).toBeGreaterThan(0);
+    expect(await screen.findByText('Expired')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Remove invitation' }));
+    await waitFor(() =>
+      expect(revokeInvitation).toHaveBeenCalledWith({
+        shopId: 'shop-1',
+        invitationId: 'expired-invite',
+      }),
+    );
 
     // Save shop profile
     fireEvent.change(screen.getByLabelText('Shop name'), {

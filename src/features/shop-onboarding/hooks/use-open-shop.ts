@@ -102,11 +102,9 @@ export function useOpenShop() {
 
   const memberships = useShopMemberships(isAuthenticated, session?.user.id);
 
-  const existingShop = useMemo(() => {
-    return memberships.data?.data.find(
-      (m) => m.memberRole === 'OWNER' && m.status === 'ACTIVE',
-    );
-  }, [memberships.data?.data]);
+  const membership = memberships.data?.data;
+  const existingShop =
+    membership?.memberRole === 'OWNER' ? membership : undefined;
 
   const createShop = useShopControllerCreate();
 
