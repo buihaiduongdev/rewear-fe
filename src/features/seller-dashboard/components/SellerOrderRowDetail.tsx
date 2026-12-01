@@ -2,7 +2,9 @@
 
 import type { OrderControllerShopList200DataItem } from '@/shared/api/models';
 import { useShipmentControllerShopView } from '@/shared/api/query-generated/shipments/shipments';
+import { ProductPhoto } from '@/shared/components/marketplace/ProductPhoto';
 import { formatPrice } from '@/shared/utils/product';
+import { isAxiosError } from 'axios';
 
 import {
   getEscrowSummary,
@@ -44,10 +46,18 @@ export function SellerOrderRowDetail({
     query: {
       enabled: Boolean(shopId && canQueryShipment),
       retry: false,
+      meta: { skipErrorToast: true },
     },
   });
 
   const shipment = shipmentQuery.data?.data;
+  const shipmentMissing =
+    isAxiosError(shipmentQuery.error) &&
+    shipmentQuery.error.response?.status === 404;
+  const canPrintLabel =
+    shipment?.state === 'BOOKED' &&
+    Boolean(shipment.orderCode) &&
+    order.status === 'preparing';
   const addressLines = getSellerAddressLines(order.address);
   const escrow = getEscrowSummary(order, nowMs);
   const hasCodCancelRequest = hasPendingCodCancelRequest(order);
@@ -105,9 +115,20 @@ export function SellerOrderRowDetail({
                     key={`${order.id}-item-${idx}`}
                     className="border-rewear-border bg-rewear-surface flex items-center justify-between gap-3 border px-3 py-2 text-xs"
                   >
-                    <div className="min-w-0">
-                      <p className="truncate font-semibold">{title}</p>
-                      {size && <p className="text-rewear-muted">Size {size}</p>}
+                    <div className="flex min-w-0 items-center gap-3">
+                      <div className="relative size-12 shrink-0 overflow-hidden">
+                        <ProductPhoto
+                          url={getSellerItemText(item, 'coverUrl') ?? null}
+                          title={title}
+                          sizes="48px"
+                        />
+                      </div>
+                      <div className="min-w-0">
+                        <p className="truncate font-semibold">{title}</p>
+                        {size && (
+                          <p className="text-rewear-muted">Size {size}</p>
+                        )}
+                      </div>
                     </div>
                     {price !== null && (
                       <span className="shrink-0 font-mono font-semibold">
@@ -181,7 +202,7 @@ export function SellerOrderRowDetail({
                     </div>
                   )}
 
-                  {shipment.orderCode && (
+                  {canPrintLabel && (
                     <div className="flex flex-wrap items-center gap-3 pt-2">
                       <button
                         type="button"
@@ -203,6 +224,18 @@ export function SellerOrderRowDetail({
                       )}
                     </div>
                   )}
+                </div>
+              ) : shipmentQuery.isError && !shipmentMissing ? (
+                <div className="space-y-2 text-xs" role="alert">
+                  <p>Could not load GHN shipment details.</p>
+                  <button
+                    type="button"
+                    disabled={shipmentQuery.isFetching}
+                    onClick={() => void shipmentQuery.refetch()}
+                    className="cursor-pointer font-semibold underline disabled:opacity-50"
+                  >
+                    Retry shipment status
+                  </button>
                 </div>
               ) : order.status === 'preparing' ? (
                 <div className="space-y-3 text-xs">

@@ -76,7 +76,14 @@ const sampleOrders = [
     cancelState: null,
     cancellationNote: null,
     address: { recipientName: 'Tran Minh', phone: '0911222333' },
-    items: [{ title: 'Wool trousers', size: 'L', price: 210000 }],
+    items: [
+      {
+        title: 'Wool trousers',
+        size: 'L',
+        price: 210000,
+        coverUrl: '/wool.jpg',
+      },
+    ],
   },
   {
     id: 'ord-deliv-3',
@@ -166,6 +173,44 @@ describe('SellerOrdersSection', () => {
     });
   });
 
+  it('treats a missing shipment as normal before booking and keeps other failures visible', () => {
+    useShopOrders.mockReturnValue({
+      isPending: false,
+      data: { data: [sampleOrders[1]] },
+    });
+    const refetch = vi.fn();
+    useShipmentView.mockReturnValue({
+      isError: true,
+      error: { isAxiosError: true, response: { status: 404 } },
+      refetch,
+    });
+    wrap(<SellerOrdersSection shopId="shop-1" enabled />);
+    fireEvent.click(screen.getByRole('button', { name: 'Details' }));
+    expect(screen.getByText(/No GHN shipment booked yet/)).toBeInTheDocument();
+    expect(useShipmentView).toHaveBeenLastCalledWith(
+      'shop-1',
+      'ord-prep-2',
+      expect.objectContaining({
+        query: expect.objectContaining({ meta: { skipErrorToast: true } }),
+      }),
+    );
+
+    useShipmentView.mockReturnValue({
+      isError: true,
+      error: { isAxiosError: true, response: { status: 503 } },
+      refetch,
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Hide' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Details' }));
+    expect(
+      screen.getByText('Could not load GHN shipment details.'),
+    ).toBeInTheDocument();
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Retry shipment status' }),
+    );
+    expect(refetch).toHaveBeenCalledOnce();
+  });
+
   it('filters by status tab, accepts/rejects pending orders, and shows 72h escrow countdown', async () => {
     const refetch = vi.fn().mockResolvedValue({});
     useShopOrders.mockReturnValue({
@@ -250,8 +295,26 @@ describe('SellerOrdersSection', () => {
       ),
     );
 
-    // Print GHN A5 shipping label
-    fireEvent.click(screen.getByRole('button', { name: 'Print A5 label' }));
+    expect(
+      await screen.findByRole('img', { name: 'Wool trousers' }),
+    ).toHaveAttribute('src', expect.stringMatching(/\/wool\.jpg$/));
+    expect(
+      screen.queryByRole('button', { name: /print.*a5/i }),
+    ).not.toBeInTheDocument();
+    useShipmentView.mockReturnValue({
+      isPending: false,
+      data: {
+        data: {
+          state: 'BOOKED',
+          orderCode: 'GHN-998877',
+          codAmount: 240000,
+          carrierFee: 30000,
+        },
+      },
+    });
+    fireEvent.click(screen.getByRole('button', { name: /hide/i }));
+    fireEvent.click(screen.getByRole('button', { name: 'Details' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Print GHN A5 label' }));
     await waitFor(() =>
       expect(shipmentControllerLabel).toHaveBeenCalledWith(
         'shop-1',

@@ -328,20 +328,6 @@ export function SellerOrdersSection({
                               </button>
                             )}
 
-                            {(order.status === 'preparing' ||
-                              order.status === 'shipping') && (
-                              <button
-                                type="button"
-                                disabled={Boolean(busyId)}
-                                onClick={() =>
-                                  void printShippingLabel(order.id)
-                                }
-                                className="border-rewear-border bg-rewear-surface text-rewear-text min-h-9 cursor-pointer border px-3 font-semibold disabled:opacity-50"
-                              >
-                                Print A5 label
-                              </button>
-                            )}
-
                             {codCancelPending && (
                               <button
                                 type="button"
