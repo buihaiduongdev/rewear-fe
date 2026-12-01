@@ -31,11 +31,6 @@ const mocks = vi.hoisted(() => ({
   useUserFindAll: vi.fn(),
   useUserUpdate: vi.fn(),
   useShopFindAll: vi.fn(),
-  useCodList: vi.fn(),
-  useCodDetail: vi.fn(),
-  useCodRefresh: vi.fn(),
-  useCodCollect: vi.fn(),
-  useCodRemit: vi.fn(),
 }));
 
 vi.mock('next-auth/react', () => ({
@@ -79,17 +74,6 @@ vi.mock('@/shared/api/query-generated/users/users', () => ({
 vi.mock('@/shared/api/query-generated/shops/shops', () => ({
   useShopControllerFindAll: mocks.useShopFindAll,
 }));
-
-vi.mock(
-  '@/shared/api/query-generated/cod-reconciliation/cod-reconciliation',
-  () => ({
-    useCodReconciliationControllerList: mocks.useCodList,
-    useCodReconciliationControllerDetail: mocks.useCodDetail,
-    useCodReconciliationControllerRefresh: mocks.useCodRefresh,
-    useCodReconciliationControllerCollect: mocks.useCodCollect,
-    useCodReconciliationControllerRemit: mocks.useCodRemit,
-  }),
-);
 
 function renderWithQuery(ui: React.ReactElement) {
   const client = new QueryClient({
@@ -175,10 +159,6 @@ describe('Admin workspace, disputes, KYC & COD reconciliation', () => {
       data: { user: { id: 'admin-1', fullName: 'Admin Tam', role: 'ADMIN' } },
     });
     mocks.useUserUpdate.mockReturnValue({ mutate: vi.fn(), isPending: false });
-    mocks.useCodRefresh.mockReturnValue({ mutate: vi.fn(), isPending: false });
-    mocks.useCodCollect.mockReturnValue({ mutate: vi.fn(), isPending: false });
-    mocks.useCodRemit.mockReturnValue({ mutate: vi.fn(), isPending: false });
-    mocks.useCodDetail.mockReturnValue({ isPending: false, isError: false });
   });
 
   it('guards AdminWorkspaceLayout for non-admin accounts and renders navigation for ADMIN', () => {
@@ -462,41 +442,6 @@ describe('Admin workspace, disputes, KYC & COD reconciliation', () => {
   });
 
   it('explains shipment reconciliation and renders platform policy parameters in AdminCodSettingsPage', () => {
-    mocks.useCodList.mockReturnValue({
-      isPending: false,
-      isError: false,
-      refetch: vi.fn(),
-      data: {
-        data: [
-          {
-            id: 'cod-1',
-            orderId: '22222222-2222-4222-8222-222222222222',
-            shopId: '44444444-4444-4444-8444-444444444444',
-            shipmentId: 'ship-1',
-            mode: 'EVIDENCE',
-            status: 'AWAITING',
-            expectedAmount: 530000,
-            collectedAmount: 530000,
-            approvedCarrierFee: 30000,
-            gross: 500000,
-            commission: 25000,
-            sellerNet: 475000,
-            cashReceived: 0,
-            feeDeducted: 0,
-            collectedAt: '2026-11-25T12:00:00.000Z',
-            reviewReason: null,
-            fundedAt: null,
-            createdAt: '2026-11-25T12:00:00.000Z',
-            requestId: 'req-1',
-            waybillCode: 'GHN-COD-9901',
-            actorId: 'admin-1',
-            reason: 'Collected on delivery',
-            evidence: 'GHN statement',
-          },
-        ],
-      },
-    });
-
     renderWithQuery(<AdminCodSettingsPage />);
 
     expect(

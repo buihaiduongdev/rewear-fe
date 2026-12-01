@@ -9,7 +9,7 @@ import {
   type ShopFinanceSummary,
 } from '@/modules/shop-finance/shop-finance-api';
 import { getApiErrorMessage } from '@/shared/api/api-error';
-import { useShopFinanceControllerView } from '@/shared/api/query-generated/shop-finance/shop-finance';
+import { useShopFinanceControllerViewFinance } from '@/shared/api/query-generated/shop-finance/shop-finance';
 import { useToastStore } from '@/shared/stores/toast.store';
 import { formatPrice } from '@/shared/utils/product';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -63,7 +63,7 @@ export function SellerFundsSection({
   const [settlementOpen, setSettlementOpen] = useState(false);
   const [confirmRemoveId, setConfirmRemoveId] = useState<string | null>(null);
 
-  const financeQuery = useShopFinanceControllerView(shopId, undefined, {
+  const financeQuery = useShopFinanceControllerViewFinance(shopId, undefined, {
     query: {
       enabled: Boolean(enabled && shopId),
       queryKey: ['seller-finance', shopId],

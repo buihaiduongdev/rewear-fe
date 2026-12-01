@@ -7,161 +7,229 @@
  */
 import * as zod from 'zod';
 
-export const shopFinanceControllerViewPathShopIdRegExp = new RegExp(
+export const shopFinanceControllerViewFinancePathShopIdRegExp = new RegExp(
   '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
 );
 
-export const ShopFinanceControllerViewParams = zod.object({
-  shopId: zod.uuid().regex(shopFinanceControllerViewPathShopIdRegExp),
+export const ShopFinanceControllerViewFinanceParams = zod.object({
+  shopId: zod.uuid().regex(shopFinanceControllerViewFinancePathShopIdRegExp),
 });
 
-export const shopFinanceControllerViewQueryOffsetMin = 0;
-export const shopFinanceControllerViewQueryOffsetMax = 100000;
+export const shopFinanceControllerViewFinanceQueryOffsetMin = 0;
+export const shopFinanceControllerViewFinanceQueryOffsetMax = 100000;
 
-export const ShopFinanceControllerViewQueryParams = zod.object({
-  mode: zod.enum(['EVIDENCE', 'SIMULATION']).optional(),
+export const ShopFinanceControllerViewFinanceQueryParams = zod.object({
   offset: zod
     .int()
-    .min(shopFinanceControllerViewQueryOffsetMin)
-    .max(shopFinanceControllerViewQueryOffsetMax)
+    .min(shopFinanceControllerViewFinanceQueryOffsetMin)
+    .max(shopFinanceControllerViewFinanceQueryOffsetMax)
     .optional(),
 });
 
-export const ShopFinanceControllerViewHeader = zod.object({
+export const ShopFinanceControllerViewFinanceHeader = zod.object({
   'X-Shop-Id': zod.uuid(),
 });
 
-export const shopFinanceControllerViewResponseDataShopIdRegExp = new RegExp(
-  '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
-);
-export const shopFinanceControllerViewResponseDataHeldMin = 0;
-export const shopFinanceControllerViewResponseDataHeldMax = 9007199254740991;
-
-export const shopFinanceControllerViewResponseDataReceivableMin = 0;
-export const shopFinanceControllerViewResponseDataReceivableMax = 9007199254740991;
-
-export const shopFinanceControllerViewResponseDataAvailableMin = 0;
-export const shopFinanceControllerViewResponseDataAvailableMax = 9007199254740991;
-
-export const shopFinanceControllerViewResponseDataSettlementsItemIdRegExp =
+export const shopFinanceControllerViewFinanceResponseDataShopIdRegExp =
   new RegExp(
     '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
   );
-export const shopFinanceControllerViewResponseDataSettlementsItemOrderIdRegExp =
+export const shopFinanceControllerViewFinanceResponseDataHeldMin = 0;
+export const shopFinanceControllerViewFinanceResponseDataHeldMax = 9007199254740991;
+
+export const shopFinanceControllerViewFinanceResponseDataReceivableMin = 0;
+export const shopFinanceControllerViewFinanceResponseDataReceivableMax = 9007199254740991;
+
+export const shopFinanceControllerViewFinanceResponseDataAvailableMin = 0;
+export const shopFinanceControllerViewFinanceResponseDataAvailableMax = 9007199254740991;
+
+export const shopFinanceControllerViewFinanceResponseDataPayoutLockedMin = 0;
+export const shopFinanceControllerViewFinanceResponseDataPayoutLockedMax = 9007199254740991;
+
+export const shopFinanceControllerViewFinanceResponseDataPaidOutMin = 0;
+export const shopFinanceControllerViewFinanceResponseDataPaidOutMax = 9007199254740991;
+
+export const shopFinanceControllerViewFinanceResponseDataPaidOutDebtMin = 0;
+export const shopFinanceControllerViewFinanceResponseDataPaidOutDebtMax = 9007199254740991;
+
+export const shopFinanceControllerViewFinanceResponseDataHeldShortfallMin = 0;
+export const shopFinanceControllerViewFinanceResponseDataHeldShortfallMax = 9007199254740991;
+
+export const shopFinanceControllerViewFinanceResponseDataReviewHeldMin = 0;
+export const shopFinanceControllerViewFinanceResponseDataReviewHeldMax = 9007199254740991;
+
+export const shopFinanceControllerViewFinanceResponseDataShippingDebitMin = 0;
+export const shopFinanceControllerViewFinanceResponseDataShippingDebitMax = 9007199254740991;
+
+export const shopFinanceControllerViewFinanceResponseDataRefundsItemIdRegExp =
   new RegExp(
     '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
   );
-export const shopFinanceControllerViewResponseDataSettlementsItemAmountMin = 0;
-export const shopFinanceControllerViewResponseDataSettlementsItemAmountMax = 2147483647;
+export const shopFinanceControllerViewFinanceResponseDataRefundsItemDecisionIdRegExp =
+  new RegExp(
+    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+  );
+export const shopFinanceControllerViewFinanceResponseDataRefundsItemOrderIdRegExp =
+  new RegExp(
+    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+  );
+export const shopFinanceControllerViewFinanceResponseDataRefundsItemAmountMin = 0;
+export const shopFinanceControllerViewFinanceResponseDataRefundsItemAmountMax = 2147483647;
 
-export const shopFinanceControllerViewResponseDataSettlementsItemCreatedAtRegExp =
+export const shopFinanceControllerViewFinanceResponseDataRefundsItemCommissionReversedMin = 0;
+export const shopFinanceControllerViewFinanceResponseDataRefundsItemCommissionReversedMax = 2147483647;
+
+export const shopFinanceControllerViewFinanceResponseDataRefundsItemSellerDebitMin = 0;
+export const shopFinanceControllerViewFinanceResponseDataRefundsItemSellerDebitMax = 2147483647;
+
+export const shopFinanceControllerViewFinanceResponseDataRefundsItemCreatedAtRegExp =
   new RegExp(
     '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
   );
-export const shopFinanceControllerViewResponseDataEntriesItemIdRegExp =
+export const shopFinanceControllerViewFinanceResponseDataSettlementsItemIdRegExp =
   new RegExp(
     '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
   );
-export const shopFinanceControllerViewResponseDataEntriesItemOrderIdRegExp =
+export const shopFinanceControllerViewFinanceResponseDataSettlementsItemOrderIdRegExp =
   new RegExp(
     '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
   );
-export const shopFinanceControllerViewResponseDataEntriesItemAmountMin = 0;
-export const shopFinanceControllerViewResponseDataEntriesItemAmountMax = 2147483647;
+export const shopFinanceControllerViewFinanceResponseDataSettlementsItemAmountMin = 0;
+export const shopFinanceControllerViewFinanceResponseDataSettlementsItemAmountMax = 2147483647;
 
-export const shopFinanceControllerViewResponseDataEntriesItemCreatedAtRegExp =
+export const shopFinanceControllerViewFinanceResponseDataSettlementsItemCreatedAtRegExp =
   new RegExp(
     '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
   );
-export const shopFinanceControllerViewResponseDataCollectionsItemIdRegExp =
+export const shopFinanceControllerViewFinanceResponseDataEntriesItemIdRegExp =
   new RegExp(
     '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
   );
-export const shopFinanceControllerViewResponseDataCollectionsItemOrderIdRegExp =
+export const shopFinanceControllerViewFinanceResponseDataEntriesItemOrderIdRegExp =
   new RegExp(
     '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
   );
-export const shopFinanceControllerViewResponseDataCollectionsItemShopIdRegExp =
-  new RegExp(
-    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
-  );
-export const shopFinanceControllerViewResponseDataCollectionsItemShipmentIdRegExp =
-  new RegExp(
-    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
-  );
-export const shopFinanceControllerViewResponseDataCollectionsItemExpectedAmountMin = 0;
-export const shopFinanceControllerViewResponseDataCollectionsItemExpectedAmountMax = 2147483647;
+export const shopFinanceControllerViewFinanceResponseDataEntriesItemAmountMin = 0;
+export const shopFinanceControllerViewFinanceResponseDataEntriesItemAmountMax = 2147483647;
 
-export const shopFinanceControllerViewResponseDataCollectionsItemCollectedAmountMin = 0;
-export const shopFinanceControllerViewResponseDataCollectionsItemCollectedAmountMax = 2147483647;
-
-export const shopFinanceControllerViewResponseDataCollectionsItemApprovedCarrierFeeMin = 0;
-export const shopFinanceControllerViewResponseDataCollectionsItemApprovedCarrierFeeMax = 2147483647;
-
-export const shopFinanceControllerViewResponseDataCollectionsItemGrossMin = 0;
-export const shopFinanceControllerViewResponseDataCollectionsItemGrossMax = 2147483647;
-
-export const shopFinanceControllerViewResponseDataCollectionsItemCommissionMin = 0;
-export const shopFinanceControllerViewResponseDataCollectionsItemCommissionMax = 2147483647;
-
-export const shopFinanceControllerViewResponseDataCollectionsItemSellerNetMin = 0;
-export const shopFinanceControllerViewResponseDataCollectionsItemSellerNetMax = 2147483647;
-
-export const shopFinanceControllerViewResponseDataCollectionsItemCashReceivedMin = 0;
-export const shopFinanceControllerViewResponseDataCollectionsItemCashReceivedMax = 2147483647;
-
-export const shopFinanceControllerViewResponseDataCollectionsItemFeeDeductedMin = 0;
-export const shopFinanceControllerViewResponseDataCollectionsItemFeeDeductedMax = 2147483647;
-
-export const shopFinanceControllerViewResponseDataCollectionsItemCollectedAtRegExp =
-  new RegExp(
-    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
-  );
-export const shopFinanceControllerViewResponseDataCollectionsItemFundedAtRegExp =
-  new RegExp(
-    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
-  );
-export const shopFinanceControllerViewResponseDataCollectionsItemCreatedAtRegExp =
+export const shopFinanceControllerViewFinanceResponseDataEntriesItemCreatedAtRegExp =
   new RegExp(
     '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
   );
 
-export const ShopFinanceControllerViewResponse = zod.object({
+export const ShopFinanceControllerViewFinanceResponse = zod.object({
   statusCode: zod.literal(200),
   message: zod.string(),
   data: zod.object({
-    shopId: zod.uuid().regex(shopFinanceControllerViewResponseDataShopIdRegExp),
-    mode: zod.enum(['EVIDENCE', 'SIMULATION']),
+    shopId: zod
+      .uuid()
+      .regex(shopFinanceControllerViewFinanceResponseDataShopIdRegExp),
     held: zod
       .int()
-      .min(shopFinanceControllerViewResponseDataHeldMin)
-      .max(shopFinanceControllerViewResponseDataHeldMax),
+      .min(shopFinanceControllerViewFinanceResponseDataHeldMin)
+      .max(shopFinanceControllerViewFinanceResponseDataHeldMax),
     receivable: zod
       .int()
-      .min(shopFinanceControllerViewResponseDataReceivableMin)
-      .max(shopFinanceControllerViewResponseDataReceivableMax),
+      .min(shopFinanceControllerViewFinanceResponseDataReceivableMin)
+      .max(shopFinanceControllerViewFinanceResponseDataReceivableMax),
     available: zod
       .int()
-      .min(shopFinanceControllerViewResponseDataAvailableMin)
-      .max(shopFinanceControllerViewResponseDataAvailableMax),
+      .min(shopFinanceControllerViewFinanceResponseDataAvailableMin)
+      .max(shopFinanceControllerViewFinanceResponseDataAvailableMax),
+    payoutLocked: zod
+      .int()
+      .min(shopFinanceControllerViewFinanceResponseDataPayoutLockedMin)
+      .max(shopFinanceControllerViewFinanceResponseDataPayoutLockedMax),
+    paidOut: zod
+      .int()
+      .min(shopFinanceControllerViewFinanceResponseDataPaidOutMin)
+      .max(shopFinanceControllerViewFinanceResponseDataPaidOutMax),
+    paidOutDebt: zod
+      .int()
+      .min(shopFinanceControllerViewFinanceResponseDataPaidOutDebtMin)
+      .max(shopFinanceControllerViewFinanceResponseDataPaidOutDebtMax),
+    heldShortfall: zod
+      .int()
+      .min(shopFinanceControllerViewFinanceResponseDataHeldShortfallMin)
+      .max(shopFinanceControllerViewFinanceResponseDataHeldShortfallMax),
+    reviewHeld: zod
+      .int()
+      .min(shopFinanceControllerViewFinanceResponseDataReviewHeldMin)
+      .max(shopFinanceControllerViewFinanceResponseDataReviewHeldMax),
+    shippingDebit: zod
+      .int()
+      .min(shopFinanceControllerViewFinanceResponseDataShippingDebitMin)
+      .max(shopFinanceControllerViewFinanceResponseDataShippingDebitMax),
+    refunds: zod.array(
+      zod.object({
+        id: zod
+          .uuid()
+          .regex(
+            shopFinanceControllerViewFinanceResponseDataRefundsItemIdRegExp,
+          ),
+        decisionId: zod
+          .uuid()
+          .regex(
+            shopFinanceControllerViewFinanceResponseDataRefundsItemDecisionIdRegExp,
+          ),
+        orderId: zod
+          .uuid()
+          .regex(
+            shopFinanceControllerViewFinanceResponseDataRefundsItemOrderIdRegExp,
+          ),
+        amount: zod
+          .int()
+          .min(shopFinanceControllerViewFinanceResponseDataRefundsItemAmountMin)
+          .max(
+            shopFinanceControllerViewFinanceResponseDataRefundsItemAmountMax,
+          ),
+        commissionReversed: zod
+          .int()
+          .min(
+            shopFinanceControllerViewFinanceResponseDataRefundsItemCommissionReversedMin,
+          )
+          .max(
+            shopFinanceControllerViewFinanceResponseDataRefundsItemCommissionReversedMax,
+          ),
+        sellerDebit: zod
+          .int()
+          .min(
+            shopFinanceControllerViewFinanceResponseDataRefundsItemSellerDebitMin,
+          )
+          .max(
+            shopFinanceControllerViewFinanceResponseDataRefundsItemSellerDebitMax,
+          ),
+        createdAt: zod.iso
+          .datetime({ offset: true })
+          .regex(
+            shopFinanceControllerViewFinanceResponseDataRefundsItemCreatedAtRegExp,
+          ),
+      }),
+    ),
     settlements: zod.array(
       zod.object({
         id: zod
           .uuid()
-          .regex(shopFinanceControllerViewResponseDataSettlementsItemIdRegExp),
+          .regex(
+            shopFinanceControllerViewFinanceResponseDataSettlementsItemIdRegExp,
+          ),
         orderId: zod
           .uuid()
           .regex(
-            shopFinanceControllerViewResponseDataSettlementsItemOrderIdRegExp,
+            shopFinanceControllerViewFinanceResponseDataSettlementsItemOrderIdRegExp,
           ),
         amount: zod
           .int()
-          .min(shopFinanceControllerViewResponseDataSettlementsItemAmountMin)
-          .max(shopFinanceControllerViewResponseDataSettlementsItemAmountMax),
+          .min(
+            shopFinanceControllerViewFinanceResponseDataSettlementsItemAmountMin,
+          )
+          .max(
+            shopFinanceControllerViewFinanceResponseDataSettlementsItemAmountMax,
+          ),
         createdAt: zod.iso
           .datetime({ offset: true })
           .regex(
-            shopFinanceControllerViewResponseDataSettlementsItemCreatedAtRegExp,
+            shopFinanceControllerViewFinanceResponseDataSettlementsItemCreatedAtRegExp,
           ),
       }),
     ),
@@ -169,120 +237,33 @@ export const ShopFinanceControllerViewResponse = zod.object({
       zod.object({
         id: zod
           .uuid()
-          .regex(shopFinanceControllerViewResponseDataEntriesItemIdRegExp),
+          .regex(
+            shopFinanceControllerViewFinanceResponseDataEntriesItemIdRegExp,
+          ),
         orderId: zod
           .uuid()
-          .regex(shopFinanceControllerViewResponseDataEntriesItemOrderIdRegExp),
-        type: zod.enum(['COD_FUNDED_HELD', 'MOMO_FUNDED_HELD']),
+          .regex(
+            shopFinanceControllerViewFinanceResponseDataEntriesItemOrderIdRegExp,
+          ),
+        type: zod.enum([
+          'COD_FUNDED_HELD',
+          'PAYOS_FUNDED_HELD',
+          'WALLET_FUNDED_HELD',
+          'COD_SHIPPING_DEBIT',
+        ]),
         amount: zod
           .int()
-          .min(shopFinanceControllerViewResponseDataEntriesItemAmountMin)
-          .max(shopFinanceControllerViewResponseDataEntriesItemAmountMax),
+          .min(shopFinanceControllerViewFinanceResponseDataEntriesItemAmountMin)
+          .max(
+            shopFinanceControllerViewFinanceResponseDataEntriesItemAmountMax,
+          ),
         createdAt: zod.iso
           .datetime({ offset: true })
           .regex(
-            shopFinanceControllerViewResponseDataEntriesItemCreatedAtRegExp,
+            shopFinanceControllerViewFinanceResponseDataEntriesItemCreatedAtRegExp,
           ),
       }),
     ),
-    collections: zod.array(
-      zod.object({
-        id: zod
-          .uuid()
-          .regex(shopFinanceControllerViewResponseDataCollectionsItemIdRegExp),
-        orderId: zod
-          .uuid()
-          .regex(
-            shopFinanceControllerViewResponseDataCollectionsItemOrderIdRegExp,
-          ),
-        shopId: zod
-          .uuid()
-          .regex(
-            shopFinanceControllerViewResponseDataCollectionsItemShopIdRegExp,
-          ),
-        shipmentId: zod
-          .uuid()
-          .regex(
-            shopFinanceControllerViewResponseDataCollectionsItemShipmentIdRegExp,
-          ),
-        mode: zod.enum(['EVIDENCE', 'SIMULATION']),
-        status: zod.enum(['REVIEW', 'AWAITING', 'PARTIAL', 'FUNDED_HELD']),
-        expectedAmount: zod
-          .int()
-          .min(
-            shopFinanceControllerViewResponseDataCollectionsItemExpectedAmountMin,
-          )
-          .max(
-            shopFinanceControllerViewResponseDataCollectionsItemExpectedAmountMax,
-          ),
-        collectedAmount: zod
-          .int()
-          .min(
-            shopFinanceControllerViewResponseDataCollectionsItemCollectedAmountMin,
-          )
-          .max(
-            shopFinanceControllerViewResponseDataCollectionsItemCollectedAmountMax,
-          ),
-        approvedCarrierFee: zod
-          .int()
-          .min(
-            shopFinanceControllerViewResponseDataCollectionsItemApprovedCarrierFeeMin,
-          )
-          .max(
-            shopFinanceControllerViewResponseDataCollectionsItemApprovedCarrierFeeMax,
-          ),
-        gross: zod
-          .int()
-          .min(shopFinanceControllerViewResponseDataCollectionsItemGrossMin)
-          .max(shopFinanceControllerViewResponseDataCollectionsItemGrossMax),
-        commission: zod
-          .int()
-          .min(
-            shopFinanceControllerViewResponseDataCollectionsItemCommissionMin,
-          )
-          .max(
-            shopFinanceControllerViewResponseDataCollectionsItemCommissionMax,
-          ),
-        sellerNet: zod
-          .int()
-          .min(shopFinanceControllerViewResponseDataCollectionsItemSellerNetMin)
-          .max(
-            shopFinanceControllerViewResponseDataCollectionsItemSellerNetMax,
-          ),
-        cashReceived: zod
-          .int()
-          .min(
-            shopFinanceControllerViewResponseDataCollectionsItemCashReceivedMin,
-          )
-          .max(
-            shopFinanceControllerViewResponseDataCollectionsItemCashReceivedMax,
-          ),
-        feeDeducted: zod
-          .int()
-          .min(
-            shopFinanceControllerViewResponseDataCollectionsItemFeeDeductedMin,
-          )
-          .max(
-            shopFinanceControllerViewResponseDataCollectionsItemFeeDeductedMax,
-          ),
-        collectedAt: zod.iso
-          .datetime({ offset: true })
-          .regex(
-            shopFinanceControllerViewResponseDataCollectionsItemCollectedAtRegExp,
-          ),
-        reviewReason: zod.string().nullable(),
-        fundedAt: zod.iso
-          .datetime({ offset: true })
-          .regex(
-            shopFinanceControllerViewResponseDataCollectionsItemFundedAtRegExp,
-          )
-          .nullable(),
-        createdAt: zod.iso
-          .datetime({ offset: true })
-          .regex(
-            shopFinanceControllerViewResponseDataCollectionsItemCreatedAtRegExp,
-          ),
-      }),
-    ),
+    collections: zod.array(zod.unknown()),
   }),
 });

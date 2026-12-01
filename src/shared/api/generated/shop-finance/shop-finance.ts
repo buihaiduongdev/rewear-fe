@@ -6,23 +6,25 @@
  * OpenAPI spec version: 1.0
  */
 import type {
-  ShopFinanceControllerView200,
-  ShopFinanceControllerViewParams,
+  ShopFinanceControllerViewFinance200,
+  ShopFinanceControllerViewFinanceParams,
 } from '../../models/index';
 import { orvalRequest } from '../../orval-request';
 
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
-export const shopFinanceControllerView = (
+export const shopFinanceControllerViewFinance = (
   shopId: string,
-  params?: ShopFinanceControllerViewParams,
-  options?: SecondParameter<typeof orvalRequest<ShopFinanceControllerView200>>,
+  params?: ShopFinanceControllerViewFinanceParams,
+  options?: SecondParameter<
+    typeof orvalRequest<ShopFinanceControllerViewFinance200>
+  >,
 ) => {
-  return orvalRequest<ShopFinanceControllerView200>(
+  return orvalRequest<ShopFinanceControllerViewFinance200>(
     { url: `/api/shops/${shopId}/finance`, method: 'GET', params },
     options,
   );
 };
-export type ShopFinanceControllerViewResult = NonNullable<
-  Awaited<ReturnType<typeof shopFinanceControllerView>>
+export type ShopFinanceControllerViewFinanceResult = NonNullable<
+  Awaited<ReturnType<typeof shopFinanceControllerViewFinance>>
 >;

@@ -3478,18 +3478,9 @@ export type OrderSettlementControllerConfirmReceipt200 = {
   data: OrderSettlementControllerConfirmReceipt200Data;
 };
 
-export type OrderSettlementControllerVerifyDeliveryBodyMode =
-  (typeof OrderSettlementControllerVerifyDeliveryBodyMode)[keyof typeof OrderSettlementControllerVerifyDeliveryBodyMode];
-
-export const OrderSettlementControllerVerifyDeliveryBodyMode = {
-  EVIDENCE: 'EVIDENCE',
-  SIMULATION: 'SIMULATION',
-} as const;
-
 export type OrderSettlementControllerVerifyDeliveryBody = {
   /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$ */
   deliveredAt: string;
-  mode: OrderSettlementControllerVerifyDeliveryBodyMode;
   /**
    * @minLength 1
    * @maxLength 1000
@@ -3513,8 +3504,10 @@ export type OrderSettlementControllerVerifyDelivery200DataPaymentMethod =
   (typeof OrderSettlementControllerVerifyDelivery200DataPaymentMethod)[keyof typeof OrderSettlementControllerVerifyDelivery200DataPaymentMethod];
 
 export const OrderSettlementControllerVerifyDelivery200DataPaymentMethod = {
+  PAYOS: 'PAYOS',
   MOMO: 'MOMO',
   COD: 'COD',
+  WALLET: 'WALLET',
 } as const;
 
 /**
@@ -3525,10 +3518,7 @@ export type OrderSettlementControllerVerifyDelivery200DataCancelState =
   | null;
 
 export const OrderSettlementControllerVerifyDelivery200DataCancelState = {
-  PENDING: 'PENDING',
   APPROVED: 'APPROVED',
-  REJECTED: 'REJECTED',
-  ADMIN_REVIEW: 'ADMIN_REVIEW',
   CLOSED: 'CLOSED',
 } as const;
 
@@ -3622,22 +3612,30 @@ export type OrderSettlementControllerVerifyDelivery200DataEventsItem = {
   actorId: string | null;
   /** @nullable */
   reason: string | null;
-  /** @nullable */
-  evidence: string | null;
-  /** @nullable */
-  approved: boolean | null;
   /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
   createdAt: string;
 };
 
 export type OrderSettlementControllerVerifyDelivery200Data = {
+  /**
+   * @minimum 0
+   * @maximum 9007199254740991
+   */
+  coinDiscount: number;
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
   id: string;
+  /** @pattern ^RW-[0-9A-F]{10}$ */
+  orderCode: string;
   /**
    * @nullable
    * @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
    */
   paymentId: string | null;
+  /**
+   * @nullable
+   * @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
+   */
+  walletDebitId: string | null;
   paymentMethod: OrderSettlementControllerVerifyDelivery200DataPaymentMethod;
   /**
    * @nullable
@@ -3682,20 +3680,6 @@ export type OrderSettlementControllerVerifyDelivery200Data = {
    * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
    */
   cancelRequestedAt: string | null;
-  /**
-   * @nullable
-   * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
-   */
-  cancelRespondBy: string | null;
-  /**
-   * @nullable
-   * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
-   */
-  cancelReviewUntil: string | null;
-  /** @nullable */
-  cancelDecisionReason: string | null;
-  /** @nullable */
-  cancelDecisionEvidence: string | null;
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
   shopId: string;
   shopName: string;
@@ -3738,8 +3722,6 @@ export type OrderSettlementControllerVerifyDelivery200Data = {
   /** @nullable */
   walletRefund?: OrderSettlementControllerVerifyDelivery200DataWalletRefund;
   events?: OrderSettlementControllerVerifyDelivery200DataEventsItem[];
-  /** @pattern ^RW-[0-9A-F]{10}$ */
-  orderCode: string;
 };
 
 export type OrderSettlementControllerVerifyDelivery200 = {
@@ -6149,268 +6131,7 @@ export type CodControllerResolveBody = {
   reason: string;
 };
 
-export type CodReconciliationControllerCollectBodyMode =
-  (typeof CodReconciliationControllerCollectBodyMode)[keyof typeof CodReconciliationControllerCollectBodyMode];
-
-export const CodReconciliationControllerCollectBodyMode = {
-  EVIDENCE: 'EVIDENCE',
-  SIMULATION: 'SIMULATION',
-} as const;
-
-export type CodReconciliationControllerCollectBody = {
-  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
-  requestId: string;
-  mode: CodReconciliationControllerCollectBodyMode;
-  /**
-   * @minLength 1
-   * @maxLength 50
-   */
-  waybillCode: string;
-  /**
-   * @minimum 0
-   * @maximum 2147483647
-   */
-  collectedAmount: number;
-  /**
-   * @minimum 0
-   * @maximum 2147483647
-   */
-  approvedCarrierFee: number;
-  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$ */
-  collectedAt: string;
-  /**
-   * @minLength 1
-   * @maxLength 1000
-   */
-  reason: string;
-  /**
-   * @minLength 1
-   * @maxLength 4000
-   */
-  evidence: string;
-};
-
-export type CodReconciliationControllerCollect200StatusCode =
-  (typeof CodReconciliationControllerCollect200StatusCode)[keyof typeof CodReconciliationControllerCollect200StatusCode];
-
-export const CodReconciliationControllerCollect200StatusCode = {
-  NUMBER_200: 200,
-} as const;
-
-export type CodReconciliationControllerCollect200DataMode =
-  (typeof CodReconciliationControllerCollect200DataMode)[keyof typeof CodReconciliationControllerCollect200DataMode];
-
-export const CodReconciliationControllerCollect200DataMode = {
-  EVIDENCE: 'EVIDENCE',
-  SIMULATION: 'SIMULATION',
-} as const;
-
-export type CodReconciliationControllerCollect200DataStatus =
-  (typeof CodReconciliationControllerCollect200DataStatus)[keyof typeof CodReconciliationControllerCollect200DataStatus];
-
-export const CodReconciliationControllerCollect200DataStatus = {
-  REVIEW: 'REVIEW',
-  AWAITING: 'AWAITING',
-  PARTIAL: 'PARTIAL',
-  FUNDED_HELD: 'FUNDED_HELD',
-} as const;
-
-export type CodReconciliationControllerCollect200Data = {
-  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
-  id: string;
-  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
-  orderId: string;
-  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
-  shopId: string;
-  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
-  shipmentId: string;
-  mode: CodReconciliationControllerCollect200DataMode;
-  status: CodReconciliationControllerCollect200DataStatus;
-  /**
-   * @minimum 0
-   * @maximum 2147483647
-   */
-  expectedAmount: number;
-  /**
-   * @minimum 0
-   * @maximum 2147483647
-   */
-  collectedAmount: number;
-  /**
-   * @minimum 0
-   * @maximum 2147483647
-   */
-  approvedCarrierFee: number;
-  /**
-   * @minimum 0
-   * @maximum 2147483647
-   */
-  gross: number;
-  /**
-   * @minimum 0
-   * @maximum 2147483647
-   */
-  commission: number;
-  /**
-   * @minimum 0
-   * @maximum 2147483647
-   */
-  sellerNet: number;
-  /**
-   * @minimum 0
-   * @maximum 2147483647
-   */
-  cashReceived: number;
-  /**
-   * @minimum 0
-   * @maximum 2147483647
-   */
-  feeDeducted: number;
-  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
-  collectedAt: string;
-  /** @nullable */
-  reviewReason: string | null;
-  /**
-   * @nullable
-   * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
-   */
-  fundedAt: string | null;
-  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
-  createdAt: string;
-  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
-  requestId: string;
-  waybillCode: string;
-  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
-  actorId: string;
-  reason: string;
-  evidence: string;
-};
-
-export type CodReconciliationControllerCollect200 = {
-  statusCode: CodReconciliationControllerCollect200StatusCode;
-  message: string;
-  data: CodReconciliationControllerCollect200Data;
-};
-
-export type CodReconciliationControllerRemitBodyMode =
-  (typeof CodReconciliationControllerRemitBodyMode)[keyof typeof CodReconciliationControllerRemitBodyMode];
-
-export const CodReconciliationControllerRemitBodyMode = {
-  EVIDENCE: 'EVIDENCE',
-  SIMULATION: 'SIMULATION',
-} as const;
-
-export type CodReconciliationControllerRemitBodyAllocationsItem = {
-  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
-  orderId: string;
-  /**
-   * @minimum 0
-   * @maximum 2147483647
-   */
-  cashAmount: number;
-  /**
-   * @minimum 0
-   * @maximum 2147483647
-   */
-  feeDeducted: number;
-};
-
-export type CodReconciliationControllerRemitBody = {
-  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
-  requestId: string;
-  mode: CodReconciliationControllerRemitBodyMode;
-  /**
-   * @minLength 1
-   * @maxLength 120
-   */
-  reference: string;
-  /**
-   * @minimum 0
-   * @maximum 2147483647
-   */
-  netAmount: number;
-  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$ */
-  receivedAt: string;
-  /**
-   * @minLength 1
-   * @maxLength 1000
-   */
-  reason: string;
-  /**
-   * @minLength 1
-   * @maxLength 4000
-   */
-  evidence: string;
-  /**
-   * @minItems 1
-   * @maxItems 100
-   */
-  allocations: CodReconciliationControllerRemitBodyAllocationsItem[];
-};
-
-export type CodReconciliationControllerRemit200StatusCode =
-  (typeof CodReconciliationControllerRemit200StatusCode)[keyof typeof CodReconciliationControllerRemit200StatusCode];
-
-export const CodReconciliationControllerRemit200StatusCode = {
-  NUMBER_200: 200,
-} as const;
-
-export type CodReconciliationControllerRemit200DataMode =
-  (typeof CodReconciliationControllerRemit200DataMode)[keyof typeof CodReconciliationControllerRemit200DataMode];
-
-export const CodReconciliationControllerRemit200DataMode = {
-  EVIDENCE: 'EVIDENCE',
-  SIMULATION: 'SIMULATION',
-} as const;
-
-export type CodReconciliationControllerRemit200DataAllocationsItem = {
-  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
-  id: string;
-  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
-  orderId: string;
-  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
-  remittanceId: string;
-  /**
-   * @minimum 0
-   * @maximum 2147483647
-   */
-  cashAmount: number;
-  /**
-   * @minimum 0
-   * @maximum 2147483647
-   */
-  feeDeducted: number;
-};
-
-export type CodReconciliationControllerRemit200Data = {
-  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
-  id: string;
-  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
-  requestId: string;
-  mode: CodReconciliationControllerRemit200DataMode;
-  reference: string;
-  /**
-   * @minimum 0
-   * @maximum 2147483647
-   */
-  netAmount: number;
-  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
-  receivedAt: string;
-  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
-  actorId: string;
-  reason: string;
-  evidence: string;
-  allocations: CodReconciliationControllerRemit200DataAllocationsItem[];
-};
-
-export type CodReconciliationControllerRemit200 = {
-  statusCode: CodReconciliationControllerRemit200StatusCode;
-  message: string;
-  data: CodReconciliationControllerRemit200Data;
-};
-
-export type CodReconciliationControllerListParams = {
-  mode?: CodReconciliationControllerListMode;
+export type ShopFinanceControllerViewFinanceParams = {
   /**
    * @minimum 0
    * @maximum 100000
@@ -6418,417 +6139,40 @@ export type CodReconciliationControllerListParams = {
   offset?: number;
 };
 
-export type CodReconciliationControllerListMode =
-  (typeof CodReconciliationControllerListMode)[keyof typeof CodReconciliationControllerListMode];
+export type ShopFinanceControllerViewFinance200StatusCode =
+  (typeof ShopFinanceControllerViewFinance200StatusCode)[keyof typeof ShopFinanceControllerViewFinance200StatusCode];
 
-export const CodReconciliationControllerListMode = {
-  EVIDENCE: 'EVIDENCE',
-  SIMULATION: 'SIMULATION',
-} as const;
-
-export type CodReconciliationControllerList200StatusCode =
-  (typeof CodReconciliationControllerList200StatusCode)[keyof typeof CodReconciliationControllerList200StatusCode];
-
-export const CodReconciliationControllerList200StatusCode = {
+export const ShopFinanceControllerViewFinance200StatusCode = {
   NUMBER_200: 200,
 } as const;
 
-export type CodReconciliationControllerList200DataItemMode =
-  (typeof CodReconciliationControllerList200DataItemMode)[keyof typeof CodReconciliationControllerList200DataItemMode];
-
-export const CodReconciliationControllerList200DataItemMode = {
-  EVIDENCE: 'EVIDENCE',
-  SIMULATION: 'SIMULATION',
-} as const;
-
-export type CodReconciliationControllerList200DataItemStatus =
-  (typeof CodReconciliationControllerList200DataItemStatus)[keyof typeof CodReconciliationControllerList200DataItemStatus];
-
-export const CodReconciliationControllerList200DataItemStatus = {
-  REVIEW: 'REVIEW',
-  AWAITING: 'AWAITING',
-  PARTIAL: 'PARTIAL',
-  FUNDED_HELD: 'FUNDED_HELD',
-} as const;
-
-export type CodReconciliationControllerList200DataItem = {
+export type ShopFinanceControllerViewFinance200DataRefundsItem = {
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
   id: string;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  decisionId: string;
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
   orderId: string;
-  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
-  shopId: string;
-  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
-  shipmentId: string;
-  mode: CodReconciliationControllerList200DataItemMode;
-  status: CodReconciliationControllerList200DataItemStatus;
   /**
    * @minimum 0
    * @maximum 2147483647
    */
-  expectedAmount: number;
+  amount: number;
   /**
    * @minimum 0
    * @maximum 2147483647
    */
-  collectedAmount: number;
+  commissionReversed: number;
   /**
    * @minimum 0
    * @maximum 2147483647
    */
-  approvedCarrierFee: number;
-  /**
-   * @minimum 0
-   * @maximum 2147483647
-   */
-  gross: number;
-  /**
-   * @minimum 0
-   * @maximum 2147483647
-   */
-  commission: number;
-  /**
-   * @minimum 0
-   * @maximum 2147483647
-   */
-  sellerNet: number;
-  /**
-   * @minimum 0
-   * @maximum 2147483647
-   */
-  cashReceived: number;
-  /**
-   * @minimum 0
-   * @maximum 2147483647
-   */
-  feeDeducted: number;
-  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
-  collectedAt: string;
-  /** @nullable */
-  reviewReason: string | null;
-  /**
-   * @nullable
-   * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
-   */
-  fundedAt: string | null;
+  sellerDebit: number;
   /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
   createdAt: string;
-  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
-  requestId: string;
-  waybillCode: string;
-  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
-  actorId: string;
-  reason: string;
-  evidence: string;
 };
 
-export type CodReconciliationControllerList200 = {
-  statusCode: CodReconciliationControllerList200StatusCode;
-  message: string;
-  data: CodReconciliationControllerList200DataItem[];
-};
-
-export type CodReconciliationControllerDetailParams = {
-  /**
-   * @minimum 0
-   * @maximum 100000
-   */
-  offset?: number;
-};
-
-export type CodReconciliationControllerDetail200StatusCode =
-  (typeof CodReconciliationControllerDetail200StatusCode)[keyof typeof CodReconciliationControllerDetail200StatusCode];
-
-export const CodReconciliationControllerDetail200StatusCode = {
-  NUMBER_200: 200,
-} as const;
-
-export type CodReconciliationControllerDetail200DataCollectionMode =
-  (typeof CodReconciliationControllerDetail200DataCollectionMode)[keyof typeof CodReconciliationControllerDetail200DataCollectionMode];
-
-export const CodReconciliationControllerDetail200DataCollectionMode = {
-  EVIDENCE: 'EVIDENCE',
-  SIMULATION: 'SIMULATION',
-} as const;
-
-export type CodReconciliationControllerDetail200DataCollectionStatus =
-  (typeof CodReconciliationControllerDetail200DataCollectionStatus)[keyof typeof CodReconciliationControllerDetail200DataCollectionStatus];
-
-export const CodReconciliationControllerDetail200DataCollectionStatus = {
-  REVIEW: 'REVIEW',
-  AWAITING: 'AWAITING',
-  PARTIAL: 'PARTIAL',
-  FUNDED_HELD: 'FUNDED_HELD',
-} as const;
-
-export type CodReconciliationControllerDetail200DataCollection = {
-  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
-  id: string;
-  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
-  orderId: string;
-  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
-  shopId: string;
-  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
-  shipmentId: string;
-  mode: CodReconciliationControllerDetail200DataCollectionMode;
-  status: CodReconciliationControllerDetail200DataCollectionStatus;
-  /**
-   * @minimum 0
-   * @maximum 2147483647
-   */
-  expectedAmount: number;
-  /**
-   * @minimum 0
-   * @maximum 2147483647
-   */
-  collectedAmount: number;
-  /**
-   * @minimum 0
-   * @maximum 2147483647
-   */
-  approvedCarrierFee: number;
-  /**
-   * @minimum 0
-   * @maximum 2147483647
-   */
-  gross: number;
-  /**
-   * @minimum 0
-   * @maximum 2147483647
-   */
-  commission: number;
-  /**
-   * @minimum 0
-   * @maximum 2147483647
-   */
-  sellerNet: number;
-  /**
-   * @minimum 0
-   * @maximum 2147483647
-   */
-  cashReceived: number;
-  /**
-   * @minimum 0
-   * @maximum 2147483647
-   */
-  feeDeducted: number;
-  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
-  collectedAt: string;
-  /** @nullable */
-  reviewReason: string | null;
-  /**
-   * @nullable
-   * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
-   */
-  fundedAt: string | null;
-  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
-  createdAt: string;
-  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
-  requestId: string;
-  waybillCode: string;
-  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
-  actorId: string;
-  reason: string;
-  evidence: string;
-};
-
-export type CodReconciliationControllerDetail200DataRemittancesItemMode =
-  (typeof CodReconciliationControllerDetail200DataRemittancesItemMode)[keyof typeof CodReconciliationControllerDetail200DataRemittancesItemMode];
-
-export const CodReconciliationControllerDetail200DataRemittancesItemMode = {
-  EVIDENCE: 'EVIDENCE',
-  SIMULATION: 'SIMULATION',
-} as const;
-
-export type CodReconciliationControllerDetail200DataRemittancesItemAllocationsItem =
-  {
-    /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
-    id: string;
-    /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
-    orderId: string;
-    /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
-    remittanceId: string;
-    /**
-     * @minimum 0
-     * @maximum 2147483647
-     */
-    cashAmount: number;
-    /**
-     * @minimum 0
-     * @maximum 2147483647
-     */
-    feeDeducted: number;
-  };
-
-export type CodReconciliationControllerDetail200DataRemittancesItem = {
-  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
-  id: string;
-  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
-  requestId: string;
-  mode: CodReconciliationControllerDetail200DataRemittancesItemMode;
-  reference: string;
-  /**
-   * @minimum 0
-   * @maximum 2147483647
-   */
-  netAmount: number;
-  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
-  receivedAt: string;
-  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
-  actorId: string;
-  reason: string;
-  evidence: string;
-  allocations: CodReconciliationControllerDetail200DataRemittancesItemAllocationsItem[];
-};
-
-export type CodReconciliationControllerDetail200Data = {
-  collection: CodReconciliationControllerDetail200DataCollection;
-  remittances: CodReconciliationControllerDetail200DataRemittancesItem[];
-};
-
-export type CodReconciliationControllerDetail200 = {
-  statusCode: CodReconciliationControllerDetail200StatusCode;
-  message: string;
-  data: CodReconciliationControllerDetail200Data;
-};
-
-export type CodReconciliationControllerRefreshBody = { [key: string]: unknown };
-
-export type CodReconciliationControllerRefresh200StatusCode =
-  (typeof CodReconciliationControllerRefresh200StatusCode)[keyof typeof CodReconciliationControllerRefresh200StatusCode];
-
-export const CodReconciliationControllerRefresh200StatusCode = {
-  NUMBER_200: 200,
-} as const;
-
-export type CodReconciliationControllerRefresh200DataMode =
-  (typeof CodReconciliationControllerRefresh200DataMode)[keyof typeof CodReconciliationControllerRefresh200DataMode];
-
-export const CodReconciliationControllerRefresh200DataMode = {
-  EVIDENCE: 'EVIDENCE',
-  SIMULATION: 'SIMULATION',
-} as const;
-
-export type CodReconciliationControllerRefresh200DataStatus =
-  (typeof CodReconciliationControllerRefresh200DataStatus)[keyof typeof CodReconciliationControllerRefresh200DataStatus];
-
-export const CodReconciliationControllerRefresh200DataStatus = {
-  REVIEW: 'REVIEW',
-  AWAITING: 'AWAITING',
-  PARTIAL: 'PARTIAL',
-  FUNDED_HELD: 'FUNDED_HELD',
-} as const;
-
-export type CodReconciliationControllerRefresh200Data = {
-  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
-  id: string;
-  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
-  orderId: string;
-  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
-  shopId: string;
-  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
-  shipmentId: string;
-  mode: CodReconciliationControllerRefresh200DataMode;
-  status: CodReconciliationControllerRefresh200DataStatus;
-  /**
-   * @minimum 0
-   * @maximum 2147483647
-   */
-  expectedAmount: number;
-  /**
-   * @minimum 0
-   * @maximum 2147483647
-   */
-  collectedAmount: number;
-  /**
-   * @minimum 0
-   * @maximum 2147483647
-   */
-  approvedCarrierFee: number;
-  /**
-   * @minimum 0
-   * @maximum 2147483647
-   */
-  gross: number;
-  /**
-   * @minimum 0
-   * @maximum 2147483647
-   */
-  commission: number;
-  /**
-   * @minimum 0
-   * @maximum 2147483647
-   */
-  sellerNet: number;
-  /**
-   * @minimum 0
-   * @maximum 2147483647
-   */
-  cashReceived: number;
-  /**
-   * @minimum 0
-   * @maximum 2147483647
-   */
-  feeDeducted: number;
-  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
-  collectedAt: string;
-  /** @nullable */
-  reviewReason: string | null;
-  /**
-   * @nullable
-   * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
-   */
-  fundedAt: string | null;
-  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
-  createdAt: string;
-  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
-  requestId: string;
-  waybillCode: string;
-  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
-  actorId: string;
-  reason: string;
-  evidence: string;
-};
-
-export type CodReconciliationControllerRefresh200 = {
-  statusCode: CodReconciliationControllerRefresh200StatusCode;
-  message: string;
-  data: CodReconciliationControllerRefresh200Data;
-};
-
-export type ShopFinanceControllerViewParams = {
-  mode?: ShopFinanceControllerViewMode;
-  /**
-   * @minimum 0
-   * @maximum 100000
-   */
-  offset?: number;
-};
-
-export type ShopFinanceControllerViewMode =
-  (typeof ShopFinanceControllerViewMode)[keyof typeof ShopFinanceControllerViewMode];
-
-export const ShopFinanceControllerViewMode = {
-  EVIDENCE: 'EVIDENCE',
-  SIMULATION: 'SIMULATION',
-} as const;
-
-export type ShopFinanceControllerView200StatusCode =
-  (typeof ShopFinanceControllerView200StatusCode)[keyof typeof ShopFinanceControllerView200StatusCode];
-
-export const ShopFinanceControllerView200StatusCode = {
-  NUMBER_200: 200,
-} as const;
-
-export type ShopFinanceControllerView200DataMode =
-  (typeof ShopFinanceControllerView200DataMode)[keyof typeof ShopFinanceControllerView200DataMode];
-
-export const ShopFinanceControllerView200DataMode = {
-  EVIDENCE: 'EVIDENCE',
-  SIMULATION: 'SIMULATION',
-} as const;
-
-export type ShopFinanceControllerView200DataSettlementsItem = {
+export type ShopFinanceControllerViewFinance200DataSettlementsItem = {
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
   id: string;
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
@@ -6842,20 +6186,22 @@ export type ShopFinanceControllerView200DataSettlementsItem = {
   createdAt: string;
 };
 
-export type ShopFinanceControllerView200DataEntriesItemType =
-  (typeof ShopFinanceControllerView200DataEntriesItemType)[keyof typeof ShopFinanceControllerView200DataEntriesItemType];
+export type ShopFinanceControllerViewFinance200DataEntriesItemType =
+  (typeof ShopFinanceControllerViewFinance200DataEntriesItemType)[keyof typeof ShopFinanceControllerViewFinance200DataEntriesItemType];
 
-export const ShopFinanceControllerView200DataEntriesItemType = {
+export const ShopFinanceControllerViewFinance200DataEntriesItemType = {
   COD_FUNDED_HELD: 'COD_FUNDED_HELD',
-  MOMO_FUNDED_HELD: 'MOMO_FUNDED_HELD',
+  PAYOS_FUNDED_HELD: 'PAYOS_FUNDED_HELD',
+  WALLET_FUNDED_HELD: 'WALLET_FUNDED_HELD',
+  COD_SHIPPING_DEBIT: 'COD_SHIPPING_DEBIT',
 } as const;
 
-export type ShopFinanceControllerView200DataEntriesItem = {
+export type ShopFinanceControllerViewFinance200DataEntriesItem = {
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
   id: string;
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
   orderId: string;
-  type: ShopFinanceControllerView200DataEntriesItemType;
+  type: ShopFinanceControllerViewFinance200DataEntriesItemType;
   /**
    * @minimum 0
    * @maximum 2147483647
@@ -6865,92 +6211,9 @@ export type ShopFinanceControllerView200DataEntriesItem = {
   createdAt: string;
 };
 
-export type ShopFinanceControllerView200DataCollectionsItemMode =
-  (typeof ShopFinanceControllerView200DataCollectionsItemMode)[keyof typeof ShopFinanceControllerView200DataCollectionsItemMode];
-
-export const ShopFinanceControllerView200DataCollectionsItemMode = {
-  EVIDENCE: 'EVIDENCE',
-  SIMULATION: 'SIMULATION',
-} as const;
-
-export type ShopFinanceControllerView200DataCollectionsItemStatus =
-  (typeof ShopFinanceControllerView200DataCollectionsItemStatus)[keyof typeof ShopFinanceControllerView200DataCollectionsItemStatus];
-
-export const ShopFinanceControllerView200DataCollectionsItemStatus = {
-  REVIEW: 'REVIEW',
-  AWAITING: 'AWAITING',
-  PARTIAL: 'PARTIAL',
-  FUNDED_HELD: 'FUNDED_HELD',
-} as const;
-
-export type ShopFinanceControllerView200DataCollectionsItem = {
-  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
-  id: string;
-  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
-  orderId: string;
+export type ShopFinanceControllerViewFinance200Data = {
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
   shopId: string;
-  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
-  shipmentId: string;
-  mode: ShopFinanceControllerView200DataCollectionsItemMode;
-  status: ShopFinanceControllerView200DataCollectionsItemStatus;
-  /**
-   * @minimum 0
-   * @maximum 2147483647
-   */
-  expectedAmount: number;
-  /**
-   * @minimum 0
-   * @maximum 2147483647
-   */
-  collectedAmount: number;
-  /**
-   * @minimum 0
-   * @maximum 2147483647
-   */
-  approvedCarrierFee: number;
-  /**
-   * @minimum 0
-   * @maximum 2147483647
-   */
-  gross: number;
-  /**
-   * @minimum 0
-   * @maximum 2147483647
-   */
-  commission: number;
-  /**
-   * @minimum 0
-   * @maximum 2147483647
-   */
-  sellerNet: number;
-  /**
-   * @minimum 0
-   * @maximum 2147483647
-   */
-  cashReceived: number;
-  /**
-   * @minimum 0
-   * @maximum 2147483647
-   */
-  feeDeducted: number;
-  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
-  collectedAt: string;
-  /** @nullable */
-  reviewReason: string | null;
-  /**
-   * @nullable
-   * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
-   */
-  fundedAt: string | null;
-  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
-  createdAt: string;
-};
-
-export type ShopFinanceControllerView200Data = {
-  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
-  shopId: string;
-  mode: ShopFinanceControllerView200DataMode;
   /**
    * @minimum 0
    * @maximum 9007199254740991
@@ -6966,15 +6229,46 @@ export type ShopFinanceControllerView200Data = {
    * @maximum 9007199254740991
    */
   available: number;
-  settlements: ShopFinanceControllerView200DataSettlementsItem[];
-  entries: ShopFinanceControllerView200DataEntriesItem[];
-  collections: ShopFinanceControllerView200DataCollectionsItem[];
+  /**
+   * @minimum 0
+   * @maximum 9007199254740991
+   */
+  payoutLocked: number;
+  /**
+   * @minimum 0
+   * @maximum 9007199254740991
+   */
+  paidOut: number;
+  /**
+   * @minimum 0
+   * @maximum 9007199254740991
+   */
+  paidOutDebt: number;
+  /**
+   * @minimum 0
+   * @maximum 9007199254740991
+   */
+  heldShortfall: number;
+  /**
+   * @minimum 0
+   * @maximum 9007199254740991
+   */
+  reviewHeld: number;
+  /**
+   * @minimum 0
+   * @maximum 9007199254740991
+   */
+  shippingDebit: number;
+  refunds: ShopFinanceControllerViewFinance200DataRefundsItem[];
+  settlements: ShopFinanceControllerViewFinance200DataSettlementsItem[];
+  entries: ShopFinanceControllerViewFinance200DataEntriesItem[];
+  collections: unknown[];
 };
 
-export type ShopFinanceControllerView200 = {
-  statusCode: ShopFinanceControllerView200StatusCode;
+export type ShopFinanceControllerViewFinance200 = {
+  statusCode: ShopFinanceControllerViewFinance200StatusCode;
   message: string;
-  data: ShopFinanceControllerView200Data;
+  data: ShopFinanceControllerViewFinance200Data;
 };
 
 export type ShopControllerFindAll200StatusCode =
@@ -16756,7 +16050,7 @@ export type ShopFollowControllerUnfollow200 = {
   data: ShopFollowControllerUnfollow200Data;
 };
 
-export type FollowedShopsControllerListParams = {
+export type ShopControllerListFollowedShopsParams = {
   /**
    * @minimum 1
    * @maximum 100
@@ -16769,39 +16063,39 @@ export type FollowedShopsControllerListParams = {
   offset?: number;
 };
 
-export type FollowedShopsControllerList200StatusCode =
-  (typeof FollowedShopsControllerList200StatusCode)[keyof typeof FollowedShopsControllerList200StatusCode];
+export type ShopControllerListFollowedShops200StatusCode =
+  (typeof ShopControllerListFollowedShops200StatusCode)[keyof typeof ShopControllerListFollowedShops200StatusCode];
 
-export const FollowedShopsControllerList200StatusCode = {
+export const ShopControllerListFollowedShops200StatusCode = {
   NUMBER_200: 200,
 } as const;
 
-export type FollowedShopsControllerList200DataItemsItemShopStatus =
-  (typeof FollowedShopsControllerList200DataItemsItemShopStatus)[keyof typeof FollowedShopsControllerList200DataItemsItemShopStatus];
+export type ShopControllerListFollowedShops200DataItemsItemShopStatus =
+  (typeof ShopControllerListFollowedShops200DataItemsItemShopStatus)[keyof typeof ShopControllerListFollowedShops200DataItemsItemShopStatus];
 
-export const FollowedShopsControllerList200DataItemsItemShopStatus = {
+export const ShopControllerListFollowedShops200DataItemsItemShopStatus = {
   PENDING: 'PENDING',
   ACTIVE: 'ACTIVE',
   INACTIVE: 'INACTIVE',
 } as const;
 
-export type FollowedShopsControllerList200DataItemsItemShop = {
+export type ShopControllerListFollowedShops200DataItemsItemShop = {
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
   id: string;
   name: string;
-  status: FollowedShopsControllerList200DataItemsItemShopStatus;
+  status: ShopControllerListFollowedShops200DataItemsItemShopStatus;
 };
 
-export type FollowedShopsControllerList200DataItemsItem = {
+export type ShopControllerListFollowedShops200DataItemsItem = {
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
   shopId: string;
   /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
   followedAt: string;
-  shop: FollowedShopsControllerList200DataItemsItemShop;
+  shop: ShopControllerListFollowedShops200DataItemsItemShop;
 };
 
-export type FollowedShopsControllerList200Data = {
-  items: FollowedShopsControllerList200DataItemsItem[];
+export type ShopControllerListFollowedShops200Data = {
+  items: ShopControllerListFollowedShops200DataItemsItem[];
   /**
    * @minimum 0
    * @maximum 9007199254740991
@@ -16819,20 +16113,20 @@ export type FollowedShopsControllerList200Data = {
   offset: number;
 };
 
-export type FollowedShopsControllerList200 = {
-  statusCode: FollowedShopsControllerList200StatusCode;
+export type ShopControllerListFollowedShops200 = {
+  statusCode: ShopControllerListFollowedShops200StatusCode;
   message: string;
-  data: FollowedShopsControllerList200Data;
+  data: ShopControllerListFollowedShops200Data;
 };
 
-export type ShopFollowAliasControllerState200StatusCode =
-  (typeof ShopFollowAliasControllerState200StatusCode)[keyof typeof ShopFollowAliasControllerState200StatusCode];
+export type ShopControllerFollowState200StatusCode =
+  (typeof ShopControllerFollowState200StatusCode)[keyof typeof ShopControllerFollowState200StatusCode];
 
-export const ShopFollowAliasControllerState200StatusCode = {
+export const ShopControllerFollowState200StatusCode = {
   NUMBER_200: 200,
 } as const;
 
-export type ShopFollowAliasControllerState200Data = {
+export type ShopControllerFollowState200Data = {
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
   shopId: string;
   following: boolean;
@@ -16843,22 +16137,22 @@ export type ShopFollowAliasControllerState200Data = {
   followedAt: string | null;
 };
 
-export type ShopFollowAliasControllerState200 = {
-  statusCode: ShopFollowAliasControllerState200StatusCode;
+export type ShopControllerFollowState200 = {
+  statusCode: ShopControllerFollowState200StatusCode;
   message: string;
-  data: ShopFollowAliasControllerState200Data;
+  data: ShopControllerFollowState200Data;
 };
 
-export type ShopFollowAliasControllerFollowBody = { [key: string]: unknown };
+export type ShopControllerFollowBody = { [key: string]: unknown };
 
-export type ShopFollowAliasControllerFollow200StatusCode =
-  (typeof ShopFollowAliasControllerFollow200StatusCode)[keyof typeof ShopFollowAliasControllerFollow200StatusCode];
+export type ShopControllerFollow200StatusCode =
+  (typeof ShopControllerFollow200StatusCode)[keyof typeof ShopControllerFollow200StatusCode];
 
-export const ShopFollowAliasControllerFollow200StatusCode = {
+export const ShopControllerFollow200StatusCode = {
   NUMBER_200: 200,
 } as const;
 
-export type ShopFollowAliasControllerFollow200Data = {
+export type ShopControllerFollow200Data = {
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
   shopId: string;
   following: boolean;
@@ -16869,20 +16163,20 @@ export type ShopFollowAliasControllerFollow200Data = {
   followedAt: string | null;
 };
 
-export type ShopFollowAliasControllerFollow200 = {
-  statusCode: ShopFollowAliasControllerFollow200StatusCode;
+export type ShopControllerFollow200 = {
+  statusCode: ShopControllerFollow200StatusCode;
   message: string;
-  data: ShopFollowAliasControllerFollow200Data;
+  data: ShopControllerFollow200Data;
 };
 
-export type ShopFollowAliasControllerUnfollow200StatusCode =
-  (typeof ShopFollowAliasControllerUnfollow200StatusCode)[keyof typeof ShopFollowAliasControllerUnfollow200StatusCode];
+export type ShopControllerUnfollow200StatusCode =
+  (typeof ShopControllerUnfollow200StatusCode)[keyof typeof ShopControllerUnfollow200StatusCode];
 
-export const ShopFollowAliasControllerUnfollow200StatusCode = {
+export const ShopControllerUnfollow200StatusCode = {
   NUMBER_200: 200,
 } as const;
 
-export type ShopFollowAliasControllerUnfollow200Data = {
+export type ShopControllerUnfollow200Data = {
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
   shopId: string;
   following: boolean;
@@ -16893,8 +16187,8 @@ export type ShopFollowAliasControllerUnfollow200Data = {
   followedAt: string | null;
 };
 
-export type ShopFollowAliasControllerUnfollow200 = {
-  statusCode: ShopFollowAliasControllerUnfollow200StatusCode;
+export type ShopControllerUnfollow200 = {
+  statusCode: ShopControllerUnfollow200StatusCode;
   message: string;
-  data: ShopFollowAliasControllerUnfollow200Data;
+  data: ShopControllerUnfollow200Data;
 };

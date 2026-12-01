@@ -1,17 +1,17 @@
 import {
-  followedShopsControllerList,
-  shopFollowAliasControllerFollow,
-  shopFollowAliasControllerState,
-  shopFollowAliasControllerUnfollow,
-} from '@/shared/api/generated/follow-shop/follow-shop';
+  shopControllerFollow,
+  shopControllerFollowState,
+  shopControllerListFollowedShops,
+  shopControllerUnfollow,
+} from '@/shared/api/generated/shops/shops';
 
 export type ShopFollowState = Awaited<
-  ReturnType<typeof shopFollowAliasControllerState>
+  ReturnType<typeof shopControllerFollowState>
 >['data'];
 
 export const shopFollowApi = {
-  list: followedShopsControllerList,
-  getState: shopFollowAliasControllerState,
-  follow: (shopId: string) => shopFollowAliasControllerFollow(shopId, {}),
-  unfollow: shopFollowAliasControllerUnfollow,
+  list: shopControllerListFollowedShops,
+  getState: shopControllerFollowState,
+  follow: (shopId: string) => shopControllerFollow(shopId, {}),
+  unfollow: shopControllerUnfollow,
 };

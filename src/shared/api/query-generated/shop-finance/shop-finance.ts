@@ -19,8 +19,8 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
-  ShopFinanceControllerView200,
-  ShopFinanceControllerViewParams,
+  ShopFinanceControllerViewFinance200,
+  ShopFinanceControllerViewFinanceParams,
 } from '../../models/index';
 import { orvalRequest } from '../../orval-request';
 
@@ -44,35 +44,35 @@ const withQueryKey = <T extends object, K>(
   return result;
 };
 
-export const shopFinanceControllerView = (
+export const shopFinanceControllerViewFinance = (
   shopId: string,
-  params?: ShopFinanceControllerViewParams,
+  params?: ShopFinanceControllerViewFinanceParams,
   options?: SecondParameter<typeof orvalRequest>,
   signal?: AbortSignal,
 ) => {
-  return orvalRequest<ShopFinanceControllerView200>(
+  return orvalRequest<ShopFinanceControllerViewFinance200>(
     { url: `/api/shops/${shopId}/finance`, method: 'GET', params, signal },
     options,
   );
 };
 
-export const getShopFinanceControllerViewQueryKey = (
+export const getShopFinanceControllerViewFinanceQueryKey = (
   shopId: string,
-  params?: ShopFinanceControllerViewParams,
+  params?: ShopFinanceControllerViewFinanceParams,
 ) => {
   return [`/api/shops/${shopId}/finance`, ...(params ? [params] : [])] as const;
 };
 
-export const getShopFinanceControllerViewQueryOptions = <
-  TData = Awaited<ReturnType<typeof shopFinanceControllerView>>,
+export const getShopFinanceControllerViewFinanceQueryOptions = <
+  TData = Awaited<ReturnType<typeof shopFinanceControllerViewFinance>>,
   TError = unknown,
 >(
   shopId: string,
-  params?: ShopFinanceControllerViewParams,
+  params?: ShopFinanceControllerViewFinanceParams,
   options?: {
     query?: Partial<
       UseQueryOptions<
-        Awaited<ReturnType<typeof shopFinanceControllerView>>,
+        Awaited<ReturnType<typeof shopFinanceControllerViewFinance>>,
         TError,
         TData
       >
@@ -84,12 +84,12 @@ export const getShopFinanceControllerViewQueryOptions = <
 
   const queryKey =
     queryOptions?.queryKey ??
-    getShopFinanceControllerViewQueryKey(shopId, params);
+    getShopFinanceControllerViewFinanceQueryKey(shopId, params);
 
   const queryFn: QueryFunction<
-    Awaited<ReturnType<typeof shopFinanceControllerView>>
+    Awaited<ReturnType<typeof shopFinanceControllerViewFinance>>
   > = ({ signal }) =>
-    shopFinanceControllerView(shopId, params, requestOptions, signal);
+    shopFinanceControllerViewFinance(shopId, params, requestOptions, signal);
 
   return {
     queryKey,
@@ -97,36 +97,36 @@ export const getShopFinanceControllerViewQueryOptions = <
     enabled: shopId !== null && shopId !== undefined,
     ...queryOptions,
   } as UseQueryOptions<
-    Awaited<ReturnType<typeof shopFinanceControllerView>>,
+    Awaited<ReturnType<typeof shopFinanceControllerViewFinance>>,
     TError,
     TData
   > & { queryKey: DataTag<QueryKey, TData, TError> };
 };
 
-export type ShopFinanceControllerViewQueryResult = NonNullable<
-  Awaited<ReturnType<typeof shopFinanceControllerView>>
+export type ShopFinanceControllerViewFinanceQueryResult = NonNullable<
+  Awaited<ReturnType<typeof shopFinanceControllerViewFinance>>
 >;
-export type ShopFinanceControllerViewQueryError = unknown;
+export type ShopFinanceControllerViewFinanceQueryError = unknown;
 
-export function useShopFinanceControllerView<
-  TData = Awaited<ReturnType<typeof shopFinanceControllerView>>,
+export function useShopFinanceControllerViewFinance<
+  TData = Awaited<ReturnType<typeof shopFinanceControllerViewFinance>>,
   TError = unknown,
 >(
   shopId: string,
-  params: undefined | ShopFinanceControllerViewParams,
+  params: undefined | ShopFinanceControllerViewFinanceParams,
   options: {
     query: Partial<
       UseQueryOptions<
-        Awaited<ReturnType<typeof shopFinanceControllerView>>,
+        Awaited<ReturnType<typeof shopFinanceControllerViewFinance>>,
         TError,
         TData
       >
     > &
       Pick<
         DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof shopFinanceControllerView>>,
+          Awaited<ReturnType<typeof shopFinanceControllerViewFinance>>,
           TError,
-          Awaited<ReturnType<typeof shopFinanceControllerView>>
+          Awaited<ReturnType<typeof shopFinanceControllerViewFinance>>
         >,
         'initialData'
       >;
@@ -136,25 +136,25 @@ export function useShopFinanceControllerView<
 ): DefinedUseQueryResult<TData, TError> & {
   queryKey: DataTag<QueryKey, TData, TError>;
 };
-export function useShopFinanceControllerView<
-  TData = Awaited<ReturnType<typeof shopFinanceControllerView>>,
+export function useShopFinanceControllerViewFinance<
+  TData = Awaited<ReturnType<typeof shopFinanceControllerViewFinance>>,
   TError = unknown,
 >(
   shopId: string,
-  params?: ShopFinanceControllerViewParams,
+  params?: ShopFinanceControllerViewFinanceParams,
   options?: {
     query?: Partial<
       UseQueryOptions<
-        Awaited<ReturnType<typeof shopFinanceControllerView>>,
+        Awaited<ReturnType<typeof shopFinanceControllerViewFinance>>,
         TError,
         TData
       >
     > &
       Pick<
         UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof shopFinanceControllerView>>,
+          Awaited<ReturnType<typeof shopFinanceControllerViewFinance>>,
           TError,
-          Awaited<ReturnType<typeof shopFinanceControllerView>>
+          Awaited<ReturnType<typeof shopFinanceControllerViewFinance>>
         >,
         'initialData'
       >;
@@ -164,16 +164,16 @@ export function useShopFinanceControllerView<
 ): UseQueryResult<TData, TError> & {
   queryKey: DataTag<QueryKey, TData, TError>;
 };
-export function useShopFinanceControllerView<
-  TData = Awaited<ReturnType<typeof shopFinanceControllerView>>,
+export function useShopFinanceControllerViewFinance<
+  TData = Awaited<ReturnType<typeof shopFinanceControllerViewFinance>>,
   TError = unknown,
 >(
   shopId: string,
-  params?: ShopFinanceControllerViewParams,
+  params?: ShopFinanceControllerViewFinanceParams,
   options?: {
     query?: Partial<
       UseQueryOptions<
-        Awaited<ReturnType<typeof shopFinanceControllerView>>,
+        Awaited<ReturnType<typeof shopFinanceControllerViewFinance>>,
         TError,
         TData
       >
@@ -185,16 +185,16 @@ export function useShopFinanceControllerView<
   queryKey: DataTag<QueryKey, TData, TError>;
 };
 
-export function useShopFinanceControllerView<
-  TData = Awaited<ReturnType<typeof shopFinanceControllerView>>,
+export function useShopFinanceControllerViewFinance<
+  TData = Awaited<ReturnType<typeof shopFinanceControllerViewFinance>>,
   TError = unknown,
 >(
   shopId: string,
-  params?: ShopFinanceControllerViewParams,
+  params?: ShopFinanceControllerViewFinanceParams,
   options?: {
     query?: Partial<
       UseQueryOptions<
-        Awaited<ReturnType<typeof shopFinanceControllerView>>,
+        Awaited<ReturnType<typeof shopFinanceControllerViewFinance>>,
         TError,
         TData
       >
@@ -205,7 +205,7 @@ export function useShopFinanceControllerView<
 ): UseQueryResult<TData, TError> & {
   queryKey: DataTag<QueryKey, TData, TError>;
 } {
-  const queryOptions = getShopFinanceControllerViewQueryOptions(
+  const queryOptions = getShopFinanceControllerViewFinanceQueryOptions(
     shopId,
     params,
     options,

@@ -30,10 +30,16 @@ import type {
   ShopControllerFindMine200,
   ShopControllerFindMyInvitations200,
   ShopControllerFindOne200,
+  ShopControllerFollow200,
+  ShopControllerFollowBody,
+  ShopControllerFollowState200,
   ShopControllerInvite201,
   ShopControllerInviteBody,
   ShopControllerList200,
+  ShopControllerListFollowedShops200,
+  ShopControllerListFollowedShopsParams,
   ShopControllerRevoke200,
+  ShopControllerUnfollow200,
   ShopControllerUpdate200,
   ShopControllerUpdateBody,
 } from '../../models/index';
@@ -1597,6 +1603,503 @@ export const useShopControllerAccept = <TError = unknown, TContext = unknown>(
 > => {
   return useMutation(
     getShopControllerAcceptMutationOptions(options),
+    queryClient,
+  );
+};
+export const shopControllerListFollowedShops = (
+  params?: ShopControllerListFollowedShopsParams,
+  options?: SecondParameter<typeof orvalRequest>,
+  signal?: AbortSignal,
+) => {
+  return orvalRequest<ShopControllerListFollowedShops200>(
+    { url: `/api/users/me/followed-shops`, method: 'GET', params, signal },
+    options,
+  );
+};
+
+export const getShopControllerListFollowedShopsQueryKey = (
+  params?: ShopControllerListFollowedShopsParams,
+) => {
+  return [`/api/users/me/followed-shops`, ...(params ? [params] : [])] as const;
+};
+
+export const getShopControllerListFollowedShopsQueryOptions = <
+  TData = Awaited<ReturnType<typeof shopControllerListFollowedShops>>,
+  TError = unknown,
+>(
+  params?: ShopControllerListFollowedShopsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof shopControllerListFollowedShops>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof orvalRequest>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ??
+    getShopControllerListFollowedShopsQueryKey(params);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof shopControllerListFollowedShops>>
+  > = ({ signal }) =>
+    shopControllerListFollowedShops(params, requestOptions, signal);
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof shopControllerListFollowedShops>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type ShopControllerListFollowedShopsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof shopControllerListFollowedShops>>
+>;
+export type ShopControllerListFollowedShopsQueryError = unknown;
+
+export function useShopControllerListFollowedShops<
+  TData = Awaited<ReturnType<typeof shopControllerListFollowedShops>>,
+  TError = unknown,
+>(
+  params: undefined | ShopControllerListFollowedShopsParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof shopControllerListFollowedShops>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof shopControllerListFollowedShops>>,
+          TError,
+          Awaited<ReturnType<typeof shopControllerListFollowedShops>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof orvalRequest>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useShopControllerListFollowedShops<
+  TData = Awaited<ReturnType<typeof shopControllerListFollowedShops>>,
+  TError = unknown,
+>(
+  params?: ShopControllerListFollowedShopsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof shopControllerListFollowedShops>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof shopControllerListFollowedShops>>,
+          TError,
+          Awaited<ReturnType<typeof shopControllerListFollowedShops>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof orvalRequest>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useShopControllerListFollowedShops<
+  TData = Awaited<ReturnType<typeof shopControllerListFollowedShops>>,
+  TError = unknown,
+>(
+  params?: ShopControllerListFollowedShopsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof shopControllerListFollowedShops>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof orvalRequest>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+
+export function useShopControllerListFollowedShops<
+  TData = Awaited<ReturnType<typeof shopControllerListFollowedShops>>,
+  TError = unknown,
+>(
+  params?: ShopControllerListFollowedShopsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof shopControllerListFollowedShops>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof orvalRequest>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+} {
+  const queryOptions = getShopControllerListFollowedShopsQueryOptions(
+    params,
+    options,
+  );
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export const shopControllerFollowState = (
+  shopId: string,
+  options?: SecondParameter<typeof orvalRequest>,
+  signal?: AbortSignal,
+) => {
+  return orvalRequest<ShopControllerFollowState200>(
+    { url: `/api/shops/${shopId}/follow`, method: 'GET', signal },
+    options,
+  );
+};
+
+export const getShopControllerFollowStateQueryKey = (shopId: string) => {
+  return [`/api/shops/${shopId}/follow`] as const;
+};
+
+export const getShopControllerFollowStateQueryOptions = <
+  TData = Awaited<ReturnType<typeof shopControllerFollowState>>,
+  TError = unknown,
+>(
+  shopId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof shopControllerFollowState>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof orvalRequest>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getShopControllerFollowStateQueryKey(shopId);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof shopControllerFollowState>>
+  > = ({ signal }) => shopControllerFollowState(shopId, requestOptions, signal);
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: shopId !== null && shopId !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof shopControllerFollowState>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type ShopControllerFollowStateQueryResult = NonNullable<
+  Awaited<ReturnType<typeof shopControllerFollowState>>
+>;
+export type ShopControllerFollowStateQueryError = unknown;
+
+export function useShopControllerFollowState<
+  TData = Awaited<ReturnType<typeof shopControllerFollowState>>,
+  TError = unknown,
+>(
+  shopId: string,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof shopControllerFollowState>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof shopControllerFollowState>>,
+          TError,
+          Awaited<ReturnType<typeof shopControllerFollowState>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof orvalRequest>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useShopControllerFollowState<
+  TData = Awaited<ReturnType<typeof shopControllerFollowState>>,
+  TError = unknown,
+>(
+  shopId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof shopControllerFollowState>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof shopControllerFollowState>>,
+          TError,
+          Awaited<ReturnType<typeof shopControllerFollowState>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof orvalRequest>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useShopControllerFollowState<
+  TData = Awaited<ReturnType<typeof shopControllerFollowState>>,
+  TError = unknown,
+>(
+  shopId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof shopControllerFollowState>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof orvalRequest>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+
+export function useShopControllerFollowState<
+  TData = Awaited<ReturnType<typeof shopControllerFollowState>>,
+  TError = unknown,
+>(
+  shopId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof shopControllerFollowState>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof orvalRequest>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+} {
+  const queryOptions = getShopControllerFollowStateQueryOptions(
+    shopId,
+    options,
+  );
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export const shopControllerFollow = (
+  shopId: string,
+  shopControllerFollowBody: ShopControllerFollowBody,
+  options?: SecondParameter<typeof orvalRequest>,
+  signal?: AbortSignal,
+) => {
+  return orvalRequest<ShopControllerFollow200>(
+    {
+      url: `/api/shops/${shopId}/follow`,
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      data: shopControllerFollowBody,
+      signal,
+    },
+    options,
+  );
+};
+
+export const getShopControllerFollowMutationKey = () =>
+  ['shopControllerFollow'] as const;
+
+export const getShopControllerFollowMutationOptions = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof shopControllerFollow>>,
+    TError,
+    ShopControllerFollowMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof orvalRequest>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof shopControllerFollow>>,
+  TError,
+  ShopControllerFollowMutationVariables,
+  TContext
+> => {
+  const mutationKey = getShopControllerFollowMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      'mutationKey' in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof shopControllerFollow>>,
+    ShopControllerFollowMutationVariables
+  > = (props) => {
+    const { shopId, data } = props ?? {};
+
+    return shopControllerFollow(shopId, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type ShopControllerFollowMutationResult = NonNullable<
+  Awaited<ReturnType<typeof shopControllerFollow>>
+>;
+export type ShopControllerFollowMutationBody = ShopControllerFollowBody;
+export type ShopControllerFollowMutationError = unknown;
+export type ShopControllerFollowMutationVariables = {
+  shopId: string;
+  data: ShopControllerFollowBody;
+};
+
+export const useShopControllerFollow = <TError = unknown, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof shopControllerFollow>>,
+      TError,
+      ShopControllerFollowMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof orvalRequest>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof shopControllerFollow>>,
+  TError,
+  ShopControllerFollowMutationVariables,
+  TContext
+> => {
+  return useMutation(
+    getShopControllerFollowMutationOptions(options),
+    queryClient,
+  );
+};
+export const shopControllerUnfollow = (
+  shopId: string,
+  options?: SecondParameter<typeof orvalRequest>,
+  signal?: AbortSignal,
+) => {
+  return orvalRequest<ShopControllerUnfollow200>(
+    { url: `/api/shops/${shopId}/follow`, method: 'DELETE', signal },
+    options,
+  );
+};
+
+export const getShopControllerUnfollowMutationKey = () =>
+  ['shopControllerUnfollow'] as const;
+
+export const getShopControllerUnfollowMutationOptions = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof shopControllerUnfollow>>,
+    TError,
+    ShopControllerUnfollowMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof orvalRequest>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof shopControllerUnfollow>>,
+  TError,
+  ShopControllerUnfollowMutationVariables,
+  TContext
+> => {
+  const mutationKey = getShopControllerUnfollowMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      'mutationKey' in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof shopControllerUnfollow>>,
+    ShopControllerUnfollowMutationVariables
+  > = (props) => {
+    const { shopId } = props ?? {};
+
+    return shopControllerUnfollow(shopId, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type ShopControllerUnfollowMutationResult = NonNullable<
+  Awaited<ReturnType<typeof shopControllerUnfollow>>
+>;
+
+export type ShopControllerUnfollowMutationError = unknown;
+export type ShopControllerUnfollowMutationVariables = { shopId: string };
+
+export const useShopControllerUnfollow = <TError = unknown, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof shopControllerUnfollow>>,
+      TError,
+      ShopControllerUnfollowMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof orvalRequest>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof shopControllerUnfollow>>,
+  TError,
+  ShopControllerUnfollowMutationVariables,
+  TContext
+> => {
+  return useMutation(
+    getShopControllerUnfollowMutationOptions(options),
     queryClient,
   );
 };
