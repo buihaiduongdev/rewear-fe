@@ -22,10 +22,8 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
-  WishlistControllerAdd200,
   WishlistControllerAddBody,
   WishlistControllerFindMine200,
-  WishlistControllerRemove200,
 } from '../../models/index';
 import { orvalRequest } from '../../orval-request';
 
@@ -202,7 +200,7 @@ export const wishlistControllerAdd = (
   options?: SecondParameter<typeof orvalRequest>,
   signal?: AbortSignal,
 ) => {
-  return orvalRequest<WishlistControllerAdd200>(
+  return orvalRequest<void>(
     {
       url: `/api/wishlist/items/${productId}`,
       method: 'PUT',
@@ -292,7 +290,7 @@ export const wishlistControllerRemove = (
   options?: SecondParameter<typeof orvalRequest>,
   signal?: AbortSignal,
 ) => {
-  return orvalRequest<WishlistControllerRemove200>(
+  return orvalRequest<void>(
     { url: `/api/wishlist/items/${productId}`, method: 'DELETE', signal },
     options,
   );
