@@ -6,10 +6,8 @@
  * OpenAPI spec version: 1.0
  */
 import type {
-  WishlistControllerAdd200,
   WishlistControllerAddBody,
   WishlistControllerFindMine200,
-  WishlistControllerRemove200,
 } from '../../models/index';
 import { orvalRequest } from '../../orval-request';
 
@@ -26,9 +24,9 @@ export const wishlistControllerFindMine = (
 export const wishlistControllerAdd = (
   productId: string,
   wishlistControllerAddBody: WishlistControllerAddBody,
-  options?: SecondParameter<typeof orvalRequest<WishlistControllerAdd200>>,
+  options?: SecondParameter<typeof orvalRequest<void>>,
 ) => {
-  return orvalRequest<WishlistControllerAdd200>(
+  return orvalRequest<void>(
     {
       url: `/api/wishlist/items/${productId}`,
       method: 'PUT',
@@ -40,9 +38,9 @@ export const wishlistControllerAdd = (
 };
 export const wishlistControllerRemove = (
   productId: string,
-  options?: SecondParameter<typeof orvalRequest<WishlistControllerRemove200>>,
+  options?: SecondParameter<typeof orvalRequest<void>>,
 ) => {
-  return orvalRequest<WishlistControllerRemove200>(
+  return orvalRequest<void>(
     { url: `/api/wishlist/items/${productId}`, method: 'DELETE' },
     options,
   );
