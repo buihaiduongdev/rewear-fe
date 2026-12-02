@@ -42,7 +42,6 @@ vi.mock('@/shared/components/marketplace/MobileNavigation', () => ({
 vi.mock('@/modules/cart/components/CartLink', () => ({ CartLink: () => null }));
 const item = {
   shopId: 'shop-1',
-  followedAt: '2026-11-29T00:00:00Z',
   shop: { id: 'shop-1', name: 'Vintage shop', status: 'ACTIVE' },
 };
 function mount(child = <FollowedShopsPage />) {
@@ -61,13 +60,17 @@ beforeEach(() => {
   mocks.status = 'authenticated';
   mocks.id = 'buyer-1';
   mocks.list.mockResolvedValue({
-    data: { items: [item], totalCount: 1, limit: 20, offset: 0 },
+    data: {
+      data: [item],
+      meta: { totalItems: 1 },
+      links: { current: 'page=1' },
+    },
   });
   mocks.getState.mockResolvedValue({
-    data: { shopId: 'shop-1', following: true, followedAt: item.followedAt },
+    data: { shopId: 'shop-1', following: true },
   });
   mocks.unfollow.mockResolvedValue({
-    data: { shopId: 'shop-1', following: false, followedAt: null },
+    data: { shopId: 'shop-1', following: false },
   });
 });
 it('opens followed shops and synchronizes unfollow with the shared follow button', async () => {
@@ -82,7 +85,7 @@ it('opens followed shops and synchronizes unfollow with the shared follow button
   ).toHaveAttribute('href', '/shops/shop-1');
   await screen.findByRole('button', { name: 'Following' });
   mocks.list.mockResolvedValue({
-    data: { items: [], totalCount: 0, limit: 20, offset: 0 },
+    data: { data: [], meta: { totalItems: 0 }, links: { current: 'page=1' } },
   });
   fireEvent.click(
     screen.getByRole('button', { name: 'Unfollow Vintage shop' }),
@@ -122,23 +125,25 @@ it('does not assume a failed follow-state request means not following', async ()
 });
 
 it('returns to the preceding page after unfollowing its last shop', async () => {
-  mocks.list.mockImplementation(({ offset }: { offset: number }) =>
+  mocks.list.mockImplementation(({ page }: { page: number }) =>
     Promise.resolve({
       data: {
-        items: [
+        data: [
           {
             ...item,
-            shopId: offset ? 'shop-21' : 'shop-1',
+            shopId: page > 1 ? 'shop-21' : 'shop-1',
             shop: {
               ...item.shop,
-              id: offset ? 'shop-21' : 'shop-1',
-              name: offset ? 'Last shop' : 'Vintage shop',
+              id: page > 1 ? 'shop-21' : 'shop-1',
+              name: page > 1 ? 'Last shop' : 'Vintage shop',
             },
           },
         ],
-        totalCount: 21,
-        limit: 20,
-        offset,
+        meta: { totalItems: 21 },
+        links: {
+          current: 'page=' + page,
+          next: page === 1 ? 'page=2' : undefined,
+        },
       },
     }),
   );
@@ -146,8 +151,13 @@ it('returns to the preceding page after unfollowing its last shop', async () => 
   await screen.findByRole('link', { name: 'Vintage shop' });
   fireEvent.click(screen.getByRole('button', { name: 'Next' }));
   await screen.findByRole('link', { name: 'Last shop' });
+  expect(mocks.list).toHaveBeenCalledWith({ limit: 20, page: 2 });
   mocks.list.mockResolvedValue({
-    data: { items: [item], totalCount: 20, limit: 20, offset: 0 },
+    data: {
+      data: [item],
+      meta: { totalItems: 20 },
+      links: { current: 'page=1' },
+    },
   });
   fireEvent.click(screen.getByRole('button', { name: 'Unfollow Last shop' }));
   expect(
@@ -161,7 +171,7 @@ it('does not reveal cached shops after switching accounts', async () => {
   await screen.findByRole('link', { name: 'Vintage shop' });
   mocks.id = 'buyer-2';
   mocks.list.mockResolvedValue({
-    data: { items: [], totalCount: 0, limit: 20, offset: 0 },
+    data: { data: [], meta: { totalItems: 0 }, links: { current: 'page=1' } },
   });
   // Keep the query client so this verifies account-specific cache keys.
   rerender(

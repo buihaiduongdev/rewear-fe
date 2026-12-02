@@ -1,6 +1,6 @@
-import type { ShopControllerFindAll200DataItem } from '@/shared/api/models';
+import type { ShopControllerFindAll200DataDataItem } from '@/shared/api/models';
 
-type ShopListItem = ShopControllerFindAll200DataItem;
+type ShopListItem = ShopControllerFindAll200DataDataItem;
 
 export function getPublicShopListItems(
   result: ShopListItem[] | { data: ShopListItem[] } | undefined,

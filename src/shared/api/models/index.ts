@@ -6271,6 +6271,18 @@ export type ShopFinanceControllerViewFinance200 = {
   data: ShopFinanceControllerViewFinance200Data;
 };
 
+export type ShopControllerFindAllParams = {
+  /**
+   * @minimum 1
+   */
+  page?: number;
+  /**
+   * @minimum 1
+   * @maximum 100
+   */
+  limit?: number;
+};
+
 export type ShopControllerFindAll200StatusCode =
   (typeof ShopControllerFindAll200StatusCode)[keyof typeof ShopControllerFindAll200StatusCode];
 
@@ -6278,31 +6290,66 @@ export const ShopControllerFindAll200StatusCode = {
   NUMBER_200: 200,
 } as const;
 
-export type ShopControllerFindAll200DataItemStatus =
-  (typeof ShopControllerFindAll200DataItemStatus)[keyof typeof ShopControllerFindAll200DataItemStatus];
+export type ShopControllerFindAll200DataDataItemStatus =
+  (typeof ShopControllerFindAll200DataDataItemStatus)[keyof typeof ShopControllerFindAll200DataDataItemStatus];
 
-export const ShopControllerFindAll200DataItemStatus = {
+export const ShopControllerFindAll200DataDataItemStatus = {
   ACTIVE: 'ACTIVE',
   INACTIVE: 'INACTIVE',
 } as const;
 
-export type ShopControllerFindAll200DataItem = {
+export type ShopControllerFindAll200DataDataItem = {
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
   id: string;
   name: string;
   /** @nullable */
   description: string | null;
-  status: ShopControllerFindAll200DataItemStatus;
+  status: ShopControllerFindAll200DataDataItemStatus;
   /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
   createdAt: string;
   /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
   updatedAt: string;
 };
 
+export type ShopControllerFindAll200DataMetaFilter = {
+  [key: string]: string | string[];
+};
+
+export type ShopControllerFindAll200DataMeta = {
+  itemsPerPage: number;
+  totalItems?: number;
+  currentPage?: number;
+  totalPages?: number;
+  /**
+   * @items.minItems 2
+   * @items.maxItems 2
+   */
+  sortBy: (string | string[])[][];
+  searchBy?: string[];
+  search?: string;
+  select?: string[];
+  filter?: ShopControllerFindAll200DataMetaFilter;
+  cursor?: string;
+};
+
+export type ShopControllerFindAll200DataLinks = {
+  first?: string;
+  previous?: string;
+  current: string;
+  next?: string;
+  last?: string;
+};
+
+export type ShopControllerFindAll200Data = {
+  data: ShopControllerFindAll200DataDataItem[];
+  meta: ShopControllerFindAll200DataMeta;
+  links: ShopControllerFindAll200DataLinks;
+};
+
 export type ShopControllerFindAll200 = {
   statusCode: ShopControllerFindAll200StatusCode;
   message: string;
-  data: ShopControllerFindAll200DataItem[];
+  data: ShopControllerFindAll200Data;
 };
 
 export type ShopControllerCreateBody = {
@@ -15891,14 +15938,13 @@ export type ShopFollowControllerUnfollow200 = {
 export type ShopControllerListFollowedShopsParams = {
   /**
    * @minimum 1
+   */
+  page?: number;
+  /**
+   * @minimum 1
    * @maximum 100
    */
   limit?: number;
-  /**
-   * @minimum 0
-   * @maximum 9007199254740991
-   */
-  offset?: number;
 };
 
 export type ShopControllerListFollowedShops200StatusCode =
@@ -15908,47 +15954,60 @@ export const ShopControllerListFollowedShops200StatusCode = {
   NUMBER_200: 200,
 } as const;
 
-export type ShopControllerListFollowedShops200DataItemsItemShopStatus =
-  (typeof ShopControllerListFollowedShops200DataItemsItemShopStatus)[keyof typeof ShopControllerListFollowedShops200DataItemsItemShopStatus];
+export type ShopControllerListFollowedShops200DataDataItemShopStatus =
+  (typeof ShopControllerListFollowedShops200DataDataItemShopStatus)[keyof typeof ShopControllerListFollowedShops200DataDataItemShopStatus];
 
-export const ShopControllerListFollowedShops200DataItemsItemShopStatus = {
-  PENDING: 'PENDING',
+export const ShopControllerListFollowedShops200DataDataItemShopStatus = {
   ACTIVE: 'ACTIVE',
   INACTIVE: 'INACTIVE',
 } as const;
 
-export type ShopControllerListFollowedShops200DataItemsItemShop = {
+export type ShopControllerListFollowedShops200DataDataItemShop = {
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
   id: string;
   name: string;
-  status: ShopControllerListFollowedShops200DataItemsItemShopStatus;
+  status: ShopControllerListFollowedShops200DataDataItemShopStatus;
 };
 
-export type ShopControllerListFollowedShops200DataItemsItem = {
+export type ShopControllerListFollowedShops200DataDataItem = {
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
   shopId: string;
-  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
-  followedAt: string;
-  shop: ShopControllerListFollowedShops200DataItemsItemShop;
+  shop: ShopControllerListFollowedShops200DataDataItemShop;
+};
+
+export type ShopControllerListFollowedShops200DataMetaFilter = {
+  [key: string]: string | string[];
+};
+
+export type ShopControllerListFollowedShops200DataMeta = {
+  itemsPerPage: number;
+  totalItems?: number;
+  currentPage?: number;
+  totalPages?: number;
+  /**
+   * @items.minItems 2
+   * @items.maxItems 2
+   */
+  sortBy: (string | string[])[][];
+  searchBy?: string[];
+  search?: string;
+  select?: string[];
+  filter?: ShopControllerListFollowedShops200DataMetaFilter;
+  cursor?: string;
+};
+
+export type ShopControllerListFollowedShops200DataLinks = {
+  first?: string;
+  previous?: string;
+  current: string;
+  next?: string;
+  last?: string;
 };
 
 export type ShopControllerListFollowedShops200Data = {
-  items: ShopControllerListFollowedShops200DataItemsItem[];
-  /**
-   * @minimum 0
-   * @maximum 9007199254740991
-   */
-  totalCount: number;
-  /**
-   * @minimum -9007199254740991
-   * @maximum 9007199254740991
-   */
-  limit: number;
-  /**
-   * @minimum -9007199254740991
-   * @maximum 9007199254740991
-   */
-  offset: number;
+  data: ShopControllerListFollowedShops200DataDataItem[];
+  meta: ShopControllerListFollowedShops200DataMeta;
+  links: ShopControllerListFollowedShops200DataLinks;
 };
 
 export type ShopControllerListFollowedShops200 = {
@@ -15968,11 +16027,6 @@ export type ShopControllerFollowState200Data = {
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
   shopId: string;
   following: boolean;
-  /**
-   * @nullable
-   * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
-   */
-  followedAt: string | null;
 };
 
 export type ShopControllerFollowState200 = {
@@ -15994,11 +16048,6 @@ export type ShopControllerFollow200Data = {
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
   shopId: string;
   following: boolean;
-  /**
-   * @nullable
-   * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
-   */
-  followedAt: string | null;
 };
 
 export type ShopControllerFollow200 = {
@@ -16018,11 +16067,6 @@ export type ShopControllerUnfollow200Data = {
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
   shopId: string;
   following: boolean;
-  /**
-   * @nullable
-   * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
-   */
-  followedAt: string | null;
 };
 
 export type ShopControllerUnfollow200 = {

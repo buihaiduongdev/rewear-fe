@@ -1,11 +1,11 @@
 'use client';
 
-import type { ShopControllerFindAll200DataItem } from '@/shared/api/models';
+import type { ShopControllerFindAll200DataDataItem } from '@/shared/api/models';
 import { useProductControllerFindAll } from '@/shared/api/query-generated/products/products';
 import { ProductPhoto } from '@/shared/components/marketplace/ProductPhoto';
 
 export type ShopCardProps = {
-  shop: ShopControllerFindAll200DataItem;
+  shop: ShopControllerFindAll200DataDataItem;
   onExplore: (shopId: string) => void;
 };
 

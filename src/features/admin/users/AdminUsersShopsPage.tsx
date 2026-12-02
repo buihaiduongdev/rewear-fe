@@ -7,7 +7,7 @@ import { formatIctDateTime, shortId } from '@/modules/disputes/api';
 import { isKycAwaitingReview, listAdminApplications } from '@/modules/kyc/api';
 import { getPublicShopListItems } from '@/modules/shop/api/public-shop-list';
 import type {
-  ShopControllerFindAll200DataItem,
+  ShopControllerFindAll200DataDataItem,
   UserControllerFindAll200DataDataItem,
 } from '@/shared/api/models';
 import { useShopControllerFindAll } from '@/shared/api/query-generated/shops/shops';
@@ -34,7 +34,7 @@ export function AdminUsersShopsPage() {
   const [selectedUser, setSelectedUser] =
     useState<UserControllerFindAll200DataDataItem | null>(null);
   const [selectedShop, setSelectedShop] =
-    useState<ShopControllerFindAll200DataItem | null>(null);
+    useState<ShopControllerFindAll200DataDataItem | null>(null);
   const [selectedKycId, setSelectedKycId] = useState<string | null>(null);
   const [feedbackSuccess, setFeedbackSuccess] = useState('');
 
@@ -47,7 +47,7 @@ export function AdminUsersShopsPage() {
     { query: { enabled: tab === 'users', retry: false } },
   );
 
-  const shopsQuery = useShopControllerFindAll({
+  const shopsQuery = useShopControllerFindAll(undefined, {
     query: { enabled: tab === 'shops', retry: false },
   });
 

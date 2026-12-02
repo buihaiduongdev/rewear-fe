@@ -45,10 +45,10 @@ function FollowedShopsContent({
 }) {
   const router = useRouter();
   const client = useQueryClient();
-  const [offset, setOffset] = useState(0);
+  const [pageNumber, setPageNumber] = useState(1);
   const query = useQuery({
-    queryKey: [...followedShopsQueryKey(userId), offset],
-    queryFn: () => shopFollowApi.list({ limit: PAGE_SIZE, offset }),
+    queryKey: [...followedShopsQueryKey(userId), pageNumber],
+    queryFn: () => shopFollowApi.list({ limit: PAGE_SIZE, page: pageNumber }),
     enabled,
   });
   const unfollow = useMutation({
@@ -59,14 +59,15 @@ function FollowedShopsContent({
         queryKey: shopFollowQueryKey(userId, shopId),
       });
       client.setQueryData(shopFollowQueryKey(userId, shopId), response);
-      if (query.data?.data.items.length === 1 && offset > 0)
-        setOffset(offset - PAGE_SIZE);
+      if (query.data?.data.data.length === 1 && pageNumber > 1)
+        setPageNumber(pageNumber - 1);
       await client.invalidateQueries({
         queryKey: followedShopsQueryKey(userId),
       });
     },
   });
   const page = query.data?.data;
+  const total = page?.meta.totalItems ?? page?.data.length ?? 0;
   const buttonClass =
     'border-rewear-border hover:bg-rewear-soft min-h-11 border px-4 text-sm font-semibold disabled:opacity-50';
   return (
@@ -126,10 +127,9 @@ function FollowedShopsContent({
               page && (
                 <>
                   <p className="text-rewear-muted text-sm">
-                    {page.totalCount} {page.totalCount === 1 ? 'shop' : 'shops'}{' '}
-                    followed
+                    {total} {total === 1 ? 'shop' : 'shops'} followed
                   </p>
-                  {page.items.length === 0 ? (
+                  {page.data.length === 0 ? (
                     <div className="bg-rewear-soft space-y-4 p-8">
                       <p>You are not following any shops yet.</p>
                       <Link
@@ -141,7 +141,7 @@ function FollowedShopsContent({
                     </div>
                   ) : (
                     <ul className="grid gap-4 md:grid-cols-2">
-                      {page.items.map((item) => (
+                      {page.data.map((item) => (
                         <li
                           key={item.shopId}
                           className="border-rewear-border flex min-w-0 flex-wrap items-center justify-between gap-4 border p-5"
@@ -183,7 +183,7 @@ function FollowedShopsContent({
                       ))}
                     </ul>
                   )}
-                  {page.totalCount > PAGE_SIZE && (
+                  {(pageNumber > 1 || page.links.next) && (
                     <nav
                       aria-label="Followed shops pagination"
                       className="flex flex-wrap items-center gap-3"
@@ -192,26 +192,26 @@ function FollowedShopsContent({
                         type="button"
                         className={buttonClass}
                         disabled={
-                          offset === 0 || query.isFetching || unfollow.isPending
+                          pageNumber === 1 ||
+                          query.isFetching ||
+                          unfollow.isPending
                         }
                         onClick={() =>
-                          setOffset(Math.max(0, offset - PAGE_SIZE))
+                          setPageNumber((page) => Math.max(1, page - 1))
                         }
                       >
                         Previous
                       </button>
-                      <span className="text-sm">
-                        Page {Math.floor(offset / PAGE_SIZE) + 1}
-                      </span>
+                      <span className="text-sm">Page {pageNumber}</span>
                       <button
                         type="button"
                         className={buttonClass}
                         disabled={
-                          offset + PAGE_SIZE >= page.totalCount ||
+                          !page.links.next ||
                           query.isFetching ||
                           unfollow.isPending
                         }
-                        onClick={() => setOffset(offset + PAGE_SIZE)}
+                        onClick={() => setPageNumber((page) => page + 1)}
                       >
                         Next
                       </button>

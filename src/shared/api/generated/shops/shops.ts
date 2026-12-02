@@ -10,6 +10,7 @@ import type {
   ShopControllerCreate201,
   ShopControllerCreateBody,
   ShopControllerFindAll200,
+  ShopControllerFindAllParams,
   ShopControllerFindMembers200,
   ShopControllerFindMine200,
   ShopControllerFindMyInvitations200,
@@ -31,10 +32,11 @@ import { orvalRequest } from '../../orval-request';
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
 export const shopControllerFindAll = (
+  params?: ShopControllerFindAllParams,
   options?: SecondParameter<typeof orvalRequest<ShopControllerFindAll200>>,
 ) => {
   return orvalRequest<ShopControllerFindAll200>(
-    { url: `/api/shops`, method: 'GET' },
+    { url: `/api/shops`, method: 'GET', params },
     options,
   );
 };
