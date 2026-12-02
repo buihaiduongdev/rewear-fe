@@ -12,8 +12,6 @@ import type {
   ShopKycControllerDecideBody,
   ShopKycControllerDetail200,
   ShopKycControllerDownload200,
-  ShopKycControllerMine200,
-  ShopKycControllerMineParams,
   ShopKycControllerQueue200,
   ShopKycControllerQueueParams,
   ShopKycControllerSubmit200,
@@ -38,22 +36,12 @@ export const shopKycControllerSubmit = (
     options,
   );
 };
-export const shopKycControllerMine = (
-  params?: ShopKycControllerMineParams,
-  options?: SecondParameter<typeof orvalRequest<ShopKycControllerMine200>>,
-) => {
-  return orvalRequest<ShopKycControllerMine200>(
-    { url: `/api/shop-kyc/mine`, method: 'GET', params },
-    options,
-  );
-};
 export const shopKycControllerDetail = (
   shopId: string,
-  id: string,
   options?: SecondParameter<typeof orvalRequest<ShopKycControllerDetail200>>,
 ) => {
   return orvalRequest<ShopKycControllerDetail200>(
-    { url: `/api/shops/${shopId}/kyc/${id}`, method: 'GET' },
+    { url: `/api/shops/${shopId}/kyc`, method: 'GET' },
     options,
   );
 };
@@ -115,9 +103,6 @@ export const shopKycControllerAdminDownload = (
 };
 export type ShopKycControllerSubmitResult = NonNullable<
   Awaited<ReturnType<typeof shopKycControllerSubmit>>
->;
-export type ShopKycControllerMineResult = NonNullable<
-  Awaited<ReturnType<typeof shopKycControllerMine>>
 >;
 export type ShopKycControllerDetailResult = NonNullable<
   Awaited<ReturnType<typeof shopKycControllerDetail>>

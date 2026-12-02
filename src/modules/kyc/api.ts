@@ -4,7 +4,6 @@ import {
   shopKycControllerDecide,
   shopKycControllerDetail,
   shopKycControllerDownload,
-  shopKycControllerMine,
   shopKycControllerQueue,
   shopKycControllerSubmit,
 } from '@/shared/api/generated/shop-kyc/shop-kyc';
@@ -15,6 +14,7 @@ import type {
   ShopKycControllerSubmitBody,
 } from '@/shared/api/models';
 import { uploadPrivateMedia } from '@/shared/api/private-media';
+import { isAxiosError } from 'axios';
 
 export type ShopKycDetail = ShopKycControllerDetail200['data'];
 type KycSummary = ShopKycControllerQueue200['data']['data'][number];
@@ -22,20 +22,24 @@ type KycSummary = ShopKycControllerQueue200['data']['data'][number];
 export const listAdminApplications = shopKycControllerQueue;
 export const getAdminApplicationDetail = shopKycControllerAdminDetail;
 export const decideAdminApplication = shopKycControllerDecide;
-export const listMyApplications = shopKycControllerMine;
-
-export function getMyApplicationDetail(shopId: string, id: string) {
-  return shopKycControllerDetail(shopId, id, {
-    headers: { 'X-Shop-Id': shopId },
-  });
+export async function getMyApplicationDetail(
+  shopId: string,
+  signal?: AbortSignal,
+) {
+  try {
+    const { data } = await shopKycControllerDetail(shopId, {
+      headers: { 'X-Shop-Id': shopId },
+      signal,
+    });
+    return data;
+  } catch (error) {
+    if (isAxiosError(error) && error.response?.status === 404) return null;
+    throw error;
+  }
 }
 
 export function isKycAwaitingReview(application?: KycSummary | null): boolean {
-  if (!application?.submittedAt) return false;
-  return (
-    !application.reviewedAt ||
-    Date.parse(application.submittedAt) > Date.parse(application.reviewedAt)
-  );
+  return Boolean(application?.submittedAt && !application.reviewedAt);
 }
 
 export async function submitShopKyc(

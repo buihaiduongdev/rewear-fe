@@ -9,7 +9,6 @@ import {
   downloadMyKycDocument,
   getMyApplicationDetail,
   isKycAwaitingReview,
-  listMyApplications,
   type ShopKycDetail,
 } from '@/modules/kyc/api';
 import { useShopMemberships } from '@/modules/shop/hooks/use-shop-memberships';
@@ -83,26 +82,15 @@ function ShopKycPanel({
   const client = useQueryClient();
   const [editing, setEditing] = useState(false);
   const [downloadError, setDownloadError] = useState('');
-  const listKey = ['seller-kyc-applications', userId, shopId] as const;
-  const list = useQuery({
-    queryKey: listKey,
-    queryFn: ({ signal }) =>
-      listMyApplications({ page: 1, limit: 20 }, { signal }),
-    retry: false,
-  });
-  const latest = list.data?.data.data.find(
-    (application) => application.shopId === shopId,
-  );
-  const detailKey = ['seller-kyc-detail', userId, shopId, latest?.id] as const;
+  const detailKey = ['seller-kyc-detail', userId, shopId] as const;
   const detailQuery = useQuery({
     queryKey: detailKey,
-    queryFn: () => getMyApplicationDetail(shopId, latest!.id),
-    enabled: Boolean(latest),
+    queryFn: ({ signal }) => getMyApplicationDetail(shopId, signal),
     retry: false,
     gcTime: 0,
   });
-  const detail = detailQuery.data?.data;
-  const awaitingReview = isKycAwaitingReview(latest);
+  const detail = detailQuery.data;
+  const awaitingReview = isKycAwaitingReview(detail);
   const pickup = usePickupLocationControllerFindShop(shopId, {
     query: {
       queryKey: ['pickup-location', userId, 'shop', shopId],
@@ -111,51 +99,23 @@ function ShopKycPanel({
     },
     request: { headers: { 'X-Shop-Id': shopId } },
   });
+  const pickupLocation = pickup.data?.data.location;
   const pickupConnected =
-    pickup.data?.data.location?.ghnSyncStatus === 'CONNECTED';
+    pickupLocation?.ghnSyncStatus === 'CONNECTED' &&
+    Boolean(pickupLocation.ghnShopId);
 
   const handleSubmitted = (application: ShopKycDetail) => {
     setEditing(false);
-    const { id, submittedAt, reviewedAt, reason, createdAt, updatedAt } =
-      application;
-    const summary = {
-      id,
-      shopId,
-      submittedAt,
-      reviewedAt,
-      reason,
-      createdAt,
-      updatedAt,
-    };
-    client.setQueryData<typeof list.data>(
-      listKey,
-      (existing) =>
-        existing && {
-          ...existing,
-          data: {
-            ...existing.data,
-            data: [
-              summary,
-              ...existing.data.data.filter(({ id }) => id !== summary.id),
-            ],
-          },
-        },
-    );
-    void client.invalidateQueries({
-      queryKey: ['seller-kyc-detail', userId, shopId, application.id],
-    });
-    void client.invalidateQueries({ queryKey: listKey });
+    client.setQueryData(detailKey, application);
   };
 
-  if (list.isError || (latest && detailQuery.isError)) {
+  if (detailQuery.isError) {
     return (
       <p role="alert" className="text-sm">
         Could not load verification details.{' '}
         <button
           className="font-semibold underline"
-          onClick={() =>
-            void (list.isError ? list.refetch() : detailQuery.refetch())
-          }
+          onClick={() => void detailQuery.refetch()}
         >
           Retry
         </button>
@@ -163,7 +123,7 @@ function ShopKycPanel({
     );
   }
 
-  if (list.isPending || (latest && detailQuery.isPending)) {
+  if (detailQuery.isPending) {
     return (
       <p role="status" className="text-sm">
         Loading verification…
