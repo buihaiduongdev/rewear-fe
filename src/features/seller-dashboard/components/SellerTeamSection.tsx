@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 
+import { useInvitationClock } from '@/modules/shop/hooks/use-invitation-clock';
 import { getApiErrorMessage } from '@/shared/api/api-error';
 import type { ShopControllerFindMembers200DataItem } from '@/shared/api/models';
 import { useShopRoleControllerList } from '@/shared/api/query-generated/shop-roles/shop-roles';
@@ -66,6 +67,8 @@ export function SellerTeamSection({
   const removeMemberMutation = useShopControllerRemoveMember({
     mutation: { meta: { skipSuccessToast: true, skipErrorToast: true } },
   });
+  const invitations = invitationsQuery.data?.data ?? [];
+  const now = useInvitationClock(invitations.length > 0);
 
   if (!isOwner) {
     return (
@@ -79,9 +82,6 @@ export function SellerTeamSection({
   }
 
   const members = membersQuery.data?.data ?? [];
-  const invitations = (invitationsQuery.data?.data ?? []).filter(
-    (inv) => inv.status === 'PENDING',
-  );
   const roles = rolesQuery.data?.data ?? [];
 
   const handleRemoveMember = async (memberId: string) => {
@@ -111,7 +111,7 @@ export function SellerTeamSection({
       });
       addToast({
         type: 'success',
-        title: 'Invitation revoked',
+        title: 'Invitation removed',
         durationMs: 3000,
       });
     } catch (error) {
@@ -255,7 +255,7 @@ export function SellerTeamSection({
 
         {invitations.length > 0 && (
           <div className="border-rewear-border space-y-3 border-t pt-5">
-            <h4 className="text-sm font-semibold">Pending invitations</h4>
+            <h4 className="text-sm font-semibold">Invitations</h4>
             <div className="space-y-2">
               {invitations.map((inv) => (
                 <div
@@ -267,7 +267,11 @@ export function SellerTeamSection({
                       {inv.user?.email ?? inv.userId}
                     </span>
                     <span className="text-rewear-muted ml-2 text-xs">
-                      Pending
+                      {now === undefined
+                        ? ''
+                        : Date.parse(inv.expiresAt) <= now
+                          ? 'Expired'
+                          : 'Pending'}
                     </span>
                   </div>
                   <button
@@ -276,7 +280,7 @@ export function SellerTeamSection({
                     onClick={() => void handleRevokeInvitation(inv.id)}
                     className="text-destructive min-h-11 cursor-pointer text-xs font-semibold underline underline-offset-4 disabled:opacity-50"
                   >
-                    Revoke
+                    Remove invitation
                   </button>
                 </div>
               ))}

@@ -20,14 +20,11 @@ vi.mock('@/modules/shop/hooks/use-shop-memberships', () => ({
     isPending: false,
     isError: false,
     data: {
-      data: [
-        {
-          shopId: 'shop-1',
-          memberRole: 'OWNER',
-          status: 'ACTIVE',
-          shop: { name: 'Hanoi Archive', logoUrl: null },
-        },
-      ],
+      data: {
+        shopId: 'shop-1',
+        memberRole: 'OWNER',
+        shop: { name: 'Hanoi Archive', logoUrl: null },
+      },
     },
   }),
 }));

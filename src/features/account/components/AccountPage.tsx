@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 
 import { CartLink } from '@/modules/cart/components/CartLink';
+import { useInvitationClock } from '@/modules/shop/hooks/use-invitation-clock';
 import { shopMembershipsQueryKey } from '@/modules/shop/hooks/use-shop-memberships';
 import { getApiErrorMessage } from '@/shared/api/api-error';
 import {
@@ -59,9 +60,8 @@ export function AccountPage() {
   });
 
   const profile = profileQuery.data?.data;
-  const pendingInvitations = (invitationsQuery.data?.data ?? []).filter(
-    (inv) => inv.status === 'PENDING',
-  );
+  const invitations = invitationsQuery.data?.data ?? [];
+  const now = useInvitationClock(invitations.length > 0);
 
   const handleAcceptInvitation = async (invitationId: string) => {
     try {
@@ -246,7 +246,7 @@ export function AccountPage() {
                 ) : null}
               </section>
 
-              {pendingInvitations.length > 0 && (
+              {invitations.length > 0 && (
                 <section
                   aria-labelledby="invitations-heading"
                   className="border-rewear-border bg-rewear-soft/40 space-y-4 border p-6"
@@ -261,33 +261,43 @@ export function AccountPage() {
                     </h2>
                   </div>
                   <div className="space-y-3">
-                    {pendingInvitations.map((invitation) => (
-                      <div
-                        key={invitation.id}
-                        className="border-rewear-border bg-rewear-surface flex flex-wrap items-center justify-between gap-4 border p-4"
-                      >
-                        <div>
-                          <p className="font-semibold">
-                            {invitation.shop?.name ?? 'Shop team invitation'}
-                          </p>
-                          <p className="text-rewear-muted text-xs">
-                            Expires {formatShortDate(invitation.expiresAt)}
-                          </p>
-                        </div>
-                        <button
-                          type="button"
-                          disabled={acceptInvitation.isPending}
-                          onClick={() =>
-                            void handleAcceptInvitation(invitation.id)
-                          }
-                          className="bg-rewear-accent text-rewear-text hover:bg-rewear-accent/90 min-h-11 cursor-pointer px-4 text-sm font-semibold transition disabled:opacity-50"
+                    {invitations.map((invitation) => {
+                      const expired =
+                        now !== undefined &&
+                        Date.parse(invitation.expiresAt) <= now;
+                      return (
+                        <div
+                          key={invitation.id}
+                          className="border-rewear-border bg-rewear-surface flex flex-wrap items-center justify-between gap-4 border p-4"
                         >
-                          {acceptInvitation.isPending
-                            ? 'Accepting…'
-                            : 'Accept invitation'}
-                        </button>
-                      </div>
-                    ))}
+                          <div>
+                            <p className="font-semibold">
+                              {invitation.shop?.name ?? 'Shop team invitation'}
+                            </p>
+                            <p className="text-rewear-muted text-xs">
+                              {expired ? 'Expired' : 'Expires'}{' '}
+                              {formatShortDate(invitation.expiresAt)}
+                            </p>
+                          </div>
+                          <button
+                            type="button"
+                            disabled={
+                              now === undefined ||
+                              expired ||
+                              acceptInvitation.isPending
+                            }
+                            onClick={() =>
+                              void handleAcceptInvitation(invitation.id)
+                            }
+                            className="bg-rewear-accent text-rewear-text hover:bg-rewear-accent/90 min-h-11 cursor-pointer px-4 text-sm font-semibold transition disabled:opacity-50"
+                          >
+                            {acceptInvitation.isPending
+                              ? 'Accepting…'
+                              : 'Accept invitation'}
+                          </button>
+                        </div>
+                      );
+                    })}
                   </div>
                 </section>
               )}

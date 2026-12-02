@@ -24,16 +24,9 @@ export function usePickupAddressPage() {
 
   const memberships = useShopMemberships(enabled, session?.user.id);
 
-  const activeMembership = useMemo(() => {
-    const owned = memberships.data?.data.filter(
-      (m) => m.memberRole === 'OWNER' && m.status === 'ACTIVE',
-    );
-    if (!owned || owned.length === 0) return null;
-    if (queryShopId) {
-      return owned.find((m) => m.shopId === queryShopId) ?? owned[0];
-    }
-    return owned[0];
-  }, [queryShopId, memberships.data?.data]);
+  const membership = memberships.data?.data;
+  const activeMembership =
+    membership?.memberRole === 'OWNER' ? membership : undefined;
 
   const shopId = activeMembership?.shopId || queryShopId || '';
   const currentShop = activeMembership?.shop;

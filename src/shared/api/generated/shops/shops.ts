@@ -22,7 +22,6 @@ import type {
   ShopControllerList200,
   ShopControllerListFollowedShops200,
   ShopControllerListFollowedShopsParams,
-  ShopControllerRevoke200,
   ShopControllerUnfollow200,
   ShopControllerUpdate200,
   ShopControllerUpdateBody,
@@ -150,9 +149,9 @@ export const shopControllerFindMyInvitations = (
 export const shopControllerRevoke = (
   shopId: string,
   invitationId: string,
-  options?: SecondParameter<typeof orvalRequest<ShopControllerRevoke200>>,
+  options?: SecondParameter<typeof orvalRequest<void>>,
 ) => {
-  return orvalRequest<ShopControllerRevoke200>(
+  return orvalRequest<void>(
     {
       url: `/api/shops/${shopId}/invitations/${invitationId}/revoke`,
       method: 'POST',
