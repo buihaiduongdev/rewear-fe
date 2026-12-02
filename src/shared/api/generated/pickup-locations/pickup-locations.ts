@@ -6,7 +6,11 @@
  * OpenAPI spec version: 1.0
  */
 import type {
+  PickupLocationControllerConnect200,
+  PickupLocationControllerConnectBody,
+  PickupLocationControllerDisconnect200,
   PickupLocationControllerFindShop200,
+  PickupLocationControllerGhnShop200,
   PickupLocationControllerSaveShop200,
   PickupLocationControllerSaveShopBody,
 } from '../../models/index';
@@ -42,9 +46,63 @@ export const pickupLocationControllerSaveShop = (
     options,
   );
 };
+export const pickupLocationControllerConnect = (
+  shopId: string,
+  pickupLocationControllerConnectBody?: PickupLocationControllerConnectBody,
+  options?: SecondParameter<
+    typeof orvalRequest<PickupLocationControllerConnect200>
+  >,
+) => {
+  return orvalRequest<PickupLocationControllerConnect200>(
+    {
+      url: `/api/shipping/shops/${shopId}/pickup-location/ghn`,
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      data: pickupLocationControllerConnectBody,
+    },
+    options,
+  );
+};
+export const pickupLocationControllerDisconnect = (
+  shopId: string,
+  options?: SecondParameter<
+    typeof orvalRequest<PickupLocationControllerDisconnect200>
+  >,
+) => {
+  return orvalRequest<PickupLocationControllerDisconnect200>(
+    {
+      url: `/api/shipping/shops/${shopId}/pickup-location/ghn/disconnect`,
+      method: 'POST',
+    },
+    options,
+  );
+};
+export const pickupLocationControllerGhnShop = (
+  shopId: string,
+  options?: SecondParameter<
+    typeof orvalRequest<PickupLocationControllerGhnShop200>
+  >,
+) => {
+  return orvalRequest<PickupLocationControllerGhnShop200>(
+    {
+      url: `/api/shipping/shops/${shopId}/pickup-location/ghn/shop`,
+      method: 'GET',
+    },
+    options,
+  );
+};
 export type PickupLocationControllerFindShopResult = NonNullable<
   Awaited<ReturnType<typeof pickupLocationControllerFindShop>>
 >;
 export type PickupLocationControllerSaveShopResult = NonNullable<
   Awaited<ReturnType<typeof pickupLocationControllerSaveShop>>
+>;
+export type PickupLocationControllerConnectResult = NonNullable<
+  Awaited<ReturnType<typeof pickupLocationControllerConnect>>
+>;
+export type PickupLocationControllerDisconnectResult = NonNullable<
+  Awaited<ReturnType<typeof pickupLocationControllerDisconnect>>
+>;
+export type PickupLocationControllerGhnShopResult = NonNullable<
+  Awaited<ReturnType<typeof pickupLocationControllerGhnShop>>
 >;

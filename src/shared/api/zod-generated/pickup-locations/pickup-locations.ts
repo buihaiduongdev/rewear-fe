@@ -166,3 +166,173 @@ export const PickupLocationControllerSaveShopResponse = zod.object({
       .nullable(),
   }),
 });
+
+export const pickupLocationControllerConnectPathShopIdRegExp = new RegExp(
+  '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+);
+
+export const PickupLocationControllerConnectParams = zod.object({
+  shopId: zod.uuid().regex(pickupLocationControllerConnectPathShopIdRegExp),
+});
+
+export const PickupLocationControllerConnectHeader = zod.object({
+  'X-Shop-Id': zod.uuid(),
+});
+
+export const pickupLocationControllerConnectBodyWardCodeMax = 20;
+
+export const PickupLocationControllerConnectBody = zod.strictObject({
+  provinceId: zod.int().min(1).optional(),
+  districtId: zod.int().min(1).optional(),
+  wardCode: zod
+    .string()
+    .min(1)
+    .max(pickupLocationControllerConnectBodyWardCodeMax)
+    .optional(),
+});
+
+export const pickupLocationControllerConnectResponseDataLocationIdRegExp =
+  new RegExp(
+    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+  );
+export const pickupLocationControllerConnectResponseDataLocationCreatedAtRegExp =
+  new RegExp(
+    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+  );
+export const pickupLocationControllerConnectResponseDataLocationUpdatedAtRegExp =
+  new RegExp(
+    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+  );
+
+export const PickupLocationControllerConnectResponse = zod.object({
+  statusCode: zod.literal(200),
+  message: zod.string(),
+  data: zod.object({
+    location: zod
+      .object({
+        id: zod
+          .uuid()
+          .regex(pickupLocationControllerConnectResponseDataLocationIdRegExp),
+        contactName: zod.string(),
+        phone: zod.string(),
+        addressLine1: zod.string(),
+        countryCode: zod.enum(['VN']),
+        provinceCode: zod.string(),
+        provinceName: zod.string(),
+        wardCode: zod.string(),
+        wardName: zod.string(),
+        createdAt: zod.iso
+          .datetime({ offset: true })
+          .regex(
+            pickupLocationControllerConnectResponseDataLocationCreatedAtRegExp,
+          ),
+        updatedAt: zod.iso
+          .datetime({ offset: true })
+          .regex(
+            pickupLocationControllerConnectResponseDataLocationUpdatedAtRegExp,
+          ),
+        ghnSyncStatus: zod.enum([
+          'NOT_CONNECTED',
+          'CREATING',
+          'CONNECTED',
+          'UNKNOWN',
+          'STALE',
+        ]),
+        ghnShopId: zod.int().min(1).nullable(),
+      })
+      .nullable(),
+  }),
+});
+
+export const pickupLocationControllerDisconnectPathShopIdRegExp = new RegExp(
+  '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+);
+
+export const PickupLocationControllerDisconnectParams = zod.object({
+  shopId: zod.uuid().regex(pickupLocationControllerDisconnectPathShopIdRegExp),
+});
+
+export const PickupLocationControllerDisconnectHeader = zod.object({
+  'X-Shop-Id': zod.uuid(),
+});
+
+export const pickupLocationControllerDisconnectResponseDataLocationIdRegExp =
+  new RegExp(
+    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+  );
+export const pickupLocationControllerDisconnectResponseDataLocationCreatedAtRegExp =
+  new RegExp(
+    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+  );
+export const pickupLocationControllerDisconnectResponseDataLocationUpdatedAtRegExp =
+  new RegExp(
+    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+  );
+
+export const PickupLocationControllerDisconnectResponse = zod.object({
+  statusCode: zod.literal(200),
+  message: zod.string(),
+  data: zod.object({
+    location: zod
+      .object({
+        id: zod
+          .uuid()
+          .regex(
+            pickupLocationControllerDisconnectResponseDataLocationIdRegExp,
+          ),
+        contactName: zod.string(),
+        phone: zod.string(),
+        addressLine1: zod.string(),
+        countryCode: zod.enum(['VN']),
+        provinceCode: zod.string(),
+        provinceName: zod.string(),
+        wardCode: zod.string(),
+        wardName: zod.string(),
+        createdAt: zod.iso
+          .datetime({ offset: true })
+          .regex(
+            pickupLocationControllerDisconnectResponseDataLocationCreatedAtRegExp,
+          ),
+        updatedAt: zod.iso
+          .datetime({ offset: true })
+          .regex(
+            pickupLocationControllerDisconnectResponseDataLocationUpdatedAtRegExp,
+          ),
+        ghnSyncStatus: zod.enum([
+          'NOT_CONNECTED',
+          'CREATING',
+          'CONNECTED',
+          'UNKNOWN',
+          'STALE',
+        ]),
+        ghnShopId: zod.int().min(1).nullable(),
+      })
+      .nullable(),
+  }),
+});
+
+export const pickupLocationControllerGhnShopPathShopIdRegExp = new RegExp(
+  '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+);
+
+export const PickupLocationControllerGhnShopParams = zod.object({
+  shopId: zod.uuid().regex(pickupLocationControllerGhnShopPathShopIdRegExp),
+});
+
+export const PickupLocationControllerGhnShopHeader = zod.object({
+  'X-Shop-Id': zod.uuid(),
+});
+
+export const PickupLocationControllerGhnShopResponse = zod.object({
+  statusCode: zod.literal(200),
+  message: zod.string(),
+  data: zod.object({
+    shopId: zod.number(),
+    name: zod.string(),
+    phone: zod.string(),
+    address: zod.string(),
+    districtId: zod.number(),
+    wardCode: zod.string(),
+    active: zod.boolean(),
+  }),
+});

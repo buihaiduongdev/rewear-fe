@@ -36,10 +36,12 @@ export function GhnPickupProvider({
   const syncStatus = status;
   const isConnected = syncStatus === 'CONNECTED';
   const isStale = syncStatus === 'STALE';
-  const needsReview = syncStatus === 'UNKNOWN';
+  const needsRetry = syncStatus === 'UNKNOWN';
   const isCreating = syncStatus === 'CREATING';
   const canConnect =
-    !syncStatus || ['NOT_CONNECTED', 'STALE'].includes(syncStatus);
+    !syncStatus ||
+    ['NOT_CONNECTED', 'STALE'].includes(syncStatus) ||
+    needsRetry;
 
   return (
     <div className="space-y-4">
@@ -51,7 +53,7 @@ export function GhnPickupProvider({
             className={
               isConnected
                 ? 'font-semibold text-emerald-700'
-                : isStale || needsReview
+                : isStale || needsRetry
                   ? 'font-semibold text-amber-700'
                   : 'text-rewear-muted'
             }
@@ -60,8 +62,8 @@ export function GhnPickupProvider({
               ? 'Connected'
               : isStale
                 ? 'Update required'
-                : needsReview
-                  ? 'Needs review'
+                : needsRetry
+                  ? 'Unconfirmed'
                   : isCreating
                     ? 'Connecting…'
                     : 'Not connected'}
@@ -69,10 +71,10 @@ export function GhnPickupProvider({
         </p>
       </div>
 
-      {needsReview && (
+      {needsRetry && !connectionError && (
         <p className="text-rewear-muted text-xs">
-          GHN did not confirm the last connection. Ask an admin to review it
-          before updating the address or trying again.
+          GHN did not confirm the last connection. Retry to check for an
+          existing GHN shop.
         </p>
       )}
 
@@ -189,7 +191,9 @@ export function GhnPickupProvider({
               ? 'Connecting…'
               : isStale
                 ? 'Update GHN connection'
-                : 'Connect GHN'}
+                : needsRetry
+                  ? 'Retry GHN connection'
+                  : 'Connect GHN'}
           </button>
         </div>
       )}
