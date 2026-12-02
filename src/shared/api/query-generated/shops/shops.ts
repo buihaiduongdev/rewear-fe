@@ -26,6 +26,7 @@ import type {
   ShopControllerCreate201,
   ShopControllerCreateBody,
   ShopControllerFindAll200,
+  ShopControllerFindAllParams,
   ShopControllerFindMembers200,
   ShopControllerFindMine200,
   ShopControllerFindMyInvitations200,
@@ -65,39 +66,46 @@ const withQueryKey = <T extends object, K>(
 };
 
 export const shopControllerFindAll = (
+  params?: ShopControllerFindAllParams,
   options?: SecondParameter<typeof orvalRequest>,
   signal?: AbortSignal,
 ) => {
   return orvalRequest<ShopControllerFindAll200>(
-    { url: `/api/shops`, method: 'GET', signal },
+    { url: `/api/shops`, method: 'GET', params, signal },
     options,
   );
 };
 
-export const getShopControllerFindAllQueryKey = () => {
-  return [`/api/shops`] as const;
+export const getShopControllerFindAllQueryKey = (
+  params?: ShopControllerFindAllParams,
+) => {
+  return [`/api/shops`, ...(params ? [params] : [])] as const;
 };
 
 export const getShopControllerFindAllQueryOptions = <
   TData = Awaited<ReturnType<typeof shopControllerFindAll>>,
   TError = unknown,
->(options?: {
-  query?: Partial<
-    UseQueryOptions<
-      Awaited<ReturnType<typeof shopControllerFindAll>>,
-      TError,
-      TData
-    >
-  >;
-  request?: SecondParameter<typeof orvalRequest>;
-}) => {
+>(
+  params?: ShopControllerFindAllParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof shopControllerFindAll>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof orvalRequest>;
+  },
+) => {
   const { query: queryOptions, request: requestOptions } = options ?? {};
 
-  const queryKey = queryOptions?.queryKey ?? getShopControllerFindAllQueryKey();
+  const queryKey =
+    queryOptions?.queryKey ?? getShopControllerFindAllQueryKey(params);
 
   const queryFn: QueryFunction<
     Awaited<ReturnType<typeof shopControllerFindAll>>
-  > = ({ signal }) => shopControllerFindAll(requestOptions, signal);
+  > = ({ signal }) => shopControllerFindAll(params, requestOptions, signal);
 
   return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
     Awaited<ReturnType<typeof shopControllerFindAll>>,
@@ -115,6 +123,7 @@ export function useShopControllerFindAll<
   TData = Awaited<ReturnType<typeof shopControllerFindAll>>,
   TError = unknown,
 >(
+  params: undefined | ShopControllerFindAllParams,
   options: {
     query: Partial<
       UseQueryOptions<
@@ -141,6 +150,7 @@ export function useShopControllerFindAll<
   TData = Awaited<ReturnType<typeof shopControllerFindAll>>,
   TError = unknown,
 >(
+  params?: ShopControllerFindAllParams,
   options?: {
     query?: Partial<
       UseQueryOptions<
@@ -167,6 +177,7 @@ export function useShopControllerFindAll<
   TData = Awaited<ReturnType<typeof shopControllerFindAll>>,
   TError = unknown,
 >(
+  params?: ShopControllerFindAllParams,
   options?: {
     query?: Partial<
       UseQueryOptions<
@@ -186,6 +197,7 @@ export function useShopControllerFindAll<
   TData = Awaited<ReturnType<typeof shopControllerFindAll>>,
   TError = unknown,
 >(
+  params?: ShopControllerFindAllParams,
   options?: {
     query?: Partial<
       UseQueryOptions<
@@ -200,7 +212,7 @@ export function useShopControllerFindAll<
 ): UseQueryResult<TData, TError> & {
   queryKey: DataTag<QueryKey, TData, TError>;
 } {
-  const queryOptions = getShopControllerFindAllQueryOptions(options);
+  const queryOptions = getShopControllerFindAllQueryOptions(params, options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<
     TData,

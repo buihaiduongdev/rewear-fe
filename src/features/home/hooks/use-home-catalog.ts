@@ -39,7 +39,7 @@ export function useHomeCatalog(catalog = false) {
   const categories = useCategoryControllerFindAll({
     query: { meta: { skipErrorToast: true } },
   });
-  const shops = useShopControllerFindAll({
+  const shops = useShopControllerFindAll(undefined, {
     query: { meta: { skipErrorToast: true } },
   });
   const validSortBy =

@@ -7,33 +7,80 @@
  */
 import * as zod from 'zod';
 
-export const shopControllerFindAllResponseDataItemIdRegExp = new RegExp(
+export const shopControllerFindAllQueryLimitMax = 100;
+
+export const ShopControllerFindAllQueryParams = zod.object({
+  page: zod.int().min(1).optional(),
+  limit: zod.int().min(1).max(shopControllerFindAllQueryLimitMax).optional(),
+});
+
+export const shopControllerFindAllResponseDataDataItemIdRegExp = new RegExp(
   '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
 );
-export const shopControllerFindAllResponseDataItemCreatedAtRegExp = new RegExp(
-  '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
-);
-export const shopControllerFindAllResponseDataItemUpdatedAtRegExp = new RegExp(
-  '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
-);
+export const shopControllerFindAllResponseDataDataItemCreatedAtRegExp =
+  new RegExp(
+    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+  );
+export const shopControllerFindAllResponseDataDataItemUpdatedAtRegExp =
+  new RegExp(
+    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+  );
+export const shopControllerFindAllResponseDataMetaSortByItemMin = 2;
+export const shopControllerFindAllResponseDataMetaSortByItemMax = 2;
 
 export const ShopControllerFindAllResponse = zod.object({
   statusCode: zod.literal(200),
   message: zod.string(),
-  data: zod.array(
-    zod.object({
-      id: zod.uuid().regex(shopControllerFindAllResponseDataItemIdRegExp),
-      name: zod.string(),
-      description: zod.string().nullable(),
-      status: zod.enum(['ACTIVE', 'INACTIVE']),
-      createdAt: zod.iso
-        .datetime({ offset: true })
-        .regex(shopControllerFindAllResponseDataItemCreatedAtRegExp),
-      updatedAt: zod.iso
-        .datetime({ offset: true })
-        .regex(shopControllerFindAllResponseDataItemUpdatedAtRegExp),
+  data: zod.object({
+    data: zod.array(
+      zod.object({
+        id: zod.uuid().regex(shopControllerFindAllResponseDataDataItemIdRegExp),
+        name: zod.string(),
+        description: zod.string().nullable(),
+        status: zod.enum(['ACTIVE', 'INACTIVE']),
+        createdAt: zod.iso
+          .datetime({ offset: true })
+          .regex(shopControllerFindAllResponseDataDataItemCreatedAtRegExp),
+        updatedAt: zod.iso
+          .datetime({ offset: true })
+          .regex(shopControllerFindAllResponseDataDataItemUpdatedAtRegExp),
+      }),
+    ),
+    meta: zod.object({
+      itemsPerPage: zod.number(),
+      totalItems: zod.number().optional(),
+      currentPage: zod.number().optional(),
+      totalPages: zod.number().optional(),
+      sortBy: zod.array(
+        zod
+          .array(
+            zod.union([
+              zod.union([zod.string(), zod.array(zod.string())]),
+              zod.string(),
+            ]),
+          )
+          .min(shopControllerFindAllResponseDataMetaSortByItemMin)
+          .max(shopControllerFindAllResponseDataMetaSortByItemMax),
+      ),
+      searchBy: zod.array(zod.string()).optional(),
+      search: zod.string().optional(),
+      select: zod.array(zod.string()).optional(),
+      filter: zod
+        .record(
+          zod.string(),
+          zod.union([zod.string(), zod.array(zod.string())]),
+        )
+        .optional(),
+      cursor: zod.string().optional(),
     }),
-  ),
+    links: zod.object({
+      first: zod.string().optional(),
+      previous: zod.string().optional(),
+      current: zod.string(),
+      next: zod.string().optional(),
+      last: zod.string().optional(),
+    }),
+  }),
 });
 
 export const shopControllerCreateBodyNameMax = 100;
@@ -659,88 +706,84 @@ export const ShopControllerAcceptResponse = zod.object({
   }),
 });
 
-export const shopControllerListFollowedShopsQueryLimitDefault = 50;
 export const shopControllerListFollowedShopsQueryLimitMax = 100;
 
-export const shopControllerListFollowedShopsQueryOffsetDefault = 0;
-export const shopControllerListFollowedShopsQueryOffsetMin = 0;
-export const shopControllerListFollowedShopsQueryOffsetMax = 9007199254740991;
-
 export const ShopControllerListFollowedShopsQueryParams = zod.object({
+  page: zod.int().min(1).optional(),
   limit: zod
     .int()
     .min(1)
     .max(shopControllerListFollowedShopsQueryLimitMax)
-    .default(shopControllerListFollowedShopsQueryLimitDefault),
-  offset: zod
-    .int()
-    .min(shopControllerListFollowedShopsQueryOffsetMin)
-    .max(shopControllerListFollowedShopsQueryOffsetMax)
-    .default(shopControllerListFollowedShopsQueryOffsetDefault),
+    .optional(),
 });
 
-export const shopControllerListFollowedShopsResponseDataItemsItemShopIdRegExp =
+export const shopControllerListFollowedShopsResponseDataDataItemShopIdRegExp =
   new RegExp(
     '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
   );
-export const shopControllerListFollowedShopsResponseDataItemsItemFollowedAtRegExp =
-  new RegExp(
-    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
-  );
-export const shopControllerListFollowedShopsResponseDataItemsItemShopIdRegExpOne =
+export const shopControllerListFollowedShopsResponseDataDataItemShopIdRegExpOne =
   new RegExp(
     '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
   );
-export const shopControllerListFollowedShopsResponseDataTotalCountMin = 0;
-export const shopControllerListFollowedShopsResponseDataTotalCountMax = 9007199254740991;
-
-export const shopControllerListFollowedShopsResponseDataLimitMin =
-  -9007199254740991;
-export const shopControllerListFollowedShopsResponseDataLimitMax = 9007199254740991;
-
-export const shopControllerListFollowedShopsResponseDataOffsetMin =
-  -9007199254740991;
-export const shopControllerListFollowedShopsResponseDataOffsetMax = 9007199254740991;
+export const shopControllerListFollowedShopsResponseDataMetaSortByItemMin = 2;
+export const shopControllerListFollowedShopsResponseDataMetaSortByItemMax = 2;
 
 export const ShopControllerListFollowedShopsResponse = zod.object({
   statusCode: zod.literal(200),
   message: zod.string(),
   data: zod.object({
-    items: zod.array(
+    data: zod.array(
       zod.object({
         shopId: zod
           .uuid()
           .regex(
-            shopControllerListFollowedShopsResponseDataItemsItemShopIdRegExp,
-          ),
-        followedAt: zod.iso
-          .datetime({ offset: true })
-          .regex(
-            shopControllerListFollowedShopsResponseDataItemsItemFollowedAtRegExp,
+            shopControllerListFollowedShopsResponseDataDataItemShopIdRegExp,
           ),
         shop: zod.object({
           id: zod
             .uuid()
             .regex(
-              shopControllerListFollowedShopsResponseDataItemsItemShopIdRegExpOne,
+              shopControllerListFollowedShopsResponseDataDataItemShopIdRegExpOne,
             ),
           name: zod.string(),
-          status: zod.enum(['PENDING', 'ACTIVE', 'INACTIVE']),
+          status: zod.enum(['ACTIVE', 'INACTIVE']),
         }),
       }),
     ),
-    totalCount: zod
-      .int()
-      .min(shopControllerListFollowedShopsResponseDataTotalCountMin)
-      .max(shopControllerListFollowedShopsResponseDataTotalCountMax),
-    limit: zod
-      .int()
-      .min(shopControllerListFollowedShopsResponseDataLimitMin)
-      .max(shopControllerListFollowedShopsResponseDataLimitMax),
-    offset: zod
-      .int()
-      .min(shopControllerListFollowedShopsResponseDataOffsetMin)
-      .max(shopControllerListFollowedShopsResponseDataOffsetMax),
+    meta: zod.object({
+      itemsPerPage: zod.number(),
+      totalItems: zod.number().optional(),
+      currentPage: zod.number().optional(),
+      totalPages: zod.number().optional(),
+      sortBy: zod.array(
+        zod
+          .array(
+            zod.union([
+              zod.union([zod.string(), zod.array(zod.string())]),
+              zod.string(),
+            ]),
+          )
+          .min(shopControllerListFollowedShopsResponseDataMetaSortByItemMin)
+          .max(shopControllerListFollowedShopsResponseDataMetaSortByItemMax),
+      ),
+      searchBy: zod.array(zod.string()).optional(),
+      search: zod.string().optional(),
+      select: zod.array(zod.string()).optional(),
+      filter: zod
+        .record(
+          zod.string(),
+          zod.union([zod.string(), zod.array(zod.string())]),
+        )
+        .optional(),
+      cursor: zod.string().optional(),
+    }),
+    links: zod.object({
+      first: zod.string().optional(),
+      previous: zod.string().optional(),
+      current: zod.string(),
+      next: zod.string().optional(),
+      last: zod.string().optional(),
+    }),
   }),
 });
 
@@ -755,9 +798,6 @@ export const ShopControllerFollowStateParams = zod.object({
 export const shopControllerFollowStateResponseDataShopIdRegExp = new RegExp(
   '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
 );
-export const shopControllerFollowStateResponseDataFollowedAtRegExp = new RegExp(
-  '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
-);
 
 export const ShopControllerFollowStateResponse = zod.object({
   statusCode: zod.literal(200),
@@ -765,10 +805,6 @@ export const ShopControllerFollowStateResponse = zod.object({
   data: zod.object({
     shopId: zod.uuid().regex(shopControllerFollowStateResponseDataShopIdRegExp),
     following: zod.boolean(),
-    followedAt: zod.iso
-      .datetime({ offset: true })
-      .regex(shopControllerFollowStateResponseDataFollowedAtRegExp)
-      .nullable(),
   }),
 });
 
@@ -789,9 +825,6 @@ export const ShopControllerFollowBody = zod
 export const shopControllerFollowResponseDataShopIdRegExp = new RegExp(
   '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
 );
-export const shopControllerFollowResponseDataFollowedAtRegExp = new RegExp(
-  '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
-);
 
 export const ShopControllerFollowResponse = zod.object({
   statusCode: zod.literal(200),
@@ -799,10 +832,6 @@ export const ShopControllerFollowResponse = zod.object({
   data: zod.object({
     shopId: zod.uuid().regex(shopControllerFollowResponseDataShopIdRegExp),
     following: zod.boolean(),
-    followedAt: zod.iso
-      .datetime({ offset: true })
-      .regex(shopControllerFollowResponseDataFollowedAtRegExp)
-      .nullable(),
   }),
 });
 
@@ -817,9 +846,6 @@ export const ShopControllerUnfollowParams = zod.object({
 export const shopControllerUnfollowResponseDataShopIdRegExp = new RegExp(
   '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
 );
-export const shopControllerUnfollowResponseDataFollowedAtRegExp = new RegExp(
-  '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
-);
 
 export const ShopControllerUnfollowResponse = zod.object({
   statusCode: zod.literal(200),
@@ -827,9 +853,5 @@ export const ShopControllerUnfollowResponse = zod.object({
   data: zod.object({
     shopId: zod.uuid().regex(shopControllerUnfollowResponseDataShopIdRegExp),
     following: zod.boolean(),
-    followedAt: zod.iso
-      .datetime({ offset: true })
-      .regex(shopControllerUnfollowResponseDataFollowedAtRegExp)
-      .nullable(),
   }),
 });
