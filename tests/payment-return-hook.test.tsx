@@ -21,6 +21,7 @@ vi.mock('@/shared/api/query-generated/payments/payments', () => ({
 let client: QueryClient;
 beforeEach(() => {
   vi.clearAllMocks();
+  sessionStorage.clear();
   auth.userId = 'buyer-1';
   auth.status = 'authenticated';
   client = new QueryClient();
@@ -96,6 +97,7 @@ it('bounds pending polling at 24 checks, five seconds apart', () => {
   ).toBe(false);
 });
 it('invalidates buyer orders, cart, checkout and balances on verified paid', async () => {
+  sessionStorage.setItem('activeCheckoutId', 'chk-1');
   const invalidate = vi.spyOn(client, 'invalidateQueries');
   find.mockReturnValue({
     data: {
@@ -122,4 +124,22 @@ it('invalidates buyer orders, cart, checkout and balances on verified paid', asy
   expect(invalidate).toHaveBeenCalledWith({
     queryKey: ['coins', 'balance', 'buyer-1'],
   });
+  expect(sessionStorage.getItem('activeCheckoutId')).toBeNull();
 });
+
+it.each([
+  ['PAID', 'new-checkout'],
+  ['FAILED', 'chk-1'],
+  ['PENDING', 'chk-1'],
+])(
+  'preserves the active reservation when a %s response does not complete it',
+  (state, activeId) => {
+    sessionStorage.setItem('activeCheckoutId', activeId);
+    find.mockReturnValue({
+      data: { data: { state, checkoutId: 'chk-1' } },
+      refetch: vi.fn(),
+    });
+    mount();
+    expect(sessionStorage.getItem('activeCheckoutId')).toBe(activeId);
+  },
+);

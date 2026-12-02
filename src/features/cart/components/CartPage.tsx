@@ -10,6 +10,7 @@ import { getApiErrorMessage } from '@/shared/api/api-error';
 import { MarketplaceHeader } from '@/shared/components/marketplace/MarketplaceHeader';
 import { MobileNavigation } from '@/shared/components/marketplace/MobileNavigation';
 import { ProductPhoto } from '@/shared/components/marketplace/ProductPhoto';
+import { clearActiveCheckout } from '@/shared/utils/checkout-session';
 import { formatCondition, formatPrice } from '@/shared/utils/product';
 
 import { useCartPage } from '../hooks/use-cart-page';
@@ -99,10 +100,7 @@ export function CartPage() {
                   <button
                     type="button"
                     onClick={() => {
-                      if (typeof window !== 'undefined') {
-                        sessionStorage.removeItem('activeCheckoutId');
-                        window.dispatchEvent(new Event('storage'));
-                      }
+                      clearActiveCheckout(activeCheckoutId);
                       void cart.refetch();
                     }}
                     className="text-rewear-muted hover:text-rewear-text cursor-pointer text-xs font-semibold underline"
@@ -149,7 +147,7 @@ export function CartPage() {
                                   formatCondition(item.product.condition),
                                 ]
                                   .filter(Boolean)
-                                  .join(' · ')}
+                                  .join(' Â· ')}
                               </p>
                             )}
                             {item.product && (
@@ -195,7 +193,7 @@ export function CartPage() {
                               {addToWishlist.isPending &&
                               addToWishlist.variables?.productId ===
                                 item.productId
-                                ? 'Saving…'
+                                ? 'Savingâ€¦'
                                 : 'Save for later'}
                             </button>
                             <button
@@ -208,7 +206,7 @@ export function CartPage() {
                             >
                               {remove.isPending &&
                               remove.variables?.productId === item.productId
-                                ? 'Removing…'
+                                ? 'Removingâ€¦'
                                 : 'Remove'}
                             </button>
                           </div>
@@ -238,7 +236,7 @@ export function CartPage() {
                 </h2>
                 <div className="flex items-center justify-between">
                   <span className="text-rewear-muted text-sm md:text-base">
-                    Items · {displayCount}
+                    Items Â· {displayCount}
                   </span>
                   <span className="text-xl leading-6 font-semibold tracking-[-0.02em] md:text-[28px] md:leading-[34px]">
                     {formatPrice(displayTotal)}
@@ -267,7 +265,7 @@ export function CartPage() {
                     className="bg-rewear-accent text-rewear-text flex h-[52px] w-full items-center justify-center text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-50 md:h-12"
                   >
                     {create.isPending
-                      ? 'Reserving items…'
+                      ? 'Reserving itemsâ€¦'
                       : 'Continue to checkout'}
                   </button>
                 )}
@@ -283,7 +281,7 @@ export function CartPage() {
         )}
       </main>
       <footer className="text-rewear-muted mx-auto hidden w-full max-w-[1280px] justify-between px-12 py-6 text-sm font-semibold md:flex">
-        <span>© 2026 RE.WEAR</span>
+        <span>Â© 2026 RE.WEAR</span>
         <span className="text-rewear-text">Help &amp; returns</span>
       </footer>
       <MobileNavigation
