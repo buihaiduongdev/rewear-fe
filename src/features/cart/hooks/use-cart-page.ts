@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useSyncExternalStore } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 
 import { useRouter } from 'next/navigation';
 
@@ -11,9 +11,15 @@ import {
 } from '@/modules/cart/hooks/use-cart';
 import { useAddToWishlist } from '@/modules/wishlist/hooks/use-wishlist';
 import { getApiErrorMessage } from '@/shared/api/api-error';
-import { useCheckoutControllerCreate } from '@/shared/api/query-generated/checkout/checkout';
+import { CheckoutControllerFind200DataStatus } from '@/shared/api/models';
+import {
+  useCheckoutControllerCreate,
+  useCheckoutControllerFind,
+} from '@/shared/api/query-generated/checkout/checkout';
 import { useUserAddressControllerFindAll } from '@/shared/api/query-generated/user-addresses/user-addresses';
+import { clearActiveCheckout } from '@/shared/utils/checkout-session';
 import { useQueryClient } from '@tanstack/react-query';
+import { isAxiosError } from 'axios';
 import { useSession } from 'next-auth/react';
 
 export function useCartPage() {
@@ -22,7 +28,7 @@ export function useCartPage() {
   const remove = useRemoveCartItem();
   const addToWishlist = useAddToWishlist();
   const data = cart.data?.data;
-  const activeCheckoutId = useSyncExternalStore(
+  const storedCheckoutId = useSyncExternalStore(
     (onStoreChange) => {
       window.addEventListener('storage', onStoreChange);
       return () => window.removeEventListener('storage', onStoreChange);
@@ -33,6 +39,29 @@ export function useCartPage() {
 
   const { data: session, status } = useSession();
   const enabled = status === 'authenticated' && !session?.error;
+  const userId = session?.user.id;
+  const reservation = useCheckoutControllerFind(storedCheckoutId ?? '', {
+    query: {
+      enabled: enabled && Boolean(storedCheckoutId),
+      queryKey: ['/api/checkouts', storedCheckoutId, userId],
+      retry: false,
+      meta: { skipErrorToast: true },
+    },
+  });
+  const checkoutStatus = reservation.data?.data.status;
+  const reservationClosed =
+    (checkoutStatus !== undefined &&
+      checkoutStatus !== CheckoutControllerFind200DataStatus.HELD) ||
+    (isAxiosError(reservation.error) &&
+      reservation.error.response?.status === 404);
+  const activeCheckoutId =
+    enabled && !reservationClosed ? storedCheckoutId : null;
+
+  useEffect(() => {
+    if (enabled && storedCheckoutId && reservationClosed) {
+      clearActiveCheckout(storedCheckoutId);
+    }
+  }, [enabled, reservationClosed, storedCheckoutId]);
   const client = useQueryClient();
   const [addressModalOpen, setAddressModalOpen] = useState(false);
   const [createError, setCreateError] = useState<string | null>(null);
@@ -53,7 +82,6 @@ export function useCartPage() {
   });
 
   const allCartItems = data?.groups.flatMap((g) => g.items) ?? [];
-  const userId = session?.user.id;
   const excludedIds = excluded?.userId === userId ? excluded?.ids : undefined;
   const selectedItems = allCartItems.filter(
     (item) =>

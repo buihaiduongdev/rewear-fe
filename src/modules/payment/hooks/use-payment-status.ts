@@ -8,6 +8,7 @@ import {
   usePaymentControllerFind,
   usePaymentControllerReconcile,
 } from '@/shared/api/query-generated/payments/payments';
+import { clearActiveCheckout } from '@/shared/utils/checkout-session';
 import { useQueryClient } from '@tanstack/react-query';
 import { useSession } from 'next-auth/react';
 
@@ -63,6 +64,7 @@ export function usePaymentStatus(
   const payment = authenticated && internalId ? query.data?.data : undefined;
   useEffect(() => {
     if (!authenticated || !userId || payment?.state !== 'PAID') return;
+    clearActiveCheckout(payment.checkoutId);
     const keys = [
       ['buyer-orders', userId],
       [...getCartControllerFindMineQueryKey(), userId],

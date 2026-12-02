@@ -19,6 +19,7 @@ import {
 import { useCodControllerPlace } from '@/shared/api/query-generated/cod/cod';
 import { useUserAddressControllerFindAll } from '@/shared/api/query-generated/user-addresses/user-addresses';
 import { useWalletControllerMine } from '@/shared/api/query-generated/wallet/wallet';
+import { clearActiveCheckout } from '@/shared/utils/checkout-session';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useSession } from 'next-auth/react';
 
@@ -184,14 +185,8 @@ export function useCheckoutPage() {
   }, [id, router]);
 
   useEffect(() => {
-    if (
-      data?.status &&
-      data.status !== 'HELD' &&
-      typeof window !== 'undefined'
-    ) {
-      sessionStorage.removeItem('activeCheckoutId');
-    }
-  }, [data?.status]);
+    if (data?.status && data.status !== 'HELD') clearActiveCheckout(data.id);
+  }, [data?.id, data?.status]);
 
   useEffect(() => {
     if (
@@ -328,9 +323,7 @@ export function useCheckoutPage() {
           expectedTotal: payableTotal,
         });
         await confirmWalletCheckout(holdResponse.data.id);
-        if (typeof window !== 'undefined') {
-          sessionStorage.removeItem('activeCheckoutId');
-        }
+        clearActiveCheckout(data.id);
         void client.invalidateQueries({
           queryKey: cartQueryKey(session?.user.id),
         });
@@ -347,9 +340,7 @@ export function useCheckoutPage() {
           id: data.id,
           data: { expectedTotal: payableTotal },
         });
-        if (typeof window !== 'undefined') {
-          sessionStorage.removeItem('activeCheckoutId');
-        }
+        clearActiveCheckout(data.id);
         void client.invalidateQueries({
           queryKey: cartQueryKey(session?.user.id),
         });
@@ -367,10 +358,7 @@ export function useCheckoutPage() {
 
   const handleCancelAndReturnToCart = () => {
     if (paymentSelectionLocked || placementRef.current) return;
-    if (typeof window !== 'undefined') {
-      sessionStorage.removeItem('activeCheckoutId');
-      window.dispatchEvent(new Event('storage'));
-    }
+    clearActiveCheckout(data?.id ?? id);
     if (data?.id && data.status === 'HELD') {
       placementRef.current = true;
       cancel.mutate(
@@ -464,9 +452,7 @@ export function useCheckoutPage() {
           placementRef.current = false;
         },
         onSuccess: () => {
-          if (typeof window !== 'undefined') {
-            sessionStorage.removeItem('activeCheckoutId');
-          }
+          clearActiveCheckout(data.id);
           setCancelOpen(false);
           void checkout.refetch();
           void client.invalidateQueries({

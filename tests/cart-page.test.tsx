@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mocks = vi.hoisted(() => ({
   cart: vi.fn(),
+  checkout: vi.fn(),
   save: vi.fn(),
   remove: vi.fn(),
   create: vi.fn(),
@@ -27,6 +28,7 @@ vi.mock('@/modules/wishlist/hooks/use-wishlist', () => ({
   useAddToWishlist: () => ({ mutate: mocks.save }),
 }));
 vi.mock('@/shared/api/query-generated/checkout/checkout', () => ({
+  useCheckoutControllerFind: mocks.checkout,
   useCheckoutControllerCreate: () => ({ mutate: mocks.create }),
 }));
 vi.mock('@/shared/api/query-generated/user-addresses/user-addresses', () => ({
@@ -50,6 +52,7 @@ describe('CartPage', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     sessionStorage.clear();
+    mocks.checkout.mockReturnValue({});
     mocks.cart.mockReturnValue({
       data: {
         data: {
@@ -84,12 +87,38 @@ describe('CartPage', () => {
   it('excludes unavailable products from the total and disables checkout', () => {
     render(<CartPage />);
     const summary = screen.getByRole('complementary', { name: 'Cart summary' });
-    expect(within(summary).getByText('Items · 0')).toBeInTheDocument();
-    expect(within(summary).getByText(/0\s*₫/)).toBeInTheDocument();
+    expect(within(summary).getByText('Items Â· 0')).toBeInTheDocument();
+    expect(within(summary).getByText(/0\s*â‚«/)).toBeInTheDocument();
     expect(
       within(summary).getByRole('button', { name: 'Continue to checkout' }),
     ).toBeDisabled();
   });
+  it.each(['PAID', 'EXPIRED', 'CANCELLED'])(
+    'clears a %s checkout saved in this tab',
+    (status) => {
+      sessionStorage.setItem('activeCheckoutId', 'old-checkout');
+      mocks.checkout.mockReturnValue({
+        data: { data: { id: 'old-checkout', status } },
+      });
+      render(<CartPage />);
+      expect(
+        screen.queryByRole('link', { name: 'Resume checkout' }),
+      ).not.toBeInTheDocument();
+      expect(sessionStorage.getItem('activeCheckoutId')).toBeNull();
+    },
+  );
+
+  it('keeps the resume link for a held checkout', () => {
+    sessionStorage.setItem('activeCheckoutId', 'held-checkout');
+    mocks.checkout.mockReturnValue({
+      data: { data: { id: 'held-checkout', status: 'HELD' } },
+    });
+    render(<CartPage />);
+    expect(
+      screen.getAllByRole('link', { name: 'Resume checkout' })[0],
+    ).toHaveAttribute('href', '/checkout?id=held-checkout');
+  });
+
   it('removes an item only after saving it to the wishlist succeeds', () => {
     render(<CartPage />);
     fireEvent.click(screen.getByRole('button', { name: 'Save for later' }));

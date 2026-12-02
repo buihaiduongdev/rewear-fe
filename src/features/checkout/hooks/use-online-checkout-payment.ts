@@ -26,6 +26,7 @@ import {
   paymentControllerFind,
   paymentControllerReconcile,
 } from '@/shared/api/query-generated/payments/payments';
+import { clearActiveCheckout } from '@/shared/utils/checkout-session';
 import { formatPrice } from '@/shared/utils/product';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 
@@ -122,6 +123,7 @@ export function useOnlineCheckoutPayment({
 
   useEffect(() => {
     if (attempt?.state !== 'PAID' || !userId) return;
+    clearActiveCheckout(attempt.checkoutId);
     void client.invalidateQueries({
       queryKey: [...getCartControllerFindMineQueryKey(), userId],
     });
@@ -130,7 +132,7 @@ export function useOnlineCheckoutPayment({
       queryKey: ['/api/checkouts', checkoutId, userId],
     });
     void client.invalidateQueries({ queryKey: ['/api/coins/balance', userId] });
-  }, [attempt?.state, checkoutId, client, userId]);
+  }, [attempt?.checkoutId, attempt?.state, checkoutId, client, userId]);
 
   const resultUrl = (id: string) =>
     `/payment-result?paymentId=${encodeURIComponent(id)}`;
@@ -278,7 +280,7 @@ export function useOnlineCheckoutPayment({
           pointer &&
           reservationActive &&
           !verificationRequired
-        ? `Continue via ${pointer.provider} · ${formatPrice(attempt.amount)}`
+        ? `Continue via ${pointer.provider} Â· ${formatPrice(attempt.amount)}`
         : 'Check payment status'
     : undefined;
 
