@@ -31155,239 +31155,7 @@
             "bearer": []
           }
         ]
-      }
-    },
-    "/api/shop-kyc/mine": {
-      "get": {
-        "tags": [
-          "Shop KYC"
-        ],
-        "operationId": "shopKycControllerMine",
-        "parameters": [
-          {
-            "name": "page",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "integer",
-              "minimum": 1
-            }
-          },
-          {
-            "name": "limit",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "integer",
-              "minimum": 1,
-              "maximum": 100
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "statusCode": {
-                      "type": "number",
-                      "enum": [
-                        200
-                      ]
-                    },
-                    "message": {
-                      "type": "string"
-                    },
-                    "data": {
-                      "type": "object",
-                      "properties": {
-                        "data": {
-                          "type": "array",
-                          "items": {
-                            "type": "object",
-                            "properties": {
-                              "id": {
-                                "type": "string",
-                                "format": "uuid"
-                              },
-                              "shopId": {
-                                "type": "string",
-                                "format": "uuid"
-                              },
-                              "submittedAt": {
-                                "nullable": true,
-                                "type": "string",
-                                "format": "date-time"
-                              },
-                              "reviewedAt": {
-                                "nullable": true,
-                                "type": "string",
-                                "format": "date-time"
-                              },
-                              "reason": {
-                                "nullable": true,
-                                "type": "string"
-                              },
-                              "createdAt": {
-                                "type": "string",
-                                "format": "date-time"
-                              },
-                              "updatedAt": {
-                                "type": "string",
-                                "format": "date-time"
-                              }
-                            },
-                            "required": [
-                              "id",
-                              "shopId",
-                              "submittedAt",
-                              "reviewedAt",
-                              "reason",
-                              "createdAt",
-                              "updatedAt"
-                            ],
-                            "additionalProperties": false
-                          }
-                        },
-                        "meta": {
-                          "type": "object",
-                          "properties": {
-                            "itemsPerPage": {
-                              "type": "number"
-                            },
-                            "totalItems": {
-                              "type": "number"
-                            },
-                            "currentPage": {
-                              "type": "number"
-                            },
-                            "totalPages": {
-                              "type": "number"
-                            },
-                            "sortBy": {
-                              "type": "array",
-                              "items": {
-                                "type": "array",
-                                "items": {
-                                  "anyOf": [
-                                    {
-                                      "anyOf": [
-                                        {
-                                          "type": "string"
-                                        },
-                                        {
-                                          "type": "array",
-                                          "items": {
-                                            "type": "string"
-                                          }
-                                        }
-                                      ]
-                                    },
-                                    {
-                                      "type": "string"
-                                    }
-                                  ]
-                                },
-                                "minItems": 2,
-                                "maxItems": 2
-                              }
-                            },
-                            "searchBy": {
-                              "type": "array",
-                              "items": {
-                                "type": "string"
-                              }
-                            },
-                            "search": {
-                              "type": "string"
-                            },
-                            "select": {
-                              "type": "array",
-                              "items": {
-                                "type": "string"
-                              }
-                            },
-                            "filter": {
-                              "type": "object",
-                              "additionalProperties": {
-                                "anyOf": [
-                                  {
-                                    "type": "string"
-                                  },
-                                  {
-                                    "type": "array",
-                                    "items": {
-                                      "type": "string"
-                                    }
-                                  }
-                                ]
-                              }
-                            },
-                            "cursor": {
-                              "type": "string"
-                            }
-                          },
-                          "required": [
-                            "itemsPerPage",
-                            "sortBy"
-                          ],
-                          "additionalProperties": false
-                        },
-                        "links": {
-                          "type": "object",
-                          "properties": {
-                            "first": {
-                              "type": "string"
-                            },
-                            "previous": {
-                              "type": "string"
-                            },
-                            "current": {
-                              "type": "string"
-                            },
-                            "next": {
-                              "type": "string"
-                            },
-                            "last": {
-                              "type": "string"
-                            }
-                          },
-                          "required": [
-                            "current"
-                          ],
-                          "additionalProperties": false
-                        }
-                      },
-                      "required": [
-                        "data",
-                        "meta",
-                        "links"
-                      ],
-                      "additionalProperties": false
-                    }
-                  },
-                  "required": [
-                    "statusCode",
-                    "message",
-                    "data"
-                  ],
-                  "additionalProperties": false
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ]
-      }
-    },
-    "/api/shops/{shopId}/kyc/{id}": {
+      },
       "get": {
         "tags": [
           "Shop KYC"
@@ -31406,15 +31174,6 @@
           {
             "name": "X-Shop-Id",
             "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "id",
-            "in": "path",
             "required": true,
             "schema": {
               "type": "string",
@@ -31543,6 +31302,9 @@
                 }
               }
             }
+          },
+          "404": {
+            "description": "Shop has no verification yet"
           }
         },
         "security": [
@@ -31677,7 +31439,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Successful response",
+            "description": "Paginated KYC applications awaiting review",
             "content": {
               "application/json": {
                 "schema": {

@@ -62,71 +62,8 @@ export const ShopKycControllerSubmitResponse = zod.object({
   }),
 });
 
-export const shopKycControllerMineQueryLimitMax = 100;
-
-export const ShopKycControllerMineQueryParams = zod.object({
-  page: zod.int().min(1).optional(),
-  limit: zod.int().min(1).max(shopKycControllerMineQueryLimitMax).optional(),
-});
-
-export const shopKycControllerMineResponseDataMetaSortByItemMin = 2;
-export const shopKycControllerMineResponseDataMetaSortByItemMax = 2;
-
-export const ShopKycControllerMineResponse = zod.object({
-  statusCode: zod.literal(200),
-  message: zod.string(),
-  data: zod.object({
-    data: zod.array(
-      zod.object({
-        id: zod.uuid(),
-        shopId: zod.uuid(),
-        submittedAt: zod.iso.datetime({ offset: true }).nullable(),
-        reviewedAt: zod.iso.datetime({ offset: true }).nullable(),
-        reason: zod.string().nullable(),
-        createdAt: zod.iso.datetime({ offset: true }),
-        updatedAt: zod.iso.datetime({ offset: true }),
-      }),
-    ),
-    meta: zod.object({
-      itemsPerPage: zod.number(),
-      totalItems: zod.number().optional(),
-      currentPage: zod.number().optional(),
-      totalPages: zod.number().optional(),
-      sortBy: zod.array(
-        zod
-          .array(
-            zod.union([
-              zod.union([zod.string(), zod.array(zod.string())]),
-              zod.string(),
-            ]),
-          )
-          .min(shopKycControllerMineResponseDataMetaSortByItemMin)
-          .max(shopKycControllerMineResponseDataMetaSortByItemMax),
-      ),
-      searchBy: zod.array(zod.string()).optional(),
-      search: zod.string().optional(),
-      select: zod.array(zod.string()).optional(),
-      filter: zod
-        .record(
-          zod.string(),
-          zod.union([zod.string(), zod.array(zod.string())]),
-        )
-        .optional(),
-      cursor: zod.string().optional(),
-    }),
-    links: zod.object({
-      first: zod.string().optional(),
-      previous: zod.string().optional(),
-      current: zod.string(),
-      next: zod.string().optional(),
-      last: zod.string().optional(),
-    }),
-  }),
-});
-
 export const ShopKycControllerDetailParams = zod.object({
   shopId: zod.uuid(),
-  id: zod.uuid(),
 });
 
 export const ShopKycControllerDetailHeader = zod.object({

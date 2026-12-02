@@ -4,7 +4,7 @@ import { useState } from 'react';
 
 import { AdminWorkspaceLayout } from '@/features/admin/AdminWorkspaceLayout';
 import { formatIctDateTime, shortId } from '@/modules/disputes/api';
-import { isKycAwaitingReview, listAdminApplications } from '@/modules/kyc/api';
+import { listAdminApplications } from '@/modules/kyc/api';
 import { getPublicShopListItems } from '@/modules/shop/api/public-shop-list';
 import type {
   ShopControllerFindAll200DataDataItem,
@@ -347,7 +347,7 @@ export function AdminUsersShopsPage() {
               </div>
             ) : kycItems.length === 0 ? (
               <p className="text-rewear-muted p-6 text-sm">
-                No KYC applications on this page.
+                No KYC applications awaiting review.
               </p>
             ) : (
               <div className="overflow-x-auto">
@@ -355,7 +355,6 @@ export function AdminUsersShopsPage() {
                   <thead className="border-rewear-border bg-rewear-soft text-rewear-muted border-b text-xs font-semibold">
                     <tr>
                       <th className="px-4 py-3">Application</th>
-                      <th className="px-4 py-3">Status</th>
                       <th className="px-4 py-3">Submitted</th>
                       <th className="px-4 py-3 text-right">Action</th>
                     </tr>
@@ -370,9 +369,6 @@ export function AdminUsersShopsPage() {
                           <p className="text-rewear-muted font-mono text-xs">
                             Shop #{shortId(app.shopId)}
                           </p>
-                        </td>
-                        <td className="px-4 py-3.5 text-xs font-semibold">
-                          {isKycAwaitingReview(app) ? 'In review' : 'Reviewed'}
                         </td>
                         <td className="text-rewear-muted px-4 py-3.5 font-mono text-xs">
                           {formatIctDateTime(app.submittedAt)}

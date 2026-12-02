@@ -28,8 +28,6 @@ import type {
   ShopKycControllerDecideBody,
   ShopKycControllerDetail200,
   ShopKycControllerDownload200,
-  ShopKycControllerMine200,
-  ShopKycControllerMineParams,
   ShopKycControllerQueue200,
   ShopKycControllerQueueParams,
   ShopKycControllerSubmit200,
@@ -151,188 +149,26 @@ export const useShopKycControllerSubmit = <
     queryClient,
   );
 };
-export const shopKycControllerMine = (
-  params?: ShopKycControllerMineParams,
-  options?: SecondParameter<typeof orvalRequest>,
-  signal?: AbortSignal,
-) => {
-  return orvalRequest<ShopKycControllerMine200>(
-    { url: `/api/shop-kyc/mine`, method: 'GET', params, signal },
-    options,
-  );
-};
-
-export const getShopKycControllerMineQueryKey = (
-  params?: ShopKycControllerMineParams,
-) => {
-  return [`/api/shop-kyc/mine`, ...(params ? [params] : [])] as const;
-};
-
-export const getShopKycControllerMineQueryOptions = <
-  TData = Awaited<ReturnType<typeof shopKycControllerMine>>,
-  TError = unknown,
->(
-  params?: ShopKycControllerMineParams,
-  options?: {
-    query?: Partial<
-      UseQueryOptions<
-        Awaited<ReturnType<typeof shopKycControllerMine>>,
-        TError,
-        TData
-      >
-    >;
-    request?: SecondParameter<typeof orvalRequest>;
-  },
-) => {
-  const { query: queryOptions, request: requestOptions } = options ?? {};
-
-  const queryKey =
-    queryOptions?.queryKey ?? getShopKycControllerMineQueryKey(params);
-
-  const queryFn: QueryFunction<
-    Awaited<ReturnType<typeof shopKycControllerMine>>
-  > = ({ signal }) => shopKycControllerMine(params, requestOptions, signal);
-
-  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
-    Awaited<ReturnType<typeof shopKycControllerMine>>,
-    TError,
-    TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
-};
-
-export type ShopKycControllerMineQueryResult = NonNullable<
-  Awaited<ReturnType<typeof shopKycControllerMine>>
->;
-export type ShopKycControllerMineQueryError = unknown;
-
-export function useShopKycControllerMine<
-  TData = Awaited<ReturnType<typeof shopKycControllerMine>>,
-  TError = unknown,
->(
-  params: undefined | ShopKycControllerMineParams,
-  options: {
-    query: Partial<
-      UseQueryOptions<
-        Awaited<ReturnType<typeof shopKycControllerMine>>,
-        TError,
-        TData
-      >
-    > &
-      Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof shopKycControllerMine>>,
-          TError,
-          Awaited<ReturnType<typeof shopKycControllerMine>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof orvalRequest>;
-  },
-  queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
-};
-export function useShopKycControllerMine<
-  TData = Awaited<ReturnType<typeof shopKycControllerMine>>,
-  TError = unknown,
->(
-  params?: ShopKycControllerMineParams,
-  options?: {
-    query?: Partial<
-      UseQueryOptions<
-        Awaited<ReturnType<typeof shopKycControllerMine>>,
-        TError,
-        TData
-      >
-    > &
-      Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof shopKycControllerMine>>,
-          TError,
-          Awaited<ReturnType<typeof shopKycControllerMine>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof orvalRequest>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
-};
-export function useShopKycControllerMine<
-  TData = Awaited<ReturnType<typeof shopKycControllerMine>>,
-  TError = unknown,
->(
-  params?: ShopKycControllerMineParams,
-  options?: {
-    query?: Partial<
-      UseQueryOptions<
-        Awaited<ReturnType<typeof shopKycControllerMine>>,
-        TError,
-        TData
-      >
-    >;
-    request?: SecondParameter<typeof orvalRequest>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
-};
-
-export function useShopKycControllerMine<
-  TData = Awaited<ReturnType<typeof shopKycControllerMine>>,
-  TError = unknown,
->(
-  params?: ShopKycControllerMineParams,
-  options?: {
-    query?: Partial<
-      UseQueryOptions<
-        Awaited<ReturnType<typeof shopKycControllerMine>>,
-        TError,
-        TData
-      >
-    >;
-    request?: SecondParameter<typeof orvalRequest>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
-} {
-  const queryOptions = getShopKycControllerMineQueryOptions(params, options);
-
-  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
-    TData,
-    TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
 export const shopKycControllerDetail = (
   shopId: string,
-  id: string,
   options?: SecondParameter<typeof orvalRequest>,
   signal?: AbortSignal,
 ) => {
   return orvalRequest<ShopKycControllerDetail200>(
-    { url: `/api/shops/${shopId}/kyc/${id}`, method: 'GET', signal },
+    { url: `/api/shops/${shopId}/kyc`, method: 'GET', signal },
     options,
   );
 };
 
-export const getShopKycControllerDetailQueryKey = (
-  shopId: string,
-  id: string,
-) => {
-  return [`/api/shops/${shopId}/kyc/${id}`] as const;
+export const getShopKycControllerDetailQueryKey = (shopId: string) => {
+  return [`/api/shops/${shopId}/kyc`] as const;
 };
 
 export const getShopKycControllerDetailQueryOptions = <
   TData = Awaited<ReturnType<typeof shopKycControllerDetail>>,
-  TError = unknown,
+  TError = void,
 >(
   shopId: string,
-  id: string,
   options?: {
     query?: Partial<
       UseQueryOptions<
@@ -347,21 +183,16 @@ export const getShopKycControllerDetailQueryOptions = <
   const { query: queryOptions, request: requestOptions } = options ?? {};
 
   const queryKey =
-    queryOptions?.queryKey ?? getShopKycControllerDetailQueryKey(shopId, id);
+    queryOptions?.queryKey ?? getShopKycControllerDetailQueryKey(shopId);
 
   const queryFn: QueryFunction<
     Awaited<ReturnType<typeof shopKycControllerDetail>>
-  > = ({ signal }) =>
-    shopKycControllerDetail(shopId, id, requestOptions, signal);
+  > = ({ signal }) => shopKycControllerDetail(shopId, requestOptions, signal);
 
   return {
     queryKey,
     queryFn,
-    enabled:
-      shopId !== null &&
-      shopId !== undefined &&
-      id !== null &&
-      id !== undefined,
+    enabled: shopId !== null && shopId !== undefined,
     ...queryOptions,
   } as UseQueryOptions<
     Awaited<ReturnType<typeof shopKycControllerDetail>>,
@@ -373,14 +204,13 @@ export const getShopKycControllerDetailQueryOptions = <
 export type ShopKycControllerDetailQueryResult = NonNullable<
   Awaited<ReturnType<typeof shopKycControllerDetail>>
 >;
-export type ShopKycControllerDetailQueryError = unknown;
+export type ShopKycControllerDetailQueryError = void;
 
 export function useShopKycControllerDetail<
   TData = Awaited<ReturnType<typeof shopKycControllerDetail>>,
-  TError = unknown,
+  TError = void,
 >(
   shopId: string,
-  id: string,
   options: {
     query: Partial<
       UseQueryOptions<
@@ -405,10 +235,9 @@ export function useShopKycControllerDetail<
 };
 export function useShopKycControllerDetail<
   TData = Awaited<ReturnType<typeof shopKycControllerDetail>>,
-  TError = unknown,
+  TError = void,
 >(
   shopId: string,
-  id: string,
   options?: {
     query?: Partial<
       UseQueryOptions<
@@ -433,10 +262,9 @@ export function useShopKycControllerDetail<
 };
 export function useShopKycControllerDetail<
   TData = Awaited<ReturnType<typeof shopKycControllerDetail>>,
-  TError = unknown,
+  TError = void,
 >(
   shopId: string,
-  id: string,
   options?: {
     query?: Partial<
       UseQueryOptions<
@@ -454,10 +282,9 @@ export function useShopKycControllerDetail<
 
 export function useShopKycControllerDetail<
   TData = Awaited<ReturnType<typeof shopKycControllerDetail>>,
-  TError = unknown,
+  TError = void,
 >(
   shopId: string,
-  id: string,
   options?: {
     query?: Partial<
       UseQueryOptions<
@@ -472,11 +299,7 @@ export function useShopKycControllerDetail<
 ): UseQueryResult<TData, TError> & {
   queryKey: DataTag<QueryKey, TData, TError>;
 } {
-  const queryOptions = getShopKycControllerDetailQueryOptions(
-    shopId,
-    id,
-    options,
-  );
+  const queryOptions = getShopKycControllerDetailQueryOptions(shopId, options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<
     TData,
