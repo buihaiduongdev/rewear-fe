@@ -4,11 +4,8 @@ import { useState } from 'react';
 
 import { AdminWorkspaceLayout } from '@/features/admin/AdminWorkspaceLayout';
 import { formatIctDateTime, shortId } from '@/modules/disputes/api';
-import {
-  KYC_STATE_LABELS,
-  listAdminApplications,
-  type ShopApplicationState,
-} from '@/modules/kyc/api';
+import { isKycAwaitingReview, listAdminApplications } from '@/modules/kyc/api';
+import { getPublicShopListItems } from '@/modules/shop/api/public-shop-list';
 import type {
   ShopControllerFindAll200DataItem,
   UserControllerFindAll200DataDataItem,
@@ -32,9 +29,7 @@ export function AdminUsersShopsPage() {
   const [tab, setTab] = useState<DirectoryTab>('users');
   const [search, setSearch] = useState('');
   const [userPage, setUserPage] = useState(1);
-  const [kycStateFilter, setKycStateFilter] = useState<
-    ShopApplicationState | ''
-  >('SUBMITTED');
+  const [kycPage, setKycPage] = useState(1);
 
   const [selectedUser, setSelectedUser] =
     useState<UserControllerFindAll200DataDataItem | null>(null);
@@ -57,13 +52,9 @@ export function AdminUsersShopsPage() {
   });
 
   const kycQuery = useQuery({
-    queryKey: ['admin-kyc-applications', kycStateFilter],
-    queryFn: () =>
-      listAdminApplications({
-        limit: 50,
-        offset: 0,
-        ...(kycStateFilter ? { state: kycStateFilter } : {}),
-      }),
+    queryKey: ['admin-kyc-applications', kycPage],
+    queryFn: ({ signal }) =>
+      listAdminApplications({ page: kycPage, limit: 50 }, { signal }),
     enabled: tab === 'kyc',
     retry: false,
   });
@@ -72,7 +63,7 @@ export function AdminUsersShopsPage() {
   const totalUsers = usersQuery.data?.data.meta.totalItems ?? 0;
   const hasNextUsers = Boolean(usersQuery.data?.data.links.next);
 
-  const shops = (shopsQuery.data?.data ?? []).filter((shop) =>
+  const shops = getPublicShopListItems(shopsQuery.data?.data).filter((shop) =>
     search.trim()
       ? shop.name.toLowerCase().includes(search.trim().toLowerCase()) ||
         (shop.description ?? '')
@@ -81,7 +72,8 @@ export function AdminUsersShopsPage() {
       : true,
   );
 
-  const kycItems = kycQuery.data?.data.items ?? [];
+  const kycItems = kycQuery.data?.data.data ?? [];
+  const hasNextKyc = Boolean(kycQuery.data?.data.links.next);
 
   return (
     <AdminWorkspaceLayout activeNav="users" title="Users & Shops">
@@ -136,7 +128,7 @@ export function AdminUsersShopsPage() {
 
         {/* Filter Bar */}
         <div className="flex flex-wrap items-center gap-3">
-          {tab !== 'kyc' ? (
+          {tab !== 'kyc' && (
             <div className="border-rewear-border flex min-h-11 flex-1 items-center gap-2 rounded-lg border bg-white px-3 sm:max-w-sm">
               <Search size={16} className="text-rewear-muted shrink-0" />
               <input
@@ -155,25 +147,6 @@ export function AdminUsersShopsPage() {
                 className="w-full bg-transparent text-sm outline-none"
               />
             </div>
-          ) : (
-            <label className="flex items-center gap-2 text-sm font-semibold">
-              Status
-              <select
-                aria-label="Filter KYC by status"
-                value={kycStateFilter}
-                onChange={(e) =>
-                  setKycStateFilter(e.target.value as ShopApplicationState | '')
-                }
-                className="border-rewear-border min-h-11 rounded-lg border bg-white px-3 font-normal"
-              >
-                <option value="">All statuses</option>
-                <option value="SUBMITTED">In review</option>
-                <option value="NEEDS_INFO">Action required</option>
-                <option value="APPROVED">Verified</option>
-                <option value="REJECTED">Rejected</option>
-                <option value="DRAFT">Draft</option>
-              </select>
-            </label>
           )}
         </div>
 
@@ -374,7 +347,7 @@ export function AdminUsersShopsPage() {
               </div>
             ) : kycItems.length === 0 ? (
               <p className="text-rewear-muted p-6 text-sm">
-                No KYC applications match this status.
+                No KYC applications on this page.
               </p>
             ) : (
               <div className="overflow-x-auto">
@@ -382,7 +355,6 @@ export function AdminUsersShopsPage() {
                   <thead className="border-rewear-border bg-rewear-soft text-rewear-muted border-b text-xs font-semibold">
                     <tr>
                       <th className="px-4 py-3">Application</th>
-                      <th className="px-4 py-3">Type</th>
                       <th className="px-4 py-3">Status</th>
                       <th className="px-4 py-3">Submitted</th>
                       <th className="px-4 py-3 text-right">Action</th>
@@ -400,26 +372,10 @@ export function AdminUsersShopsPage() {
                           </p>
                         </td>
                         <td className="px-4 py-3.5 text-xs font-semibold">
-                          {app.kind === 'RENEWAL'
-                            ? 'ID Renewal'
-                            : 'Initial KYC'}
-                        </td>
-                        <td className="px-4 py-3.5">
-                          <span
-                            className={`rounded-md px-2 py-0.5 text-xs font-semibold ${
-                              app.state === 'APPROVED'
-                                ? 'bg-rewear-accent text-rewear-text'
-                                : app.state === 'REJECTED' ||
-                                    app.state === 'NEEDS_INFO'
-                                  ? 'bg-[#BA1A1A]/10 text-[#BA1A1A]'
-                                  : 'bg-rewear-soft text-rewear-text'
-                            }`}
-                          >
-                            {KYC_STATE_LABELS[app.state]}
-                          </span>
+                          {isKycAwaitingReview(app) ? 'In review' : 'Reviewed'}
                         </td>
                         <td className="text-rewear-muted px-4 py-3.5 font-mono text-xs">
-                          {formatIctDateTime(app.submittedAt ?? app.updatedAt)}
+                          {formatIctDateTime(app.submittedAt)}
                         </td>
                         <td className="px-4 py-3.5 text-right">
                           <button
@@ -435,6 +391,30 @@ export function AdminUsersShopsPage() {
                   </tbody>
                 </table>
               </div>
+            )}
+            {(kycPage > 1 || hasNextKyc) && (
+              <nav
+                aria-label="KYC pages"
+                className="border-rewear-border flex items-center justify-between border-t px-4 py-2 text-sm"
+              >
+                <button
+                  type="button"
+                  disabled={kycPage === 1 || kycQuery.isFetching}
+                  onClick={() => setKycPage((page) => page - 1)}
+                  className="min-h-11 font-semibold underline disabled:opacity-50"
+                >
+                  Previous
+                </button>
+                <span>Page {kycPage}</span>
+                <button
+                  type="button"
+                  disabled={!hasNextKyc || kycQuery.isFetching}
+                  onClick={() => setKycPage((page) => page + 1)}
+                  className="min-h-11 font-semibold underline disabled:opacity-50"
+                >
+                  Next
+                </button>
+              </nav>
             )}
           </section>
         )}
@@ -495,6 +475,10 @@ export function AdminUsersShopsPage() {
         <KycReviewModal
           applicationId={selectedKycId}
           onClose={() => setSelectedKycId(null)}
+          onStale={async () => {
+            setSelectedKycId(null);
+            await kycQuery.refetch();
+          }}
           onDecided={async () => {
             setSelectedKycId(null);
             setFeedbackSuccess('KYC review decision saved.');

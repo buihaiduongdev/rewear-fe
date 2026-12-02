@@ -8,6 +8,11 @@ import { uploadShopLogo } from '@/modules/shop/api/shop-logo';
 import { shopMembershipsQueryKey } from '@/modules/shop/hooks/use-shop-memberships';
 import { getApiErrorMessage } from '@/shared/api/api-error';
 import {
+  IMAGE_UPLOAD_FILE_ERROR,
+  IMAGE_UPLOAD_MIME_TYPES,
+  isImageUploadFile,
+} from '@/shared/api/media-upload';
+import {
   getShopControllerFindOneQueryKey,
   useShopControllerUpdate,
 } from '@/shared/api/query-generated/shops/shops';
@@ -22,7 +27,6 @@ export type SellerSettingsSectionProps = {
   shopId: string;
   initialName: string;
   initialDescription: string;
-  initialStatus: 'ACTIVE' | 'INACTIVE';
   shopLogo?: string | null;
   isOwner: boolean;
 };
@@ -31,7 +35,6 @@ export function SellerSettingsSection({
   shopId,
   initialName,
   initialDescription,
-  initialStatus,
   shopLogo,
   isOwner,
 }: SellerSettingsSectionProps) {
@@ -40,7 +43,6 @@ export function SellerSettingsSection({
 
   const [name, setName] = useState(initialName);
   const [description, setDescription] = useState(initialDescription);
-  const [status, setStatus] = useState<'ACTIVE' | 'INACTIVE'>(initialStatus);
   const [logoUploading, setLogoUploading] = useState(false);
   const [logoError, setLogoError] = useState('');
   const [validationError, setValidationError] = useState('');
@@ -48,6 +50,18 @@ export function SellerSettingsSection({
   const updateShop = useShopControllerUpdate({
     mutation: { meta: { skipSuccessToast: true, skipErrorToast: true } },
   });
+
+  const updateLogo = useShopControllerUpdate({
+    mutation: { meta: { skipSuccessToast: true, skipErrorToast: true } },
+  });
+
+  const refreshShop = () =>
+    Promise.all([
+      queryClient.invalidateQueries({ queryKey: shopMembershipsQueryKey }),
+      queryClient.invalidateQueries({
+        queryKey: getShopControllerFindOneQueryKey(shopId),
+      }),
+    ]);
 
   const handleSaveProfile = async (event: FormEvent) => {
     event.preventDefault();
@@ -64,15 +78,9 @@ export function SellerSettingsSection({
         data: {
           name: trimmedName,
           description: description.trim() || null,
-          status,
         },
       });
-      await queryClient.invalidateQueries({
-        queryKey: shopMembershipsQueryKey,
-      });
-      await queryClient.invalidateQueries({
-        queryKey: getShopControllerFindOneQueryKey(shopId),
-      });
+      await refreshShop();
       addToast({
         type: 'success',
         title: 'Shop settings saved',
@@ -88,24 +96,17 @@ export function SellerSettingsSection({
     event.target.value = '';
     if (!file) return;
 
-    if (
-      !['image/jpeg', 'image/png', 'image/webp', 'image/avif'].includes(
-        file.type,
-      ) ||
-      file.size <= 0 ||
-      file.size > 5 * 1024 * 1024
-    ) {
-      setLogoError('Choose a JPG, PNG, WebP or AVIF image up to 5 MB.');
+    if (!isImageUploadFile(file)) {
+      setLogoError(IMAGE_UPLOAD_FILE_ERROR);
       return;
     }
 
     setLogoError('');
     setLogoUploading(true);
     try {
-      await uploadShopLogo(shopId, file);
-      await queryClient.invalidateQueries({
-        queryKey: shopMembershipsQueryKey,
-      });
+      const logoMediaId = await uploadShopLogo(file);
+      await updateLogo.mutateAsync({ shopId, data: { logoMediaId } });
+      await refreshShop();
       addToast({
         type: 'success',
         title: 'Shop logo updated',
@@ -166,7 +167,7 @@ export function SellerSettingsSection({
             <input
               id="settings-shop-logo"
               type="file"
-              accept="image/jpeg,image/png,image/webp,image/avif"
+              accept={IMAGE_UPLOAD_MIME_TYPES.join(',')}
               disabled={logoUploading}
               onChange={(e) => void handleLogoChange(e)}
               className="sr-only"
@@ -177,9 +178,7 @@ export function SellerSettingsSection({
             >
               {logoUploading ? 'Uploading logo…' : 'Update logo'}
             </label>
-            <p className="text-rewear-muted text-xs">
-              JPG, PNG, WebP or AVIF, up to 5 MB.
-            </p>
+            <p className="text-rewear-muted text-xs">JPG, PNG, WebP or AVIF.</p>
             {logoError && (
               <p role="alert" className="text-destructive text-xs">
                 {logoError}
@@ -234,27 +233,6 @@ export function SellerSettingsSection({
               placeholder="Tell buyers what you curate and where you ship from."
               className="w-full resize-y bg-transparent text-base focus:outline-none"
             />
-          </div>
-
-          <div className="bg-rewear-soft space-y-1.5 rounded-lg px-4 py-3">
-            <label
-              htmlFor="shop-settings-status"
-              className="block text-sm font-semibold"
-            >
-              Shop visibility
-            </label>
-            <select
-              id="shop-settings-status"
-              value={status}
-              disabled={updateShop.isPending}
-              onChange={(e) =>
-                setStatus(e.target.value as 'ACTIVE' | 'INACTIVE')
-              }
-              className="h-7 w-full bg-transparent text-base focus:outline-none"
-            >
-              <option value="ACTIVE">Active (visible to buyers)</option>
-              <option value="INACTIVE">Inactive (paused)</option>
-            </select>
           </div>
 
           {!!updateShop.error && (

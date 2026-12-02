@@ -6316,6 +6316,7 @@ export type ShopControllerCreateBody = {
    * @nullable
    */
   description?: string | null;
+  logoMediaId: string;
 };
 
 export type ShopControllerCreate201StatusCode =
@@ -6443,18 +6444,6 @@ export type ShopControllerFindOne200 = {
   data: ShopControllerFindOne200Data;
 };
 
-/**
- * @nullable
- */
-export type ShopControllerUpdateBodyStatus =
-  | (typeof ShopControllerUpdateBodyStatus)[keyof typeof ShopControllerUpdateBodyStatus]
-  | null;
-
-export const ShopControllerUpdateBodyStatus = {
-  ACTIVE: 'ACTIVE',
-  INACTIVE: 'INACTIVE',
-} as const;
-
 export type ShopControllerUpdateBody = {
   /**
    * @minLength 1
@@ -6467,8 +6456,7 @@ export type ShopControllerUpdateBody = {
    * @nullable
    */
   description?: string | null;
-  /** @nullable */
-  status?: ShopControllerUpdateBodyStatus;
+  logoMediaId?: string;
 };
 
 export type ShopControllerUpdate200StatusCode =
@@ -6964,6 +6952,17 @@ export const PickupLocationControllerFindShop200DataLocationCountryCode = {
   VN: 'VN',
 } as const;
 
+export type PickupLocationControllerFindShop200DataLocationGhnSyncStatus =
+  (typeof PickupLocationControllerFindShop200DataLocationGhnSyncStatus)[keyof typeof PickupLocationControllerFindShop200DataLocationGhnSyncStatus];
+
+export const PickupLocationControllerFindShop200DataLocationGhnSyncStatus = {
+  NOT_CONNECTED: 'NOT_CONNECTED',
+  CREATING: 'CREATING',
+  CONNECTED: 'CONNECTED',
+  UNKNOWN: 'UNKNOWN',
+  STALE: 'STALE',
+} as const;
+
 /**
  * @nullable
  */
@@ -6982,6 +6981,12 @@ export type PickupLocationControllerFindShop200DataLocation = {
   createdAt: string;
   /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
   updatedAt: string;
+  ghnSyncStatus: PickupLocationControllerFindShop200DataLocationGhnSyncStatus;
+  /**
+   * @minimum 1
+   * @nullable
+   */
+  ghnShopId: number | null;
 } | null;
 
 export type PickupLocationControllerFindShop200Data = {
@@ -7028,6 +7033,17 @@ export const PickupLocationControllerSaveShop200DataLocationCountryCode = {
   VN: 'VN',
 } as const;
 
+export type PickupLocationControllerSaveShop200DataLocationGhnSyncStatus =
+  (typeof PickupLocationControllerSaveShop200DataLocationGhnSyncStatus)[keyof typeof PickupLocationControllerSaveShop200DataLocationGhnSyncStatus];
+
+export const PickupLocationControllerSaveShop200DataLocationGhnSyncStatus = {
+  NOT_CONNECTED: 'NOT_CONNECTED',
+  CREATING: 'CREATING',
+  CONNECTED: 'CONNECTED',
+  UNKNOWN: 'UNKNOWN',
+  STALE: 'STALE',
+} as const;
+
 /**
  * @nullable
  */
@@ -7046,6 +7062,12 @@ export type PickupLocationControllerSaveShop200DataLocation = {
   createdAt: string;
   /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
   updatedAt: string;
+  ghnSyncStatus: PickupLocationControllerSaveShop200DataLocationGhnSyncStatus;
+  /**
+   * @minimum 1
+   * @nullable
+   */
+  ghnShopId: number | null;
 } | null;
 
 export type PickupLocationControllerSaveShop200Data = {
@@ -15638,103 +15660,6 @@ export type AuthControllerResetPassword200 = {
   data: AuthControllerResetPassword200Data;
 };
 
-export type ShopLogoControllerTicketBody = {
-  /**
-   * @minLength 1
-   * @maxLength 100
-   */
-  mimeType: string;
-  /**
-   * @minimum 1
-   * @maximum 5242880
-   */
-  sizeBytes: number;
-};
-
-export type ShopLogoControllerTicket201StatusCode =
-  (typeof ShopLogoControllerTicket201StatusCode)[keyof typeof ShopLogoControllerTicket201StatusCode];
-
-export const ShopLogoControllerTicket201StatusCode = {
-  NUMBER_201: 201,
-} as const;
-
-export type ShopLogoControllerTicket201DataMethod =
-  (typeof ShopLogoControllerTicket201DataMethod)[keyof typeof ShopLogoControllerTicket201DataMethod];
-
-export const ShopLogoControllerTicket201DataMethod = {
-  PUT: 'PUT',
-} as const;
-
-export type ShopLogoControllerTicket201DataHeaders = { [key: string]: string };
-
-export type ShopLogoControllerTicket201Data = {
-  storageKey: string;
-  uploadUrl: string;
-  publicUrl: string;
-  method: ShopLogoControllerTicket201DataMethod;
-  headers: ShopLogoControllerTicket201DataHeaders;
-  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
-  expiresAt: string;
-};
-
-export type ShopLogoControllerTicket201 = {
-  statusCode: ShopLogoControllerTicket201StatusCode;
-  message: string;
-  data: ShopLogoControllerTicket201Data;
-};
-
-export type ShopLogoControllerConfirmBody = {
-  /**
-   * @minLength 1
-   * @maxLength 100
-   */
-  mimeType: string;
-  /**
-   * @minimum 1
-   * @maximum 5242880
-   */
-  sizeBytes: number;
-  /**
-   * @minLength 1
-   * @maxLength 512
-   */
-  storageKey: string;
-};
-
-export type ShopLogoControllerConfirm200StatusCode =
-  (typeof ShopLogoControllerConfirm200StatusCode)[keyof typeof ShopLogoControllerConfirm200StatusCode];
-
-export const ShopLogoControllerConfirm200StatusCode = {
-  NUMBER_200: 200,
-} as const;
-
-export type ShopLogoControllerConfirm200DataStatus =
-  (typeof ShopLogoControllerConfirm200DataStatus)[keyof typeof ShopLogoControllerConfirm200DataStatus];
-
-export const ShopLogoControllerConfirm200DataStatus = {
-  ACTIVE: 'ACTIVE',
-  INACTIVE: 'INACTIVE',
-} as const;
-
-export type ShopLogoControllerConfirm200Data = {
-  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
-  id: string;
-  name: string;
-  /** @nullable */
-  description: string | null;
-  status: ShopLogoControllerConfirm200DataStatus;
-  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
-  createdAt: string;
-  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
-  updatedAt: string;
-};
-
-export type ShopLogoControllerConfirm200 = {
-  statusCode: ShopLogoControllerConfirm200StatusCode;
-  message: string;
-  data: ShopLogoControllerConfirm200Data;
-};
-
 export type ShopFollowControllerListParams = {
   /**
    * @minimum 1
@@ -16104,4 +16029,440 @@ export type ShopControllerUnfollow200 = {
   statusCode: ShopControllerUnfollow200StatusCode;
   message: string;
   data: ShopControllerUnfollow200Data;
+};
+
+export type ShopKycControllerSubmitBodyIdentity = {
+  /** @pattern ^[0-9]{12}$ */
+  documentNumber: string;
+};
+
+export type ShopKycControllerSubmitBody = {
+  identity: ShopKycControllerSubmitBodyIdentity;
+  frontMediaId: string;
+  backMediaId: string;
+};
+
+export type ShopKycControllerSubmit200StatusCode =
+  (typeof ShopKycControllerSubmit200StatusCode)[keyof typeof ShopKycControllerSubmit200StatusCode];
+
+export const ShopKycControllerSubmit200StatusCode = {
+  NUMBER_200: 200,
+} as const;
+
+/**
+ * @nullable
+ */
+export type ShopKycControllerSubmit200DataIdentity = {
+  /** @pattern ^[0-9]{12}$ */
+  documentNumber: string;
+} | null;
+
+export type ShopKycControllerSubmit200DataDocumentsItemSlot =
+  (typeof ShopKycControllerSubmit200DataDocumentsItemSlot)[keyof typeof ShopKycControllerSubmit200DataDocumentsItemSlot];
+
+export const ShopKycControllerSubmit200DataDocumentsItemSlot = {
+  FRONT: 'FRONT',
+  BACK: 'BACK',
+} as const;
+
+export type ShopKycControllerSubmit200DataDocumentsItem = {
+  id: string;
+  slot: ShopKycControllerSubmit200DataDocumentsItemSlot;
+  mimeType: string;
+  /** @minimum 1 */
+  sizeBytes: number;
+};
+
+export type ShopKycControllerSubmit200Data = {
+  id: string;
+  shopId: string;
+  /** @nullable */
+  submittedAt: string | null;
+  /** @nullable */
+  reviewedAt: string | null;
+  /** @nullable */
+  reason: string | null;
+  createdAt: string;
+  updatedAt: string;
+  /** @nullable */
+  identity: ShopKycControllerSubmit200DataIdentity;
+  documents: ShopKycControllerSubmit200DataDocumentsItem[];
+};
+
+export type ShopKycControllerSubmit200 = {
+  statusCode: ShopKycControllerSubmit200StatusCode;
+  message: string;
+  data: ShopKycControllerSubmit200Data;
+};
+
+export type ShopKycControllerMineParams = {
+  /**
+   * @minimum 1
+   */
+  page?: number;
+  /**
+   * @minimum 1
+   * @maximum 100
+   */
+  limit?: number;
+};
+
+export type ShopKycControllerMine200StatusCode =
+  (typeof ShopKycControllerMine200StatusCode)[keyof typeof ShopKycControllerMine200StatusCode];
+
+export const ShopKycControllerMine200StatusCode = {
+  NUMBER_200: 200,
+} as const;
+
+export type ShopKycControllerMine200DataDataItem = {
+  id: string;
+  shopId: string;
+  /** @nullable */
+  submittedAt: string | null;
+  /** @nullable */
+  reviewedAt: string | null;
+  /** @nullable */
+  reason: string | null;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type ShopKycControllerMine200DataMetaFilter = {
+  [key: string]: string | string[];
+};
+
+export type ShopKycControllerMine200DataMeta = {
+  itemsPerPage: number;
+  totalItems?: number;
+  currentPage?: number;
+  totalPages?: number;
+  /**
+   * @items.minItems 2
+   * @items.maxItems 2
+   */
+  sortBy: (string | string[])[][];
+  searchBy?: string[];
+  search?: string;
+  select?: string[];
+  filter?: ShopKycControllerMine200DataMetaFilter;
+  cursor?: string;
+};
+
+export type ShopKycControllerMine200DataLinks = {
+  first?: string;
+  previous?: string;
+  current: string;
+  next?: string;
+  last?: string;
+};
+
+export type ShopKycControllerMine200Data = {
+  data: ShopKycControllerMine200DataDataItem[];
+  meta: ShopKycControllerMine200DataMeta;
+  links: ShopKycControllerMine200DataLinks;
+};
+
+export type ShopKycControllerMine200 = {
+  statusCode: ShopKycControllerMine200StatusCode;
+  message: string;
+  data: ShopKycControllerMine200Data;
+};
+
+export type ShopKycControllerDetail200StatusCode =
+  (typeof ShopKycControllerDetail200StatusCode)[keyof typeof ShopKycControllerDetail200StatusCode];
+
+export const ShopKycControllerDetail200StatusCode = {
+  NUMBER_200: 200,
+} as const;
+
+/**
+ * @nullable
+ */
+export type ShopKycControllerDetail200DataIdentity = {
+  /** @pattern ^[0-9]{12}$ */
+  documentNumber: string;
+} | null;
+
+export type ShopKycControllerDetail200DataDocumentsItemSlot =
+  (typeof ShopKycControllerDetail200DataDocumentsItemSlot)[keyof typeof ShopKycControllerDetail200DataDocumentsItemSlot];
+
+export const ShopKycControllerDetail200DataDocumentsItemSlot = {
+  FRONT: 'FRONT',
+  BACK: 'BACK',
+} as const;
+
+export type ShopKycControllerDetail200DataDocumentsItem = {
+  id: string;
+  slot: ShopKycControllerDetail200DataDocumentsItemSlot;
+  mimeType: string;
+  /** @minimum 1 */
+  sizeBytes: number;
+};
+
+export type ShopKycControllerDetail200Data = {
+  id: string;
+  shopId: string;
+  /** @nullable */
+  submittedAt: string | null;
+  /** @nullable */
+  reviewedAt: string | null;
+  /** @nullable */
+  reason: string | null;
+  createdAt: string;
+  updatedAt: string;
+  /** @nullable */
+  identity: ShopKycControllerDetail200DataIdentity;
+  documents: ShopKycControllerDetail200DataDocumentsItem[];
+};
+
+export type ShopKycControllerDetail200 = {
+  statusCode: ShopKycControllerDetail200StatusCode;
+  message: string;
+  data: ShopKycControllerDetail200Data;
+};
+
+export type ShopKycControllerDownload200StatusCode =
+  (typeof ShopKycControllerDownload200StatusCode)[keyof typeof ShopKycControllerDownload200StatusCode];
+
+export const ShopKycControllerDownload200StatusCode = {
+  NUMBER_200: 200,
+} as const;
+
+export type ShopKycControllerDownload200DataHeaders = { [key: string]: string };
+
+export type ShopKycControllerDownload200Data = {
+  url: string;
+  headers: ShopKycControllerDownload200DataHeaders;
+  expiresAt: string;
+};
+
+export type ShopKycControllerDownload200 = {
+  statusCode: ShopKycControllerDownload200StatusCode;
+  message: string;
+  data: ShopKycControllerDownload200Data;
+};
+
+export type ShopKycControllerQueueParams = {
+  /**
+   * @minimum 1
+   */
+  page?: number;
+  /**
+   * @minimum 1
+   * @maximum 100
+   */
+  limit?: number;
+};
+
+export type ShopKycControllerQueue200StatusCode =
+  (typeof ShopKycControllerQueue200StatusCode)[keyof typeof ShopKycControllerQueue200StatusCode];
+
+export const ShopKycControllerQueue200StatusCode = {
+  NUMBER_200: 200,
+} as const;
+
+export type ShopKycControllerQueue200DataDataItem = {
+  id: string;
+  shopId: string;
+  /** @nullable */
+  submittedAt: string | null;
+  /** @nullable */
+  reviewedAt: string | null;
+  /** @nullable */
+  reason: string | null;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type ShopKycControllerQueue200DataMetaFilter = {
+  [key: string]: string | string[];
+};
+
+export type ShopKycControllerQueue200DataMeta = {
+  itemsPerPage: number;
+  totalItems?: number;
+  currentPage?: number;
+  totalPages?: number;
+  /**
+   * @items.minItems 2
+   * @items.maxItems 2
+   */
+  sortBy: (string | string[])[][];
+  searchBy?: string[];
+  search?: string;
+  select?: string[];
+  filter?: ShopKycControllerQueue200DataMetaFilter;
+  cursor?: string;
+};
+
+export type ShopKycControllerQueue200DataLinks = {
+  first?: string;
+  previous?: string;
+  current: string;
+  next?: string;
+  last?: string;
+};
+
+export type ShopKycControllerQueue200Data = {
+  data: ShopKycControllerQueue200DataDataItem[];
+  meta: ShopKycControllerQueue200DataMeta;
+  links: ShopKycControllerQueue200DataLinks;
+};
+
+export type ShopKycControllerQueue200 = {
+  statusCode: ShopKycControllerQueue200StatusCode;
+  message: string;
+  data: ShopKycControllerQueue200Data;
+};
+
+export type ShopKycControllerAdminDetail200StatusCode =
+  (typeof ShopKycControllerAdminDetail200StatusCode)[keyof typeof ShopKycControllerAdminDetail200StatusCode];
+
+export const ShopKycControllerAdminDetail200StatusCode = {
+  NUMBER_200: 200,
+} as const;
+
+/**
+ * @nullable
+ */
+export type ShopKycControllerAdminDetail200DataIdentity = {
+  /** @pattern ^[0-9]{12}$ */
+  documentNumber: string;
+} | null;
+
+export type ShopKycControllerAdminDetail200DataDocumentsItemSlot =
+  (typeof ShopKycControllerAdminDetail200DataDocumentsItemSlot)[keyof typeof ShopKycControllerAdminDetail200DataDocumentsItemSlot];
+
+export const ShopKycControllerAdminDetail200DataDocumentsItemSlot = {
+  FRONT: 'FRONT',
+  BACK: 'BACK',
+} as const;
+
+export type ShopKycControllerAdminDetail200DataDocumentsItem = {
+  id: string;
+  slot: ShopKycControllerAdminDetail200DataDocumentsItemSlot;
+  mimeType: string;
+  /** @minimum 1 */
+  sizeBytes: number;
+};
+
+export type ShopKycControllerAdminDetail200Data = {
+  id: string;
+  shopId: string;
+  /** @nullable */
+  submittedAt: string | null;
+  /** @nullable */
+  reviewedAt: string | null;
+  /** @nullable */
+  reason: string | null;
+  createdAt: string;
+  updatedAt: string;
+  /** @nullable */
+  identity: ShopKycControllerAdminDetail200DataIdentity;
+  documents: ShopKycControllerAdminDetail200DataDocumentsItem[];
+  applicantId: string;
+  /** @nullable */
+  reviewedById: string | null;
+};
+
+export type ShopKycControllerAdminDetail200 = {
+  statusCode: ShopKycControllerAdminDetail200StatusCode;
+  message: string;
+  data: ShopKycControllerAdminDetail200Data;
+};
+
+export type ShopKycControllerDecideBodyOutcome =
+  (typeof ShopKycControllerDecideBodyOutcome)[keyof typeof ShopKycControllerDecideBodyOutcome];
+
+export const ShopKycControllerDecideBodyOutcome = {
+  APPROVED: 'APPROVED',
+  REJECTED: 'REJECTED',
+} as const;
+
+export type ShopKycControllerDecideBody = {
+  outcome: ShopKycControllerDecideBodyOutcome;
+  /**
+   * @minLength 3
+   * @maxLength 2000
+   */
+  reason: string;
+};
+
+export type ShopKycControllerDecide200StatusCode =
+  (typeof ShopKycControllerDecide200StatusCode)[keyof typeof ShopKycControllerDecide200StatusCode];
+
+export const ShopKycControllerDecide200StatusCode = {
+  NUMBER_200: 200,
+} as const;
+
+/**
+ * @nullable
+ */
+export type ShopKycControllerDecide200DataIdentity = {
+  /** @pattern ^[0-9]{12}$ */
+  documentNumber: string;
+} | null;
+
+export type ShopKycControllerDecide200DataDocumentsItemSlot =
+  (typeof ShopKycControllerDecide200DataDocumentsItemSlot)[keyof typeof ShopKycControllerDecide200DataDocumentsItemSlot];
+
+export const ShopKycControllerDecide200DataDocumentsItemSlot = {
+  FRONT: 'FRONT',
+  BACK: 'BACK',
+} as const;
+
+export type ShopKycControllerDecide200DataDocumentsItem = {
+  id: string;
+  slot: ShopKycControllerDecide200DataDocumentsItemSlot;
+  mimeType: string;
+  /** @minimum 1 */
+  sizeBytes: number;
+};
+
+export type ShopKycControllerDecide200Data = {
+  id: string;
+  shopId: string;
+  /** @nullable */
+  submittedAt: string | null;
+  /** @nullable */
+  reviewedAt: string | null;
+  /** @nullable */
+  reason: string | null;
+  createdAt: string;
+  updatedAt: string;
+  /** @nullable */
+  identity: ShopKycControllerDecide200DataIdentity;
+  documents: ShopKycControllerDecide200DataDocumentsItem[];
+  applicantId: string;
+  /** @nullable */
+  reviewedById: string | null;
+};
+
+export type ShopKycControllerDecide200 = {
+  statusCode: ShopKycControllerDecide200StatusCode;
+  message: string;
+  data: ShopKycControllerDecide200Data;
+};
+
+export type ShopKycControllerAdminDownload200StatusCode =
+  (typeof ShopKycControllerAdminDownload200StatusCode)[keyof typeof ShopKycControllerAdminDownload200StatusCode];
+
+export const ShopKycControllerAdminDownload200StatusCode = {
+  NUMBER_200: 200,
+} as const;
+
+export type ShopKycControllerAdminDownload200DataHeaders = {
+  [key: string]: string;
+};
+
+export type ShopKycControllerAdminDownload200Data = {
+  url: string;
+  headers: ShopKycControllerAdminDownload200DataHeaders;
+  expiresAt: string;
+};
+
+export type ShopKycControllerAdminDownload200 = {
+  statusCode: ShopKycControllerAdminDownload200StatusCode;
+  message: string;
+  data: ShopKycControllerAdminDownload200Data;
 };

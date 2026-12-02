@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 
 import { useProvinces } from '@/modules/address/hooks/use-administrative-divisions';
+import { getPublicShopListItems } from '@/modules/shop/api/public-shop-list';
 import { useDebounce } from '@/shared/hooks';
 
 import { useHomeCatalog } from './use-home-catalog';
@@ -71,7 +72,9 @@ export function useProductsPage() {
 
   const items = products.data?.data.data ?? [];
   const meta = products.data?.data.meta;
-  const activeShop = shops.data?.data.find(({ id }) => id === shopId);
+  const activeShop = getPublicShopListItems(shops.data?.data).find(
+    ({ id }) => id === shopId,
+  );
   const activeCategory = categories.data?.data.find(
     ({ id }) => id === categoryId,
   );
