@@ -1,59 +1,33 @@
 'use client';
 
-import { useState } from 'react';
-
-import type { PickupLocationControllerSaveShop200 } from '@/shared/api/models';
-import { orvalRequest } from '@/shared/api/orval-request';
+import {
+  pickupLocationControllerConnect,
+  pickupLocationControllerDisconnect,
+  pickupLocationControllerGhnShop,
+} from '@/shared/api/generated/pickup-locations/pickup-locations';
 import { useMutation } from '@tanstack/react-query';
 
-type Response<T> = { data: T };
-type GhnShop = {
-  shopId: number;
-  name: string;
-  phone: string;
-  address: string;
-  districtId: number;
-  wardCode: string;
-  active: boolean;
-};
-
 export function useGhnConnection(shopId: string) {
-  const [enabled, setEnabled] = useState(false);
-  const path = `/api/shipping/shops/${encodeURIComponent(shopId)}/pickup-location/ghn`;
-
+  const options = { headers: { 'X-Shop-Id': shopId } };
   const shopDetails = useMutation({
-    mutationFn: () =>
-      orvalRequest<Response<GhnShop>>({ url: `${path}/shop`, method: 'GET' }),
+    mutationFn: () => pickupLocationControllerGhnShop(shopId, options),
     retry: false,
     meta: { skipErrorToast: true, skipSuccessToast: true },
   });
-
   const disconnect = useMutation({
-    mutationFn: () =>
-      orvalRequest<PickupLocationControllerSaveShop200>({
-        url: `${path}/disconnect`,
-        method: 'POST',
-      }),
+    mutationFn: () => pickupLocationControllerDisconnect(shopId, options),
     retry: false,
     meta: { skipErrorToast: true, skipSuccessToast: true },
   });
 
   const connect = () =>
-    orvalRequest<
-      PickupLocationControllerSaveShop200 & {
-        data: { location: { ghnSyncStatus: string } | null };
-      }
-    >({
-      url: path,
-      method: 'POST',
-      data: {},
-    });
+    pickupLocationControllerConnect(
+      shopId,
+      {},
+      {
+        headers: { 'Content-Type': 'application/json', 'X-Shop-Id': shopId },
+      },
+    );
 
-  return {
-    enabled,
-    setEnabled,
-    shopDetails,
-    disconnect,
-    connect,
-  };
+  return { shopDetails, disconnect, connect };
 }

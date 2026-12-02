@@ -16466,3 +16466,170 @@ export type ShopKycControllerAdminDownload200 = {
   message: string;
   data: ShopKycControllerAdminDownload200Data;
 };
+
+export type PickupLocationControllerConnectBody = {
+  /** @minimum 1 */
+  provinceId?: number;
+  /** @minimum 1 */
+  districtId?: number;
+  /**
+   * @minLength 1
+   * @maxLength 20
+   */
+  wardCode?: string;
+};
+
+export type PickupLocationControllerConnect200StatusCode =
+  (typeof PickupLocationControllerConnect200StatusCode)[keyof typeof PickupLocationControllerConnect200StatusCode];
+
+export const PickupLocationControllerConnect200StatusCode = {
+  NUMBER_200: 200,
+} as const;
+
+export type PickupLocationControllerConnect200DataLocationCountryCode =
+  (typeof PickupLocationControllerConnect200DataLocationCountryCode)[keyof typeof PickupLocationControllerConnect200DataLocationCountryCode];
+
+export const PickupLocationControllerConnect200DataLocationCountryCode = {
+  VN: 'VN',
+} as const;
+
+export type PickupLocationControllerConnect200DataLocationGhnSyncStatus =
+  (typeof PickupLocationControllerConnect200DataLocationGhnSyncStatus)[keyof typeof PickupLocationControllerConnect200DataLocationGhnSyncStatus];
+
+export const PickupLocationControllerConnect200DataLocationGhnSyncStatus = {
+  NOT_CONNECTED: 'NOT_CONNECTED',
+  CREATING: 'CREATING',
+  CONNECTED: 'CONNECTED',
+  UNKNOWN: 'UNKNOWN',
+  STALE: 'STALE',
+} as const;
+
+/**
+ * @nullable
+ */
+export type PickupLocationControllerConnect200DataLocation = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  contactName: string;
+  phone: string;
+  addressLine1: string;
+  countryCode: PickupLocationControllerConnect200DataLocationCountryCode;
+  provinceCode: string;
+  provinceName: string;
+  wardCode: string;
+  wardName: string;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
+  createdAt: string;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
+  updatedAt: string;
+  ghnSyncStatus: PickupLocationControllerConnect200DataLocationGhnSyncStatus;
+  /**
+   * @minimum 1
+   * @nullable
+   */
+  ghnShopId: number | null;
+} | null;
+
+export type PickupLocationControllerConnect200Data = {
+  /** @nullable */
+  location: PickupLocationControllerConnect200DataLocation;
+};
+
+export type PickupLocationControllerConnect200 = {
+  statusCode: PickupLocationControllerConnect200StatusCode;
+  message: string;
+  data: PickupLocationControllerConnect200Data;
+};
+
+export type PickupLocationControllerConnect409 = {
+  message: string;
+};
+
+export type PickupLocationControllerConnect503 = {
+  message: string;
+};
+
+export type PickupLocationControllerDisconnect200StatusCode =
+  (typeof PickupLocationControllerDisconnect200StatusCode)[keyof typeof PickupLocationControllerDisconnect200StatusCode];
+
+export const PickupLocationControllerDisconnect200StatusCode = {
+  NUMBER_200: 200,
+} as const;
+
+export type PickupLocationControllerDisconnect200DataLocationCountryCode =
+  (typeof PickupLocationControllerDisconnect200DataLocationCountryCode)[keyof typeof PickupLocationControllerDisconnect200DataLocationCountryCode];
+
+export const PickupLocationControllerDisconnect200DataLocationCountryCode = {
+  VN: 'VN',
+} as const;
+
+export type PickupLocationControllerDisconnect200DataLocationGhnSyncStatus =
+  (typeof PickupLocationControllerDisconnect200DataLocationGhnSyncStatus)[keyof typeof PickupLocationControllerDisconnect200DataLocationGhnSyncStatus];
+
+export const PickupLocationControllerDisconnect200DataLocationGhnSyncStatus = {
+  NOT_CONNECTED: 'NOT_CONNECTED',
+  CREATING: 'CREATING',
+  CONNECTED: 'CONNECTED',
+  UNKNOWN: 'UNKNOWN',
+  STALE: 'STALE',
+} as const;
+
+/**
+ * @nullable
+ */
+export type PickupLocationControllerDisconnect200DataLocation = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  contactName: string;
+  phone: string;
+  addressLine1: string;
+  countryCode: PickupLocationControllerDisconnect200DataLocationCountryCode;
+  provinceCode: string;
+  provinceName: string;
+  wardCode: string;
+  wardName: string;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
+  createdAt: string;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
+  updatedAt: string;
+  ghnSyncStatus: PickupLocationControllerDisconnect200DataLocationGhnSyncStatus;
+  /**
+   * @minimum 1
+   * @nullable
+   */
+  ghnShopId: number | null;
+} | null;
+
+export type PickupLocationControllerDisconnect200Data = {
+  /** @nullable */
+  location: PickupLocationControllerDisconnect200DataLocation;
+};
+
+export type PickupLocationControllerDisconnect200 = {
+  statusCode: PickupLocationControllerDisconnect200StatusCode;
+  message: string;
+  data: PickupLocationControllerDisconnect200Data;
+};
+
+export type PickupLocationControllerGhnShop200StatusCode =
+  (typeof PickupLocationControllerGhnShop200StatusCode)[keyof typeof PickupLocationControllerGhnShop200StatusCode];
+
+export const PickupLocationControllerGhnShop200StatusCode = {
+  NUMBER_200: 200,
+} as const;
+
+export type PickupLocationControllerGhnShop200Data = {
+  shopId: number;
+  name: string;
+  phone: string;
+  address: string;
+  districtId: number;
+  wardCode: string;
+  active: boolean;
+};
+
+export type PickupLocationControllerGhnShop200 = {
+  statusCode: PickupLocationControllerGhnShop200StatusCode;
+  message: string;
+  data: PickupLocationControllerGhnShop200Data;
+};

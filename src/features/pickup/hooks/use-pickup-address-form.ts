@@ -10,6 +10,7 @@ import type {
 import { usePickupLocationControllerSaveShop } from '@/shared/api/query-generated/pickup-locations/pickup-locations';
 import { useForm, useWatch } from 'react-hook-form';
 
+import { getGhnConnectionFailure } from '../utils/ghn-connection-failure';
 import { useGhnConnection } from './use-ghn-connection';
 
 export type PickupAddressFormValues = {
@@ -190,17 +191,18 @@ export function usePickupAddressForm({
       setGhnStatus(connected.data.location?.ghnSyncStatus ?? 'UNKNOWN');
       if (connected.data.location?.ghnSyncStatus !== 'CONNECTED') {
         setConnectionError(
-          'GHN could not confirm the result; contact support before trying again.',
+          'GHN could not confirm the connection. Try connecting again.',
         );
         return;
       }
       onSaved(connected);
       setGhnStatus(null);
-    } catch {
-      setGhnStatus('UNKNOWN');
-      setConnectionError(
-        'GHN could not be connected. Check the connection status before trying again.',
-      );
+    } catch (error) {
+      const failure = getGhnConnectionFailure(error);
+      if (failure.retryUnknown) {
+        setGhnStatus('UNKNOWN');
+      }
+      setConnectionError(failure.message);
     } finally {
       setConnecting(false);
       onSaving(false);
