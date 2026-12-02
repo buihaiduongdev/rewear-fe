@@ -87,8 +87,8 @@ describe('CartPage', () => {
   it('excludes unavailable products from the total and disables checkout', () => {
     render(<CartPage />);
     const summary = screen.getByRole('complementary', { name: 'Cart summary' });
-    expect(within(summary).getByText('Items Â· 0')).toBeInTheDocument();
-    expect(within(summary).getByText(/0\s*â‚«/)).toBeInTheDocument();
+    expect(within(summary).getByText('Items · 0')).toBeInTheDocument();
+    expect(within(summary).getByText(/0\s*₫/)).toBeInTheDocument();
     expect(
       within(summary).getByRole('button', { name: 'Continue to checkout' }),
     ).toBeDisabled();

@@ -147,7 +147,7 @@ export function CartPage() {
                                   formatCondition(item.product.condition),
                                 ]
                                   .filter(Boolean)
-                                  .join(' Â· ')}
+                                  .join(' · ')}
                               </p>
                             )}
                             {item.product && (
@@ -193,7 +193,7 @@ export function CartPage() {
                               {addToWishlist.isPending &&
                               addToWishlist.variables?.productId ===
                                 item.productId
-                                ? 'Savingâ€¦'
+                                ? 'Saving…'
                                 : 'Save for later'}
                             </button>
                             <button
@@ -206,7 +206,7 @@ export function CartPage() {
                             >
                               {remove.isPending &&
                               remove.variables?.productId === item.productId
-                                ? 'Removingâ€¦'
+                                ? 'Removing…'
                                 : 'Remove'}
                             </button>
                           </div>
@@ -236,7 +236,7 @@ export function CartPage() {
                 </h2>
                 <div className="flex items-center justify-between">
                   <span className="text-rewear-muted text-sm md:text-base">
-                    Items Â· {displayCount}
+                    Items · {displayCount}
                   </span>
                   <span className="text-xl leading-6 font-semibold tracking-[-0.02em] md:text-[28px] md:leading-[34px]">
                     {formatPrice(displayTotal)}
@@ -265,7 +265,7 @@ export function CartPage() {
                     className="bg-rewear-accent text-rewear-text flex h-[52px] w-full items-center justify-center text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-50 md:h-12"
                   >
                     {create.isPending
-                      ? 'Reserving itemsâ€¦'
+                      ? 'Reserving items…'
                       : 'Continue to checkout'}
                   </button>
                 )}
@@ -281,7 +281,7 @@ export function CartPage() {
         )}
       </main>
       <footer className="text-rewear-muted mx-auto hidden w-full max-w-[1280px] justify-between px-12 py-6 text-sm font-semibold md:flex">
-        <span>Â© 2026 RE.WEAR</span>
+        <span>© 2026 RE.WEAR</span>
         <span className="text-rewear-text">Help &amp; returns</span>
       </footer>
       <MobileNavigation
