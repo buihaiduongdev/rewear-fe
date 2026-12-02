@@ -59,6 +59,14 @@ export const PickupLocationControllerFindShopResponse = zod.object({
           .regex(
             pickupLocationControllerFindShopResponseDataLocationUpdatedAtRegExp,
           ),
+        ghnSyncStatus: zod.enum([
+          'NOT_CONNECTED',
+          'CREATING',
+          'CONNECTED',
+          'UNKNOWN',
+          'STALE',
+        ]),
+        ghnShopId: zod.int().min(1).nullable(),
       })
       .nullable(),
   }),
@@ -146,6 +154,14 @@ export const PickupLocationControllerSaveShopResponse = zod.object({
           .regex(
             pickupLocationControllerSaveShopResponseDataLocationUpdatedAtRegExp,
           ),
+        ghnSyncStatus: zod.enum([
+          'NOT_CONNECTED',
+          'CREATING',
+          'CONNECTED',
+          'UNKNOWN',
+          'STALE',
+        ]),
+        ghnShopId: zod.int().min(1).nullable(),
       })
       .nullable(),
   }),

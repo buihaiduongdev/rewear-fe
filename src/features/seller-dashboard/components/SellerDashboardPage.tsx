@@ -28,7 +28,6 @@ export function SellerDashboardPage() {
     isOwner,
     shopName,
     shopDescription,
-    shopStatus,
     shopId,
     shopLogo,
     myProductsQuery,
@@ -196,7 +195,6 @@ export function SellerDashboardPage() {
           shopId={shopId}
           initialName={shopName}
           initialDescription={shopDescription}
-          initialStatus={shopStatus}
           shopLogo={shopLogo}
           isOwner={isOwner}
         />

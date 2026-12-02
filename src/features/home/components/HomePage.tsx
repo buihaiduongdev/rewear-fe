@@ -5,6 +5,7 @@ import Link from 'next/link';
 
 import { CartLink } from '@/modules/cart/components/CartLink';
 import { ShopCard } from '@/modules/shop';
+import { getPublicShopListItems } from '@/modules/shop/api/public-shop-list';
 import { MarketplaceFooter } from '@/shared/components/marketplace/MarketplaceFooter';
 import { MarketplaceHeader } from '@/shared/components/marketplace/MarketplaceHeader';
 import { Button } from '@/shared/components/ui/button';
@@ -52,7 +53,7 @@ export function HomePage() {
   const { data: session, status: sessionStatus } = useSession();
   const isAuthenticated = sessionStatus === 'authenticated' && !session?.error;
   const items = products.data?.data.data ?? [];
-  const shopItems = shops.data?.data.slice(0, 2) ?? [];
+  const shopItems = getPublicShopListItems(shops.data?.data).slice(0, 2);
   const hasFilters = Boolean(search || categoryId || shopId);
 
   return (

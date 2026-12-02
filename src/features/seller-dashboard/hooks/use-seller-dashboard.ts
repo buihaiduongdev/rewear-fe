@@ -45,7 +45,6 @@ export function useSellerDashboard() {
   const isOwner = activeShop?.memberRole === 'OWNER';
   const shopName = activeShop?.shop.name || 'Seller workspace';
   const shopDescription = activeShop?.shop.description ?? '';
-  const shopStatus = activeShop?.shop.status ?? 'ACTIVE';
   const shopId = activeShop?.shopId || '';
 
   const shopLogo =
@@ -93,7 +92,6 @@ export function useSellerDashboard() {
     isOwner,
     shopName,
     shopDescription,
-    shopStatus,
     shopId,
     shopLogo,
     myProductsQuery,

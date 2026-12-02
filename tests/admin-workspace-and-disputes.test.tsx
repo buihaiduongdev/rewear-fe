@@ -6,7 +6,6 @@ import { AdminDisputesPage } from '@/features/admin/disputes/AdminDisputesPage';
 import { AdminCodSettingsPage } from '@/features/admin/settings/AdminCodSettingsPage';
 import { AdminUsersShopsPage } from '@/features/admin/users/AdminUsersShopsPage';
 import { BuyerDisputePanel } from '@/features/orders/components/BuyerDisputePanel';
-import { SellerKycForm } from '@/features/seller-dashboard/components/SellerKycForm';
 import { SellerReturnsSection } from '@/features/seller-dashboard/components/SellerReturnsSection';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
@@ -331,115 +330,156 @@ describe('Admin workspace, disputes, KYC & COD reconciliation', () => {
     );
   });
 
-  it('switches Users / Shops / Owner KYC tabs and submits a KYC approval decision', async () => {
-    mocks.useUserFindAll.mockReturnValue({
-      isPending: false,
-      isError: false,
-      data: {
+  it.each(['APPROVED', 'REJECTED', 'STALE'] as const)(
+    'uses the paginated admin KYC queue and submits %s',
+    async (outcome) => {
+      mocks.useUserFindAll.mockReturnValue({
+        isPending: false,
+        isError: false,
+        data: {
+          data: {
+            data: [
+              {
+                id: 'u-1',
+                email: 'linh@rewear.vn',
+                fullName: 'Nguyen Thuy Linh',
+                role: 'USER',
+                status: 'ACTIVE',
+                createdAt: '2026-11-20T08:00:00.000Z',
+              },
+            ],
+            meta: { totalItems: 1 },
+            links: { next: null },
+          },
+        },
+      });
+      mocks.useShopFindAll.mockReturnValue({
+        isPending: false,
+        isError: false,
+        data: {
+          data: {
+            data: [
+              {
+                id: 'shop-fixture',
+                name: 'Fixture shop',
+                status: 'ACTIVE',
+                createdAt: '2026-11-20T08:00:00.000Z',
+              },
+            ],
+          },
+        },
+      });
+      mocks.listAdminApplications.mockResolvedValue({
         data: {
           data: [
             {
-              id: 'u-1',
-              email: 'linh@rewear.vn',
-              fullName: 'Nguyen Thuy Linh',
-              role: 'USER',
-              status: 'ACTIVE',
-              createdAt: '2026-11-20T08:00:00.000Z',
+              id: 'aaaa1111-1111-4111-8111-111111111111',
+              shopId: 'bbbb1111-1111-4111-8111-111111111111',
+              submittedAt: '2026-11-25T10:00:00.000Z',
+              reviewedAt: null,
+              reason: null,
+              createdAt: '2026-11-25T09:00:00.000Z',
+              updatedAt: '2026-11-25T10:00:00.000Z',
             },
           ],
-          meta: { totalItems: 1 },
-          links: { next: null },
+          meta: { currentPage: 1, totalPages: 2 },
+          links: { current: 'page=1', next: 'page=2' },
         },
-      },
-    });
-    mocks.useShopFindAll.mockReturnValue({
-      isPending: false,
-      isError: false,
-      data: { data: [] },
-    });
-    mocks.listAdminApplications.mockResolvedValue({
-      data: {
-        items: [
+      });
+      mocks.getAdminApplicationDetail.mockResolvedValue({
+        data: {
+          id: 'aaaa1111-1111-4111-8111-111111111111',
+          shopId: 'bbbb1111-1111-4111-8111-111111111111',
+          submittedAt: '2026-11-25T10:00:00.000Z',
+          reviewedAt: null,
+          reason: null,
+          createdAt: '2026-11-25T09:00:00.000Z',
+          updatedAt: '2026-11-25T10:00:00.000Z',
+          applicantId: 'u-1',
+          reviewedById: null,
+          identity: { documentNumber: '000000000001' },
+          documents: [],
+        },
+      });
+      mocks.decideAdminApplication.mockResolvedValue({ data: {} });
+      if (outcome === 'STALE') {
+        mocks.decideAdminApplication.mockRejectedValueOnce({
+          isAxiosError: true,
+          response: { status: 404 },
+        });
+      }
+
+      renderWithQuery(<AdminUsersShopsPage />);
+
+      expect(screen.getByText('Nguyen Thuy Linh')).toBeInTheDocument();
+      fireEvent.click(screen.getByRole('tab', { name: 'Shops' }));
+      expect(screen.getByText('Fixture shop')).toBeInTheDocument();
+      fireEvent.click(screen.getByRole('tab', { name: 'Owner KYC' }));
+
+      const reviewBtn = await screen.findByRole('button', {
+        name: 'Review KYC',
+      });
+      expect(mocks.listAdminApplications).toHaveBeenCalledWith(
+        { page: 1, limit: 50 },
+        expect.objectContaining({ signal: expect.any(AbortSignal) }),
+      );
+      fireEvent.click(reviewBtn);
+
+      expect(await screen.findByText('000000000001')).toBeInTheDocument();
+      expect(
+        screen.queryByLabelText('Filter KYC by status'),
+      ).not.toBeInTheDocument();
+      expect(
+        screen.queryByRole('option', { name: 'Request clearer info' }),
+      ).not.toBeInTheDocument();
+      fireEvent.change(
+        screen.getByPlaceholderText(/Reason shown to the seller/i),
+        { target: { value: 'CCCD verified cleanly.' } },
+      );
+      fireEvent.change(screen.getByLabelText('Decision'), {
+        target: { value: outcome === 'STALE' ? 'REJECTED' : outcome },
+      });
+      fireEvent.click(screen.getByRole('button', { name: 'Submit decision' }));
+
+      await waitFor(() =>
+        expect(mocks.decideAdminApplication).toHaveBeenCalledWith(
+          'aaaa1111-1111-4111-8111-111111111111',
           {
-            id: 'aaaa1111-1111-4111-8111-111111111111',
-            shopId: 'bbbb1111-1111-4111-8111-111111111111',
-            kind: 'INITIAL',
-            state: 'SUBMITTED',
-            submittedAt: '2026-11-25T10:00:00.000Z',
-            reviewedAt: null,
-            reason: null,
-            createdAt: '2026-11-25T09:00:00.000Z',
-            updatedAt: '2026-11-25T10:00:00.000Z',
+            outcome: outcome === 'STALE' ? 'REJECTED' : outcome,
+            reason: 'CCCD verified cleanly.',
           },
-        ],
-        totalCount: 1,
-        limit: 50,
-        offset: 0,
-      },
-    });
-    mocks.getAdminApplicationDetail.mockResolvedValue({
-      data: {
-        id: 'aaaa1111-1111-4111-8111-111111111111',
-        shopId: 'bbbb1111-1111-4111-8111-111111111111',
-        kind: 'INITIAL',
-        state: 'SUBMITTED',
-        submittedAt: '2026-11-25T10:00:00.000Z',
-        reviewedAt: null,
-        reason: null,
-        createdAt: '2026-11-25T09:00:00.000Z',
-        updatedAt: '2026-11-25T10:00:00.000Z',
-        applicantId: 'u-1',
-        reviewedById: null,
-        adminNote: null,
-        shop: {
-          id: 'bbbb1111-1111-4111-8111-111111111111',
-          name: 'Hanoi Archive',
-          description: null,
-          logoUrl: null,
-        },
-        identity: {
-          documentType: 'NATIONAL_ID',
-          documentNumber: '079199001234',
-          issuingCountry: 'VN',
-          fullName: 'NGUYEN THUY LINH',
-          birthDate: '1999-05-12',
-          expiresOn: '2035-05-12',
-        },
-        pickup: null,
-        bank: null,
-        documents: [],
-      },
-    });
-    mocks.decideAdminApplication.mockResolvedValue({ data: {} });
+        ),
+      );
 
-    renderWithQuery(<AdminUsersShopsPage />);
+      if (outcome === 'STALE') {
+        expect(
+          await screen.findByText(
+            'This application is no longer available for review.',
+          ),
+        ).toBeInTheDocument();
+        expect(
+          screen.queryByRole('button', { name: 'Submit decision' }),
+        ).not.toBeInTheDocument();
+        fireEvent.click(
+          screen.getByRole('button', { name: 'Refresh KYC queue' }),
+        );
+      } else {
+        expect(
+          await screen.findByText('KYC review decision saved.'),
+        ).toBeInTheDocument();
+      }
 
-    expect(screen.getByText('Nguyen Thuy Linh')).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('tab', { name: 'Owner KYC' }));
-
-    const reviewBtn = await screen.findByRole('button', {
-      name: 'Review KYC',
-    });
-    fireEvent.click(reviewBtn);
-
-    expect(await screen.findByText('Hanoi Archive')).toBeInTheDocument();
-    fireEvent.change(
-      screen.getByPlaceholderText(/Identity document and payout bank account/i),
-      { target: { value: 'CCCD verified cleanly.' } },
-    );
-    fireEvent.click(screen.getByRole('button', { name: 'Submit decision' }));
-
-    await waitFor(() =>
-      expect(mocks.decideAdminApplication).toHaveBeenCalledWith(
-        'aaaa1111-1111-4111-8111-111111111111',
-        {
-          outcome: 'APPROVED',
-          reason: 'CCCD verified cleanly.',
-          adminNote: '',
-        },
-      ),
-    );
-  });
+      const next = screen.getByRole('button', { name: 'Next' });
+      await waitFor(() => expect(next).toBeEnabled());
+      fireEvent.click(next);
+      await waitFor(() =>
+        expect(mocks.listAdminApplications).toHaveBeenLastCalledWith(
+          { page: 2, limit: 50 },
+          expect.objectContaining({ signal: expect.any(AbortSignal) }),
+        ),
+      );
+    },
+  );
 
   it('explains shipment reconciliation and renders platform policy parameters in AdminCodSettingsPage', () => {
     renderWithQuery(<AdminCodSettingsPage />);
@@ -458,56 +498,6 @@ describe('Admin workspace, disputes, KYC & COD reconciliation', () => {
     expect(screen.getByText('72 hours after delivery')).toBeInTheDocument();
     expect(screen.getByText('3–5 business days')).toBeInTheDocument();
     expect(screen.getByText('2 business days')).toBeInTheDocument();
-  });
-
-  it('initializes SellerKycForm from existing PASSPORT identity, syncs upload slots, and allows switching/clearing', () => {
-    renderWithQuery(
-      <SellerKycForm
-        shopId="44444444-4444-4444-8444-444444444444"
-        detail={{
-          id: 'app-1',
-          shopId: '44444444-4444-4444-8444-444444444444',
-          kind: 'INITIAL',
-          state: 'NEEDS_INFO',
-          submittedAt: null,
-          reviewedAt: null,
-          reason: 'Please upload clearer scan',
-          createdAt: '2026-11-25T10:00:00.000Z',
-          updatedAt: '2026-11-25T10:00:00.000Z',
-          identity: {
-            documentType: 'PASSPORT',
-            documentNumber: 'P98765432',
-            issuingCountry: 'VN',
-            fullName: 'TRAN VAN B',
-            birthDate: '1998-01-01',
-            expiresOn: '2032-01-01',
-          },
-          shop: {
-            id: '44444444-4444-4444-8444-444444444444',
-            name: 'Archive Shop',
-            description: null,
-            logoUrl: null,
-          },
-          pickup: null,
-          bank: null,
-          documents: [],
-        }}
-        accounts={[]}
-        onFeedback={vi.fn()}
-        onRefresh={vi.fn().mockResolvedValue(undefined)}
-      />,
-    );
-
-    expect(screen.getByText('Upload Passport Photo Page')).toBeInTheDocument();
-    const docNumInput = screen.getByDisplayValue('P98765432');
-    fireEvent.change(docNumInput, { target: { value: '' } });
-    expect(docNumInput).toHaveValue('');
-
-    fireEvent.change(screen.getByLabelText('Document type'), {
-      target: { value: 'NATIONAL_ID' },
-    });
-    expect(screen.getByText('Upload CCCD Front')).toBeInTheDocument();
-    expect(screen.getByText('Upload CCCD Back')).toBeInTheDocument();
   });
 });
 

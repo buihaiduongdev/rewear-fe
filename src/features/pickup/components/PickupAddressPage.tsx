@@ -29,6 +29,8 @@ export function PickupAddressPage() {
     handleSaved,
     handleBeforeSave,
   } = usePickupAddressPage();
+  const isShopActive = currentShop?.status === 'ACTIVE';
+  const isGhnConnected = activeAddress?.ghnSyncStatus === 'CONNECTED';
 
   return (
     <div className="bg-rewear-surface text-rewear-text min-h-dvh">
@@ -103,7 +105,7 @@ export function PickupAddressPage() {
                 }
               />
 
-              {/* Step 3: Shop ready */}
+              {/* Step 3: Pickup saved */}
               <div className="flex flex-col items-center">
                 <div
                   className={
@@ -119,18 +121,18 @@ export function PickupAddressPage() {
                       : 'text-rewear-muted mt-2 text-xs whitespace-nowrap'
                   }
                 >
-                  Shop ready
+                  Pickup saved
                 </span>
               </div>
             </div>
           </div>
         )}
 
-        {/* Step 3: Shop is Ready Screen (Figma 63:2291) */}
+        {/* Pickup saved (Figma 63:2291) */}
         {isReady ? (
           <div className="space-y-8">
             <h1 className="text-[28px] leading-[34px] font-semibold tracking-[-0.02em] md:text-[40px] md:leading-[46px]">
-              Your shop is ready
+              {isShopActive ? 'Your shop is ready' : 'Pickup address saved'}
             </h1>
 
             <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:gap-12">
@@ -168,10 +170,16 @@ export function PickupAddressPage() {
 
                 <div className="space-y-4 pt-2">
                   <Link
-                    href="/selling"
+                    href={
+                      !isShopActive && isGhnConnected
+                        ? '/selling/kyc'
+                        : '/selling'
+                    }
                     className="bg-rewear-accent text-rewear-text hover:bg-rewear-accent/90 flex min-h-12 w-full items-center justify-center text-sm font-semibold transition"
                   >
-                    Open seller workspace
+                    {!isShopActive && isGhnConnected
+                      ? 'Continue to identity verification'
+                      : 'Open seller workspace'}
                   </Link>
                   <Link
                     href={`/selling/pickup?shopId=${encodeURIComponent(shopId)}`}
@@ -187,7 +195,7 @@ export function PickupAddressPage() {
               <aside className="lg:col-span-5 xl:col-span-5">
                 <div className="bg-rewear-soft border-rewear-border space-y-6 border p-8">
                   <h2 className="text-[24px] leading-[30px] font-semibold tracking-[-0.02em]">
-                    Setup complete
+                    {isShopActive ? 'Setup complete' : 'Shop setup'}
                   </h2>
                   <ul className="text-rewear-text space-y-4 text-sm font-medium">
                     <li className="flex items-center gap-3">
@@ -198,11 +206,7 @@ export function PickupAddressPage() {
                       <span className="text-rewear-accent font-bold">✓</span>
                       <span>Pickup point registered</span>
                     </li>
-                    {(
-                      activeAddress as typeof activeAddress & {
-                        ghnSyncStatus?: string;
-                      }
-                    )?.ghnSyncStatus === 'CONNECTED' && (
+                    {isGhnConnected && (
                       <li className="flex items-center gap-3">
                         <span className="text-rewear-accent font-bold">✓</span>
                         <span>GHN connected</span>

@@ -46,6 +46,7 @@ export const ShopControllerCreateBody = zod.strictObject({
     .string()
     .max(shopControllerCreateBodyDescriptionMax)
     .nullish(),
+  logoMediaId: zod.uuid(),
 });
 
 export const shopControllerCreateResponseDataIdRegExp = new RegExp(
@@ -185,9 +186,7 @@ export const ShopControllerUpdateBody = zod.strictObject({
     .string()
     .max(shopControllerUpdateBodyDescriptionMax)
     .nullish(),
-  status: zod
-    .union([zod.literal('ACTIVE'), zod.literal('INACTIVE'), zod.literal(null)])
-    .nullish(),
+  logoMediaId: zod.uuid().optional(),
 });
 
 export const shopControllerUpdateResponseDataIdRegExp = new RegExp(

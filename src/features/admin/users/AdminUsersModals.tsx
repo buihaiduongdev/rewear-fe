@@ -2,14 +2,16 @@
 
 import { useState } from 'react';
 
+import { shortId } from '@/modules/disputes/api';
 import {
   decideAdminApplication,
+  downloadAdminKycDocument,
   getAdminApplicationDetail,
-  KYC_STATE_LABELS,
-  openApplicationDocumentDownload,
+  isKycAwaitingReview,
 } from '@/modules/kyc/api';
 import { getApiErrorMessage } from '@/shared/api/api-error';
 import type {
+  ShopKycControllerDecideBody,
   UserControllerFindAll200DataDataItem,
   UserControllerUpdateBodyRole,
   UserControllerUpdateBodyStatus,
@@ -22,6 +24,7 @@ import {
   DialogTitle,
 } from '@/shared/components/ui/dialog';
 import { useMutation, useQuery } from '@tanstack/react-query';
+import { isAxiosError } from 'axios';
 import { FileText } from 'lucide-react';
 
 export function UserAccountModal({
@@ -122,184 +125,166 @@ export function KycReviewModal({
   applicationId,
   onClose,
   onDecided,
+  onStale,
 }: {
   applicationId: string;
   onClose: () => void;
   onDecided: () => Promise<void>;
+  onStale: () => Promise<void>;
 }) {
-  const [outcome, setOutcome] = useState<
-    'APPROVED' | 'NEEDS_INFO' | 'REJECTED'
-  >('APPROVED');
+  const [outcome, setOutcome] =
+    useState<ShopKycControllerDecideBody['outcome']>('APPROVED');
   const [reason, setReason] = useState('');
-  const [adminNote, setAdminNote] = useState('');
   const [error, setError] = useState('');
+  const [stale, setStale] = useState(false);
 
   const detailQuery = useQuery({
     queryKey: ['admin-kyc-detail', applicationId],
-    queryFn: () => getAdminApplicationDetail(applicationId),
+    queryFn: ({ signal }) =>
+      getAdminApplicationDetail(applicationId, { signal }),
     retry: false,
+    gcTime: 0,
   });
 
   const decideMutation = useMutation({
-    mutationFn: () =>
-      decideAdminApplication(applicationId, {
-        outcome,
-        reason: reason.trim(),
-        adminNote: adminNote.trim(),
-      }),
-    onSuccess: () => onDecided(),
-    onError: (err) => setError(getApiErrorMessage(err)),
+    mutationFn: (decision: ShopKycControllerDecideBody) =>
+      decideAdminApplication(applicationId, decision),
+    onSuccess: onDecided,
+    onError: (error) => {
+      if (isAxiosError(error) && error.response?.status === 404) {
+        setStale(true);
+        return;
+      }
+      setError(getApiErrorMessage(error));
+    },
   });
 
   const detail = detailQuery.data?.data;
+  const unavailable =
+    stale ||
+    (isAxiosError(detailQuery.error) &&
+      detailQuery.error.response?.status === 404);
 
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="border-rewear-border max-h-[90dvh] max-w-[600px] overflow-y-auto rounded-lg border p-8">
         <DialogTitle>Review owner KYC</DialogTitle>
         <DialogDescription>
-          Verify submitted CCCD/Passport documents and bank account details
-          before approving.
+          Check both sides of the submitted CCCD before deciding.
         </DialogDescription>
-
-        {detailQuery.isPending ? (
+        {unavailable ? (
+          <div role="alert" className="space-y-2 text-sm">
+            <p>This application is no longer available for review.</p>
+            <button
+              type="button"
+              className="min-h-11 font-semibold underline"
+              onClick={() => void onStale()}
+            >
+              Refresh KYC queue
+            </button>
+          </div>
+        ) : detailQuery.isPending ? (
           <p role="status" className="text-rewear-muted text-sm">
             Loading application…
           </p>
         ) : detailQuery.isError || !detail ? (
-          <p role="alert" className="text-sm text-[#BA1A1A]">
-            Could not load KYC application detail.
+          <p role="alert" className="text-destructive text-sm">
+            Could not load KYC application.{' '}
+            <button
+              type="button"
+              className="font-semibold underline"
+              onClick={() => void detailQuery.refetch()}
+            >
+              Retry
+            </button>
           </p>
         ) : (
           <div className="space-y-5 text-sm">
-            <div className="bg-rewear-soft grid gap-3 rounded-lg p-4 sm:grid-cols-2">
+            <dl className="bg-rewear-soft grid gap-3 rounded-lg p-4 sm:grid-cols-2">
               <div>
-                <p className="text-rewear-muted text-xs">Shop</p>
-                <p className="font-semibold">{detail.shop.name}</p>
-              </div>
-              <div>
-                <p className="text-rewear-muted text-xs">Application type</p>
-                <p className="font-semibold">
-                  {detail.kind} · {KYC_STATE_LABELS[detail.state]}
-                </p>
+                <dt className="text-rewear-muted text-xs">Shop ID</dt>
+                <dd className="font-mono">{shortId(detail.shopId)}</dd>
               </div>
               {detail.identity && (
-                <>
-                  <div>
-                    <p className="text-rewear-muted text-xs">Full legal name</p>
-                    <p className="font-semibold">{detail.identity.fullName}</p>
-                  </div>
-                  <div>
-                    <p className="text-rewear-muted text-xs">Document</p>
-                    <p className="font-mono text-xs font-bold">
-                      {detail.identity.documentType} ·{' '}
-                      {detail.identity.documentNumber} (
-                      {detail.identity.issuingCountry})
-                    </p>
-                  </div>
-                  <div>
-                    <p className="text-rewear-muted text-xs">Birth date</p>
-                    <p className="font-mono text-xs">
-                      {detail.identity.birthDate}
-                    </p>
-                  </div>
-                  <div>
-                    <p className="text-rewear-muted text-xs">Expires on</p>
-                    <p className="font-mono text-xs">
-                      {detail.identity.expiresOn}
-                    </p>
-                  </div>
-                </>
-              )}
-              {detail.bank && (
-                <div className="sm:col-span-2">
-                  <p className="text-rewear-muted text-xs">
-                    Confirmed bank account
-                  </p>
-                  <p className="font-mono text-xs">
-                    {detail.bank.bankCode} · {detail.bank.accountNumber} ·{' '}
-                    {detail.bank.accountName}
-                  </p>
+                <div>
+                  <dt className="text-rewear-muted text-xs">CCCD number</dt>
+                  <dd className="font-mono font-semibold">
+                    {detail.identity.documentNumber}
+                  </dd>
                 </div>
               )}
-            </div>
-
-            <div className="space-y-2">
-              <p className="font-semibold">
-                Private identity documents ({detail.documents.length})
-              </p>
+            </dl>
+            {detail.documents.length > 0 && (
               <div className="flex flex-wrap gap-2">
-                {detail.documents.map((doc) => (
+                {detail.documents.map(({ id, slot }) => (
                   <button
-                    key={doc.id}
+                    key={id}
                     type="button"
-                    onClick={() =>
-                      void openApplicationDocumentDownload(doc.id).catch(
-                        (err) => setError(getApiErrorMessage(err)),
-                      )
-                    }
+                    onClick={() => {
+                      setError('');
+                      void downloadAdminKycDocument(id).catch((error) =>
+                        setError(getApiErrorMessage(error)),
+                      );
+                    }}
                     className="border-rewear-border hover:bg-rewear-soft inline-flex min-h-11 items-center gap-2 rounded-lg border px-3 text-xs font-semibold"
                   >
-                    <FileText size={14} />
-                    Inspect {doc.slot}
+                    <FileText size={14} aria-hidden="true" />
+                    Download {slot === 'FRONT' ? 'front' : 'back'} of CCCD
                   </button>
                 ))}
               </div>
-            </div>
-
-            {detail.state === 'SUBMITTED' && (
+            )}
+            {error && (
+              <p role="alert" className="text-destructive text-sm">
+                {error}
+              </p>
+            )}
+            {isKycAwaitingReview(detail) && (
               <form
                 className="border-rewear-border space-y-4 border-t pt-4"
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  if (reason.trim().length < 3) return;
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  const trimmedReason = reason.trim();
+                  if (
+                    decideMutation.isPending ||
+                    trimmedReason.length < 3 ||
+                    trimmedReason.length > 2000
+                  )
+                    return;
                   setError('');
-                  decideMutation.mutate();
+                  decideMutation.mutate({ outcome, reason: trimmedReason });
                 }}
               >
                 <label className="grid gap-1.5 font-semibold">
                   Decision
                   <select
                     value={outcome}
-                    onChange={(e) =>
+                    onChange={(event) =>
                       setOutcome(
-                        e.target.value as
-                          'APPROVED' | 'NEEDS_INFO' | 'REJECTED',
+                        event.target.value === 'APPROVED'
+                          ? 'APPROVED'
+                          : 'REJECTED',
                       )
                     }
                     className="border-rewear-border min-h-11 rounded-lg border bg-white px-3 font-normal"
                   >
                     <option value="APPROVED">Approve KYC</option>
-                    <option value="NEEDS_INFO">Request clearer info</option>
                     <option value="REJECTED">Reject application</option>
                   </select>
                 </label>
                 <label className="grid gap-1.5 font-semibold">
-                  Reason (shown to seller, min 3 chars)
+                  Reason shown to the seller
                   <textarea
                     required
                     minLength={3}
+                    maxLength={2000}
                     rows={2}
                     value={reason}
-                    onChange={(e) => setReason(e.target.value)}
-                    placeholder="e.g. Identity document and payout bank account verified."
+                    onChange={(event) => setReason(event.target.value)}
+                    placeholder="Reason shown to the seller"
                     className="border-rewear-border rounded-lg border p-2.5 font-normal"
                   />
                 </label>
-                <label className="grid gap-1.5 font-semibold">
-                  Internal admin note (optional)
-                  <input
-                    type="text"
-                    value={adminNote}
-                    onChange={(e) => setAdminNote(e.target.value)}
-                    className="border-rewear-border min-h-11 rounded-lg border px-3 font-normal"
-                  />
-                </label>
-                {error && (
-                  <p role="alert" className="text-sm text-[#BA1A1A]">
-                    {error}
-                  </p>
-                )}
                 <div className="flex justify-end gap-3">
                   <button
                     type="button"

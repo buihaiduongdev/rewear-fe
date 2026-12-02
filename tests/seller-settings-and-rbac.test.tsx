@@ -4,6 +4,8 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+const uploadShopLogo = vi.hoisted(() => vi.fn());
+
 const updateShopMutateAsync = vi.hoisted(() =>
   vi.fn().mockResolvedValue({ data: {} }),
 );
@@ -41,6 +43,11 @@ const fetchPayouts = vi.hoisted(() =>
     },
   }),
 );
+
+vi.mock('@/modules/shop/api/shop-logo', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/modules/shop/api/shop-logo')>()),
+  uploadShopLogo,
+}));
 
 vi.mock('@/modules/shop/api/shop-bank-accounts', async (importOriginal) => {
   const actual =
@@ -212,13 +219,38 @@ describe('SellerSettingsSection & bank account validation', () => {
     expect(invalid.ownerConfirmed).toBeTruthy();
   });
 
+  it('replaces the logo by patching only the public media ID', async () => {
+    const logoMediaId = '11111111-1111-4111-8111-111111111111';
+    uploadShopLogo.mockResolvedValueOnce(logoMediaId);
+    renderWithQuery(
+      <SellerSettingsSection
+        shopId="shop-1"
+        initialName="Hanoi Archive"
+        initialDescription="Curated menswear"
+        isOwner={true}
+      />,
+    );
+
+    const logo = new File(['test logo'], 'logo.webp', { type: 'image/webp' });
+    fireEvent.change(screen.getByLabelText('Update logo'), {
+      target: { files: [logo] },
+    });
+    await waitFor(() =>
+      expect(updateShopMutateAsync).toHaveBeenCalledExactlyOnceWith({
+        shopId: 'shop-1',
+        data: { logoMediaId },
+      }),
+    );
+    expect(uploadShopLogo).toHaveBeenCalledExactlyOnceWith(logo);
+    expect(uploadShopLogo).toHaveBeenCalledBefore(updateShopMutateAsync);
+  });
+
   it('renders shop profile, logistics links, bank account, and team RBAC controls', async () => {
     renderWithQuery(
       <SellerSettingsSection
         shopId="shop-1"
         initialName="Hanoi Archive"
         initialDescription="Curated menswear"
-        initialStatus="ACTIVE"
         isOwner={true}
       />,
     );
@@ -235,6 +267,8 @@ describe('SellerSettingsSection & bank account validation', () => {
     expect(
       screen.getByRole('link', { name: /View storefront/i }),
     ).toHaveAttribute('href', '/shops/shop-1');
+
+    expect(screen.queryByLabelText('Shop visibility')).not.toBeInTheDocument();
 
     // Payout bank account loads
     expect(await screen.findByText('0123456789')).toBeInTheDocument();
@@ -262,7 +296,6 @@ describe('SellerSettingsSection & bank account validation', () => {
         data: {
           name: 'Hanoi Archive Studio',
           description: 'Curated menswear',
-          status: 'ACTIVE',
         },
       });
     });
