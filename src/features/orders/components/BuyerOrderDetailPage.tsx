@@ -225,6 +225,12 @@ export function BuyerOrderDetailPage({ id }: { id: string }) {
                     ICT
                   </p>
                 )}
+                {!order.disputeDeadlineAt &&
+                  (order.status === 'delivered' || order.status === 'completed') && (
+                    <p className="text-sm">
+                      Issue reporting opens after the delivery time is verified.
+                    </p>
+                  )}
                 {order.status === 'pending' &&
                   order.paymentMethod === 'COD' && (
                     <CancelOrderDialog

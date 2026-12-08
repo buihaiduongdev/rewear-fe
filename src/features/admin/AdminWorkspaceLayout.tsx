@@ -15,6 +15,7 @@ export type AdminNavKey =
   | 'products'
   | 'categories'
   | 'disputes'
+  | 'delivery-verifications'
   | 'users'
   | 'payouts'
   | 'refunds'
@@ -24,6 +25,11 @@ const ADMIN_NAV_ITEMS: { key: AdminNavKey; label: string; href: string }[] = [
   { key: 'products', label: 'Moderation', href: '/admin/products' },
   { key: 'categories', label: 'Categories', href: '/admin/categories' },
   { key: 'disputes', label: 'Disputes', href: '/admin/disputes' },
+  {
+    key: 'delivery-verifications',
+    label: 'Delivery verification',
+    href: '/admin/delivery-verifications',
+  },
   { key: 'users', label: 'Users & Shops', href: '/admin/users' },
   { key: 'payouts', label: 'Withdrawals', href: '/admin/payouts' },
   { key: 'refunds', label: 'Refunds', href: '/admin/refunds' },
