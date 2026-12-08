@@ -34,7 +34,9 @@ describe.each([
     });
     expect(refundLink).toHaveAttribute('href', '/admin/refunds');
     expect(refundLink).toHaveAttribute('aria-current', 'page');
-    expect(within(navigation).getAllByRole('link')).toHaveLength(7);
+    expect(
+      within(navigation).getByRole('link', { name: 'Delivery verification' }),
+    ).toHaveAttribute('href', '/admin/delivery-verifications');
     fireEvent.click(
       screen.getByRole('button', { name: 'Toggle admin navigation' }),
     );
