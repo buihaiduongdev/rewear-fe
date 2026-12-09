@@ -17,9 +17,9 @@ import { useOrderActions } from '../hooks/use-order-actions';
 import { OrderDetailSkeleton } from '../skeletons/OrderDetailSkeleton';
 import {
   getAddressLines,
+  getBuyerOrderStatus,
   getItemCondition,
   getItemText,
-  ORDER_STATUS_LABELS,
 } from '../utils/order-display';
 import { BuyerDisputePanel } from './BuyerDisputePanel';
 import { ConfirmReceiptDialog } from './ConfirmReceiptDialog';
@@ -36,6 +36,7 @@ export function BuyerOrderDetailPage({ id }: { id: string }) {
     confirmReceipt,
   } = useBuyerOrderDetail(id);
   const order = query.data?.data;
+  const status = order && getBuyerOrderStatus(order);
   const address = order ? getAddressLines(order.address) : [];
   const disputeOpen = useDisputeWindow(order?.disputeDeadlineAt);
   const actions = useOrderActions(
@@ -111,7 +112,7 @@ export function BuyerOrderDetailPage({ id }: { id: string }) {
             </div>
             <div className="space-y-2 md:hidden">
               <h2 className="text-[32px] leading-tight font-semibold">
-                {ORDER_STATUS_LABELS[order.status] ?? order.status}
+                {status?.label}
               </h2>
               {order.deliveryObservedAt && (
                 <p className="text-rewear-muted text-sm">
@@ -182,9 +183,12 @@ export function BuyerOrderDetailPage({ id }: { id: string }) {
                 })}
               </section>
               <aside className="bg-rewear-soft h-fit space-y-6 p-6">
-                <h2 className="text-2xl font-semibold">
-                  {ORDER_STATUS_LABELS[order.status] ?? order.status}
-                </h2>
+                <h2 className="text-2xl font-semibold">{status?.label}</h2>
+                {status?.awaitingReview && (
+                  <p className="text-rewear-muted text-sm">
+                    Awaiting admin review
+                  </p>
+                )}
                 <dl className="space-y-6 text-sm">
                   <div className="flex justify-between gap-4">
                     <dt>Items · {order.items.length}</dt>
@@ -293,7 +297,7 @@ export function BuyerOrderDetailPage({ id }: { id: string }) {
                   </p>
                 ) : (
                   <>
-                    <p>{ORDER_STATUS_LABELS[order.status]}</p>
+                    <p>{status?.label}</p>
                     {actions.shipment.data?.data.orderCode && (
                       <p>
                         Tracking number: {actions.shipment.data.data.orderCode}

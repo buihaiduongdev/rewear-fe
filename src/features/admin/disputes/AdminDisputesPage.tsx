@@ -53,6 +53,7 @@ export function AdminDisputesPage() {
     queryKey: ['admin-disputes'],
     queryFn: () => getAdminDisputes(0),
     retry: false,
+    refetchOnWindowFocus: 'always',
   });
 
   const detailQuery = useQuery({
@@ -60,6 +61,7 @@ export function AdminDisputesPage() {
     queryFn: () => getAdminDisputeDetail(selectedCaseId!),
     enabled: Boolean(selectedCaseId),
     retry: false,
+    refetchOnWindowFocus: 'always',
   });
 
   const cases: DisputeCaseView[] = queueQuery.data?.data ?? [];
@@ -76,13 +78,27 @@ export function AdminDisputesPage() {
 
   const refreshAll = async (message?: string) => {
     setFeedbackError('');
-    if (message) setFeedbackSuccess(message);
-    await Promise.all([queueQuery.refetch(), detailQuery.refetch()]);
+    setFeedbackSuccess(message ?? '');
+    await Promise.all([
+      queueQuery.refetch(),
+      ...(selectedCaseId ? [detailQuery.refetch()] : []),
+    ]);
   };
 
   const refundMutation = useMutation({
     mutationFn: (decisionId: string) => executeDisputeRefund(decisionId),
-    onSuccess: () => refreshAll('Refund execution recorded.'),
+    meta: { skipSuccessToast: true, skipErrorToast: true },
+    onMutate: () => {
+      setFeedbackError('');
+      setFeedbackSuccess('');
+    },
+    onSuccess: async ({ data: credit }) => {
+      await refreshAll(credit ? 'Refund execution recorded.' : undefined);
+      if (!credit)
+        setFeedbackError(
+          'No refund was issued. Check the return and funding status.',
+        );
+    },
     onError: (err) => setFeedbackError(getApiErrorMessage(err)),
   });
 
@@ -134,7 +150,10 @@ export function AdminDisputesPage() {
                 type="button"
                 role="tab"
                 aria-selected={filter === key}
-                onClick={() => setFilter(key)}
+                onClick={() => {
+                  setFilter(key);
+                  void refreshAll();
+                }}
                 className={`min-h-11 rounded-lg px-3.5 text-sm font-semibold transition-colors ${
                   filter === key
                     ? 'bg-rewear-text text-white'
@@ -165,7 +184,8 @@ export function AdminDisputesPage() {
           </p>
         )}
 
-        {queueQuery.isPending ? (
+        {queueQuery.isPending ||
+        (queueQuery.isFetching && filteredCases.length === 0) ? (
           <p role="status" className="text-rewear-muted text-sm">
             Loading dispute queue…
           </p>
@@ -598,20 +618,33 @@ export function AdminDisputesPage() {
                               </div>
                             )}
 
-                            {issue.status === 'AWAITING_EXECUTION' && (
-                              <button
-                                type="button"
-                                disabled={refundMutation.isPending}
-                                onClick={() =>
-                                  refundMutation.mutate(decision.id)
-                                }
-                                className="bg-rewear-text min-h-11 rounded-lg px-5 text-sm font-semibold text-white disabled:opacity-50"
-                              >
-                                {refundMutation.isPending
-                                  ? 'Executing refund…'
-                                  : 'Execute refund'}
-                              </button>
-                            )}
+                            {issue.status === 'AWAITING_EXECUTION' &&
+                              decision.finalOutcome === 'REQUIRE_RETURN' &&
+                              returnCase?.state !== 'READY' && (
+                                <p className="text-rewear-muted text-sm">
+                                  Refund waits until the returned item is
+                                  received.
+                                </p>
+                              )}
+                            {issue.status === 'AWAITING_EXECUTION' &&
+                              decision.finalizedAt &&
+                              (decision.finalRefundAmount ?? 0) > 0 &&
+                              (decision.finalOutcome === 'UPHOLD_CLAIM' ||
+                                (decision.finalOutcome === 'REQUIRE_RETURN' &&
+                                  returnCase?.state === 'READY')) && (
+                                <button
+                                  type="button"
+                                  disabled={refundMutation.isPending}
+                                  onClick={() =>
+                                    refundMutation.mutate(decision.id)
+                                  }
+                                  className="bg-rewear-text min-h-11 rounded-lg px-5 text-sm font-semibold text-white disabled:opacity-50"
+                                >
+                                  {refundMutation.isPending
+                                    ? 'Executing refund…'
+                                    : 'Execute refund'}
+                                </button>
+                              )}
                           </div>
                         )}
                       </article>

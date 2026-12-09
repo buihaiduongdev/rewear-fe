@@ -445,7 +445,7 @@ export function BuyerDisputePanel({
                         onClick={() => setLabelTarget(returnCase)}
                         className="border-rewear-border hover:bg-rewear-soft min-h-11 rounded-lg border px-4 text-sm font-semibold"
                       >
-                        View return label
+                        View return shipping details
                       </button>
                       {returnCase.state === 'AWAITING_HANDOVER' && (
                         <button
