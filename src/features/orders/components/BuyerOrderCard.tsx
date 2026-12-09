@@ -5,9 +5,9 @@ import { ProductPhoto } from '@/shared/components/marketplace/ProductPhoto';
 import { formatPrice } from '@/shared/utils/product';
 
 import {
+  getBuyerOrderStatus,
   getItemCondition,
   getItemText,
-  ORDER_STATUS_LABELS,
 } from '../utils/order-display';
 
 export function BuyerOrderCard({
@@ -21,13 +21,17 @@ export function BuyerOrderCard({
   const size = item ? getItemText(item, 'size') : undefined;
   const condition = item ? getItemCondition(item) : undefined;
   const price = item && typeof item.price === 'number' ? item.price : undefined;
+  const status = getBuyerOrderStatus(order);
   return (
     <article className="border-rewear-border space-y-5 rounded-lg border p-4 sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="font-semibold">{order.shopName}</p>
-        <span className="text-sm">
-          {ORDER_STATUS_LABELS[order.status] ?? order.status}
-        </span>
+        <div className="text-sm">
+          <span>{status.label}</span>
+          {status.awaitingReview && (
+            <p className="text-rewear-muted text-xs">Awaiting admin review</p>
+          )}
+        </div>
       </div>
       {item && (
         <div className="flex items-start gap-4 sm:gap-6">

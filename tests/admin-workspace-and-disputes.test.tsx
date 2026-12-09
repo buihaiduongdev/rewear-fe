@@ -21,6 +21,7 @@ const mocks = vi.hoisted(() => ({
   replyToDisputeIssue: vi.fn(),
   submitDisputeAppeal: vi.fn(),
   decideDisputeIssue: vi.fn(),
+  executeDisputeRefund: vi.fn(),
   handoverReturn: vi.fn(),
   createReturnLabel: vi.fn(),
   confirmReturnReceipt: vi.fn(),
@@ -49,6 +50,7 @@ vi.mock('@/modules/disputes/api', async (importOriginal) => {
     replyToDisputeIssue: mocks.replyToDisputeIssue,
     submitDisputeAppeal: mocks.submitDisputeAppeal,
     decideDisputeIssue: mocks.decideDisputeIssue,
+    executeDisputeRefund: mocks.executeDisputeRefund,
     handoverReturn: mocks.handoverReturn,
     createReturnLabel: mocks.createReturnLabel,
     confirmReturnReceipt: mocks.confirmReturnReceipt,
@@ -209,6 +211,9 @@ describe('Admin workspace, disputes, KYC & COD reconciliation', () => {
       await screen.findByText('Undisclosed tear on sleeve cuff.'),
     ).toBeInTheDocument();
     expect(screen.getByText('RETURN-4091')).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'View return shipping details' }),
+    ).toBeInTheDocument();
 
     fireEvent.click(
       screen.getByRole('button', { name: 'Confirm parcel handed over' }),
@@ -236,6 +241,80 @@ describe('Admin workspace, disputes, KYC & COD reconciliation', () => {
         },
       ),
     );
+  });
+
+  it('refreshes the appeals queue and the selected case on tab selection', async () => {
+    const appealed = {
+      ...sampleDisputeDetail,
+      issues: [{ ...sampleDisputeDetail.issues[0], status: 'APPEAL_REVIEW' }],
+    };
+    mocks.getAdminDisputes
+      .mockResolvedValueOnce({ data: [sampleDisputeDetail] })
+      .mockResolvedValue({ data: [appealed] });
+    mocks.getAdminDisputeDetail
+      .mockResolvedValueOnce({ data: sampleDisputeDetail })
+      .mockResolvedValue({ data: appealed });
+    renderWithQuery(<AdminDisputesPage />);
+    fireEvent.click(
+      await screen.findByRole('button', { name: /CASE #11111111/ }),
+    );
+    await screen.findByRole('heading', { name: 'Case #11111111' });
+    fireEvent.click(screen.getByRole('tab', { name: 'Appeals' }));
+    expect(
+      await screen.findByRole('button', { name: /CASE #11111111/ }),
+    ).toBeInTheDocument();
+    expect(await screen.findByText('Appeal under review')).toBeInTheDocument();
+  });
+
+  it('waits for a returned item and only confirms a recorded refund', async () => {
+    const decision = {
+      ...sampleDisputeDetail.decisions[0],
+      finalizedAt: futureIso,
+      finalOutcome: 'REQUIRE_RETURN',
+      finalRefundAmount: 880000,
+    };
+    const awaitingHandover = {
+      ...sampleDisputeDetail,
+      decisions: [decision],
+      issues: [
+        { ...sampleDisputeDetail.issues[0], status: 'AWAITING_EXECUTION' },
+      ],
+    };
+    const ready = {
+      ...awaitingHandover,
+      returns: [{ ...sampleDisputeDetail.returns[0], state: 'READY' }],
+    };
+    mocks.getAdminDisputes.mockResolvedValue({ data: [awaitingHandover] });
+    mocks.getAdminDisputeDetail
+      .mockResolvedValueOnce({ data: awaitingHandover })
+      .mockResolvedValue({ data: ready });
+    mocks.executeDisputeRefund
+      .mockResolvedValueOnce({ data: null })
+      .mockResolvedValueOnce({ data: { amount: 880000 } });
+    renderWithQuery(<AdminDisputesPage />);
+    fireEvent.click(
+      await screen.findByRole('button', { name: /CASE #11111111/ }),
+    );
+    await screen.findByRole('heading', { name: 'Case #11111111' });
+    expect(
+      screen.queryByRole('button', { name: 'Execute refund' }),
+    ).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('tab', { name: 'All' }));
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Execute refund' }),
+    );
+    expect(
+      await screen.findByText(
+        'No refund was issued. Check the return and funding status.',
+      ),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByText('Refund execution recorded.'),
+    ).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Execute refund' }));
+    expect(
+      await screen.findByText('Refund execution recorded.'),
+    ).toBeInTheDocument();
   });
 
   it('allows seller to view shop returns, send reply, and confirm returned item receipt', async () => {

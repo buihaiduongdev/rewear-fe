@@ -16,6 +16,21 @@ export const ORDER_STATUS_LABELS: Record<
   cancelled: 'Cancelled',
 };
 
+export function getBuyerOrderStatus(order: {
+  status: OrderControllerBuyerListStatus;
+  carrierReturnedAt?: string | null;
+  paymentMethod?: string;
+}) {
+  const returned =
+    order.status === 'returns' && Boolean(order.carrierReturnedAt);
+  return {
+    label: returned
+      ? 'Returned by carrier'
+      : (ORDER_STATUS_LABELS[order.status] ?? order.status),
+    awaitingReview: returned && order.paymentMethod === 'COD',
+  };
+}
+
 export function getItemText(
   item: Record<string, unknown>,
   key: string,
