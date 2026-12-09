@@ -119,29 +119,10 @@ export function AdminWorkspaceLayout({
 
   return (
     <div className="text-rewear-text flex min-h-dvh flex-col bg-[#F9F9FB] lg:flex-row">
-      {/* Mobile Header */}
-      <div className="border-rewear-border bg-rewear-surface flex h-16 items-center justify-between border-b px-4 lg:hidden">
-        <Link href="/admin/disputes" className="text-lg font-semibold">
-          RE.WEAR
-        </Link>
-        <div className="flex items-center gap-3">
-          <span className="text-rewear-muted text-xs font-medium">
-            Admin workspace
-          </span>
-          <button
-            type="button"
-            onClick={() => setMobileMenuOpen((prev) => !prev)}
-            className="border-rewear-border inline-flex size-11 items-center justify-center rounded-lg border"
-            aria-label="Toggle admin navigation"
-          >
-            {mobileMenuOpen ? <X size={18} /> : <Menu size={18} />}
-          </button>
-        </div>
-      </div>
-
       {/* Fixed 256px Left Aside */}
       <aside
-        className={`border-rewear-border bg-rewear-surface fixed inset-y-0 left-0 z-40 flex w-64 shrink-0 flex-col justify-between border-r p-6 transition-transform duration-200 lg:static lg:translate-x-0 ${
+        id="admin-navigation"
+        className={`border-rewear-border bg-rewear-surface fixed inset-y-0 left-0 z-40 flex w-64 shrink-0 flex-col justify-between overflow-y-auto border-r p-6 transition-transform duration-200 lg:static lg:translate-x-0 ${
           mobileMenuOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
@@ -199,12 +180,22 @@ export function AdminWorkspaceLayout({
 
       {/* Right Column */}
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="border-rewear-border bg-rewear-surface sticky top-0 z-20 flex h-16 items-center justify-between border-b px-6 sm:h-20 lg:px-8">
-          <div className="flex items-center gap-2 text-sm">
+        <header className="border-rewear-border bg-rewear-surface sticky top-0 z-20 flex h-16 items-center justify-between gap-3 border-b px-4 sm:h-20 sm:px-6 lg:px-8">
+          <div className="flex min-w-0 items-center gap-2 text-sm">
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen((open) => !open)}
+              className="border-rewear-border inline-flex size-11 shrink-0 items-center justify-center rounded-lg border lg:hidden"
+              aria-label="Toggle admin navigation"
+              aria-controls="admin-navigation"
+              aria-expanded={mobileMenuOpen}
+            >
+              {mobileMenuOpen ? <X size={18} /> : <Menu size={18} />}
+            </button>
             <span className="text-rewear-muted hidden sm:inline">Admin /</span>
             <span className="font-semibold">{title}</span>
           </div>
-          <div className="flex items-center gap-4">
+          <div className="flex shrink-0 items-center gap-3 sm:gap-4">
             <span className="text-rewear-text hidden text-sm font-semibold sm:inline">
               {adminName}
             </span>

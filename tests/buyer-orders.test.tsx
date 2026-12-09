@@ -118,4 +118,24 @@ describe('buyer orders', () => {
       }),
     );
   });
+
+  it('distinguishes a COD parcel already returned to the shop', () => {
+    mocks.useOrders.mockReturnValue({
+      isPending: false,
+      isError: false,
+      data: {
+        data: [
+          {
+            ...order,
+            status: 'returns',
+            paymentMethod: 'COD',
+            carrierReturnedAt: '2026-12-08T10:00:00Z',
+          },
+        ],
+      },
+    });
+    render(<BuyerOrdersPage />);
+    expect(screen.getByText('Returned by carrier')).toBeInTheDocument();
+    expect(screen.getByText('Awaiting admin review')).toBeInTheDocument();
+  });
 });
