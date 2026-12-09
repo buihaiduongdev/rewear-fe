@@ -20,7 +20,7 @@ describe('Public Home with seeded PostgreSQL data', () => {
       expect(response?.statusCode).to.equal(200);
       const catalog = response?.body as ProductControllerFindAll200;
       expect(
-        catalog.data.meta.total,
+        catalog.data.meta.totalItems,
         'run the marketplace seed first',
       ).to.be.greaterThan(12);
     });
@@ -30,7 +30,7 @@ describe('Public Home with seeded PostgreSQL data', () => {
   it('opens a product preview using the cover in the list response', () => {
     cy.get('@catalog').then(({ response }) => {
       const product = (response?.body as ProductControllerFindAll200).data
-        .items[0];
+        .data[0];
       cy.get('#new-arrivals article')
         .first()
         .within(() => {
@@ -61,7 +61,8 @@ describe('Public Home with seeded PostgreSQL data', () => {
     cy.get('form[aria-label="Search clothing"] input').type('denim{enter}');
     cy.wait('@catalog').then(({ request, response }) => {
       expect(request.query.search).to.equal('denim');
-      const { items } = (response?.body as ProductControllerFindAll200).data;
+      const { data: items } = (response?.body as ProductControllerFindAll200)
+        .data;
       expect(items.length).to.be.greaterThan(0);
       expect(
         items.every(({ title }) => title?.toLowerCase().includes('denim')),
@@ -85,7 +86,8 @@ describe('Public Home with seeded PostgreSQL data', () => {
   it('filters by category and shop, and paginates the full catalog', () => {
     cy.contains('[aria-label="Filter by category"] button', 'Tops').click();
     cy.wait('@catalog').then(({ response }) => {
-      const { items } = (response?.body as ProductControllerFindAll200).data;
+      const { data: items } = (response?.body as ProductControllerFindAll200)
+        .data;
       expect(items.length).to.be.greaterThan(0);
       expect(items.every(({ category }) => category?.name === 'Tops')).to.equal(
         true,
@@ -108,8 +110,9 @@ describe('Public Home with seeded PostgreSQL data', () => {
           .contains('button', 'Explore shop')
           .click();
         cy.wait('@catalog').then(({ request, response }) => {
-          const { items } = (response?.body as ProductControllerFindAll200)
-            .data;
+          const { data: items } = (
+            response?.body as ProductControllerFindAll200
+          ).data;
           expect(request.query.page).to.equal('1');
           expect(items.length).to.be.greaterThan(0);
           expect(

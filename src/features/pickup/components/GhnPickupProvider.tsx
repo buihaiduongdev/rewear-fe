@@ -8,6 +8,7 @@ import {
   DialogDescription,
   DialogTitle,
 } from '@/shared/components/ui/dialog';
+import { isAxiosError } from 'axios';
 
 import { useGhnConnection } from '../hooks/use-ghn-connection';
 
@@ -35,6 +36,9 @@ export function GhnPickupProvider({
   const [confirmDisconnect, setConfirmDisconnect] = useState(false);
   const syncStatus = status;
   const isConnected = syncStatus === 'CONNECTED';
+  const detailError = ghn.shopDetails.error;
+  const linkMissing =
+    isAxiosError(detailError) && detailError.response?.status === 404;
   const isStale = syncStatus === 'STALE';
   const needsRetry = syncStatus === 'UNKNOWN';
   const isCreating = syncStatus === 'CREATING';
@@ -51,22 +55,24 @@ export function GhnPickupProvider({
           GHN connection:{' '}
           <span
             className={
-              isConnected
+              isConnected && !linkMissing
                 ? 'font-semibold text-emerald-700'
-                : isStale || needsRetry
+                : isStale || needsRetry || linkMissing
                   ? 'font-semibold text-amber-700'
                   : 'text-rewear-muted'
             }
           >
-            {isConnected
-              ? 'Connected'
-              : isStale
-                ? 'Update required'
-                : needsRetry
-                  ? 'Unconfirmed'
-                  : isCreating
-                    ? 'Connecting…'
-                    : 'Not connected'}
+            {linkMissing
+              ? 'Reconnect required'
+              : isConnected
+                ? 'Connected'
+                : isStale
+                  ? 'Update required'
+                  : needsRetry
+                    ? 'Unconfirmed'
+                    : isCreating
+                      ? 'Connecting…'
+                      : 'Not connected'}
           </span>
         </p>
       </div>
@@ -89,10 +95,10 @@ export function GhnPickupProvider({
       {isConnected && shopId && (
         <div className="space-y-3 text-sm">
           <p>GHN shop ID: {shopId}</p>
-          <div className="flex items-center gap-4">
+          <div className="flex flex-wrap items-center gap-x-4">
             <button
               type="button"
-              className="font-semibold underline disabled:opacity-50"
+              className="min-h-11 font-semibold underline disabled:opacity-50"
               disabled={ghn.shopDetails.isPending}
               onClick={() => ghn.shopDetails.mutate()}
             >
@@ -102,7 +108,7 @@ export function GhnPickupProvider({
             </button>
             <button
               type="button"
-              className="text-destructive font-semibold underline"
+              className="text-destructive min-h-11 font-semibold underline"
               onClick={() => setConfirmDisconnect(true)}
             >
               Disconnect GHN
@@ -148,9 +154,11 @@ export function GhnPickupProvider({
             </DialogContent>
           </Dialog>
 
-          {ghn.shopDetails.isError && (
+          {detailError && (
             <p role="alert" className="text-destructive text-xs">
-              Could not load GHN details. Please try again.
+              {linkMissing
+                ? 'This pickup is no longer available in the configured GHN account. Disconnect GHN, then connect again for future shipments.'
+                : 'Could not check this shop with GHN. Try refreshing again before changing the connection.'}
             </p>
           )}
           {ghn.shopDetails.data && (

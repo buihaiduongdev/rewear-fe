@@ -38,7 +38,8 @@ export function PickupAddressForm({
     errors,
     onSubmit,
     saving,
-    apiError,
+    divisionError,
+    saveError,
     message,
     setMessage,
     provinceId,
@@ -174,21 +175,29 @@ export function PickupAddressForm({
           </p>
         )}
 
-        {!!apiError && (
+        {!!divisionError && (
           <div
             role="alert"
             className="border-destructive/30 bg-destructive/10 text-destructive space-y-2 border p-4 text-sm"
           >
-            <p>{getApiErrorMessage(apiError)}</p>
+            <p>
+              Could not load the address directory. Check your selection or try
+              again.
+            </p>
             <button
               type="button"
               disabled={saving}
-              className="underline"
+              className="min-h-11 underline"
               onClick={refetchDivisions}
             >
               Retry address directory
             </button>
           </div>
+        )}
+        {!!saveError && (
+          <p role="alert" className="text-destructive text-sm">
+            Could not save the pickup address. {getApiErrorMessage(saveError)}
+          </p>
         )}
       </fieldset>
 
