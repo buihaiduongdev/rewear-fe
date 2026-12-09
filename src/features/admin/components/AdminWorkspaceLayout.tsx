@@ -112,7 +112,7 @@ export function AdminWorkspaceLayout({
   return (
     <div className="bg-rewear-surface text-rewear-text flex min-h-dvh flex-col lg:flex-row">
       {/* Mobile Top Bar */}
-      <div className="border-rewear-border flex h-16 items-center justify-between border-b px-4 lg:hidden">
+      <div className="border-rewear-border bg-rewear-surface sticky top-0 z-20 flex h-16 shrink-0 items-center justify-between border-b px-4 lg:hidden">
         <Link
           href="/admin/products"
           className="text-rewear-text font-sans text-lg font-semibold tracking-tight"
@@ -128,6 +128,8 @@ export function AdminWorkspaceLayout({
             onClick={() => setMobileMenuOpen((open) => !open)}
             className="border-rewear-border flex min-h-11 min-w-11 items-center justify-center rounded-[8px] border"
             aria-label="Toggle admin navigation"
+            aria-controls="moderation-admin-navigation"
+            aria-expanded={mobileMenuOpen}
           >
             {mobileMenuOpen ? <X size={18} /> : <Menu size={18} />}
           </button>
@@ -136,7 +138,8 @@ export function AdminWorkspaceLayout({
 
       {/* Fixed 256px Left Sidebar — matches Figma Admin Aside */}
       <aside
-        className={`border-rewear-border fixed inset-y-0 left-0 z-40 flex w-64 shrink-0 flex-col justify-between border-r bg-[#FAF9F6] p-6 transition-transform lg:static lg:translate-x-0 ${
+        id="moderation-admin-navigation"
+        className={`border-rewear-border fixed inset-y-0 left-0 z-40 flex w-64 shrink-0 flex-col justify-between overflow-y-auto border-r bg-[#FAF9F6] p-6 transition-transform lg:static lg:translate-x-0 ${
           mobileMenuOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
