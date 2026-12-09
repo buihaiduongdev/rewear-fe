@@ -25,7 +25,8 @@ const reasons: Record<string, string> = {
   PACKAGE_REQUIRED: 'Seller needs to declare packaging for every item.',
   PARCEL_LIMIT_EXCEEDED:
     'The combined parcel exceeds the supported size or weight.',
-  PICKUP_REQUIRED: 'Seller needs to add a pickup address.',
+  PICKUP_REQUIRED:
+    'This shop needs to set up its GHN pickup before you can place this order.',
   DECLARED_VALUE_LIMIT:
     'The parcel value exceeds this shipping service’s supported limit.',
   ADDRESS_MAPPING_UNAVAILABLE:

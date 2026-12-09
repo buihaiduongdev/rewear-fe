@@ -128,7 +128,6 @@ export function usePickupAddressForm({
   };
   const shopSave = usePickupLocationControllerSaveShop(config);
   const saving = shopSave.isPending || connecting;
-  const apiError = divisionError || shopSave.error;
 
   const disconnectGhn = async () => {
     try {
@@ -220,7 +219,8 @@ export function usePickupAddressForm({
     errors,
     onSubmit,
     saving,
-    apiError,
+    divisionError,
+    saveError: shopSave.error,
     message,
     setMessage,
     provinceId,
