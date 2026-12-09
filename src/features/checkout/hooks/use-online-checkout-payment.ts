@@ -280,7 +280,7 @@ export function useOnlineCheckoutPayment({
           pointer &&
           reservationActive &&
           !verificationRequired
-        ? `Continue via ${pointer.provider} Â· ${formatPrice(attempt.amount)}`
+        ? `Continue via ${pointer.provider} · ${formatPrice(attempt.amount)}`
         : 'Check payment status'
     : undefined;
 
