@@ -1,0 +1,5 @@
+# Orval generated API clients, React Query hooks, Zod schemas, and models
+src/shared/api/generated/**
+src/shared/api/query-generated/**
+src/shared/api/zod-generated/**
+src/shared/api/models/**
