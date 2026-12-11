@@ -7,6 +7,7 @@ export type WalletCredit = {
   orderId: string | null;
   paymentRefundId?: string | null;
   amount: number;
+  coinAmount?: number;
   reason: 'ORDER_CANCELLED' | 'LATE_PAYMENT_REFUND' | string;
   createdAt: string;
 };
@@ -15,6 +16,7 @@ export type WalletDisputeRefund = {
   id: string;
   orderId: string;
   amount: number;
+  coinAmount?: number;
   status?: string;
   createdAt: string;
 };
