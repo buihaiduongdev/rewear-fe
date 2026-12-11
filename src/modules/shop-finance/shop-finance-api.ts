@@ -47,6 +47,18 @@ export type AdminShopPayout = ShopPayout & {
   transferEvidenceUrl: string | null;
 };
 
+export type PendingCodHold = {
+  orderId: string;
+  orderCode: string;
+  reason:
+    | 'DISPUTE_OPEN'
+    | 'DELIVERY_REVIEW'
+    | 'WAITING_DISPUTE_WINDOW'
+    | 'WAITING_COD_RECEIPT'
+    | 'WAITING_SETTLEMENT';
+  disputeDeadlineAt: string | null;
+};
+
 export type ShopFinanceSummary = {
   shopId: string;
   held: number;
@@ -58,6 +70,7 @@ export type ShopFinanceSummary = {
   heldShortfall: number;
   reviewHeld: number;
   shippingDebit: number;
+  pendingCod?: PendingCodHold[];
   settlements: {
     id: string;
     orderId: string;

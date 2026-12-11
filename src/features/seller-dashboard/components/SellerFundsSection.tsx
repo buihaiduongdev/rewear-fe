@@ -4,6 +4,7 @@ import { useState } from 'react';
 
 import {
   type PayoutStatus,
+  type PendingCodHold,
   type ShopBankAccount,
   shopFinanceApi,
   type ShopFinanceSummary,
@@ -38,6 +39,14 @@ const STATUS_LABELS: Record<PayoutStatus, string> = {
   CANCELLED: 'Cancelled',
   REJECTED: 'Rejected',
   FAILED: 'Failed',
+};
+
+const COD_HOLD_LABELS: Record<PendingCodHold['reason'], string> = {
+  DISPUTE_OPEN: 'Dispute is open',
+  DELIVERY_REVIEW: 'Delivery verification or review required',
+  WAITING_DISPUTE_WINDOW: 'Waiting for the 72-hour dispute window',
+  WAITING_COD_RECEIPT: 'Waiting for COD remittance',
+  WAITING_SETTLEMENT: 'Waiting for settlement',
 };
 
 function formatDate(value: string) {
@@ -167,6 +176,7 @@ export function SellerFundsSection({
   const held = Number(finance?.held ?? 0);
   const payoutLocked = Number(finance?.payoutLocked ?? 0);
   const paidOut = Number(finance?.paidOut ?? 0);
+  const pendingCod = finance?.pendingCod ?? [];
 
   return (
     <div className="max-w-[960px] space-y-8">
@@ -319,6 +329,41 @@ export function SellerFundsSection({
           </div>
         )}
       </section>
+
+      {pendingCod.length > 0 && (
+        <section className="space-y-4" aria-labelledby="pending-cod-heading">
+          <h2
+            id="pending-cod-heading"
+            className="text-2xl font-semibold tracking-[-0.02em]"
+          >
+            COD orders awaiting settlement
+          </h2>
+          <ul className="border-rewear-border divide-rewear-border divide-y border bg-white">
+            {pendingCod.map(
+              ({ orderId, orderCode, reason, disputeDeadlineAt }) => (
+                <li
+                  key={orderId}
+                  className="flex flex-wrap items-start justify-between gap-x-5 gap-y-1 px-4 py-3 text-sm"
+                >
+                  <span className="font-mono font-semibold">{orderCode}</span>
+                  <div>
+                    <p>{COD_HOLD_LABELS[reason]}</p>
+                    {reason === 'WAITING_DISPUTE_WINDOW' &&
+                      disputeDeadlineAt && (
+                        <time
+                          dateTime={disputeDeadlineAt}
+                          className="text-rewear-muted text-xs"
+                        >
+                          Ends {formatDate(disputeDeadlineAt)} ICT
+                        </time>
+                      )}
+                  </div>
+                </li>
+              ),
+            )}
+          </ul>
+        </section>
+      )}
 
       {/* Payout requests table — Figma 53:1517 */}
       <section className="space-y-4">
