@@ -78,13 +78,15 @@ export function WalletPage() {
             ? 'Late payment refund credit'
             : entry.reason.replaceAll('_', ' ').toLowerCase(),
       amount: entry.amount,
+      coinAmount: entry.coinAmount ?? 0,
       createdAt: entry.createdAt,
     }));
     const refunds = wallet.disputeRefunds.map((entry) => ({
       id: `dispute-${entry.id}`,
       orderId: entry.orderId,
       label: 'Dispute refund credit',
-      amount: entry.amount,
+      amount: entry.amount - (entry.coinAmount ?? 0),
+      coinAmount: entry.coinAmount ?? 0,
       createdAt: entry.createdAt,
     }));
     return [...credits, ...refunds].sort(
@@ -252,9 +254,9 @@ export function WalletPage() {
                   </div>
                 </div>
                 <p className="border-rewear-border text-rewear-muted border-t pt-4 text-xs leading-5">
-                  Earn 0.5% of net order value on completed orders (1 coin =
-                  1₫). Apply up to 10% of item subtotal at checkout; refunded
-                  orders reverse granted coins automatically.
+                  Earn 0.5% of net order value after the issue-reporting window
+                  closes and any disputes are resolved (1 coin = 1₫). Apply up
+                  to 10% of item subtotal at checkout.
                 </p>
               </div>
             </section>
@@ -352,6 +354,11 @@ export function WalletPage() {
                             </td>
                             <td className="px-4 py-3.5 text-right font-mono font-semibold text-emerald-700 tabular-nums">
                               +{formatPrice(row.amount)}
+                              {row.coinAmount > 0 && (
+                                <div className="text-xs font-normal">
+                                  +{formatCoins(row.coinAmount)} returned
+                                </div>
+                              )}
                             </td>
                           </tr>
                         ))}

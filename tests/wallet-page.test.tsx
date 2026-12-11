@@ -101,6 +101,31 @@ describe('WalletPage', () => {
     });
   });
 
+  it('shows wallet cash and returned coins separately for a dispute refund', async () => {
+    api.getWallet.mockResolvedValueOnce({
+      data: {
+        balance: 36000,
+        currency: 'VND',
+        credits: [],
+        disputeRefunds: [
+          {
+            id: 'refund-1',
+            orderId: '11111111-1111-1111-1111-111111111111',
+            amount: 40000,
+            coinAmount: 4000,
+            createdAt: '2026-11-25T10:00:00.000Z',
+          },
+        ],
+      },
+    });
+    renderWallet();
+    expect(
+      await screen.findByText(/4\.000 coins returned/),
+    ).toBeInTheDocument();
+    expect(screen.getByText(/^\+36\.000/)).toBeInTheDocument();
+    expect(screen.queryByText(/40\.000/)).not.toBeInTheDocument();
+  });
+
   it('displays refund-only wallet balance, reward coins balance, policy rules, and both ledgers', async () => {
     renderWallet();
 
