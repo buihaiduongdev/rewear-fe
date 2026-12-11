@@ -13,6 +13,7 @@ export type AdminNavKey =
   | 'categories'
   | 'disputes'
   | 'users'
+  | 'cod-receipts'
   | 'payouts'
   | 'refunds'
   | 'settings';
@@ -26,6 +27,7 @@ const ADMIN_NAV_ITEMS: Array<{
   { key: 'categories', label: 'Categories', href: '/admin/categories' },
   { key: 'disputes', label: 'Disputes', href: '/admin/disputes' },
   { key: 'users', label: 'Users & shops', href: '/admin/users' },
+  { key: 'cod-receipts', label: 'COD Receipts', href: '/admin/cod-receipts' },
   { key: 'payouts', label: 'Payouts', href: '/admin/payouts' },
   { key: 'refunds', label: 'Refunds', href: '/admin/refunds' },
   { key: 'settings', label: 'Settings', href: '/admin/settings' },
