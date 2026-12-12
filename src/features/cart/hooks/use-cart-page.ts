@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState, useSyncExternalStore } from 'react';
+import { useState } from 'react';
 
 import { useRouter } from 'next/navigation';
 
@@ -11,16 +11,17 @@ import {
 } from '@/modules/cart/hooks/use-cart';
 import { useAddToWishlist } from '@/modules/wishlist/hooks/use-wishlist';
 import { getApiErrorMessage } from '@/shared/api/api-error';
-import { CheckoutControllerFind200DataStatus } from '@/shared/api/models';
-import {
-  useCheckoutControllerCreate,
-  useCheckoutControllerFind,
-} from '@/shared/api/query-generated/checkout/checkout';
+import { useCheckoutControllerCreate } from '@/shared/api/query-generated/checkout/checkout';
 import { useUserAddressControllerFindAll } from '@/shared/api/query-generated/user-addresses/user-addresses';
-import { clearActiveCheckout } from '@/shared/utils/checkout-session';
+import {
+  getCheckoutRequest,
+  resumeCheckoutFromConflict,
+  storeActiveCheckout,
+} from '@/shared/utils/checkout-session';
 import { useQueryClient } from '@tanstack/react-query';
-import { isAxiosError } from 'axios';
 import { useSession } from 'next-auth/react';
+
+import { useActiveCartCheckout } from './use-active-cart-checkout';
 
 export function useCartPage() {
   const router = useRouter();
@@ -28,40 +29,10 @@ export function useCartPage() {
   const remove = useRemoveCartItem();
   const addToWishlist = useAddToWishlist();
   const data = cart.data?.data;
-  const storedCheckoutId = useSyncExternalStore(
-    (onStoreChange) => {
-      window.addEventListener('storage', onStoreChange);
-      return () => window.removeEventListener('storage', onStoreChange);
-    },
-    () => sessionStorage.getItem('activeCheckoutId'),
-    () => null,
-  );
-
   const { data: session, status } = useSession();
   const enabled = status === 'authenticated' && !session?.error;
   const userId = session?.user.id;
-  const reservation = useCheckoutControllerFind(storedCheckoutId ?? '', {
-    query: {
-      enabled: enabled && Boolean(storedCheckoutId),
-      queryKey: ['/api/checkouts', storedCheckoutId, userId],
-      retry: false,
-      meta: { skipErrorToast: true },
-    },
-  });
-  const checkoutStatus = reservation.data?.data.status;
-  const reservationClosed =
-    (checkoutStatus !== undefined &&
-      checkoutStatus !== CheckoutControllerFind200DataStatus.HELD) ||
-    (isAxiosError(reservation.error) &&
-      reservation.error.response?.status === 404);
-  const activeCheckoutId =
-    enabled && !reservationClosed ? storedCheckoutId : null;
-
-  useEffect(() => {
-    if (enabled && storedCheckoutId && reservationClosed) {
-      clearActiveCheckout(storedCheckoutId);
-    }
-  }, [enabled, reservationClosed, storedCheckoutId]);
+  const activeCheckoutId = useActiveCartCheckout(enabled, userId);
   const client = useQueryClient();
   const [addressModalOpen, setAddressModalOpen] = useState(false);
   const [createError, setCreateError] = useState<string | null>(null);
@@ -127,31 +98,28 @@ export function useCartPage() {
     }
 
     const productIds = selectedItems.map((item) => item.productId).sort();
-    const key = `rewear.checkout.request:${session?.user.id}:${chosenAddressId}:${productIds.join(',')}`;
-    let requestId =
-      typeof window !== 'undefined' ? sessionStorage.getItem(key) : null;
-    if (!requestId) {
-      requestId = crypto.randomUUID();
-      if (typeof window !== 'undefined') {
-        sessionStorage.setItem(key, requestId);
-      }
-    }
-
+    const { key, data } = getCheckoutRequest(
+      userId,
+      chosenAddressId,
+      productIds,
+    );
     create.mutate(
-      { data: { requestId, addressId: chosenAddressId, productIds } },
+      { data },
       {
         onSuccess: (response: { data: { id: string } }) => {
-          if (typeof window !== 'undefined') {
-            sessionStorage.setItem('activeCheckoutId', response.data.id);
-            sessionStorage.removeItem(key);
-            window.dispatchEvent(new Event('storage'));
-          }
+          storeActiveCheckout(response.data.id);
+          sessionStorage.removeItem(key);
           void client.invalidateQueries({
             queryKey: cartQueryKey(session?.user.id),
           });
           router.push(`/checkout?id=${response.data.id}`);
         },
         onError: (err: unknown) => {
+          const currentCheckout = resumeCheckoutFromConflict(err);
+          if (currentCheckout) {
+            router.push(currentCheckout);
+            return;
+          }
           setCreateError(getApiErrorMessage(err));
         },
       },
