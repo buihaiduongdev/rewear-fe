@@ -1,8 +1,8 @@
 import * as React from 'react';
 
 import { AdminWorkspaceLayout } from '@/features/admin/AdminWorkspaceLayout';
-import { ReturnLabelDialog } from '@/features/admin/disputes/AdminDisputeModals';
 import { AdminDisputesPage } from '@/features/admin/disputes/AdminDisputesPage';
+import { ReturnLabelDialog } from '@/features/admin/disputes/ReturnLabelDialog';
 import { AdminCodSettingsPage } from '@/features/admin/settings/AdminCodSettingsPage';
 import { AdminUsersShopsPage } from '@/features/admin/users/AdminUsersShopsPage';
 import { BuyerDisputePanel } from '@/features/orders/components/BuyerDisputePanel';
@@ -580,7 +580,8 @@ describe('Admin workspace, disputes, KYC & COD reconciliation', () => {
   });
 });
 
-it('submits return label without the removed reconciliation mode', async () => {
+it('attaches an existing GHN return waybill without parcel data', async () => {
+  mocks.createReturnLabel.mockClear();
   mocks.createReturnLabel.mockResolvedValue({ data: {} });
   const onDone = vi.fn().mockResolvedValue(undefined);
   renderWithQuery(
@@ -590,6 +591,7 @@ it('submits return label without the removed reconciliation mode', async () => {
       onDone={onDone}
     />,
   );
+  fireEvent.click(screen.getByRole('radio', { name: 'Use existing waybill' }));
   fireEvent.change(screen.getByLabelText('Waybill / tracking code'), {
     target: { value: ' GHN-RET-123 ' },
   });
@@ -604,4 +606,49 @@ it('submits return label without the removed reconciliation mode', async () => {
     ),
   );
   expect(screen.queryByLabelText('Mode')).not.toBeInTheDocument();
+});
+
+it('creates a GHN return with parcel data and retries against the same return', async () => {
+  mocks.createReturnLabel.mockReset();
+  mocks.createReturnLabel
+    .mockRejectedValueOnce(new Error('GHN booking unavailable'))
+    .mockResolvedValueOnce({ data: {} });
+  const onDone = vi.fn().mockResolvedValue(undefined);
+  const returnCase = sampleDisputeDetail.returns[0];
+  renderWithQuery(
+    <ReturnLabelDialog
+      returnCase={returnCase}
+      onClose={vi.fn()}
+      onDone={onDone}
+    />,
+  );
+  expect(screen.getByRole('radio', { name: 'Create with GHN' })).toBeChecked();
+  for (const [label, value] of [
+    ['Weight (g)', '500'],
+    ['Length (cm)', '30'],
+    ['Width (cm)', '20'],
+    ['Height (cm)', '10'],
+  ]) {
+    fireEvent.change(screen.getByLabelText(label), { target: { value } });
+  }
+  const submit = screen.getByRole('button', { name: 'Create GHN waybill' });
+  fireEvent.click(submit);
+  await screen.findByRole('alert');
+  expect(onDone).not.toHaveBeenCalled();
+  fireEvent.click(submit);
+  await waitFor(() => expect(onDone).toHaveBeenCalledOnce());
+  const request = {
+    parcel: { weightGrams: 500, lengthCm: 30, widthCm: 20, heightCm: 10 },
+    instructions: 'Prepaid return label; hand over parcel within 5 days.',
+  };
+  expect(mocks.createReturnLabel).toHaveBeenNthCalledWith(
+    1,
+    returnCase.id,
+    request,
+  );
+  expect(mocks.createReturnLabel).toHaveBeenNthCalledWith(
+    2,
+    returnCase.id,
+    request,
+  );
 });

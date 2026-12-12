@@ -1,11 +1,21 @@
+import { BuyerOrderDetailPage } from '@/features/orders/components/BuyerOrderDetailPage';
 import { BuyerOrdersPage } from '@/features/orders/components/BuyerOrdersPage';
-import { fireEvent, render, screen } from '@testing-library/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mocks = vi.hoisted(() => ({
   useOrders: vi.fn(),
+  useOrderDetail: vi.fn(),
   useSession: vi.fn(),
   replace: vi.fn(),
+  request: vi.fn(),
 }));
 vi.mock('next/navigation', () => ({
   useRouter: () => ({ push: mocks.replace }),
@@ -13,7 +23,9 @@ vi.mock('next/navigation', () => ({
 vi.mock('next-auth/react', () => ({ useSession: mocks.useSession }));
 vi.mock('@/shared/api/query-generated/orders/orders', () => ({
   useOrderControllerBuyerList: mocks.useOrders,
+  useOrderControllerBuyerDetail: mocks.useOrderDetail,
 }));
+vi.mock('@/shared/api/orval-request', () => ({ orvalRequest: mocks.request }));
 vi.mock('@/shared/components/marketplace/MarketplaceHeader', () => ({
   MarketplaceHeader: () => null,
 }));
@@ -31,11 +43,23 @@ const order = {
   items: [{ title: 'Coat', price: 200000 }],
 };
 describe('buyer orders', () => {
+  afterEach(() => vi.restoreAllMocks());
   beforeEach(() => {
     vi.clearAllMocks();
     mocks.useSession.mockReturnValue({
       status: 'authenticated',
       data: { user: { id: 'buyer-1' } },
+    });
+    mocks.useOrderDetail.mockReturnValue({
+      data: {
+        data: {
+          ...order,
+          address: {},
+          status: 'preparing',
+          paymentMethod: 'COD',
+        },
+      },
+      refetch: vi.fn(),
     });
   });
   it('requests the authenticated buyer orders and displays API data', () => {
@@ -137,5 +161,139 @@ describe('buyer orders', () => {
     render(<BuyerOrdersPage />);
     expect(screen.getByText('Returned by carrier')).toBeInTheDocument();
     expect(screen.getByText('Awaiting admin review')).toBeInTheDocument();
+  });
+
+  it('submits cancellation of a confirmed COD order through the current COD route', async () => {
+    mocks.request.mockResolvedValue({
+      data: { ...order, status: 'cancelled' },
+    });
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <BuyerOrderDetailPage id={order.id} />
+      </QueryClientProvider>,
+    );
+
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Request cancellation' }),
+    );
+    const dialog = screen.getByRole('dialog');
+    expect(dialog).toHaveTextContent('until GHN confirms the cancellation');
+    fireEvent.click(
+      within(dialog).getByRole('button', { name: 'Request cancellation' }),
+    );
+
+    await vi.waitFor(() => {
+      expect(mocks.request).toHaveBeenCalledWith(
+        expect.objectContaining({
+          method: 'POST',
+          url: `/api/orders/${order.id}/cod/cancel`,
+          data: { reason: 'CHANGE_OF_MIND' },
+        }),
+        undefined,
+      );
+    });
+  });
+
+  it.each(['WALLET', 'PAYOS'] as const)(
+    'lets the buyer cancel a pending %s order',
+    async (paymentMethod) => {
+      mocks.useOrderDetail.mockReturnValue({
+        data: { data: { ...order, address: {}, paymentMethod } },
+        refetch: vi.fn(),
+      });
+      mocks.request.mockResolvedValue({
+        data: { ...order, status: 'cancelled' },
+      });
+      render(
+        <QueryClientProvider client={new QueryClient()}>
+          <BuyerOrderDetailPage id={order.id} />
+        </QueryClientProvider>,
+      );
+      fireEvent.click(screen.getByRole('button', { name: 'Cancel order' }));
+      const dialog = screen.getByRole('dialog');
+      expect(dialog).toHaveTextContent(
+        'the amount you paid goes back to your Rewear wallet',
+      );
+      fireEvent.click(
+        within(dialog).getByRole('button', { name: 'Cancel order' }),
+      );
+      await vi.waitFor(() => {
+        expect(mocks.request).toHaveBeenCalledWith({
+          method: 'POST',
+          url: `/api/orders/${order.id}/${paymentMethod.toLowerCase()}/cancel`,
+          data: {},
+        });
+      });
+    },
+  );
+
+  it('keeps the report open after a failed upload and submits confirmed evidence on retry', async () => {
+    mocks.useOrderDetail.mockReturnValue({
+      data: {
+        data: {
+          ...order,
+          address: {},
+          status: 'delivered',
+          paymentMethod: 'WALLET',
+          disputeDeadlineAt: new Date(Date.now() + 60_000).toISOString(),
+          items: [{ ...order.items[0], productId: 'product-1' }],
+        },
+      },
+      refetch: vi.fn(),
+    });
+    mocks.request.mockImplementation(async ({ url }) => ({
+      data: url.endsWith('/uploads')
+        ? {
+            id: 'evidence-1',
+            uploadUrl: 'https://storage.example.test/file',
+            method: 'PUT',
+            headers: {},
+          }
+        : {},
+    }));
+    vi.spyOn(globalThis, 'fetch')
+      .mockResolvedValueOnce(new Response(null, { status: 502 }))
+      .mockResolvedValueOnce(new Response(null, { status: 200 }));
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <BuyerOrderDetailPage id={order.id} />
+      </QueryClientProvider>,
+    );
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Report an issue' }),
+    );
+    const dialog = within(screen.getByRole('dialog'));
+    fireEvent.change(dialog.getByLabelText('Description'), {
+      target: { value: '  Wrong colour  ' },
+    });
+    fireEvent.change(dialog.getByLabelText('Evidence', { exact: true }), {
+      target: {
+        files: [new File(['image'], 'evidence.jpg', { type: 'image/jpeg' })],
+      },
+    });
+    fireEvent.click(dialog.getByLabelText('The item or issue'));
+    fireEvent.click(dialog.getByRole('button', { name: 'Send report' }));
+    expect(await dialog.findByRole('alert')).toHaveTextContent(
+      'Could not upload evidence',
+    );
+    expect(
+      mocks.request.mock.calls.map(([request]) => request.url),
+    ).not.toContain('/api/dispute-evidence/evidence-1/confirm');
+
+    fireEvent.click(dialog.getByRole('button', { name: 'Send report' }));
+    await waitFor(() =>
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument(),
+    );
+    expect(mocks.request).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: {
+          productId: 'product-1',
+          kind: 'NOT_AS_DESCRIBED',
+          description: 'Wrong colour',
+          evidenceIds: ['evidence-1'],
+        },
+      }),
+      undefined,
+    );
   });
 });

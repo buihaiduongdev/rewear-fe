@@ -21,14 +21,11 @@ export type CoinBalanceData = {
   heldBalance: number;
 };
 
-export type WalletCheckoutHoldData = {
+export type WalletCheckoutPaymentData = {
   id: string;
   checkoutId: string;
   amount: number;
-  state: 'HELD' | 'CAPTURED' | 'RELEASED' | 'EXPIRED';
-  expiresAt: string;
-  capturedAt: string | null;
-  releasedAt: string | null;
+  paidAt: string;
 };
 
 export type CheckoutWithCoinsData = CheckoutControllerFind200['data'] & {
@@ -84,29 +81,15 @@ export function selectCheckoutCoins(
   });
 }
 
-export function reserveWalletCheckout(
+export function payWithWallet(
   checkoutId: string,
   body: { expectedTotal: number },
 ) {
-  return orvalRequest<ApiEnvelope<WalletCheckoutHoldData>>({
+  return orvalRequest<ApiEnvelope<WalletCheckoutPaymentData>>({
     url: `/api/checkouts/${checkoutId}/payments/wallet`,
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     data: body,
-  });
-}
-
-export function confirmWalletCheckout(holdId: string) {
-  return orvalRequest<ApiEnvelope<WalletCheckoutHoldData>>({
-    url: `/api/wallet/checkouts/${holdId}/confirm`,
-    method: 'POST',
-  });
-}
-
-export function releaseWalletCheckout(holdId: string) {
-  return orvalRequest<ApiEnvelope<WalletCheckoutHoldData>>({
-    url: `/api/wallet/checkouts/${holdId}/release`,
-    method: 'POST',
   });
 }
 

@@ -143,10 +143,20 @@ export interface DisputeDecisionInput {
   refundAmount?: number | null;
 }
 
-export interface ReturnLabelInput {
-  waybillCode?: string;
+export type ReturnLabelInput = {
   instructions?: string;
-}
+} & (
+  | { waybillCode: string; parcel?: never }
+  | {
+      waybillCode?: never;
+      parcel: {
+        weightGrams: number;
+        lengthCm: number;
+        widthCm: number;
+        heightCm: number;
+      };
+    }
+);
 
 type ApiEnvelope<T> = { data: T };
 
