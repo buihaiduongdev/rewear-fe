@@ -4,7 +4,6 @@ import { useState } from 'react';
 
 import {
   concludeDisputeAppeal,
-  createReturnLabel,
   decideDisputeIssue,
   type DisputeDecisionOutcome,
   type DisputeDecisionView,
@@ -12,7 +11,6 @@ import {
   type DisputeResponsibility,
   extendDisputeSla,
   formatIctDateTime,
-  type ReturnView,
 } from '@/modules/disputes/api';
 import { getApiErrorMessage } from '@/shared/api/api-error';
 import {
@@ -240,97 +238,6 @@ export function ExtendSlaDialog({
               className="bg-rewear-text min-h-11 rounded-lg px-5 text-sm font-semibold text-white disabled:opacity-50"
             >
               {mutation.isPending ? 'Extending…' : 'Extend SLA'}
-            </button>
-          </div>
-        </form>
-      </DialogContent>
-    </Dialog>
-  );
-}
-
-export function ReturnLabelDialog({
-  returnCase,
-  onClose,
-  onDone,
-}: {
-  returnCase: ReturnView;
-  onClose: () => void;
-  onDone: () => Promise<void>;
-}) {
-  const [waybillCode, setWaybillCode] = useState('');
-  const [instructions, setInstructions] = useState(
-    'Prepaid return label; hand over parcel within 5 days.',
-  );
-  const [error, setError] = useState('');
-
-  const mutation = useMutation({
-    mutationFn: () =>
-      createReturnLabel(returnCase.id, {
-        waybillCode: waybillCode.trim(),
-        instructions: instructions.trim() || undefined,
-      }),
-    onSuccess: () => onDone(),
-    onError: (err) => setError(getApiErrorMessage(err)),
-  });
-
-  return (
-    <Dialog open onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="border-rewear-border max-w-[480px] rounded-lg border p-8">
-        <DialogTitle>Issue return shipping label</DialogTitle>
-        <DialogDescription>
-          Assign a carrier waybill and instructions so the buyer can ship the
-          item back within 5 days.
-        </DialogDescription>
-        <form
-          className="space-y-4"
-          onSubmit={(e) => {
-            e.preventDefault();
-            if (!waybillCode.trim()) return;
-            setError('');
-            mutation.mutate();
-          }}
-        >
-          <label className="grid gap-1.5 text-sm font-semibold">
-            Waybill / tracking code
-            <input
-              type="text"
-              required
-              maxLength={128}
-              value={waybillCode}
-              onChange={(e) => setWaybillCode(e.target.value)}
-              placeholder="e.g. GHN-RET-4091"
-              className="border-rewear-border min-h-11 rounded-lg border px-3 font-mono font-normal"
-            />
-          </label>
-          <label className="grid gap-1.5 text-sm font-semibold">
-            Instructions
-            <textarea
-              rows={2}
-              maxLength={1000}
-              value={instructions}
-              onChange={(e) => setInstructions(e.target.value)}
-              className="border-rewear-border rounded-lg border p-2.5 font-normal"
-            />
-          </label>
-          {error && (
-            <p role="alert" className="text-sm text-[#BA1A1A]">
-              {error}
-            </p>
-          )}
-          <div className="flex justify-end gap-3">
-            <button
-              type="button"
-              onClick={onClose}
-              className="border-rewear-border min-h-11 rounded-lg border px-4 text-sm font-semibold"
-            >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              disabled={mutation.isPending || !waybillCode.trim()}
-              className="bg-rewear-accent text-rewear-text min-h-11 rounded-lg px-5 text-sm font-semibold disabled:opacity-50"
-            >
-              {mutation.isPending ? 'Issuing…' : 'Issue label'}
             </button>
           </div>
         </form>

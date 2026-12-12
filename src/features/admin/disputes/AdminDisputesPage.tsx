@@ -26,11 +26,8 @@ import { formatPrice } from '@/shared/utils/product';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { AlertTriangle, Clock, FileText, Scale } from 'lucide-react';
 
-import {
-  DisputeDecisionDialog,
-  ExtendSlaDialog,
-  ReturnLabelDialog,
-} from './AdminDisputeModals';
+import { DisputeDecisionDialog, ExtendSlaDialog } from './AdminDisputeModals';
+import { ReturnLabelDialog } from './ReturnLabelDialog';
 
 type QueueFilter = 'ALL' | 'OPEN' | 'OVERDUE' | 'APPEALS' | 'CLOSED';
 
