@@ -11,7 +11,7 @@ import type {
 import { paymentControllerCreate } from '@/shared/api/query-generated/payments/payments';
 import ms from 'ms';
 
-export type PaymentAttemptView = PaymentControllerCreate200Data & {
+type PaymentAttemptView = PaymentControllerCreate200Data & {
   provider?: 'MOMO' | 'PAYOS';
 };
 
@@ -21,12 +21,12 @@ type ApiEnvelope<T> = {
   data: T;
 };
 
-export type CoinBalanceData = {
+type CoinBalanceData = {
   balance: number;
   heldBalance: number;
 };
 
-export type WalletCheckoutPaymentData = {
+type WalletCheckoutPaymentData = {
   id: string;
   checkoutId: string;
   amount: number;

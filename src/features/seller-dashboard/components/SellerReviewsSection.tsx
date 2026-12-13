@@ -1,5 +1,6 @@
 'use client';
 
+import { ReviewEntryBody } from '@/modules/ratings/components/ReviewEntryBody';
 import { Star } from 'lucide-react';
 
 import { useSellerReviews } from '../hooks/use-seller-reviews';
@@ -89,44 +90,12 @@ export function SellerReviewsSection({
             const draft = drafts[item.id] ?? '';
             return (
               <li key={item.id} className="space-y-3 p-5">
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <div className="flex items-center gap-2.5">
-                    <span className="inline-flex items-center gap-0.5">
-                      {Array.from({ length: 5 }, (_, index) => {
-                        const filled = index < item.stars;
-                        return (
-                          <Star
-                            key={index}
-                            size={13}
-                            fill={filled ? '#c3f832' : 'none'}
-                            className={
-                              filled ? 'text-[#4d7c0f]' : 'text-rewear-border'
-                            }
-                            aria-hidden="true"
-                          />
-                        );
-                      })}
-                    </span>
-                    {item.buyerName && (
-                      <span className="text-rewear-text text-xs font-semibold">
-                        {item.buyerName}
-                      </span>
-                    )}
-                  </div>
-                  <time className="text-rewear-muted text-xs">
-                    {new Date(item.updatedAt).toLocaleDateString('en-US', {
-                      month: 'short',
-                      day: 'numeric',
-                      year: 'numeric',
-                    })}
-                  </time>
-                </div>
-
-                {item.comment && (
-                  <p className="text-rewear-text text-sm leading-6">
-                    {item.comment}
-                  </p>
-                )}
+                <ReviewEntryBody
+                  stars={item.stars}
+                  buyerName={item.buyerName}
+                  updatedAt={item.updatedAt}
+                  comment={item.comment}
+                />
 
                 {item.reply && !isEditing && (
                   <div className="border-rewear-text bg-rewear-soft/70 flex items-start justify-between gap-4 border-l-2 py-2.5 pr-3 pl-3.5 text-xs leading-5">

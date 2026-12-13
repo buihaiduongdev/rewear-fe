@@ -13,7 +13,7 @@ import { signOut, useSession } from 'next-auth/react';
 
 import './AdminWorkspaceLayout.css';
 
-export type AdminNavKey =
+type AdminNavKey =
   | 'products'
   | 'categories'
   | 'disputes'

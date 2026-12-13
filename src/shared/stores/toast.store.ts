@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 
 import { create } from 'zustand';
 
-export type TToastType = 'success' | 'error' | 'info';
+type TToastType = 'success' | 'error' | 'info';
 
 export type TToast = {
   id: string;

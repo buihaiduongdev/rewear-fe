@@ -15,14 +15,14 @@ import type { PaymentMethodId } from '../types';
 
 export type { PaymentMethodId } from '../types';
 
-export type PaymentMethodOption = {
+type PaymentMethodOption = {
   id: PaymentMethodId;
   name: string;
   description: string;
   badge?: string;
 };
 
-export const PAYMENT_METHODS: PaymentMethodOption[] = [
+const PAYMENT_METHODS: PaymentMethodOption[] = [
   {
     id: 'PAYOS',
     name: 'PayOS VietQR',

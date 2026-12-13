@@ -11,7 +11,7 @@ import Google from 'next-auth/providers/google';
 
 import { buildAuthToken, getRefreshToken } from './auth.session';
 
-export const { handlers, signIn, signOut, auth, unstable_update } = NextAuth({
+export const { handlers, auth, unstable_update } = NextAuth({
   providers: [
     Google,
     Credentials({
