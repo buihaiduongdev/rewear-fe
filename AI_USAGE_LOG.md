@@ -889,4 +889,4 @@ Ghi một mục cho mỗi task có dùng AI. Cập nhật liên kết PR/commit 
 - **Phần tự làm hoặc đã chỉnh sửa:** Rà soát danh sách trùng lặp giữa các feature, chốt gom đồng bộ cả 4 nhóm trước khi đi sâu từng tính năng và kiểm tra lại kết quả test.
 - **Cách kiểm chứng:** Quét lại `slop-lint` giữ vững 0 lỗi `knip` và 0 lỗi `jscpd`, `pnpm check` pass 100%, `pnpm test` pass 48/48 files (244/244 tests).
 - **Lỗi hoặc đề xuất sai của AI đã phát hiện:** Không phát hiện.
-- **Minh chứng:** PR #TBD, branch `refactor/unify-shared-modules`, commit `d4705d2`.
+- **Minh chứng:** PR #74, branch `refactor/unify-shared-modules`, commit `d4705d2`.
