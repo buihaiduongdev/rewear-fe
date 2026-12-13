@@ -10,7 +10,6 @@ import {
   getOrderDisplayCode,
   getSellerOrderStatusClass,
   getSellerOrderStatusLabel,
-  hasPendingCodCancelRequest,
   type SellerOrderFilter,
 } from '../utils/seller-order-display';
 
@@ -44,7 +43,6 @@ export function SellerOverviewSection({
   const deliveredOrDoneCount = orders.filter(
     (o) => o.status === 'delivered' || o.status === 'completed',
   ).length;
-  const codCancelCount = orders.filter(hasPendingCodCancelRequest).length;
   const activeListingsCount = products.filter(
     (p) => p.status === 'Active',
   ).length;
@@ -178,26 +176,6 @@ export function SellerOverviewSection({
               Manage fulfillment →
             </button>
           </div>
-
-          {codCancelCount > 0 && (
-            <div className="flex flex-wrap items-center justify-between gap-4 bg-amber-50/60 px-5 py-4">
-              <div>
-                <p className="text-sm font-semibold text-amber-950">
-                  Buyer COD cancel requests ({codCancelCount})
-                </p>
-                <p className="text-xs text-amber-900">
-                  Approve or reject pending buyer cancellation requests.
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => onNavigate('orders', 'all')}
-                className="min-h-10 cursor-pointer text-sm font-semibold text-amber-950 underline"
-              >
-                Respond now →
-              </button>
-            </div>
-          )}
 
           <div className="flex flex-wrap items-center justify-between gap-4 px-5 py-4">
             <div>

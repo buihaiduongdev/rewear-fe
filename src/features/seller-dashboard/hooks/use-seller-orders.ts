@@ -3,7 +3,6 @@
 import { useEffect, useState } from 'react';
 
 import { getApiErrorMessage } from '@/shared/api/api-error';
-import { axiosClient } from '@/shared/api/axios-client';
 import {
   orderControllerAccept,
   orderControllerReject,
@@ -113,40 +112,6 @@ export function useSellerOrders(
     }
   }
 
-  async function respondCodCancel(
-    orderId: string,
-    approve: boolean,
-    reason: string,
-    evidence: string,
-  ) {
-    setBusyId(orderId);
-    setError('');
-    setNotice('');
-    try {
-      await axiosClient.post(
-        `/shops/${shopId}/orders/${orderId}/shipment/respond`,
-        {
-          approve,
-          reason: reason.trim(),
-          evidence: evidence.trim(),
-        },
-        { headers: { 'X-Shop-Id': shopId } },
-      );
-      setNotice(
-        approve
-          ? 'Buyer COD cancellation request approved.'
-          : 'Buyer COD cancellation request rejected.',
-      );
-      await ordersQuery.refetch();
-      return true;
-    } catch (cause) {
-      setError(getApiErrorMessage(cause));
-      return false;
-    } finally {
-      setBusyId('');
-    }
-  }
-
   async function createShipment(orderId: string) {
     setBusyId(orderId);
     setError('');
@@ -211,7 +176,6 @@ export function useSellerOrders(
     items,
     acceptOrder,
     rejectOrder,
-    respondCodCancel,
     createShipment,
     printShippingLabel,
   };
