@@ -1,6 +1,10 @@
 'use client';
 
-import { useRouter, useSearchParams } from 'next/navigation';
+import {
+  type ReadonlyURLSearchParams,
+  useRouter,
+  useSearchParams,
+} from 'next/navigation';
 
 import {
   type ProductControllerFindAllParams,
@@ -11,9 +15,15 @@ import { useProductControllerFindAll } from '@/shared/api/query-generated/produc
 import { useShopControllerFindAll } from '@/shared/api/query-generated/shops/shops';
 import { keepPreviousData } from '@tanstack/react-query';
 
-export function useHomeCatalog(catalog = false) {
-  const router = useRouter();
-  const searchParams = useSearchParams();
+function parsePositiveInt(raw: string | null, fallback: number) {
+  const num = Number(raw ?? fallback);
+  return Number.isSafeInteger(num) && num > 0 ? num : fallback;
+}
+
+function parseCatalogQuery(
+  searchParams: ReadonlyURLSearchParams,
+  defaultLimit: number,
+) {
   const search = searchParams.get('search') ?? '';
   const categoryId = searchParams.get('categoryId') ?? '';
   const shopId = searchParams.get('shopId') ?? '';
@@ -23,21 +33,9 @@ export function useHomeCatalog(catalog = false) {
   const minPrice = searchParams.get('minPrice') ?? '';
   const maxPrice = searchParams.get('maxPrice') ?? '';
   const sortBy = searchParams.get('sortBy') ?? '';
-  const pageValue = Number(searchParams.get('page') ?? 1);
-  const page = Number.isSafeInteger(pageValue) && pageValue > 0 ? pageValue : 1;
-  const limitValue = Number(searchParams.get('limit') ?? (catalog ? 12 : 4));
-  const limit =
-    Number.isSafeInteger(limitValue) && limitValue > 0
-      ? limitValue
-      : catalog
-        ? 12
-        : 4;
-  const categories = useCategoryControllerFindAll({
-    query: { meta: { skipErrorToast: true } },
-  });
-  const shops = useShopControllerFindAll(undefined, {
-    query: { meta: { skipErrorToast: true } },
-  });
+  const page = parsePositiveInt(searchParams.get('page'), 1);
+  const limit = parsePositiveInt(searchParams.get('limit'), defaultLimit);
+
   const validSortBy =
     sortBy && sortBy in ProductControllerFindAllSortByItem
       ? [sortBy as ProductControllerFindAllSortByItem]
@@ -48,26 +46,54 @@ export function useHomeCatalog(catalog = false) {
       ? Number(provinceId)
       : undefined;
 
-  const priceFilters: string[] = [];
-  if (minPrice) priceFilters.push(`$gte:${minPrice}`);
-  if (maxPrice) priceFilters.push(`$lte:${maxPrice}`);
+  const priceFilters = [
+    minPrice && `$gte:${minPrice}`,
+    maxPrice && `$lte:${maxPrice}`,
+  ].filter(Boolean) as string[];
 
   const findAllParams: ProductControllerFindAllParams = {
     page,
     limit,
-    ...(search ? { search } : {}),
-    ...(categoryId ? { 'filter.categoryId': [categoryId] } : {}),
-    ...(shopId ? { 'filter.shopId': [shopId] } : {}),
-    ...(parsedProvinceId !== undefined
-      ? { 'filter.shop.pickupLocation.provinceId': [`$eq:${parsedProvinceId}`] }
-      : {}),
-    ...(size ? { 'filter.size': [`$ilike:${size}`] } : {}),
-    ...(condition ? { 'filter.condition': [condition] } : {}),
-    ...(priceFilters.length > 0 ? { 'filter.price': priceFilters } : {}),
-    ...(validSortBy ? { sortBy: validSortBy } : {}),
+    ...(search && { search }),
+    ...(categoryId && { 'filter.categoryId': [categoryId] }),
+    ...(shopId && { 'filter.shopId': [shopId] }),
+    ...(parsedProvinceId !== undefined && {
+      'filter.shop.pickupLocation.provinceId': [`$eq:${parsedProvinceId}`],
+    }),
+    ...(size && { 'filter.size': [`$ilike:${size}`] }),
+    ...(condition && { 'filter.condition': [condition] }),
+    ...(priceFilters.length > 0 && { 'filter.price': priceFilters }),
+    ...(validSortBy && { sortBy: validSortBy }),
   };
 
-  const products = useProductControllerFindAll(findAllParams, {
+  return {
+    search,
+    categoryId,
+    shopId,
+    provinceId,
+    size,
+    condition,
+    minPrice,
+    maxPrice,
+    sortBy,
+    page,
+    limit,
+    findAllParams,
+  };
+}
+
+export function useHomeCatalog(catalog = false) {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const query = parseCatalogQuery(searchParams, catalog ? 12 : 4);
+
+  const categories = useCategoryControllerFindAll({
+    query: { meta: { skipErrorToast: true } },
+  });
+  const shops = useShopControllerFindAll(undefined, {
+    query: { meta: { skipErrorToast: true } },
+  });
+  const products = useProductControllerFindAll(query.findAllParams, {
     query: {
       placeholderData: keepPreviousData,
       meta: { skipErrorToast: true },
@@ -82,24 +108,14 @@ export function useHomeCatalog(catalog = false) {
       if (value) next.set(key, value);
       else next.delete(key);
     }
-    const query = next.toString();
-    const url = query ? `/products?${query}` : '/products';
+    const qs = next.toString();
+    const url = qs ? `/products?${qs}` : '/products';
     if (catalog) router.replace(url, { scroll: false });
     else router.push(url);
   }
 
   return {
-    search,
-    categoryId,
-    shopId,
-    provinceId,
-    size,
-    condition,
-    minPrice,
-    maxPrice,
-    sortBy,
-    page,
-    limit,
+    ...query,
     categories,
     shops,
     products,
