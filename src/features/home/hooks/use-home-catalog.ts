@@ -11,10 +11,6 @@ import { useProductControllerFindAll } from '@/shared/api/query-generated/produc
 import { useShopControllerFindAll } from '@/shared/api/query-generated/shops/shops';
 import { keepPreviousData } from '@tanstack/react-query';
 
-type CatalogFindAllParams = ProductControllerFindAllParams & {
-  provinceId?: number;
-};
-
 export function useHomeCatalog(catalog = false) {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -56,13 +52,15 @@ export function useHomeCatalog(catalog = false) {
   if (minPrice) priceFilters.push(`$gte:${minPrice}`);
   if (maxPrice) priceFilters.push(`$lte:${maxPrice}`);
 
-  const findAllParams: CatalogFindAllParams = {
+  const findAllParams: ProductControllerFindAllParams = {
     page,
     limit,
     ...(search ? { search } : {}),
     ...(categoryId ? { 'filter.categoryId': [categoryId] } : {}),
     ...(shopId ? { 'filter.shopId': [shopId] } : {}),
-    ...(parsedProvinceId !== undefined ? { provinceId: parsedProvinceId } : {}),
+    ...(parsedProvinceId !== undefined
+      ? { 'filter.shop.pickupLocation.provinceId': [`$eq:${parsedProvinceId}`] }
+      : {}),
     ...(size ? { 'filter.size': [`$ilike:${size}`] } : {}),
     ...(condition ? { 'filter.condition': [condition] } : {}),
     ...(priceFilters.length > 0 ? { 'filter.price': priceFilters } : {}),

@@ -22,18 +22,16 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
-  MediaControllerConfirmUpload201,
-  MediaControllerConfirmUploadBody,
-  MediaControllerCreateUploadTicket201,
-  MediaControllerCreateUploadTicketBody,
-  MediaControllerDelete200,
-  MediaControllerFindAll200,
-  MediaControllerFindForManagement200,
-  MediaControllerReorder200,
-  MediaControllerReorderBody,
-  MediaControllerSetCover200,
-  MediaControllerUpdateMetadata200,
-  MediaControllerUpdateMetadataBody,
+  ProductMediaControllerConfirmUpload201,
+  ProductMediaControllerConfirmUploadBody,
+  ProductMediaControllerDelete200,
+  ProductMediaControllerFindAll200,
+  ProductMediaControllerFindForManagement200,
+  ProductMediaControllerReorder200,
+  ProductMediaControllerReorderBody,
+  ProductMediaControllerSetCover200,
+  ProductMediaControllerUpdateAngle200,
+  ProductMediaControllerUpdateAngleBody,
 } from '../../models/index';
 import { orvalRequest } from '../../orval-request';
 
@@ -57,290 +55,30 @@ const withQueryKey = <T extends object, K>(
   return result;
 };
 
-export const mediaControllerFindAll = (
+export const productMediaControllerFindAll = (
   productId: string,
   options?: SecondParameter<typeof orvalRequest>,
   signal?: AbortSignal,
 ) => {
-  return orvalRequest<MediaControllerFindAll200>(
+  return orvalRequest<ProductMediaControllerFindAll200>(
     { url: `/api/products/${productId}/media`, method: 'GET', signal },
     options,
   );
 };
 
-export const getMediaControllerFindAllQueryKey = (productId: string) => {
+export const getProductMediaControllerFindAllQueryKey = (productId: string) => {
   return [`/api/products/${productId}/media`] as const;
 };
 
-export const getMediaControllerFindAllQueryOptions = <
-  TData = Awaited<ReturnType<typeof mediaControllerFindAll>>,
+export const getProductMediaControllerFindAllQueryOptions = <
+  TData = Awaited<ReturnType<typeof productMediaControllerFindAll>>,
   TError = unknown,
 >(
   productId: string,
   options?: {
     query?: Partial<
       UseQueryOptions<
-        Awaited<ReturnType<typeof mediaControllerFindAll>>,
-        TError,
-        TData
-      >
-    >;
-    request?: SecondParameter<typeof orvalRequest>;
-  },
-) => {
-  const { query: queryOptions, request: requestOptions } = options ?? {};
-
-  const queryKey =
-    queryOptions?.queryKey ?? getMediaControllerFindAllQueryKey(productId);
-
-  const queryFn: QueryFunction<
-    Awaited<ReturnType<typeof mediaControllerFindAll>>
-  > = ({ signal }) => mediaControllerFindAll(productId, requestOptions, signal);
-
-  return {
-    queryKey,
-    queryFn,
-    enabled: productId !== null && productId !== undefined,
-    ...queryOptions,
-  } as UseQueryOptions<
-    Awaited<ReturnType<typeof mediaControllerFindAll>>,
-    TError,
-    TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
-};
-
-export type MediaControllerFindAllQueryResult = NonNullable<
-  Awaited<ReturnType<typeof mediaControllerFindAll>>
->;
-export type MediaControllerFindAllQueryError = unknown;
-
-export function useMediaControllerFindAll<
-  TData = Awaited<ReturnType<typeof mediaControllerFindAll>>,
-  TError = unknown,
->(
-  productId: string,
-  options: {
-    query: Partial<
-      UseQueryOptions<
-        Awaited<ReturnType<typeof mediaControllerFindAll>>,
-        TError,
-        TData
-      >
-    > &
-      Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof mediaControllerFindAll>>,
-          TError,
-          Awaited<ReturnType<typeof mediaControllerFindAll>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof orvalRequest>;
-  },
-  queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
-};
-export function useMediaControllerFindAll<
-  TData = Awaited<ReturnType<typeof mediaControllerFindAll>>,
-  TError = unknown,
->(
-  productId: string,
-  options?: {
-    query?: Partial<
-      UseQueryOptions<
-        Awaited<ReturnType<typeof mediaControllerFindAll>>,
-        TError,
-        TData
-      >
-    > &
-      Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof mediaControllerFindAll>>,
-          TError,
-          Awaited<ReturnType<typeof mediaControllerFindAll>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof orvalRequest>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
-};
-export function useMediaControllerFindAll<
-  TData = Awaited<ReturnType<typeof mediaControllerFindAll>>,
-  TError = unknown,
->(
-  productId: string,
-  options?: {
-    query?: Partial<
-      UseQueryOptions<
-        Awaited<ReturnType<typeof mediaControllerFindAll>>,
-        TError,
-        TData
-      >
-    >;
-    request?: SecondParameter<typeof orvalRequest>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
-};
-
-export function useMediaControllerFindAll<
-  TData = Awaited<ReturnType<typeof mediaControllerFindAll>>,
-  TError = unknown,
->(
-  productId: string,
-  options?: {
-    query?: Partial<
-      UseQueryOptions<
-        Awaited<ReturnType<typeof mediaControllerFindAll>>,
-        TError,
-        TData
-      >
-    >;
-    request?: SecondParameter<typeof orvalRequest>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
-} {
-  const queryOptions = getMediaControllerFindAllQueryOptions(
-    productId,
-    options,
-  );
-
-  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
-    TData,
-    TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-export const mediaControllerConfirmUpload = (
-  productId: string,
-  mediaControllerConfirmUploadBody: MediaControllerConfirmUploadBody,
-  options?: SecondParameter<typeof orvalRequest>,
-  signal?: AbortSignal,
-) => {
-  return orvalRequest<MediaControllerConfirmUpload201>(
-    {
-      url: `/api/products/${productId}/media`,
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      data: mediaControllerConfirmUploadBody,
-      signal,
-    },
-    options,
-  );
-};
-
-export const getMediaControllerConfirmUploadMutationKey = () =>
-  ['mediaControllerConfirmUpload'] as const;
-
-export const getMediaControllerConfirmUploadMutationOptions = <
-  TError = unknown,
-  TContext = unknown,
->(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof mediaControllerConfirmUpload>>,
-    TError,
-    MediaControllerConfirmUploadMutationVariables,
-    TContext
-  >;
-  request?: SecondParameter<typeof orvalRequest>;
-}): UseMutationOptions<
-  Awaited<ReturnType<typeof mediaControllerConfirmUpload>>,
-  TError,
-  MediaControllerConfirmUploadMutationVariables,
-  TContext
-> => {
-  const mutationKey = getMediaControllerConfirmUploadMutationKey();
-  const { mutation: mutationOptions, request: requestOptions } = options
-    ? options.mutation &&
-      'mutationKey' in options.mutation &&
-      options.mutation.mutationKey
-      ? options
-      : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, request: undefined };
-
-  const mutationFn: MutationFunction<
-    Awaited<ReturnType<typeof mediaControllerConfirmUpload>>,
-    MediaControllerConfirmUploadMutationVariables
-  > = (props) => {
-    const { productId, data } = props ?? {};
-
-    return mediaControllerConfirmUpload(productId, data, requestOptions);
-  };
-
-  return { mutationFn, ...mutationOptions };
-};
-
-export type MediaControllerConfirmUploadMutationResult = NonNullable<
-  Awaited<ReturnType<typeof mediaControllerConfirmUpload>>
->;
-export type MediaControllerConfirmUploadMutationBody =
-  MediaControllerConfirmUploadBody;
-export type MediaControllerConfirmUploadMutationError = unknown;
-export type MediaControllerConfirmUploadMutationVariables = {
-  productId: string;
-  data: MediaControllerConfirmUploadBody;
-};
-
-export const useMediaControllerConfirmUpload = <
-  TError = unknown,
-  TContext = unknown,
->(
-  options?: {
-    mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof mediaControllerConfirmUpload>>,
-      TError,
-      MediaControllerConfirmUploadMutationVariables,
-      TContext
-    >;
-    request?: SecondParameter<typeof orvalRequest>;
-  },
-  queryClient?: QueryClient,
-): UseMutationResult<
-  Awaited<ReturnType<typeof mediaControllerConfirmUpload>>,
-  TError,
-  MediaControllerConfirmUploadMutationVariables,
-  TContext
-> => {
-  return useMutation(
-    getMediaControllerConfirmUploadMutationOptions(options),
-    queryClient,
-  );
-};
-export const mediaControllerFindForManagement = (
-  productId: string,
-  options?: SecondParameter<typeof orvalRequest>,
-  signal?: AbortSignal,
-) => {
-  return orvalRequest<MediaControllerFindForManagement200>(
-    { url: `/api/products/${productId}/media/manage`, method: 'GET', signal },
-    options,
-  );
-};
-
-export const getMediaControllerFindForManagementQueryKey = (
-  productId: string,
-) => {
-  return [`/api/products/${productId}/media/manage`] as const;
-};
-
-export const getMediaControllerFindForManagementQueryOptions = <
-  TData = Awaited<ReturnType<typeof mediaControllerFindForManagement>>,
-  TError = unknown,
->(
-  productId: string,
-  options?: {
-    query?: Partial<
-      UseQueryOptions<
-        Awaited<ReturnType<typeof mediaControllerFindForManagement>>,
+        Awaited<ReturnType<typeof productMediaControllerFindAll>>,
         TError,
         TData
       >
@@ -352,12 +90,12 @@ export const getMediaControllerFindForManagementQueryOptions = <
 
   const queryKey =
     queryOptions?.queryKey ??
-    getMediaControllerFindForManagementQueryKey(productId);
+    getProductMediaControllerFindAllQueryKey(productId);
 
   const queryFn: QueryFunction<
-    Awaited<ReturnType<typeof mediaControllerFindForManagement>>
+    Awaited<ReturnType<typeof productMediaControllerFindAll>>
   > = ({ signal }) =>
-    mediaControllerFindForManagement(productId, requestOptions, signal);
+    productMediaControllerFindAll(productId, requestOptions, signal);
 
   return {
     queryKey,
@@ -365,35 +103,35 @@ export const getMediaControllerFindForManagementQueryOptions = <
     enabled: productId !== null && productId !== undefined,
     ...queryOptions,
   } as UseQueryOptions<
-    Awaited<ReturnType<typeof mediaControllerFindForManagement>>,
+    Awaited<ReturnType<typeof productMediaControllerFindAll>>,
     TError,
     TData
   > & { queryKey: DataTag<QueryKey, TData, TError> };
 };
 
-export type MediaControllerFindForManagementQueryResult = NonNullable<
-  Awaited<ReturnType<typeof mediaControllerFindForManagement>>
+export type ProductMediaControllerFindAllQueryResult = NonNullable<
+  Awaited<ReturnType<typeof productMediaControllerFindAll>>
 >;
-export type MediaControllerFindForManagementQueryError = unknown;
+export type ProductMediaControllerFindAllQueryError = unknown;
 
-export function useMediaControllerFindForManagement<
-  TData = Awaited<ReturnType<typeof mediaControllerFindForManagement>>,
+export function useProductMediaControllerFindAll<
+  TData = Awaited<ReturnType<typeof productMediaControllerFindAll>>,
   TError = unknown,
 >(
   productId: string,
   options: {
     query: Partial<
       UseQueryOptions<
-        Awaited<ReturnType<typeof mediaControllerFindForManagement>>,
+        Awaited<ReturnType<typeof productMediaControllerFindAll>>,
         TError,
         TData
       >
     > &
       Pick<
         DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof mediaControllerFindForManagement>>,
+          Awaited<ReturnType<typeof productMediaControllerFindAll>>,
           TError,
-          Awaited<ReturnType<typeof mediaControllerFindForManagement>>
+          Awaited<ReturnType<typeof productMediaControllerFindAll>>
         >,
         'initialData'
       >;
@@ -403,24 +141,24 @@ export function useMediaControllerFindForManagement<
 ): DefinedUseQueryResult<TData, TError> & {
   queryKey: DataTag<QueryKey, TData, TError>;
 };
-export function useMediaControllerFindForManagement<
-  TData = Awaited<ReturnType<typeof mediaControllerFindForManagement>>,
+export function useProductMediaControllerFindAll<
+  TData = Awaited<ReturnType<typeof productMediaControllerFindAll>>,
   TError = unknown,
 >(
   productId: string,
   options?: {
     query?: Partial<
       UseQueryOptions<
-        Awaited<ReturnType<typeof mediaControllerFindForManagement>>,
+        Awaited<ReturnType<typeof productMediaControllerFindAll>>,
         TError,
         TData
       >
     > &
       Pick<
         UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof mediaControllerFindForManagement>>,
+          Awaited<ReturnType<typeof productMediaControllerFindAll>>,
           TError,
-          Awaited<ReturnType<typeof mediaControllerFindForManagement>>
+          Awaited<ReturnType<typeof productMediaControllerFindAll>>
         >,
         'initialData'
       >;
@@ -430,15 +168,15 @@ export function useMediaControllerFindForManagement<
 ): UseQueryResult<TData, TError> & {
   queryKey: DataTag<QueryKey, TData, TError>;
 };
-export function useMediaControllerFindForManagement<
-  TData = Awaited<ReturnType<typeof mediaControllerFindForManagement>>,
+export function useProductMediaControllerFindAll<
+  TData = Awaited<ReturnType<typeof productMediaControllerFindAll>>,
   TError = unknown,
 >(
   productId: string,
   options?: {
     query?: Partial<
       UseQueryOptions<
-        Awaited<ReturnType<typeof mediaControllerFindForManagement>>,
+        Awaited<ReturnType<typeof productMediaControllerFindAll>>,
         TError,
         TData
       >
@@ -450,15 +188,15 @@ export function useMediaControllerFindForManagement<
   queryKey: DataTag<QueryKey, TData, TError>;
 };
 
-export function useMediaControllerFindForManagement<
-  TData = Awaited<ReturnType<typeof mediaControllerFindForManagement>>,
+export function useProductMediaControllerFindAll<
+  TData = Awaited<ReturnType<typeof productMediaControllerFindAll>>,
   TError = unknown,
 >(
   productId: string,
   options?: {
     query?: Partial<
       UseQueryOptions<
-        Awaited<ReturnType<typeof mediaControllerFindForManagement>>,
+        Awaited<ReturnType<typeof productMediaControllerFindAll>>,
         TError,
         TData
       >
@@ -469,7 +207,7 @@ export function useMediaControllerFindForManagement<
 ): UseQueryResult<TData, TError> & {
   queryKey: DataTag<QueryKey, TData, TError>;
 } {
-  const queryOptions = getMediaControllerFindForManagementQueryOptions(
+  const queryOptions = getProductMediaControllerFindAllQueryOptions(
     productId,
     options,
   );
@@ -482,46 +220,45 @@ export function useMediaControllerFindForManagement<
   return withQueryKey(query, queryOptions.queryKey);
 }
 
-export const mediaControllerUpdateMetadata = (
+export const productMediaControllerConfirmUpload = (
   productId: string,
-  mediaId: string,
-  mediaControllerUpdateMetadataBody: MediaControllerUpdateMetadataBody,
+  productMediaControllerConfirmUploadBody: ProductMediaControllerConfirmUploadBody,
   options?: SecondParameter<typeof orvalRequest>,
   signal?: AbortSignal,
 ) => {
-  return orvalRequest<MediaControllerUpdateMetadata200>(
+  return orvalRequest<ProductMediaControllerConfirmUpload201>(
     {
-      url: `/api/products/${productId}/media/${mediaId}/metadata`,
-      method: 'PATCH',
+      url: `/api/products/${productId}/media`,
+      method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      data: mediaControllerUpdateMetadataBody,
+      data: productMediaControllerConfirmUploadBody,
       signal,
     },
     options,
   );
 };
 
-export const getMediaControllerUpdateMetadataMutationKey = () =>
-  ['mediaControllerUpdateMetadata'] as const;
+export const getProductMediaControllerConfirmUploadMutationKey = () =>
+  ['productMediaControllerConfirmUpload'] as const;
 
-export const getMediaControllerUpdateMetadataMutationOptions = <
+export const getProductMediaControllerConfirmUploadMutationOptions = <
   TError = unknown,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof mediaControllerUpdateMetadata>>,
+    Awaited<ReturnType<typeof productMediaControllerConfirmUpload>>,
     TError,
-    MediaControllerUpdateMetadataMutationVariables,
+    ProductMediaControllerConfirmUploadMutationVariables,
     TContext
   >;
   request?: SecondParameter<typeof orvalRequest>;
 }): UseMutationOptions<
-  Awaited<ReturnType<typeof mediaControllerUpdateMetadata>>,
+  Awaited<ReturnType<typeof productMediaControllerConfirmUpload>>,
   TError,
-  MediaControllerUpdateMetadataMutationVariables,
+  ProductMediaControllerConfirmUploadMutationVariables,
   TContext
 > => {
-  const mutationKey = getMediaControllerUpdateMetadataMutationKey();
+  const mutationKey = getProductMediaControllerConfirmUploadMutationKey();
   const { mutation: mutationOptions, request: requestOptions } = options
     ? options.mutation &&
       'mutationKey' in options.mutation &&
@@ -531,12 +268,275 @@ export const getMediaControllerUpdateMetadataMutationOptions = <
     : { mutation: { mutationKey }, request: undefined };
 
   const mutationFn: MutationFunction<
-    Awaited<ReturnType<typeof mediaControllerUpdateMetadata>>,
-    MediaControllerUpdateMetadataMutationVariables
+    Awaited<ReturnType<typeof productMediaControllerConfirmUpload>>,
+    ProductMediaControllerConfirmUploadMutationVariables
+  > = (props) => {
+    const { productId, data } = props ?? {};
+
+    return productMediaControllerConfirmUpload(productId, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type ProductMediaControllerConfirmUploadMutationResult = NonNullable<
+  Awaited<ReturnType<typeof productMediaControllerConfirmUpload>>
+>;
+export type ProductMediaControllerConfirmUploadMutationBody =
+  ProductMediaControllerConfirmUploadBody;
+export type ProductMediaControllerConfirmUploadMutationError = unknown;
+export type ProductMediaControllerConfirmUploadMutationVariables = {
+  productId: string;
+  data: ProductMediaControllerConfirmUploadBody;
+};
+
+export const useProductMediaControllerConfirmUpload = <
+  TError = unknown,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof productMediaControllerConfirmUpload>>,
+      TError,
+      ProductMediaControllerConfirmUploadMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof orvalRequest>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof productMediaControllerConfirmUpload>>,
+  TError,
+  ProductMediaControllerConfirmUploadMutationVariables,
+  TContext
+> => {
+  return useMutation(
+    getProductMediaControllerConfirmUploadMutationOptions(options),
+    queryClient,
+  );
+};
+export const productMediaControllerFindForManagement = (
+  productId: string,
+  options?: SecondParameter<typeof orvalRequest>,
+  signal?: AbortSignal,
+) => {
+  return orvalRequest<ProductMediaControllerFindForManagement200>(
+    { url: `/api/products/${productId}/media/manage`, method: 'GET', signal },
+    options,
+  );
+};
+
+export const getProductMediaControllerFindForManagementQueryKey = (
+  productId: string,
+) => {
+  return [`/api/products/${productId}/media/manage`] as const;
+};
+
+export const getProductMediaControllerFindForManagementQueryOptions = <
+  TData = Awaited<ReturnType<typeof productMediaControllerFindForManagement>>,
+  TError = unknown,
+>(
+  productId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof productMediaControllerFindForManagement>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof orvalRequest>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ??
+    getProductMediaControllerFindForManagementQueryKey(productId);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof productMediaControllerFindForManagement>>
+  > = ({ signal }) =>
+    productMediaControllerFindForManagement(productId, requestOptions, signal);
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: productId !== null && productId !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof productMediaControllerFindForManagement>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type ProductMediaControllerFindForManagementQueryResult = NonNullable<
+  Awaited<ReturnType<typeof productMediaControllerFindForManagement>>
+>;
+export type ProductMediaControllerFindForManagementQueryError = unknown;
+
+export function useProductMediaControllerFindForManagement<
+  TData = Awaited<ReturnType<typeof productMediaControllerFindForManagement>>,
+  TError = unknown,
+>(
+  productId: string,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof productMediaControllerFindForManagement>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof productMediaControllerFindForManagement>>,
+          TError,
+          Awaited<ReturnType<typeof productMediaControllerFindForManagement>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof orvalRequest>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useProductMediaControllerFindForManagement<
+  TData = Awaited<ReturnType<typeof productMediaControllerFindForManagement>>,
+  TError = unknown,
+>(
+  productId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof productMediaControllerFindForManagement>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof productMediaControllerFindForManagement>>,
+          TError,
+          Awaited<ReturnType<typeof productMediaControllerFindForManagement>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof orvalRequest>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useProductMediaControllerFindForManagement<
+  TData = Awaited<ReturnType<typeof productMediaControllerFindForManagement>>,
+  TError = unknown,
+>(
+  productId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof productMediaControllerFindForManagement>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof orvalRequest>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+
+export function useProductMediaControllerFindForManagement<
+  TData = Awaited<ReturnType<typeof productMediaControllerFindForManagement>>,
+  TError = unknown,
+>(
+  productId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof productMediaControllerFindForManagement>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof orvalRequest>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+} {
+  const queryOptions = getProductMediaControllerFindForManagementQueryOptions(
+    productId,
+    options,
+  );
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export const productMediaControllerUpdateAngle = (
+  productId: string,
+  mediaId: string,
+  productMediaControllerUpdateAngleBody: ProductMediaControllerUpdateAngleBody,
+  options?: SecondParameter<typeof orvalRequest>,
+  signal?: AbortSignal,
+) => {
+  return orvalRequest<ProductMediaControllerUpdateAngle200>(
+    {
+      url: `/api/products/${productId}/media/${mediaId}/angle`,
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      data: productMediaControllerUpdateAngleBody,
+      signal,
+    },
+    options,
+  );
+};
+
+export const getProductMediaControllerUpdateAngleMutationKey = () =>
+  ['productMediaControllerUpdateAngle'] as const;
+
+export const getProductMediaControllerUpdateAngleMutationOptions = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof productMediaControllerUpdateAngle>>,
+    TError,
+    ProductMediaControllerUpdateAngleMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof orvalRequest>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof productMediaControllerUpdateAngle>>,
+  TError,
+  ProductMediaControllerUpdateAngleMutationVariables,
+  TContext
+> => {
+  const mutationKey = getProductMediaControllerUpdateAngleMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      'mutationKey' in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof productMediaControllerUpdateAngle>>,
+    ProductMediaControllerUpdateAngleMutationVariables
   > = (props) => {
     const { productId, mediaId, data } = props ?? {};
 
-    return mediaControllerUpdateMetadata(
+    return productMediaControllerUpdateAngle(
       productId,
       mediaId,
       data,
@@ -547,177 +547,82 @@ export const getMediaControllerUpdateMetadataMutationOptions = <
   return { mutationFn, ...mutationOptions };
 };
 
-export type MediaControllerUpdateMetadataMutationResult = NonNullable<
-  Awaited<ReturnType<typeof mediaControllerUpdateMetadata>>
+export type ProductMediaControllerUpdateAngleMutationResult = NonNullable<
+  Awaited<ReturnType<typeof productMediaControllerUpdateAngle>>
 >;
-export type MediaControllerUpdateMetadataMutationBody =
-  MediaControllerUpdateMetadataBody;
-export type MediaControllerUpdateMetadataMutationError = unknown;
-export type MediaControllerUpdateMetadataMutationVariables = {
+export type ProductMediaControllerUpdateAngleMutationBody =
+  ProductMediaControllerUpdateAngleBody;
+export type ProductMediaControllerUpdateAngleMutationError = unknown;
+export type ProductMediaControllerUpdateAngleMutationVariables = {
   productId: string;
   mediaId: string;
-  data: MediaControllerUpdateMetadataBody;
+  data: ProductMediaControllerUpdateAngleBody;
 };
 
-export const useMediaControllerUpdateMetadata = <
+export const useProductMediaControllerUpdateAngle = <
   TError = unknown,
   TContext = unknown,
 >(
   options?: {
     mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof mediaControllerUpdateMetadata>>,
+      Awaited<ReturnType<typeof productMediaControllerUpdateAngle>>,
       TError,
-      MediaControllerUpdateMetadataMutationVariables,
+      ProductMediaControllerUpdateAngleMutationVariables,
       TContext
     >;
     request?: SecondParameter<typeof orvalRequest>;
   },
   queryClient?: QueryClient,
 ): UseMutationResult<
-  Awaited<ReturnType<typeof mediaControllerUpdateMetadata>>,
+  Awaited<ReturnType<typeof productMediaControllerUpdateAngle>>,
   TError,
-  MediaControllerUpdateMetadataMutationVariables,
+  ProductMediaControllerUpdateAngleMutationVariables,
   TContext
 > => {
   return useMutation(
-    getMediaControllerUpdateMetadataMutationOptions(options),
+    getProductMediaControllerUpdateAngleMutationOptions(options),
     queryClient,
   );
 };
-export const mediaControllerCreateUploadTicket = (
+export const productMediaControllerReorder = (
   productId: string,
-  mediaControllerCreateUploadTicketBody: MediaControllerCreateUploadTicketBody,
+  productMediaControllerReorderBody: ProductMediaControllerReorderBody,
   options?: SecondParameter<typeof orvalRequest>,
   signal?: AbortSignal,
 ) => {
-  return orvalRequest<MediaControllerCreateUploadTicket201>(
-    {
-      url: `/api/products/${productId}/media/upload-ticket`,
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      data: mediaControllerCreateUploadTicketBody,
-      signal,
-    },
-    options,
-  );
-};
-
-export const getMediaControllerCreateUploadTicketMutationKey = () =>
-  ['mediaControllerCreateUploadTicket'] as const;
-
-export const getMediaControllerCreateUploadTicketMutationOptions = <
-  TError = unknown,
-  TContext = unknown,
->(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof mediaControllerCreateUploadTicket>>,
-    TError,
-    MediaControllerCreateUploadTicketMutationVariables,
-    TContext
-  >;
-  request?: SecondParameter<typeof orvalRequest>;
-}): UseMutationOptions<
-  Awaited<ReturnType<typeof mediaControllerCreateUploadTicket>>,
-  TError,
-  MediaControllerCreateUploadTicketMutationVariables,
-  TContext
-> => {
-  const mutationKey = getMediaControllerCreateUploadTicketMutationKey();
-  const { mutation: mutationOptions, request: requestOptions } = options
-    ? options.mutation &&
-      'mutationKey' in options.mutation &&
-      options.mutation.mutationKey
-      ? options
-      : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, request: undefined };
-
-  const mutationFn: MutationFunction<
-    Awaited<ReturnType<typeof mediaControllerCreateUploadTicket>>,
-    MediaControllerCreateUploadTicketMutationVariables
-  > = (props) => {
-    const { productId, data } = props ?? {};
-
-    return mediaControllerCreateUploadTicket(productId, data, requestOptions);
-  };
-
-  return { mutationFn, ...mutationOptions };
-};
-
-export type MediaControllerCreateUploadTicketMutationResult = NonNullable<
-  Awaited<ReturnType<typeof mediaControllerCreateUploadTicket>>
->;
-export type MediaControllerCreateUploadTicketMutationBody =
-  MediaControllerCreateUploadTicketBody;
-export type MediaControllerCreateUploadTicketMutationError = unknown;
-export type MediaControllerCreateUploadTicketMutationVariables = {
-  productId: string;
-  data: MediaControllerCreateUploadTicketBody;
-};
-
-export const useMediaControllerCreateUploadTicket = <
-  TError = unknown,
-  TContext = unknown,
->(
-  options?: {
-    mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof mediaControllerCreateUploadTicket>>,
-      TError,
-      MediaControllerCreateUploadTicketMutationVariables,
-      TContext
-    >;
-    request?: SecondParameter<typeof orvalRequest>;
-  },
-  queryClient?: QueryClient,
-): UseMutationResult<
-  Awaited<ReturnType<typeof mediaControllerCreateUploadTicket>>,
-  TError,
-  MediaControllerCreateUploadTicketMutationVariables,
-  TContext
-> => {
-  return useMutation(
-    getMediaControllerCreateUploadTicketMutationOptions(options),
-    queryClient,
-  );
-};
-export const mediaControllerReorder = (
-  productId: string,
-  mediaControllerReorderBody: MediaControllerReorderBody,
-  options?: SecondParameter<typeof orvalRequest>,
-  signal?: AbortSignal,
-) => {
-  return orvalRequest<MediaControllerReorder200>(
+  return orvalRequest<ProductMediaControllerReorder200>(
     {
       url: `/api/products/${productId}/media/order`,
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
-      data: mediaControllerReorderBody,
+      data: productMediaControllerReorderBody,
       signal,
     },
     options,
   );
 };
 
-export const getMediaControllerReorderMutationKey = () =>
-  ['mediaControllerReorder'] as const;
+export const getProductMediaControllerReorderMutationKey = () =>
+  ['productMediaControllerReorder'] as const;
 
-export const getMediaControllerReorderMutationOptions = <
+export const getProductMediaControllerReorderMutationOptions = <
   TError = unknown,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof mediaControllerReorder>>,
+    Awaited<ReturnType<typeof productMediaControllerReorder>>,
     TError,
-    MediaControllerReorderMutationVariables,
+    ProductMediaControllerReorderMutationVariables,
     TContext
   >;
   request?: SecondParameter<typeof orvalRequest>;
 }): UseMutationOptions<
-  Awaited<ReturnType<typeof mediaControllerReorder>>,
+  Awaited<ReturnType<typeof productMediaControllerReorder>>,
   TError,
-  MediaControllerReorderMutationVariables,
+  ProductMediaControllerReorderMutationVariables,
   TContext
 > => {
-  const mutationKey = getMediaControllerReorderMutationKey();
+  const mutationKey = getProductMediaControllerReorderMutationKey();
   const { mutation: mutationOptions, request: requestOptions } = options
     ? options.mutation &&
       'mutationKey' in options.mutation &&
@@ -727,56 +632,60 @@ export const getMediaControllerReorderMutationOptions = <
     : { mutation: { mutationKey }, request: undefined };
 
   const mutationFn: MutationFunction<
-    Awaited<ReturnType<typeof mediaControllerReorder>>,
-    MediaControllerReorderMutationVariables
+    Awaited<ReturnType<typeof productMediaControllerReorder>>,
+    ProductMediaControllerReorderMutationVariables
   > = (props) => {
     const { productId, data } = props ?? {};
 
-    return mediaControllerReorder(productId, data, requestOptions);
+    return productMediaControllerReorder(productId, data, requestOptions);
   };
 
   return { mutationFn, ...mutationOptions };
 };
 
-export type MediaControllerReorderMutationResult = NonNullable<
-  Awaited<ReturnType<typeof mediaControllerReorder>>
+export type ProductMediaControllerReorderMutationResult = NonNullable<
+  Awaited<ReturnType<typeof productMediaControllerReorder>>
 >;
-export type MediaControllerReorderMutationBody = MediaControllerReorderBody;
-export type MediaControllerReorderMutationError = unknown;
-export type MediaControllerReorderMutationVariables = {
+export type ProductMediaControllerReorderMutationBody =
+  ProductMediaControllerReorderBody;
+export type ProductMediaControllerReorderMutationError = unknown;
+export type ProductMediaControllerReorderMutationVariables = {
   productId: string;
-  data: MediaControllerReorderBody;
+  data: ProductMediaControllerReorderBody;
 };
 
-export const useMediaControllerReorder = <TError = unknown, TContext = unknown>(
+export const useProductMediaControllerReorder = <
+  TError = unknown,
+  TContext = unknown,
+>(
   options?: {
     mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof mediaControllerReorder>>,
+      Awaited<ReturnType<typeof productMediaControllerReorder>>,
       TError,
-      MediaControllerReorderMutationVariables,
+      ProductMediaControllerReorderMutationVariables,
       TContext
     >;
     request?: SecondParameter<typeof orvalRequest>;
   },
   queryClient?: QueryClient,
 ): UseMutationResult<
-  Awaited<ReturnType<typeof mediaControllerReorder>>,
+  Awaited<ReturnType<typeof productMediaControllerReorder>>,
   TError,
-  MediaControllerReorderMutationVariables,
+  ProductMediaControllerReorderMutationVariables,
   TContext
 > => {
   return useMutation(
-    getMediaControllerReorderMutationOptions(options),
+    getProductMediaControllerReorderMutationOptions(options),
     queryClient,
   );
 };
-export const mediaControllerSetCover = (
+export const productMediaControllerSetCover = (
   productId: string,
   mediaId: string,
   options?: SecondParameter<typeof orvalRequest>,
   signal?: AbortSignal,
 ) => {
-  return orvalRequest<MediaControllerSetCover200>(
+  return orvalRequest<ProductMediaControllerSetCover200>(
     {
       url: `/api/products/${productId}/media/${mediaId}/cover`,
       method: 'PATCH',
@@ -786,27 +695,27 @@ export const mediaControllerSetCover = (
   );
 };
 
-export const getMediaControllerSetCoverMutationKey = () =>
-  ['mediaControllerSetCover'] as const;
+export const getProductMediaControllerSetCoverMutationKey = () =>
+  ['productMediaControllerSetCover'] as const;
 
-export const getMediaControllerSetCoverMutationOptions = <
+export const getProductMediaControllerSetCoverMutationOptions = <
   TError = unknown,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof mediaControllerSetCover>>,
+    Awaited<ReturnType<typeof productMediaControllerSetCover>>,
     TError,
-    MediaControllerSetCoverMutationVariables,
+    ProductMediaControllerSetCoverMutationVariables,
     TContext
   >;
   request?: SecondParameter<typeof orvalRequest>;
 }): UseMutationOptions<
-  Awaited<ReturnType<typeof mediaControllerSetCover>>,
+  Awaited<ReturnType<typeof productMediaControllerSetCover>>,
   TError,
-  MediaControllerSetCoverMutationVariables,
+  ProductMediaControllerSetCoverMutationVariables,
   TContext
 > => {
-  const mutationKey = getMediaControllerSetCoverMutationKey();
+  const mutationKey = getProductMediaControllerSetCoverMutationKey();
   const { mutation: mutationOptions, request: requestOptions } = options
     ? options.mutation &&
       'mutationKey' in options.mutation &&
@@ -816,59 +725,59 @@ export const getMediaControllerSetCoverMutationOptions = <
     : { mutation: { mutationKey }, request: undefined };
 
   const mutationFn: MutationFunction<
-    Awaited<ReturnType<typeof mediaControllerSetCover>>,
-    MediaControllerSetCoverMutationVariables
+    Awaited<ReturnType<typeof productMediaControllerSetCover>>,
+    ProductMediaControllerSetCoverMutationVariables
   > = (props) => {
     const { productId, mediaId } = props ?? {};
 
-    return mediaControllerSetCover(productId, mediaId, requestOptions);
+    return productMediaControllerSetCover(productId, mediaId, requestOptions);
   };
 
   return { mutationFn, ...mutationOptions };
 };
 
-export type MediaControllerSetCoverMutationResult = NonNullable<
-  Awaited<ReturnType<typeof mediaControllerSetCover>>
+export type ProductMediaControllerSetCoverMutationResult = NonNullable<
+  Awaited<ReturnType<typeof productMediaControllerSetCover>>
 >;
 
-export type MediaControllerSetCoverMutationError = unknown;
-export type MediaControllerSetCoverMutationVariables = {
+export type ProductMediaControllerSetCoverMutationError = unknown;
+export type ProductMediaControllerSetCoverMutationVariables = {
   productId: string;
   mediaId: string;
 };
 
-export const useMediaControllerSetCover = <
+export const useProductMediaControllerSetCover = <
   TError = unknown,
   TContext = unknown,
 >(
   options?: {
     mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof mediaControllerSetCover>>,
+      Awaited<ReturnType<typeof productMediaControllerSetCover>>,
       TError,
-      MediaControllerSetCoverMutationVariables,
+      ProductMediaControllerSetCoverMutationVariables,
       TContext
     >;
     request?: SecondParameter<typeof orvalRequest>;
   },
   queryClient?: QueryClient,
 ): UseMutationResult<
-  Awaited<ReturnType<typeof mediaControllerSetCover>>,
+  Awaited<ReturnType<typeof productMediaControllerSetCover>>,
   TError,
-  MediaControllerSetCoverMutationVariables,
+  ProductMediaControllerSetCoverMutationVariables,
   TContext
 > => {
   return useMutation(
-    getMediaControllerSetCoverMutationOptions(options),
+    getProductMediaControllerSetCoverMutationOptions(options),
     queryClient,
   );
 };
-export const mediaControllerDelete = (
+export const productMediaControllerDelete = (
   productId: string,
   mediaId: string,
   options?: SecondParameter<typeof orvalRequest>,
   signal?: AbortSignal,
 ) => {
-  return orvalRequest<MediaControllerDelete200>(
+  return orvalRequest<ProductMediaControllerDelete200>(
     {
       url: `/api/products/${productId}/media/${mediaId}`,
       method: 'DELETE',
@@ -878,27 +787,27 @@ export const mediaControllerDelete = (
   );
 };
 
-export const getMediaControllerDeleteMutationKey = () =>
-  ['mediaControllerDelete'] as const;
+export const getProductMediaControllerDeleteMutationKey = () =>
+  ['productMediaControllerDelete'] as const;
 
-export const getMediaControllerDeleteMutationOptions = <
+export const getProductMediaControllerDeleteMutationOptions = <
   TError = unknown,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof mediaControllerDelete>>,
+    Awaited<ReturnType<typeof productMediaControllerDelete>>,
     TError,
-    MediaControllerDeleteMutationVariables,
+    ProductMediaControllerDeleteMutationVariables,
     TContext
   >;
   request?: SecondParameter<typeof orvalRequest>;
 }): UseMutationOptions<
-  Awaited<ReturnType<typeof mediaControllerDelete>>,
+  Awaited<ReturnType<typeof productMediaControllerDelete>>,
   TError,
-  MediaControllerDeleteMutationVariables,
+  ProductMediaControllerDeleteMutationVariables,
   TContext
 > => {
-  const mutationKey = getMediaControllerDeleteMutationKey();
+  const mutationKey = getProductMediaControllerDeleteMutationKey();
   const { mutation: mutationOptions, request: requestOptions } = options
     ? options.mutation &&
       'mutationKey' in options.mutation &&
@@ -908,46 +817,49 @@ export const getMediaControllerDeleteMutationOptions = <
     : { mutation: { mutationKey }, request: undefined };
 
   const mutationFn: MutationFunction<
-    Awaited<ReturnType<typeof mediaControllerDelete>>,
-    MediaControllerDeleteMutationVariables
+    Awaited<ReturnType<typeof productMediaControllerDelete>>,
+    ProductMediaControllerDeleteMutationVariables
   > = (props) => {
     const { productId, mediaId } = props ?? {};
 
-    return mediaControllerDelete(productId, mediaId, requestOptions);
+    return productMediaControllerDelete(productId, mediaId, requestOptions);
   };
 
   return { mutationFn, ...mutationOptions };
 };
 
-export type MediaControllerDeleteMutationResult = NonNullable<
-  Awaited<ReturnType<typeof mediaControllerDelete>>
+export type ProductMediaControllerDeleteMutationResult = NonNullable<
+  Awaited<ReturnType<typeof productMediaControllerDelete>>
 >;
 
-export type MediaControllerDeleteMutationError = unknown;
-export type MediaControllerDeleteMutationVariables = {
+export type ProductMediaControllerDeleteMutationError = unknown;
+export type ProductMediaControllerDeleteMutationVariables = {
   productId: string;
   mediaId: string;
 };
 
-export const useMediaControllerDelete = <TError = unknown, TContext = unknown>(
+export const useProductMediaControllerDelete = <
+  TError = unknown,
+  TContext = unknown,
+>(
   options?: {
     mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof mediaControllerDelete>>,
+      Awaited<ReturnType<typeof productMediaControllerDelete>>,
       TError,
-      MediaControllerDeleteMutationVariables,
+      ProductMediaControllerDeleteMutationVariables,
       TContext
     >;
     request?: SecondParameter<typeof orvalRequest>;
   },
   queryClient?: QueryClient,
 ): UseMutationResult<
-  Awaited<ReturnType<typeof mediaControllerDelete>>,
+  Awaited<ReturnType<typeof productMediaControllerDelete>>,
   TError,
-  MediaControllerDeleteMutationVariables,
+  ProductMediaControllerDeleteMutationVariables,
   TContext
 > => {
   return useMutation(
-    getMediaControllerDeleteMutationOptions(options),
+    getProductMediaControllerDeleteMutationOptions(options),
     queryClient,
   );
 };

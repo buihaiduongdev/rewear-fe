@@ -18,6 +18,7 @@ const mocks = vi.hoisted(() => ({
     status: 'authenticated' as 'authenticated' | 'unauthenticated' | 'loading',
   },
   queueSpy: vi.fn(),
+  moderationRefetch: vi.fn(),
   moderateMutateAsync: vi.fn(),
   suspendMutateAsync: vi.fn(),
   createCategoryMutateAsync: vi.fn(),
@@ -92,7 +93,7 @@ vi.mock('@/features/admin/hooks/use-admin-moderation', () => ({
     },
     isPending: false,
     isError: false,
-    refetch: vi.fn(),
+    refetch: mocks.moderationRefetch,
   }),
   useAdminListingDecision: () => ({
     mutateAsync: mocks.moderateMutateAsync,
@@ -105,7 +106,7 @@ vi.mock('@/features/admin/hooks/use-admin-moderation', () => ({
 }));
 
 vi.mock('@/shared/api/query-generated/product-media/product-media', () => ({
-  useMediaControllerFindAll: () => ({
+  useProductMediaControllerFindAll: () => ({
     data: undefined,
     isPending: false,
     isError: false,
@@ -221,7 +222,7 @@ describe('AdminWorkspaceLayout role guard', () => {
 describe('AdminProductModerationPage', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    mocks.moderateMutateAsync.mockResolvedValue({ data: pendingListing });
+    mocks.moderateMutateAsync.mockResolvedValue(undefined);
   });
 
   it('filters by status tab, reviews a pending listing, and approves with version', async () => {
@@ -275,6 +276,24 @@ describe('AdminProductModerationPage', () => {
         },
       }),
     );
+  });
+
+  it('reloads the listing after a stale moderation decision', async () => {
+    mocks.moderateMutateAsync.mockRejectedValueOnce({
+      isAxiosError: true,
+      response: { status: 409 },
+    });
+    renderWithQuery(<AdminProductModerationPage />);
+    fireEvent.click(screen.getByRole('button', { name: 'Review' }));
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Approve listing' }),
+    );
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Review the latest details',
+    );
+    expect(mocks.moderationRefetch).toHaveBeenCalledOnce();
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
   });
 });
 

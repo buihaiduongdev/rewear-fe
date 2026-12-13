@@ -7,81 +7,86 @@
  */
 import * as zod from 'zod';
 
-export const mediaControllerFindAllPathProductIdRegExp = new RegExp(
+export const productMediaControllerFindAllPathProductIdRegExp = new RegExp(
   '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
 );
 
-export const MediaControllerFindAllParams = zod.object({
-  productId: zod.uuid().regex(mediaControllerFindAllPathProductIdRegExp),
+export const ProductMediaControllerFindAllParams = zod.object({
+  productId: zod.uuid().regex(productMediaControllerFindAllPathProductIdRegExp),
 });
 
-export const mediaControllerFindAllResponseDataItemIdRegExp = new RegExp(
+export const productMediaControllerFindAllResponseDataItemIdRegExp = new RegExp(
   '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
 );
-export const mediaControllerFindAllResponseDataItemSizeBytesMin = 0;
-export const mediaControllerFindAllResponseDataItemSizeBytesMax = 9007199254740991;
+export const productMediaControllerFindAllResponseDataItemSizeBytesMin = 0;
+export const productMediaControllerFindAllResponseDataItemSizeBytesMax = 9007199254740991;
 
-export const mediaControllerFindAllResponseDataItemSortOrderMin = 0;
-export const mediaControllerFindAllResponseDataItemSortOrderMax = 9007199254740991;
+export const productMediaControllerFindAllResponseDataItemSortOrderMin = 0;
+export const productMediaControllerFindAllResponseDataItemSortOrderMax = 9007199254740991;
 
-export const mediaControllerFindAllResponseDataItemCreatedAtRegExp = new RegExp(
-  '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
-);
-export const mediaControllerFindAllResponseDataItemUpdatedAtRegExp = new RegExp(
-  '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
-);
+export const productMediaControllerFindAllResponseDataItemCreatedAtRegExp =
+  new RegExp(
+    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+  );
+export const productMediaControllerFindAllResponseDataItemUpdatedAtRegExp =
+  new RegExp(
+    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+  );
 
-export const MediaControllerFindAllResponse = zod.object({
+export const ProductMediaControllerFindAllResponse = zod.object({
   statusCode: zod.literal(200),
   message: zod.string(),
   data: zod.array(
     zod.object({
-      id: zod.uuid().regex(mediaControllerFindAllResponseDataItemIdRegExp),
+      id: zod
+        .uuid()
+        .regex(productMediaControllerFindAllResponseDataItemIdRegExp),
       url: zod.url(),
-      mediaType: zod.enum(['IMAGE']),
+      mediaType: zod.enum(['IMAGE', 'VIDEO']),
       mimeType: zod.string(),
       sizeBytes: zod
         .int()
-        .min(mediaControllerFindAllResponseDataItemSizeBytesMin)
-        .max(mediaControllerFindAllResponseDataItemSizeBytesMax),
+        .min(productMediaControllerFindAllResponseDataItemSizeBytesMin)
+        .max(productMediaControllerFindAllResponseDataItemSizeBytesMax),
       role: zod.enum(['COVER', 'GALLERY']),
       angle: zod.string().nullable(),
       sortOrder: zod
         .int()
-        .min(mediaControllerFindAllResponseDataItemSortOrderMin)
-        .max(mediaControllerFindAllResponseDataItemSortOrderMax),
+        .min(productMediaControllerFindAllResponseDataItemSortOrderMin)
+        .max(productMediaControllerFindAllResponseDataItemSortOrderMax),
       createdAt: zod.iso
         .datetime({ offset: true })
-        .regex(mediaControllerFindAllResponseDataItemCreatedAtRegExp),
+        .regex(productMediaControllerFindAllResponseDataItemCreatedAtRegExp),
       updatedAt: zod.iso
         .datetime({ offset: true })
-        .regex(mediaControllerFindAllResponseDataItemUpdatedAtRegExp),
+        .regex(productMediaControllerFindAllResponseDataItemUpdatedAtRegExp),
     }),
   ),
 });
 
-export const mediaControllerConfirmUploadPathProductIdRegExp = new RegExp(
-  '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
-);
+export const productMediaControllerConfirmUploadPathProductIdRegExp =
+  new RegExp(
+    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+  );
 
-export const MediaControllerConfirmUploadParams = zod.object({
-  productId: zod.uuid().regex(mediaControllerConfirmUploadPathProductIdRegExp),
+export const ProductMediaControllerConfirmUploadParams = zod.object({
+  productId: zod
+    .uuid()
+    .regex(productMediaControllerConfirmUploadPathProductIdRegExp),
 });
 
-export const MediaControllerConfirmUploadHeader = zod.object({
+export const ProductMediaControllerConfirmUploadHeader = zod.object({
   'X-Shop-Id': zod.uuid(),
 });
 
-export const mediaControllerConfirmUploadBodyMimeTypeMax = 100;
+export const productMediaControllerConfirmUploadBodyMediaIdRegExp = new RegExp(
+  '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+);
 
-export const mediaControllerConfirmUploadBodySizeBytesMax = 9007199254740991;
-
-export const mediaControllerConfirmUploadBodyStorageKeyMax = 512;
-
-export const MediaControllerConfirmUploadBody = zod.strictObject({
-  mimeType: zod.string().max(mediaControllerConfirmUploadBodyMimeTypeMax),
-  sizeBytes: zod.int().min(1).max(mediaControllerConfirmUploadBodySizeBytesMax),
-  storageKey: zod.string().max(mediaControllerConfirmUploadBodyStorageKeyMax),
+export const ProductMediaControllerConfirmUploadBody = zod.strictObject({
+  mediaId: zod
+    .uuid()
+    .regex(productMediaControllerConfirmUploadBodyMediaIdRegExp),
   angle: zod
     .union([
       zod.literal('FRONT'),
@@ -94,132 +99,150 @@ export const MediaControllerConfirmUploadBody = zod.strictObject({
     .nullish(),
 });
 
-export const mediaControllerConfirmUploadResponseDataIdRegExp = new RegExp(
-  '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
-);
-export const mediaControllerConfirmUploadResponseDataSizeBytesMin = 0;
-export const mediaControllerConfirmUploadResponseDataSizeBytesMax = 9007199254740991;
+export const productMediaControllerConfirmUploadResponseDataIdRegExp =
+  new RegExp(
+    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+  );
+export const productMediaControllerConfirmUploadResponseDataSizeBytesMin = 0;
+export const productMediaControllerConfirmUploadResponseDataSizeBytesMax = 9007199254740991;
 
-export const mediaControllerConfirmUploadResponseDataSortOrderMin = 0;
-export const mediaControllerConfirmUploadResponseDataSortOrderMax = 9007199254740991;
+export const productMediaControllerConfirmUploadResponseDataSortOrderMin = 0;
+export const productMediaControllerConfirmUploadResponseDataSortOrderMax = 9007199254740991;
 
-export const mediaControllerConfirmUploadResponseDataCreatedAtRegExp =
+export const productMediaControllerConfirmUploadResponseDataCreatedAtRegExp =
   new RegExp(
     '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
   );
-export const mediaControllerConfirmUploadResponseDataUpdatedAtRegExp =
+export const productMediaControllerConfirmUploadResponseDataUpdatedAtRegExp =
   new RegExp(
     '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
   );
 
-export const MediaControllerConfirmUploadResponse = zod.object({
+export const ProductMediaControllerConfirmUploadResponse = zod.object({
   statusCode: zod.literal(201),
   message: zod.string(),
   data: zod.object({
-    id: zod.uuid().regex(mediaControllerConfirmUploadResponseDataIdRegExp),
+    id: zod
+      .uuid()
+      .regex(productMediaControllerConfirmUploadResponseDataIdRegExp),
     url: zod.url(),
-    mediaType: zod.enum(['IMAGE']),
+    mediaType: zod.enum(['IMAGE', 'VIDEO']),
     mimeType: zod.string(),
     sizeBytes: zod
       .int()
-      .min(mediaControllerConfirmUploadResponseDataSizeBytesMin)
-      .max(mediaControllerConfirmUploadResponseDataSizeBytesMax),
+      .min(productMediaControllerConfirmUploadResponseDataSizeBytesMin)
+      .max(productMediaControllerConfirmUploadResponseDataSizeBytesMax),
     role: zod.enum(['COVER', 'GALLERY']),
     angle: zod.string().nullable(),
     sortOrder: zod
       .int()
-      .min(mediaControllerConfirmUploadResponseDataSortOrderMin)
-      .max(mediaControllerConfirmUploadResponseDataSortOrderMax),
+      .min(productMediaControllerConfirmUploadResponseDataSortOrderMin)
+      .max(productMediaControllerConfirmUploadResponseDataSortOrderMax),
     createdAt: zod.iso
       .datetime({ offset: true })
-      .regex(mediaControllerConfirmUploadResponseDataCreatedAtRegExp),
+      .regex(productMediaControllerConfirmUploadResponseDataCreatedAtRegExp),
     updatedAt: zod.iso
       .datetime({ offset: true })
-      .regex(mediaControllerConfirmUploadResponseDataUpdatedAtRegExp),
+      .regex(productMediaControllerConfirmUploadResponseDataUpdatedAtRegExp),
   }),
 });
 
-export const mediaControllerFindForManagementPathProductIdRegExp = new RegExp(
-  '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
-);
-
-export const MediaControllerFindForManagementParams = zod.object({
-  productId: zod
-    .uuid()
-    .regex(mediaControllerFindForManagementPathProductIdRegExp),
-});
-
-export const MediaControllerFindForManagementHeader = zod.object({
-  'X-Shop-Id': zod.uuid(),
-});
-
-export const mediaControllerFindForManagementResponseDataItemIdRegExp =
+export const productMediaControllerFindForManagementPathProductIdRegExp =
   new RegExp(
     '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
   );
-export const mediaControllerFindForManagementResponseDataItemSizeBytesMin = 0;
-export const mediaControllerFindForManagementResponseDataItemSizeBytesMax = 9007199254740991;
 
-export const mediaControllerFindForManagementResponseDataItemSortOrderMin = 0;
-export const mediaControllerFindForManagementResponseDataItemSortOrderMax = 9007199254740991;
+export const ProductMediaControllerFindForManagementParams = zod.object({
+  productId: zod
+    .uuid()
+    .regex(productMediaControllerFindForManagementPathProductIdRegExp),
+});
 
-export const mediaControllerFindForManagementResponseDataItemCreatedAtRegExp =
+export const ProductMediaControllerFindForManagementHeader = zod.object({
+  'X-Shop-Id': zod.uuid(),
+});
+
+export const productMediaControllerFindForManagementResponseDataItemIdRegExp =
+  new RegExp(
+    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+  );
+export const productMediaControllerFindForManagementResponseDataItemSizeBytesMin = 0;
+export const productMediaControllerFindForManagementResponseDataItemSizeBytesMax = 9007199254740991;
+
+export const productMediaControllerFindForManagementResponseDataItemSortOrderMin = 0;
+export const productMediaControllerFindForManagementResponseDataItemSortOrderMax = 9007199254740991;
+
+export const productMediaControllerFindForManagementResponseDataItemCreatedAtRegExp =
   new RegExp(
     '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
   );
-export const mediaControllerFindForManagementResponseDataItemUpdatedAtRegExp =
+export const productMediaControllerFindForManagementResponseDataItemUpdatedAtRegExp =
   new RegExp(
     '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
   );
 
-export const MediaControllerFindForManagementResponse = zod.object({
+export const ProductMediaControllerFindForManagementResponse = zod.object({
   statusCode: zod.literal(200),
   message: zod.string(),
   data: zod.array(
     zod.object({
       id: zod
         .uuid()
-        .regex(mediaControllerFindForManagementResponseDataItemIdRegExp),
+        .regex(productMediaControllerFindForManagementResponseDataItemIdRegExp),
       url: zod.url(),
-      mediaType: zod.enum(['IMAGE']),
+      mediaType: zod.enum(['IMAGE', 'VIDEO']),
       mimeType: zod.string(),
       sizeBytes: zod
         .int()
-        .min(mediaControllerFindForManagementResponseDataItemSizeBytesMin)
-        .max(mediaControllerFindForManagementResponseDataItemSizeBytesMax),
+        .min(
+          productMediaControllerFindForManagementResponseDataItemSizeBytesMin,
+        )
+        .max(
+          productMediaControllerFindForManagementResponseDataItemSizeBytesMax,
+        ),
       role: zod.enum(['COVER', 'GALLERY']),
       angle: zod.string().nullable(),
       sortOrder: zod
         .int()
-        .min(mediaControllerFindForManagementResponseDataItemSortOrderMin)
-        .max(mediaControllerFindForManagementResponseDataItemSortOrderMax),
+        .min(
+          productMediaControllerFindForManagementResponseDataItemSortOrderMin,
+        )
+        .max(
+          productMediaControllerFindForManagementResponseDataItemSortOrderMax,
+        ),
       createdAt: zod.iso
         .datetime({ offset: true })
-        .regex(mediaControllerFindForManagementResponseDataItemCreatedAtRegExp),
+        .regex(
+          productMediaControllerFindForManagementResponseDataItemCreatedAtRegExp,
+        ),
       updatedAt: zod.iso
         .datetime({ offset: true })
-        .regex(mediaControllerFindForManagementResponseDataItemUpdatedAtRegExp),
+        .regex(
+          productMediaControllerFindForManagementResponseDataItemUpdatedAtRegExp,
+        ),
     }),
   ),
 });
 
-export const mediaControllerUpdateMetadataPathProductIdRegExp = new RegExp(
+export const productMediaControllerUpdateAnglePathProductIdRegExp = new RegExp(
   '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
 );
-export const mediaControllerUpdateMetadataPathMediaIdRegExp = new RegExp(
+export const productMediaControllerUpdateAnglePathMediaIdRegExp = new RegExp(
   '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
 );
 
-export const MediaControllerUpdateMetadataParams = zod.object({
-  productId: zod.uuid().regex(mediaControllerUpdateMetadataPathProductIdRegExp),
-  mediaId: zod.uuid().regex(mediaControllerUpdateMetadataPathMediaIdRegExp),
+export const ProductMediaControllerUpdateAngleParams = zod.object({
+  productId: zod
+    .uuid()
+    .regex(productMediaControllerUpdateAnglePathProductIdRegExp),
+  mediaId: zod.uuid().regex(productMediaControllerUpdateAnglePathMediaIdRegExp),
 });
 
-export const MediaControllerUpdateMetadataHeader = zod.object({
+export const ProductMediaControllerUpdateAngleHeader = zod.object({
   'X-Shop-Id': zod.uuid(),
 });
 
-export const MediaControllerUpdateMetadataBody = zod.strictObject({
+export const ProductMediaControllerUpdateAngleBody = zod.strictObject({
   angle: zod
     .union([
       zod.literal('FRONT'),
@@ -232,281 +255,249 @@ export const MediaControllerUpdateMetadataBody = zod.strictObject({
     .nullable(),
 });
 
-export const mediaControllerUpdateMetadataResponseDataIdRegExp = new RegExp(
+export const productMediaControllerUpdateAngleResponseDataIdRegExp = new RegExp(
   '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
 );
-export const mediaControllerUpdateMetadataResponseDataSizeBytesMin = 0;
-export const mediaControllerUpdateMetadataResponseDataSizeBytesMax = 9007199254740991;
+export const productMediaControllerUpdateAngleResponseDataSizeBytesMin = 0;
+export const productMediaControllerUpdateAngleResponseDataSizeBytesMax = 9007199254740991;
 
-export const mediaControllerUpdateMetadataResponseDataSortOrderMin = 0;
-export const mediaControllerUpdateMetadataResponseDataSortOrderMax = 9007199254740991;
+export const productMediaControllerUpdateAngleResponseDataSortOrderMin = 0;
+export const productMediaControllerUpdateAngleResponseDataSortOrderMax = 9007199254740991;
 
-export const mediaControllerUpdateMetadataResponseDataCreatedAtRegExp =
+export const productMediaControllerUpdateAngleResponseDataCreatedAtRegExp =
   new RegExp(
     '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
   );
-export const mediaControllerUpdateMetadataResponseDataUpdatedAtRegExp =
+export const productMediaControllerUpdateAngleResponseDataUpdatedAtRegExp =
   new RegExp(
     '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
   );
 
-export const MediaControllerUpdateMetadataResponse = zod.object({
+export const ProductMediaControllerUpdateAngleResponse = zod.object({
   statusCode: zod.literal(200),
   message: zod.string(),
   data: zod.object({
-    id: zod.uuid().regex(mediaControllerUpdateMetadataResponseDataIdRegExp),
+    id: zod.uuid().regex(productMediaControllerUpdateAngleResponseDataIdRegExp),
     url: zod.url(),
-    mediaType: zod.enum(['IMAGE']),
+    mediaType: zod.enum(['IMAGE', 'VIDEO']),
     mimeType: zod.string(),
     sizeBytes: zod
       .int()
-      .min(mediaControllerUpdateMetadataResponseDataSizeBytesMin)
-      .max(mediaControllerUpdateMetadataResponseDataSizeBytesMax),
+      .min(productMediaControllerUpdateAngleResponseDataSizeBytesMin)
+      .max(productMediaControllerUpdateAngleResponseDataSizeBytesMax),
     role: zod.enum(['COVER', 'GALLERY']),
     angle: zod.string().nullable(),
     sortOrder: zod
       .int()
-      .min(mediaControllerUpdateMetadataResponseDataSortOrderMin)
-      .max(mediaControllerUpdateMetadataResponseDataSortOrderMax),
+      .min(productMediaControllerUpdateAngleResponseDataSortOrderMin)
+      .max(productMediaControllerUpdateAngleResponseDataSortOrderMax),
     createdAt: zod.iso
       .datetime({ offset: true })
-      .regex(mediaControllerUpdateMetadataResponseDataCreatedAtRegExp),
+      .regex(productMediaControllerUpdateAngleResponseDataCreatedAtRegExp),
     updatedAt: zod.iso
       .datetime({ offset: true })
-      .regex(mediaControllerUpdateMetadataResponseDataUpdatedAtRegExp),
+      .regex(productMediaControllerUpdateAngleResponseDataUpdatedAtRegExp),
   }),
 });
 
-export const mediaControllerCreateUploadTicketPathProductIdRegExp = new RegExp(
+export const productMediaControllerReorderPathProductIdRegExp = new RegExp(
   '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
 );
 
-export const MediaControllerCreateUploadTicketParams = zod.object({
-  productId: zod
-    .uuid()
-    .regex(mediaControllerCreateUploadTicketPathProductIdRegExp),
+export const ProductMediaControllerReorderParams = zod.object({
+  productId: zod.uuid().regex(productMediaControllerReorderPathProductIdRegExp),
 });
 
-export const MediaControllerCreateUploadTicketHeader = zod.object({
+export const ProductMediaControllerReorderHeader = zod.object({
   'X-Shop-Id': zod.uuid(),
 });
 
-export const mediaControllerCreateUploadTicketBodyMimeTypeMax = 100;
+export const productMediaControllerReorderBodyMediaIdsItemRegExp = new RegExp(
+  '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$',
+);
+export const productMediaControllerReorderBodyMediaIdsMax = 10;
 
-export const mediaControllerCreateUploadTicketBodySizeBytesMax = 9007199254740991;
-
-export const MediaControllerCreateUploadTicketBody = zod.strictObject({
-  mimeType: zod.string().max(mediaControllerCreateUploadTicketBodyMimeTypeMax),
-  sizeBytes: zod
-    .int()
-    .min(1)
-    .max(mediaControllerCreateUploadTicketBodySizeBytesMax),
+export const ProductMediaControllerReorderBody = zod.strictObject({
+  mediaIds: zod
+    .array(
+      zod.uuid().regex(productMediaControllerReorderBodyMediaIdsItemRegExp),
+    )
+    .max(productMediaControllerReorderBodyMediaIdsMax),
 });
 
-export const mediaControllerCreateUploadTicketResponseDataExpiresAtRegExp =
+export const productMediaControllerReorderResponseDataItemIdRegExp = new RegExp(
+  '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+);
+export const productMediaControllerReorderResponseDataItemSizeBytesMin = 0;
+export const productMediaControllerReorderResponseDataItemSizeBytesMax = 9007199254740991;
+
+export const productMediaControllerReorderResponseDataItemSortOrderMin = 0;
+export const productMediaControllerReorderResponseDataItemSortOrderMax = 9007199254740991;
+
+export const productMediaControllerReorderResponseDataItemCreatedAtRegExp =
+  new RegExp(
+    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+  );
+export const productMediaControllerReorderResponseDataItemUpdatedAtRegExp =
   new RegExp(
     '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
   );
 
-export const MediaControllerCreateUploadTicketResponse = zod.object({
-  statusCode: zod.literal(201),
-  message: zod.string(),
-  data: zod.object({
-    storageKey: zod.string(),
-    uploadUrl: zod.url(),
-    publicUrl: zod.url(),
-    method: zod.enum(['PUT']),
-    headers: zod.record(zod.string(), zod.string()),
-    expiresAt: zod.iso
-      .datetime({ offset: true })
-      .regex(mediaControllerCreateUploadTicketResponseDataExpiresAtRegExp),
-  }),
-});
-
-export const mediaControllerReorderPathProductIdRegExp = new RegExp(
-  '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
-);
-
-export const MediaControllerReorderParams = zod.object({
-  productId: zod.uuid().regex(mediaControllerReorderPathProductIdRegExp),
-});
-
-export const MediaControllerReorderHeader = zod.object({
-  'X-Shop-Id': zod.uuid(),
-});
-
-export const mediaControllerReorderBodyMediaIdsItemRegExp = new RegExp(
-  '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$',
-);
-export const mediaControllerReorderBodyMediaIdsMax = 10;
-
-export const MediaControllerReorderBody = zod.strictObject({
-  mediaIds: zod
-    .array(zod.uuid().regex(mediaControllerReorderBodyMediaIdsItemRegExp))
-    .max(mediaControllerReorderBodyMediaIdsMax),
-});
-
-export const mediaControllerReorderResponseDataItemIdRegExp = new RegExp(
-  '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
-);
-export const mediaControllerReorderResponseDataItemSizeBytesMin = 0;
-export const mediaControllerReorderResponseDataItemSizeBytesMax = 9007199254740991;
-
-export const mediaControllerReorderResponseDataItemSortOrderMin = 0;
-export const mediaControllerReorderResponseDataItemSortOrderMax = 9007199254740991;
-
-export const mediaControllerReorderResponseDataItemCreatedAtRegExp = new RegExp(
-  '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
-);
-export const mediaControllerReorderResponseDataItemUpdatedAtRegExp = new RegExp(
-  '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
-);
-
-export const MediaControllerReorderResponse = zod.object({
+export const ProductMediaControllerReorderResponse = zod.object({
   statusCode: zod.literal(200),
   message: zod.string(),
   data: zod.array(
     zod.object({
-      id: zod.uuid().regex(mediaControllerReorderResponseDataItemIdRegExp),
+      id: zod
+        .uuid()
+        .regex(productMediaControllerReorderResponseDataItemIdRegExp),
       url: zod.url(),
-      mediaType: zod.enum(['IMAGE']),
+      mediaType: zod.enum(['IMAGE', 'VIDEO']),
       mimeType: zod.string(),
       sizeBytes: zod
         .int()
-        .min(mediaControllerReorderResponseDataItemSizeBytesMin)
-        .max(mediaControllerReorderResponseDataItemSizeBytesMax),
+        .min(productMediaControllerReorderResponseDataItemSizeBytesMin)
+        .max(productMediaControllerReorderResponseDataItemSizeBytesMax),
       role: zod.enum(['COVER', 'GALLERY']),
       angle: zod.string().nullable(),
       sortOrder: zod
         .int()
-        .min(mediaControllerReorderResponseDataItemSortOrderMin)
-        .max(mediaControllerReorderResponseDataItemSortOrderMax),
+        .min(productMediaControllerReorderResponseDataItemSortOrderMin)
+        .max(productMediaControllerReorderResponseDataItemSortOrderMax),
       createdAt: zod.iso
         .datetime({ offset: true })
-        .regex(mediaControllerReorderResponseDataItemCreatedAtRegExp),
+        .regex(productMediaControllerReorderResponseDataItemCreatedAtRegExp),
       updatedAt: zod.iso
         .datetime({ offset: true })
-        .regex(mediaControllerReorderResponseDataItemUpdatedAtRegExp),
+        .regex(productMediaControllerReorderResponseDataItemUpdatedAtRegExp),
     }),
   ),
 });
 
-export const mediaControllerSetCoverPathProductIdRegExp = new RegExp(
+export const productMediaControllerSetCoverPathProductIdRegExp = new RegExp(
   '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
 );
-export const mediaControllerSetCoverPathMediaIdRegExp = new RegExp(
+export const productMediaControllerSetCoverPathMediaIdRegExp = new RegExp(
   '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
 );
 
-export const MediaControllerSetCoverParams = zod.object({
-  productId: zod.uuid().regex(mediaControllerSetCoverPathProductIdRegExp),
-  mediaId: zod.uuid().regex(mediaControllerSetCoverPathMediaIdRegExp),
+export const ProductMediaControllerSetCoverParams = zod.object({
+  productId: zod
+    .uuid()
+    .regex(productMediaControllerSetCoverPathProductIdRegExp),
+  mediaId: zod.uuid().regex(productMediaControllerSetCoverPathMediaIdRegExp),
 });
 
-export const MediaControllerSetCoverHeader = zod.object({
+export const ProductMediaControllerSetCoverHeader = zod.object({
   'X-Shop-Id': zod.uuid(),
 });
 
-export const mediaControllerSetCoverResponseDataIdRegExp = new RegExp(
+export const productMediaControllerSetCoverResponseDataIdRegExp = new RegExp(
   '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
 );
-export const mediaControllerSetCoverResponseDataSizeBytesMin = 0;
-export const mediaControllerSetCoverResponseDataSizeBytesMax = 9007199254740991;
+export const productMediaControllerSetCoverResponseDataSizeBytesMin = 0;
+export const productMediaControllerSetCoverResponseDataSizeBytesMax = 9007199254740991;
 
-export const mediaControllerSetCoverResponseDataSortOrderMin = 0;
-export const mediaControllerSetCoverResponseDataSortOrderMax = 9007199254740991;
+export const productMediaControllerSetCoverResponseDataSortOrderMin = 0;
+export const productMediaControllerSetCoverResponseDataSortOrderMax = 9007199254740991;
 
-export const mediaControllerSetCoverResponseDataCreatedAtRegExp = new RegExp(
-  '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
-);
-export const mediaControllerSetCoverResponseDataUpdatedAtRegExp = new RegExp(
-  '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
-);
+export const productMediaControllerSetCoverResponseDataCreatedAtRegExp =
+  new RegExp(
+    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+  );
+export const productMediaControllerSetCoverResponseDataUpdatedAtRegExp =
+  new RegExp(
+    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+  );
 
-export const MediaControllerSetCoverResponse = zod.object({
+export const ProductMediaControllerSetCoverResponse = zod.object({
   statusCode: zod.literal(200),
   message: zod.string(),
   data: zod.object({
-    id: zod.uuid().regex(mediaControllerSetCoverResponseDataIdRegExp),
+    id: zod.uuid().regex(productMediaControllerSetCoverResponseDataIdRegExp),
     url: zod.url(),
-    mediaType: zod.enum(['IMAGE']),
+    mediaType: zod.enum(['IMAGE', 'VIDEO']),
     mimeType: zod.string(),
     sizeBytes: zod
       .int()
-      .min(mediaControllerSetCoverResponseDataSizeBytesMin)
-      .max(mediaControllerSetCoverResponseDataSizeBytesMax),
+      .min(productMediaControllerSetCoverResponseDataSizeBytesMin)
+      .max(productMediaControllerSetCoverResponseDataSizeBytesMax),
     role: zod.enum(['COVER', 'GALLERY']),
     angle: zod.string().nullable(),
     sortOrder: zod
       .int()
-      .min(mediaControllerSetCoverResponseDataSortOrderMin)
-      .max(mediaControllerSetCoverResponseDataSortOrderMax),
+      .min(productMediaControllerSetCoverResponseDataSortOrderMin)
+      .max(productMediaControllerSetCoverResponseDataSortOrderMax),
     createdAt: zod.iso
       .datetime({ offset: true })
-      .regex(mediaControllerSetCoverResponseDataCreatedAtRegExp),
+      .regex(productMediaControllerSetCoverResponseDataCreatedAtRegExp),
     updatedAt: zod.iso
       .datetime({ offset: true })
-      .regex(mediaControllerSetCoverResponseDataUpdatedAtRegExp),
+      .regex(productMediaControllerSetCoverResponseDataUpdatedAtRegExp),
   }),
 });
 
-export const mediaControllerDeletePathProductIdRegExp = new RegExp(
+export const productMediaControllerDeletePathProductIdRegExp = new RegExp(
   '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
 );
-export const mediaControllerDeletePathMediaIdRegExp = new RegExp(
+export const productMediaControllerDeletePathMediaIdRegExp = new RegExp(
   '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
 );
 
-export const MediaControllerDeleteParams = zod.object({
-  productId: zod.uuid().regex(mediaControllerDeletePathProductIdRegExp),
-  mediaId: zod.uuid().regex(mediaControllerDeletePathMediaIdRegExp),
+export const ProductMediaControllerDeleteParams = zod.object({
+  productId: zod.uuid().regex(productMediaControllerDeletePathProductIdRegExp),
+  mediaId: zod.uuid().regex(productMediaControllerDeletePathMediaIdRegExp),
 });
 
-export const MediaControllerDeleteHeader = zod.object({
+export const ProductMediaControllerDeleteHeader = zod.object({
   'X-Shop-Id': zod.uuid(),
 });
 
-export const mediaControllerDeleteResponseDataItemIdRegExp = new RegExp(
+export const productMediaControllerDeleteResponseDataItemIdRegExp = new RegExp(
   '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
 );
-export const mediaControllerDeleteResponseDataItemSizeBytesMin = 0;
-export const mediaControllerDeleteResponseDataItemSizeBytesMax = 9007199254740991;
+export const productMediaControllerDeleteResponseDataItemSizeBytesMin = 0;
+export const productMediaControllerDeleteResponseDataItemSizeBytesMax = 9007199254740991;
 
-export const mediaControllerDeleteResponseDataItemSortOrderMin = 0;
-export const mediaControllerDeleteResponseDataItemSortOrderMax = 9007199254740991;
+export const productMediaControllerDeleteResponseDataItemSortOrderMin = 0;
+export const productMediaControllerDeleteResponseDataItemSortOrderMax = 9007199254740991;
 
-export const mediaControllerDeleteResponseDataItemCreatedAtRegExp = new RegExp(
-  '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
-);
-export const mediaControllerDeleteResponseDataItemUpdatedAtRegExp = new RegExp(
-  '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
-);
+export const productMediaControllerDeleteResponseDataItemCreatedAtRegExp =
+  new RegExp(
+    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+  );
+export const productMediaControllerDeleteResponseDataItemUpdatedAtRegExp =
+  new RegExp(
+    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+  );
 
-export const MediaControllerDeleteResponse = zod.object({
+export const ProductMediaControllerDeleteResponse = zod.object({
   statusCode: zod.literal(200),
   message: zod.string(),
   data: zod.array(
     zod.object({
-      id: zod.uuid().regex(mediaControllerDeleteResponseDataItemIdRegExp),
+      id: zod
+        .uuid()
+        .regex(productMediaControllerDeleteResponseDataItemIdRegExp),
       url: zod.url(),
-      mediaType: zod.enum(['IMAGE']),
+      mediaType: zod.enum(['IMAGE', 'VIDEO']),
       mimeType: zod.string(),
       sizeBytes: zod
         .int()
-        .min(mediaControllerDeleteResponseDataItemSizeBytesMin)
-        .max(mediaControllerDeleteResponseDataItemSizeBytesMax),
+        .min(productMediaControllerDeleteResponseDataItemSizeBytesMin)
+        .max(productMediaControllerDeleteResponseDataItemSizeBytesMax),
       role: zod.enum(['COVER', 'GALLERY']),
       angle: zod.string().nullable(),
       sortOrder: zod
         .int()
-        .min(mediaControllerDeleteResponseDataItemSortOrderMin)
-        .max(mediaControllerDeleteResponseDataItemSortOrderMax),
+        .min(productMediaControllerDeleteResponseDataItemSortOrderMin)
+        .max(productMediaControllerDeleteResponseDataItemSortOrderMax),
       createdAt: zod.iso
         .datetime({ offset: true })
-        .regex(mediaControllerDeleteResponseDataItemCreatedAtRegExp),
+        .regex(productMediaControllerDeleteResponseDataItemCreatedAtRegExp),
       updatedAt: zod.iso
         .datetime({ offset: true })
-        .regex(mediaControllerDeleteResponseDataItemUpdatedAtRegExp),
+        .regex(productMediaControllerDeleteResponseDataItemUpdatedAtRegExp),
     }),
   ),
 });

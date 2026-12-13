@@ -12,7 +12,7 @@ export const listingMeasurementFields = [
 
 export function getListingBody(
   form: HTMLFormElement,
-): ProductControllerUpdateBody {
+): ProductControllerUpdateBody & { categoryId: string } {
   const data = new FormData(form);
   const text = (key: string) => String(data.get(key) ?? '').trim();
   const number = (key: string) => (text(key) ? Number(text(key)) : null);
@@ -30,10 +30,12 @@ export function getListingBody(
   const supplied = dimensions.filter((field) => number(field) !== null);
   if (supplied.length && supplied.length !== dimensions.length)
     throw new Error('Enter all package dimensions and weight.');
+  const categoryId = text('categoryId');
+  if (!categoryId) throw new Error('Select a category before saving.');
   return {
     title: text('title') || null,
     description: text('description') || null,
-    categoryId: text('categoryId') || null,
+    categoryId,
     condition: (text('condition') ||
       null) as ProductControllerUpdateBody['condition'],
     size: text('size') || null,

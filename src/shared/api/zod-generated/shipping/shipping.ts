@@ -140,6 +140,8 @@ export const shippingControllerUpdatePackageResponseDataShopIdRegExpOne =
   new RegExp(
     '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
   );
+export const shippingControllerUpdatePackageResponseDataShopLogoUrlDefault =
+  null;
 
 export const ShippingControllerUpdatePackageResponse = zod.object({
   statusCode: zod.literal(200),
@@ -148,8 +150,7 @@ export const ShippingControllerUpdatePackageResponse = zod.object({
     id: zod.uuid().regex(shippingControllerUpdatePackageResponseDataIdRegExp),
     categoryId: zod
       .uuid()
-      .regex(shippingControllerUpdatePackageResponseDataCategoryIdRegExp)
-      .nullable(),
+      .regex(shippingControllerUpdatePackageResponseDataCategoryIdRegExp),
     shopId: zod
       .uuid()
       .regex(shippingControllerUpdatePackageResponseDataShopIdRegExp),
@@ -293,12 +294,11 @@ export const ShippingControllerUpdatePackageResponse = zod.object({
     status: zod.enum([
       'DRAFT',
       'PENDING_REVIEW',
-      'REJECTED',
       'SUSPENDED',
       'ACTIVE',
       'HELD',
       'SOLD',
-      'HIDDEN',
+      'INACTIVE',
     ]),
     publishedAt: zod.iso
       .datetime({ offset: true })
@@ -334,6 +334,10 @@ export const ShippingControllerUpdatePackageResponse = zod.object({
         .uuid()
         .regex(shippingControllerUpdatePackageResponseDataShopIdRegExpOne),
       name: zod.string(),
+      logoUrl: zod
+        .string()
+        .nullable()
+        .default(shippingControllerUpdatePackageResponseDataShopLogoUrlDefault),
     }),
   }),
 });

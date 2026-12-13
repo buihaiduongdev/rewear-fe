@@ -6,6 +6,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 
 import { MessageWorkspace } from '@/modules/chat/components/MessageWorkspace';
+import { isAxiosError } from 'axios';
 import { Store } from 'lucide-react';
 
 import { useSellerDashboard } from '../hooks/use-seller-dashboard';
@@ -37,6 +38,9 @@ export function SellerDashboardPage() {
     productsPage,
     setProductsPage,
   } = useSellerDashboard();
+  const productAccessDenied =
+    isAxiosError(myProductsQuery.error) &&
+    myProductsQuery.error.response?.status === 403;
 
   if (enabled && memberships.isPending) {
     return (
@@ -152,13 +156,19 @@ export function SellerDashboardPage() {
           />
         </>
       ) : activeTab === 'products' ? (
-        myProductsQuery.isPending ? (
+        !shopId ? (
+          <p role="alert">No shop is available for product management.</p>
+        ) : myProductsQuery.isPending ? (
           <p className="text-rewear-muted" role="status">
             Loading products…
           </p>
         ) : myProductsQuery.isError ? (
           <div role="alert">
-            <p>Could not load products.</p>
+            <p>
+              {productAccessDenied
+                ? 'You do not have permission to view products in this shop.'
+                : 'Could not load products.'}
+            </p>
             <button
               type="button"
               className="mt-2 underline"

@@ -13909,7 +13909,6 @@
                           "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                         },
                         "categoryId": {
-                          "nullable": true,
                           "type": "string",
                           "format": "uuid",
                           "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
@@ -14088,12 +14087,11 @@
                           "enum": [
                             "DRAFT",
                             "PENDING_REVIEW",
-                            "REJECTED",
                             "SUSPENDED",
                             "ACTIVE",
                             "HELD",
                             "SOLD",
-                            "HIDDEN"
+                            "INACTIVE"
                           ]
                         },
                         "publishedAt": {
@@ -14157,11 +14155,17 @@
                             },
                             "name": {
                               "type": "string"
+                            },
+                            "logoUrl": {
+                              "default": null,
+                              "nullable": true,
+                              "type": "string"
                             }
                           },
                           "required": [
                             "id",
-                            "name"
+                            "name",
+                            "logoUrl"
                           ],
                           "additionalProperties": false
                         }
@@ -14605,6 +14609,18 @@
             }
           },
           {
+            "name": "filter.shop.pickupLocation.provinceId",
+            "required": false,
+            "in": "query",
+            "description": "Filter by shop.pickupLocation.provinceId query param.\n\n**Format:** filter.shop.pickupLocation.provinceId={$not}:OPERATION:VALUE\n\n\n\n**Example:** filter.shop.pickupLocation.provinceId=$eq:John Doe\n\n**Available Operations**\n- $eq\n\n- $and\n\n- $or",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
             "name": "filter.condition",
             "required": false,
             "in": "query",
@@ -14711,7 +14727,7 @@
             "name": "searchBy",
             "required": false,
             "in": "query",
-            "description": "List of fields to search by term to filter result values\n\n**Example:** title,description,brand\n\n\n**Default Value:** By default all fields mentioned below will be used to search by term\n\n**Available Fields**\n- title\n\n- description\n\n- brand\n",
+            "description": "List of fields to search by term to filter result values\n\n**Example:** title,brand\n\n\n**Default Value:** By default all fields mentioned below will be used to search by term\n\n**Available Fields**\n- title\n\n- brand\n",
             "schema": {
               "type": "array",
               "items": {
@@ -14751,7 +14767,6 @@
                                 "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                               },
                               "categoryId": {
-                                "nullable": true,
                                 "type": "string",
                                 "format": "uuid",
                                 "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
@@ -14930,12 +14945,11 @@
                                 "enum": [
                                   "DRAFT",
                                   "PENDING_REVIEW",
-                                  "REJECTED",
                                   "SUSPENDED",
                                   "ACTIVE",
                                   "HELD",
                                   "SOLD",
-                                  "HIDDEN"
+                                  "INACTIVE"
                                 ]
                               },
                               "publishedAt": {
@@ -14999,11 +15013,17 @@
                                   },
                                   "name": {
                                     "type": "string"
+                                  },
+                                  "logoUrl": {
+                                    "default": null,
+                                    "nullable": true,
+                                    "type": "string"
                                   }
                                 },
                                 "required": [
                                   "id",
-                                  "name"
+                                  "name",
+                                  "logoUrl"
                                 ],
                                 "additionalProperties": false
                               }
@@ -15190,7 +15210,6 @@
                 "type": "object",
                 "properties": {
                   "categoryId": {
-                    "nullable": true,
                     "type": "string",
                     "format": "uuid",
                     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
@@ -15363,6 +15382,7 @@
                   }
                 },
                 "required": [
+                  "categoryId",
                   "shopId"
                 ],
                 "additionalProperties": false
@@ -15396,7 +15416,6 @@
                           "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                         },
                         "categoryId": {
-                          "nullable": true,
                           "type": "string",
                           "format": "uuid",
                           "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
@@ -15575,12 +15594,11 @@
                           "enum": [
                             "DRAFT",
                             "PENDING_REVIEW",
-                            "REJECTED",
                             "SUSPENDED",
                             "ACTIVE",
                             "HELD",
                             "SOLD",
-                            "HIDDEN"
+                            "INACTIVE"
                           ]
                         },
                         "publishedAt": {
@@ -15644,11 +15662,17 @@
                             },
                             "name": {
                               "type": "string"
+                            },
+                            "logoUrl": {
+                              "default": null,
+                              "nullable": true,
+                              "type": "string"
                             }
                           },
                           "required": [
                             "id",
-                            "name"
+                            "name",
+                            "logoUrl"
                           ],
                           "additionalProperties": false
                         }
@@ -15678,6 +15702,199 @@
                         "updatedAt",
                         "category",
                         "shop"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "data"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Products"
+        ]
+      }
+    },
+    "/api/products/suggest-description": {
+      "post": {
+        "operationId": "ProductController_suggestDescription",
+        "parameters": [
+          {
+            "name": "X-Shop-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 150
+                  },
+                  "categoryName": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100
+                  },
+                  "brand": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100
+                  },
+                  "condition": {
+                    "type": "string",
+                    "enum": [
+                      "FAIR",
+                      "GOOD",
+                      "EXCELLENT",
+                      "PRISTINE"
+                    ]
+                  },
+                  "size": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 50
+                  },
+                  "color": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 50
+                  },
+                  "material": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100
+                  },
+                  "measurements": {
+                    "type": "object",
+                    "properties": {
+                      "chest": {
+                        "type": "number",
+                        "minimum": 0,
+                        "exclusiveMinimum": true,
+                        "maximum": 500
+                      },
+                      "waist": {
+                        "type": "number",
+                        "minimum": 0,
+                        "exclusiveMinimum": true,
+                        "maximum": 500
+                      },
+                      "hip": {
+                        "type": "number",
+                        "minimum": 0,
+                        "exclusiveMinimum": true,
+                        "maximum": 500
+                      },
+                      "length": {
+                        "type": "number",
+                        "minimum": 0,
+                        "exclusiveMinimum": true,
+                        "maximum": 500
+                      },
+                      "shoulder": {
+                        "type": "number",
+                        "minimum": 0,
+                        "exclusiveMinimum": true,
+                        "maximum": 500
+                      },
+                      "sleeve": {
+                        "type": "number",
+                        "minimum": 0,
+                        "exclusiveMinimum": true,
+                        "maximum": 500
+                      },
+                      "inseam": {
+                        "type": "number",
+                        "minimum": 0,
+                        "exclusiveMinimum": true,
+                        "maximum": 500
+                      }
+                    },
+                    "additionalProperties": false
+                  },
+                  "repairs": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 1000
+                  },
+                  "defects": {
+                    "maxItems": 20,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 500
+                    }
+                  },
+                  "notes": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 1000
+                  }
+                },
+                "required": [
+                  "title"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "number",
+                      "enum": [
+                        200
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "description": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "model": {
+                          "type": "string",
+                          "minLength": 1
+                        }
+                      },
+                      "required": [
+                        "description",
+                        "model"
                       ],
                       "additionalProperties": false
                     }
@@ -15742,6 +15959,18 @@
             "required": false,
             "in": "query",
             "description": "Filter by shopId query param.\n\n**Format:** filter.shopId={$not}:OPERATION:VALUE\n\n\n\n**Example:** filter.shopId=$eq:John Doe\n\n**Available Operations**\n- $eq\n\n- $and\n\n- $or",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "name": "filter.shop.pickupLocation.provinceId",
+            "required": false,
+            "in": "query",
+            "description": "Filter by shop.pickupLocation.provinceId query param.\n\n**Format:** filter.shop.pickupLocation.provinceId={$not}:OPERATION:VALUE\n\n\n\n**Example:** filter.shop.pickupLocation.provinceId=$eq:John Doe\n\n**Available Operations**\n- $eq\n\n- $and\n\n- $or",
             "schema": {
               "type": "array",
               "items": {
@@ -15856,12 +16085,21 @@
             "name": "searchBy",
             "required": false,
             "in": "query",
-            "description": "List of fields to search by term to filter result values\n\n**Example:** title,description,brand\n\n\n**Default Value:** By default all fields mentioned below will be used to search by term\n\n**Available Fields**\n- title\n\n- description\n\n- brand\n",
+            "description": "List of fields to search by term to filter result values\n\n**Example:** title,brand\n\n\n**Default Value:** By default all fields mentioned below will be used to search by term\n\n**Available Fields**\n- title\n\n- brand\n",
             "schema": {
               "type": "array",
               "items": {
                 "type": "string"
               }
+            }
+          },
+          {
+            "name": "X-Shop-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
             }
           }
         ],
@@ -15896,7 +16134,6 @@
                                 "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                               },
                               "categoryId": {
-                                "nullable": true,
                                 "type": "string",
                                 "format": "uuid",
                                 "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
@@ -16075,12 +16312,11 @@
                                 "enum": [
                                   "DRAFT",
                                   "PENDING_REVIEW",
-                                  "REJECTED",
                                   "SUSPENDED",
                                   "ACTIVE",
                                   "HELD",
                                   "SOLD",
-                                  "HIDDEN"
+                                  "INACTIVE"
                                 ]
                               },
                               "publishedAt": {
@@ -16144,11 +16380,17 @@
                                   },
                                   "name": {
                                     "type": "string"
+                                  },
+                                  "logoUrl": {
+                                    "default": null,
+                                    "nullable": true,
+                                    "type": "string"
                                   }
                                 },
                                 "required": [
                                   "id",
-                                  "name"
+                                  "name",
+                                  "logoUrl"
                                 ],
                                 "additionalProperties": false
                               }
@@ -16370,7 +16612,6 @@
                           "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                         },
                         "categoryId": {
-                          "nullable": true,
                           "type": "string",
                           "format": "uuid",
                           "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
@@ -16549,12 +16790,11 @@
                           "enum": [
                             "DRAFT",
                             "PENDING_REVIEW",
-                            "REJECTED",
                             "SUSPENDED",
                             "ACTIVE",
                             "HELD",
                             "SOLD",
-                            "HIDDEN"
+                            "INACTIVE"
                           ]
                         },
                         "publishedAt": {
@@ -16618,2633 +16858,17 @@
                             },
                             "name": {
                               "type": "string"
-                            }
-                          },
-                          "required": [
-                            "id",
-                            "name"
-                          ],
-                          "additionalProperties": false
-                        }
-                      },
-                      "required": [
-                        "id",
-                        "categoryId",
-                        "shopId",
-                        "title",
-                        "description",
-                        "condition",
-                        "size",
-                        "color",
-                        "brand",
-                        "price",
-                        "measurements",
-                        "shippingPackage",
-                        "repairs",
-                        "defects",
-                        "coverUrl",
-                        "mediaCount",
-                        "status",
-                        "publishedAt",
-                        "heldUntil",
-                        "soldAt",
-                        "createdAt",
-                        "updatedAt",
-                        "category",
-                        "shop"
-                      ],
-                      "additionalProperties": false
-                    }
-                  },
-                  "required": [
-                    "statusCode",
-                    "message",
-                    "data"
-                  ],
-                  "additionalProperties": false
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "Products"
-        ]
-      }
-    },
-    "/api/products/manage/{productId}/moderation": {
-      "get": {
-        "operationId": "ProductController_moderationForOwner",
-        "parameters": [
-          {
-            "name": "productId",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-            }
-          },
-          {
-            "name": "X-Shop-Id",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "statusCode": {
-                      "type": "number",
-                      "enum": [
-                        200
-                      ]
-                    },
-                    "message": {
-                      "type": "string"
-                    },
-                    "data": {
-                      "type": "object",
-                      "properties": {
-                        "productId": {
-                          "type": "string",
-                          "format": "uuid",
-                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-                        },
-                        "status": {
-                          "type": "string",
-                          "enum": [
-                            "DRAFT",
-                            "PENDING",
-                            "APPROVED",
-                            "REJECTED",
-                            "CANCELLED",
-                            "SUSPENDED"
-                          ]
-                        },
-                        "version": {
-                          "type": "integer",
-                          "minimum": 0,
-                          "exclusiveMinimum": true,
-                          "maximum": 9007199254740991
-                        },
-                        "reason": {
-                          "nullable": true,
-                          "type": "string"
-                        }
-                      },
-                      "required": [
-                        "productId",
-                        "status",
-                        "version",
-                        "reason"
-                      ],
-                      "additionalProperties": false
-                    }
-                  },
-                  "required": [
-                    "statusCode",
-                    "message",
-                    "data"
-                  ],
-                  "additionalProperties": false
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "Products"
-        ]
-      }
-    },
-    "/api/products/admin": {
-      "get": {
-        "operationId": "ProductController_reviewQueue",
-        "parameters": [
-          {
-            "name": "page",
-            "required": false,
-            "in": "query",
-            "description": "Page number to retrieve. If you provide invalid value the default page number will applied\n\n**Example:** 1\n\n\n**Default Value:** 1\n\n",
-            "schema": {
-              "type": "number"
-            }
-          },
-          {
-            "name": "limit",
-            "required": false,
-            "in": "query",
-            "description": "Number of records per page.\n\n\n**Example:** 20\n\n\n\n**Default Value:** 10\n\n\n\n**Max Value:** 100\n\n\nIf provided value is greater than max value, max value will be applied.\n",
-            "schema": {
-              "type": "number"
-            }
-          },
-          {
-            "name": "filter.categoryId",
-            "required": false,
-            "in": "query",
-            "description": "Filter by categoryId query param.\n\n**Format:** filter.categoryId={$not}:OPERATION:VALUE\n\n\n\n**Example:** filter.categoryId=$eq:John Doe\n\n**Available Operations**\n- $eq\n\n- $and\n\n- $or",
-            "schema": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            }
-          },
-          {
-            "name": "filter.shopId",
-            "required": false,
-            "in": "query",
-            "description": "Filter by shopId query param.\n\n**Format:** filter.shopId={$not}:OPERATION:VALUE\n\n\n\n**Example:** filter.shopId=$eq:John Doe\n\n**Available Operations**\n- $eq\n\n- $and\n\n- $or",
-            "schema": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            }
-          },
-          {
-            "name": "filter.condition",
-            "required": false,
-            "in": "query",
-            "description": "Filter by condition query param.\n\n**Format:** filter.condition={$not}:OPERATION:VALUE\n\n\n\n**Example:** filter.condition=$eq:John Doe\n\n**Available Operations**\n- $eq\n\n- $and\n\n- $or",
-            "schema": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            }
-          },
-          {
-            "name": "filter.status",
-            "required": false,
-            "in": "query",
-            "description": "Filter by status query param.\n\n**Format:** filter.status={$not}:OPERATION:VALUE\n\n\n\n**Example:** filter.status=$eq:John Doe\n\n**Available Operations**\n- $eq\n\n- $and\n\n- $or",
-            "schema": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            }
-          },
-          {
-            "name": "filter.size",
-            "required": false,
-            "in": "query",
-            "description": "Filter by size query param.\n\n**Format:** filter.size={$not}:OPERATION:VALUE\n\n\n\n**Example:** filter.size=$ilike:John Doe\n\n**Available Operations**\n- $ilike\n\n- $and\n\n- $or",
-            "schema": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            }
-          },
-          {
-            "name": "filter.color",
-            "required": false,
-            "in": "query",
-            "description": "Filter by color query param.\n\n**Format:** filter.color={$not}:OPERATION:VALUE\n\n\n\n**Example:** filter.color=$ilike:John Doe\n\n**Available Operations**\n- $ilike\n\n- $and\n\n- $or",
-            "schema": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            }
-          },
-          {
-            "name": "filter.brand",
-            "required": false,
-            "in": "query",
-            "description": "Filter by brand query param.\n\n**Format:** filter.brand={$not}:OPERATION:VALUE\n\n\n\n**Example:** filter.brand=$ilike:John Doe\n\n**Available Operations**\n- $ilike\n\n- $and\n\n- $or",
-            "schema": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            }
-          },
-          {
-            "name": "filter.price",
-            "required": false,
-            "in": "query",
-            "description": "Filter by price query param.\n\n**Format:** filter.price={$not}:OPERATION:VALUE\n\n\n\n**Example:** filter.price=$gte:John Doe&filter.price=$lte:John Doe\n\n**Available Operations**\n- $gte\n\n- $lte\n\n- $and\n\n- $or",
-            "schema": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            }
-          },
-          {
-            "name": "sortBy",
-            "required": false,
-            "in": "query",
-            "description": "Parameter to sort by.\nTo sort by multiple fields, just provide query param multiple types. The order in url defines an order of sorting\n\n**Format:** {fieldName}:{DIRECTION}\n\n\n**Example:** sortBy=createdAt:DESC&sortBy=price:DESC\n\n\n**Default Value:** createdAt:DESC,id:DESC\n\n**Available Fields**\n- createdAt\n\n- price\n\n- publishedAt\n\n- id\n",
-            "schema": {
-              "type": "array",
-              "items": {
-                "type": "string",
-                "enum": [
-                  "createdAt:ASC",
-                  "createdAt:DESC",
-                  "price:ASC",
-                  "price:DESC",
-                  "publishedAt:ASC",
-                  "publishedAt:DESC",
-                  "id:ASC",
-                  "id:DESC"
-                ]
-              }
-            }
-          },
-          {
-            "name": "search",
-            "required": false,
-            "in": "query",
-            "description": "Search term to filter result values\n\n**Example:** John\n\n\n**Default Value:** No default value\n\n",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "searchBy",
-            "required": false,
-            "in": "query",
-            "description": "List of fields to search by term to filter result values\n\n**Example:** title,description,brand\n\n\n**Default Value:** By default all fields mentioned below will be used to search by term\n\n**Available Fields**\n- title\n\n- description\n\n- brand\n",
-            "schema": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "statusCode": {
-                      "type": "number",
-                      "enum": [
-                        200
-                      ]
-                    },
-                    "message": {
-                      "type": "string"
-                    },
-                    "data": {
-                      "type": "object",
-                      "properties": {
-                        "data": {
-                          "type": "array",
-                          "items": {
-                            "type": "object",
-                            "properties": {
-                              "id": {
-                                "type": "string",
-                                "format": "uuid",
-                                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-                              },
-                              "categoryId": {
-                                "nullable": true,
-                                "type": "string",
-                                "format": "uuid",
-                                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-                              },
-                              "shopId": {
-                                "type": "string",
-                                "format": "uuid",
-                                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-                              },
-                              "title": {
-                                "nullable": true,
-                                "type": "string"
-                              },
-                              "description": {
-                                "nullable": true,
-                                "type": "string"
-                              },
-                              "condition": {
-                                "nullable": true,
-                                "type": "string",
-                                "enum": [
-                                  "FAIR",
-                                  "GOOD",
-                                  "EXCELLENT",
-                                  "PRISTINE"
-                                ]
-                              },
-                              "size": {
-                                "nullable": true,
-                                "type": "string"
-                              },
-                              "color": {
-                                "nullable": true,
-                                "type": "string"
-                              },
-                              "brand": {
-                                "nullable": true,
-                                "type": "string"
-                              },
-                              "price": {
-                                "nullable": true,
-                                "type": "integer",
-                                "minimum": 0,
-                                "maximum": 9007199254740991
-                              },
-                              "measurements": {
-                                "type": "object",
-                                "properties": {
-                                  "chest": {
-                                    "type": "number",
-                                    "minimum": 0,
-                                    "exclusiveMinimum": true,
-                                    "maximum": 500
-                                  },
-                                  "waist": {
-                                    "type": "number",
-                                    "minimum": 0,
-                                    "exclusiveMinimum": true,
-                                    "maximum": 500
-                                  },
-                                  "hip": {
-                                    "type": "number",
-                                    "minimum": 0,
-                                    "exclusiveMinimum": true,
-                                    "maximum": 500
-                                  },
-                                  "length": {
-                                    "type": "number",
-                                    "minimum": 0,
-                                    "exclusiveMinimum": true,
-                                    "maximum": 500
-                                  },
-                                  "shoulder": {
-                                    "type": "number",
-                                    "minimum": 0,
-                                    "exclusiveMinimum": true,
-                                    "maximum": 500
-                                  },
-                                  "sleeve": {
-                                    "type": "number",
-                                    "minimum": 0,
-                                    "exclusiveMinimum": true,
-                                    "maximum": 500
-                                  },
-                                  "inseam": {
-                                    "type": "number",
-                                    "minimum": 0,
-                                    "exclusiveMinimum": true,
-                                    "maximum": 500
-                                  }
-                                },
-                                "additionalProperties": false
-                              },
-                              "shippingPackage": {
-                                "default": null,
-                                "nullable": true,
-                                "type": "object",
-                                "properties": {
-                                  "weightGrams": {
-                                    "type": "integer",
-                                    "minimum": 0,
-                                    "exclusiveMinimum": true,
-                                    "maximum": 50000
-                                  },
-                                  "lengthCm": {
-                                    "type": "number",
-                                    "minimum": 0,
-                                    "exclusiveMinimum": true,
-                                    "maximum": 200
-                                  },
-                                  "widthCm": {
-                                    "type": "number",
-                                    "minimum": 0,
-                                    "exclusiveMinimum": true,
-                                    "maximum": 200
-                                  },
-                                  "heightCm": {
-                                    "type": "number",
-                                    "minimum": 0,
-                                    "exclusiveMinimum": true,
-                                    "maximum": 200
-                                  }
-                                },
-                                "required": [
-                                  "weightGrams",
-                                  "lengthCm",
-                                  "widthCm",
-                                  "heightCm"
-                                ],
-                                "additionalProperties": false
-                              },
-                              "repairs": {
-                                "nullable": true,
-                                "type": "string"
-                              },
-                              "defects": {
-                                "type": "array",
-                                "items": {
-                                  "type": "object",
-                                  "properties": {
-                                    "description": {
-                                      "type": "string",
-                                      "minLength": 1,
-                                      "maxLength": 1000
-                                    },
-                                    "mediaIds": {
-                                      "minItems": 1,
-                                      "maxItems": 10,
-                                      "type": "array",
-                                      "items": {
-                                        "type": "string",
-                                        "format": "uuid",
-                                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-                                      }
-                                    }
-                                  },
-                                  "required": [
-                                    "description",
-                                    "mediaIds"
-                                  ],
-                                  "additionalProperties": false
-                                }
-                              },
-                              "coverUrl": {
-                                "nullable": true,
-                                "type": "string",
-                                "format": "uri"
-                              },
-                              "mediaCount": {
-                                "type": "integer",
-                                "minimum": 0,
-                                "maximum": 9007199254740991
-                              },
-                              "status": {
-                                "type": "string",
-                                "enum": [
-                                  "DRAFT",
-                                  "PENDING_REVIEW",
-                                  "REJECTED",
-                                  "SUSPENDED",
-                                  "ACTIVE",
-                                  "HELD",
-                                  "SOLD",
-                                  "HIDDEN"
-                                ]
-                              },
-                              "publishedAt": {
-                                "nullable": true,
-                                "type": "string",
-                                "format": "date-time",
-                                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
-                              },
-                              "heldUntil": {
-                                "nullable": true,
-                                "type": "string",
-                                "format": "date-time",
-                                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
-                              },
-                              "soldAt": {
-                                "nullable": true,
-                                "type": "string",
-                                "format": "date-time",
-                                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
-                              },
-                              "createdAt": {
-                                "type": "string",
-                                "format": "date-time",
-                                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
-                              },
-                              "updatedAt": {
-                                "type": "string",
-                                "format": "date-time",
-                                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
-                              },
-                              "category": {
-                                "nullable": true,
-                                "type": "object",
-                                "properties": {
-                                  "id": {
-                                    "type": "string",
-                                    "format": "uuid",
-                                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-                                  },
-                                  "name": {
-                                    "type": "string"
-                                  },
-                                  "slug": {
-                                    "type": "string"
-                                  }
-                                },
-                                "required": [
-                                  "id",
-                                  "name",
-                                  "slug"
-                                ],
-                                "additionalProperties": false
-                              },
-                              "shop": {
-                                "type": "object",
-                                "properties": {
-                                  "id": {
-                                    "type": "string",
-                                    "format": "uuid",
-                                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-                                  },
-                                  "name": {
-                                    "type": "string"
-                                  }
-                                },
-                                "required": [
-                                  "id",
-                                  "name"
-                                ],
-                                "additionalProperties": false
-                              }
                             },
-                            "required": [
-                              "id",
-                              "categoryId",
-                              "shopId",
-                              "title",
-                              "description",
-                              "condition",
-                              "size",
-                              "color",
-                              "brand",
-                              "price",
-                              "measurements",
-                              "shippingPackage",
-                              "repairs",
-                              "defects",
-                              "coverUrl",
-                              "mediaCount",
-                              "status",
-                              "publishedAt",
-                              "heldUntil",
-                              "soldAt",
-                              "createdAt",
-                              "updatedAt",
-                              "category",
-                              "shop"
-                            ],
-                            "additionalProperties": false
-                          }
-                        },
-                        "meta": {
-                          "type": "object",
-                          "properties": {
-                            "itemsPerPage": {
-                              "type": "number"
-                            },
-                            "totalItems": {
-                              "type": "number"
-                            },
-                            "currentPage": {
-                              "type": "number"
-                            },
-                            "totalPages": {
-                              "type": "number"
-                            },
-                            "sortBy": {
-                              "type": "array",
-                              "items": {
-                                "type": "array",
-                                "items": {
-                                  "anyOf": [
-                                    {
-                                      "anyOf": [
-                                        {
-                                          "type": "string"
-                                        },
-                                        {
-                                          "type": "array",
-                                          "items": {
-                                            "type": "string"
-                                          }
-                                        }
-                                      ]
-                                    },
-                                    {
-                                      "type": "string"
-                                    }
-                                  ]
-                                },
-                                "minItems": 2,
-                                "maxItems": 2
-                              }
-                            },
-                            "searchBy": {
-                              "type": "array",
-                              "items": {
-                                "type": "string"
-                              }
-                            },
-                            "search": {
-                              "type": "string"
-                            },
-                            "select": {
-                              "type": "array",
-                              "items": {
-                                "type": "string"
-                              }
-                            },
-                            "filter": {
-                              "type": "object",
-                              "additionalProperties": {
-                                "anyOf": [
-                                  {
-                                    "type": "string"
-                                  },
-                                  {
-                                    "type": "array",
-                                    "items": {
-                                      "type": "string"
-                                    }
-                                  }
-                                ]
-                              }
-                            },
-                            "cursor": {
-                              "type": "string"
-                            }
-                          },
-                          "required": [
-                            "itemsPerPage",
-                            "sortBy"
-                          ],
-                          "additionalProperties": false
-                        },
-                        "links": {
-                          "type": "object",
-                          "properties": {
-                            "first": {
-                              "type": "string"
-                            },
-                            "previous": {
-                              "type": "string"
-                            },
-                            "current": {
-                              "type": "string"
-                            },
-                            "next": {
-                              "type": "string"
-                            },
-                            "last": {
-                              "type": "string"
-                            }
-                          },
-                          "required": [
-                            "current"
-                          ],
-                          "additionalProperties": false
-                        }
-                      },
-                      "required": [
-                        "data",
-                        "meta",
-                        "links"
-                      ],
-                      "additionalProperties": false
-                    }
-                  },
-                  "required": [
-                    "statusCode",
-                    "message",
-                    "data"
-                  ],
-                  "additionalProperties": false
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "Products"
-        ]
-      }
-    },
-    "/api/products/admin/{productId}": {
-      "get": {
-        "operationId": "ProductController_reviewDetail",
-        "parameters": [
-          {
-            "name": "productId",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "statusCode": {
-                      "type": "number",
-                      "enum": [
-                        200
-                      ]
-                    },
-                    "message": {
-                      "type": "string"
-                    },
-                    "data": {
-                      "type": "object",
-                      "properties": {
-                        "id": {
-                          "type": "string",
-                          "format": "uuid",
-                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-                        },
-                        "categoryId": {
-                          "nullable": true,
-                          "type": "string",
-                          "format": "uuid",
-                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-                        },
-                        "shopId": {
-                          "type": "string",
-                          "format": "uuid",
-                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-                        },
-                        "title": {
-                          "nullable": true,
-                          "type": "string"
-                        },
-                        "description": {
-                          "nullable": true,
-                          "type": "string"
-                        },
-                        "condition": {
-                          "nullable": true,
-                          "type": "string",
-                          "enum": [
-                            "FAIR",
-                            "GOOD",
-                            "EXCELLENT",
-                            "PRISTINE"
-                          ]
-                        },
-                        "size": {
-                          "nullable": true,
-                          "type": "string"
-                        },
-                        "color": {
-                          "nullable": true,
-                          "type": "string"
-                        },
-                        "brand": {
-                          "nullable": true,
-                          "type": "string"
-                        },
-                        "price": {
-                          "nullable": true,
-                          "type": "integer",
-                          "minimum": 0,
-                          "maximum": 9007199254740991
-                        },
-                        "measurements": {
-                          "type": "object",
-                          "properties": {
-                            "chest": {
-                              "type": "number",
-                              "minimum": 0,
-                              "exclusiveMinimum": true,
-                              "maximum": 500
-                            },
-                            "waist": {
-                              "type": "number",
-                              "minimum": 0,
-                              "exclusiveMinimum": true,
-                              "maximum": 500
-                            },
-                            "hip": {
-                              "type": "number",
-                              "minimum": 0,
-                              "exclusiveMinimum": true,
-                              "maximum": 500
-                            },
-                            "length": {
-                              "type": "number",
-                              "minimum": 0,
-                              "exclusiveMinimum": true,
-                              "maximum": 500
-                            },
-                            "shoulder": {
-                              "type": "number",
-                              "minimum": 0,
-                              "exclusiveMinimum": true,
-                              "maximum": 500
-                            },
-                            "sleeve": {
-                              "type": "number",
-                              "minimum": 0,
-                              "exclusiveMinimum": true,
-                              "maximum": 500
-                            },
-                            "inseam": {
-                              "type": "number",
-                              "minimum": 0,
-                              "exclusiveMinimum": true,
-                              "maximum": 500
-                            }
-                          },
-                          "additionalProperties": false
-                        },
-                        "shippingPackage": {
-                          "default": null,
-                          "nullable": true,
-                          "type": "object",
-                          "properties": {
-                            "weightGrams": {
-                              "type": "integer",
-                              "minimum": 0,
-                              "exclusiveMinimum": true,
-                              "maximum": 50000
-                            },
-                            "lengthCm": {
-                              "type": "number",
-                              "minimum": 0,
-                              "exclusiveMinimum": true,
-                              "maximum": 200
-                            },
-                            "widthCm": {
-                              "type": "number",
-                              "minimum": 0,
-                              "exclusiveMinimum": true,
-                              "maximum": 200
-                            },
-                            "heightCm": {
-                              "type": "number",
-                              "minimum": 0,
-                              "exclusiveMinimum": true,
-                              "maximum": 200
-                            }
-                          },
-                          "required": [
-                            "weightGrams",
-                            "lengthCm",
-                            "widthCm",
-                            "heightCm"
-                          ],
-                          "additionalProperties": false
-                        },
-                        "repairs": {
-                          "nullable": true,
-                          "type": "string"
-                        },
-                        "defects": {
-                          "type": "array",
-                          "items": {
-                            "type": "object",
-                            "properties": {
-                              "description": {
-                                "type": "string",
-                                "minLength": 1,
-                                "maxLength": 1000
-                              },
-                              "mediaIds": {
-                                "minItems": 1,
-                                "maxItems": 10,
-                                "type": "array",
-                                "items": {
-                                  "type": "string",
-                                  "format": "uuid",
-                                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-                                }
-                              }
-                            },
-                            "required": [
-                              "description",
-                              "mediaIds"
-                            ],
-                            "additionalProperties": false
-                          }
-                        },
-                        "coverUrl": {
-                          "nullable": true,
-                          "type": "string",
-                          "format": "uri"
-                        },
-                        "mediaCount": {
-                          "type": "integer",
-                          "minimum": 0,
-                          "maximum": 9007199254740991
-                        },
-                        "status": {
-                          "type": "string",
-                          "enum": [
-                            "DRAFT",
-                            "PENDING_REVIEW",
-                            "REJECTED",
-                            "SUSPENDED",
-                            "ACTIVE",
-                            "HELD",
-                            "SOLD",
-                            "HIDDEN"
-                          ]
-                        },
-                        "publishedAt": {
-                          "nullable": true,
-                          "type": "string",
-                          "format": "date-time",
-                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
-                        },
-                        "heldUntil": {
-                          "nullable": true,
-                          "type": "string",
-                          "format": "date-time",
-                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
-                        },
-                        "soldAt": {
-                          "nullable": true,
-                          "type": "string",
-                          "format": "date-time",
-                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
-                        },
-                        "createdAt": {
-                          "type": "string",
-                          "format": "date-time",
-                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
-                        },
-                        "updatedAt": {
-                          "type": "string",
-                          "format": "date-time",
-                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
-                        },
-                        "category": {
-                          "nullable": true,
-                          "type": "object",
-                          "properties": {
-                            "id": {
-                              "type": "string",
-                              "format": "uuid",
-                              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-                            },
-                            "name": {
-                              "type": "string"
-                            },
-                            "slug": {
+                            "logoUrl": {
+                              "default": null,
+                              "nullable": true,
                               "type": "string"
                             }
                           },
                           "required": [
                             "id",
                             "name",
-                            "slug"
-                          ],
-                          "additionalProperties": false
-                        },
-                        "shop": {
-                          "type": "object",
-                          "properties": {
-                            "id": {
-                              "type": "string",
-                              "format": "uuid",
-                              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-                            },
-                            "name": {
-                              "type": "string"
-                            }
-                          },
-                          "required": [
-                            "id",
-                            "name"
-                          ],
-                          "additionalProperties": false
-                        }
-                      },
-                      "required": [
-                        "id",
-                        "categoryId",
-                        "shopId",
-                        "title",
-                        "description",
-                        "condition",
-                        "size",
-                        "color",
-                        "brand",
-                        "price",
-                        "measurements",
-                        "shippingPackage",
-                        "repairs",
-                        "defects",
-                        "coverUrl",
-                        "mediaCount",
-                        "status",
-                        "publishedAt",
-                        "heldUntil",
-                        "soldAt",
-                        "createdAt",
-                        "updatedAt",
-                        "category",
-                        "shop"
-                      ],
-                      "additionalProperties": false
-                    }
-                  },
-                  "required": [
-                    "statusCode",
-                    "message",
-                    "data"
-                  ],
-                  "additionalProperties": false
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "Products"
-        ]
-      }
-    },
-    "/api/products/admin/{productId}/moderation": {
-      "get": {
-        "operationId": "ProductController_moderationForAdmin",
-        "parameters": [
-          {
-            "name": "productId",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "statusCode": {
-                      "type": "number",
-                      "enum": [
-                        200
-                      ]
-                    },
-                    "message": {
-                      "type": "string"
-                    },
-                    "data": {
-                      "type": "object",
-                      "properties": {
-                        "productId": {
-                          "type": "string",
-                          "format": "uuid",
-                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-                        },
-                        "status": {
-                          "type": "string",
-                          "enum": [
-                            "DRAFT",
-                            "PENDING",
-                            "APPROVED",
-                            "REJECTED",
-                            "CANCELLED",
-                            "SUSPENDED"
-                          ]
-                        },
-                        "version": {
-                          "type": "integer",
-                          "minimum": 0,
-                          "exclusiveMinimum": true,
-                          "maximum": 9007199254740991
-                        },
-                        "reason": {
-                          "nullable": true,
-                          "type": "string"
-                        }
-                      },
-                      "required": [
-                        "productId",
-                        "status",
-                        "version",
-                        "reason"
-                      ],
-                      "additionalProperties": false
-                    }
-                  },
-                  "required": [
-                    "statusCode",
-                    "message",
-                    "data"
-                  ],
-                  "additionalProperties": false
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "Products"
-        ]
-      },
-      "post": {
-        "operationId": "ProductController_moderate",
-        "parameters": [
-          {
-            "name": "productId",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "version": {
-                    "type": "integer",
-                    "minimum": 0,
-                    "exclusiveMinimum": true,
-                    "maximum": 9007199254740991
-                  },
-                  "decision": {
-                    "type": "string",
-                    "enum": [
-                      "APPROVE",
-                      "REJECT"
-                    ]
-                  },
-                  "reason": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 2000
-                  }
-                },
-                "required": [
-                  "version",
-                  "decision"
-                ],
-                "additionalProperties": false
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Successful response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "statusCode": {
-                      "type": "number",
-                      "enum": [
-                        200
-                      ]
-                    },
-                    "message": {
-                      "type": "string"
-                    },
-                    "data": {
-                      "type": "object",
-                      "properties": {
-                        "id": {
-                          "type": "string",
-                          "format": "uuid",
-                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-                        },
-                        "categoryId": {
-                          "nullable": true,
-                          "type": "string",
-                          "format": "uuid",
-                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-                        },
-                        "shopId": {
-                          "type": "string",
-                          "format": "uuid",
-                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-                        },
-                        "title": {
-                          "nullable": true,
-                          "type": "string"
-                        },
-                        "description": {
-                          "nullable": true,
-                          "type": "string"
-                        },
-                        "condition": {
-                          "nullable": true,
-                          "type": "string",
-                          "enum": [
-                            "FAIR",
-                            "GOOD",
-                            "EXCELLENT",
-                            "PRISTINE"
-                          ]
-                        },
-                        "size": {
-                          "nullable": true,
-                          "type": "string"
-                        },
-                        "color": {
-                          "nullable": true,
-                          "type": "string"
-                        },
-                        "brand": {
-                          "nullable": true,
-                          "type": "string"
-                        },
-                        "price": {
-                          "nullable": true,
-                          "type": "integer",
-                          "minimum": 0,
-                          "maximum": 9007199254740991
-                        },
-                        "measurements": {
-                          "type": "object",
-                          "properties": {
-                            "chest": {
-                              "type": "number",
-                              "minimum": 0,
-                              "exclusiveMinimum": true,
-                              "maximum": 500
-                            },
-                            "waist": {
-                              "type": "number",
-                              "minimum": 0,
-                              "exclusiveMinimum": true,
-                              "maximum": 500
-                            },
-                            "hip": {
-                              "type": "number",
-                              "minimum": 0,
-                              "exclusiveMinimum": true,
-                              "maximum": 500
-                            },
-                            "length": {
-                              "type": "number",
-                              "minimum": 0,
-                              "exclusiveMinimum": true,
-                              "maximum": 500
-                            },
-                            "shoulder": {
-                              "type": "number",
-                              "minimum": 0,
-                              "exclusiveMinimum": true,
-                              "maximum": 500
-                            },
-                            "sleeve": {
-                              "type": "number",
-                              "minimum": 0,
-                              "exclusiveMinimum": true,
-                              "maximum": 500
-                            },
-                            "inseam": {
-                              "type": "number",
-                              "minimum": 0,
-                              "exclusiveMinimum": true,
-                              "maximum": 500
-                            }
-                          },
-                          "additionalProperties": false
-                        },
-                        "shippingPackage": {
-                          "default": null,
-                          "nullable": true,
-                          "type": "object",
-                          "properties": {
-                            "weightGrams": {
-                              "type": "integer",
-                              "minimum": 0,
-                              "exclusiveMinimum": true,
-                              "maximum": 50000
-                            },
-                            "lengthCm": {
-                              "type": "number",
-                              "minimum": 0,
-                              "exclusiveMinimum": true,
-                              "maximum": 200
-                            },
-                            "widthCm": {
-                              "type": "number",
-                              "minimum": 0,
-                              "exclusiveMinimum": true,
-                              "maximum": 200
-                            },
-                            "heightCm": {
-                              "type": "number",
-                              "minimum": 0,
-                              "exclusiveMinimum": true,
-                              "maximum": 200
-                            }
-                          },
-                          "required": [
-                            "weightGrams",
-                            "lengthCm",
-                            "widthCm",
-                            "heightCm"
-                          ],
-                          "additionalProperties": false
-                        },
-                        "repairs": {
-                          "nullable": true,
-                          "type": "string"
-                        },
-                        "defects": {
-                          "type": "array",
-                          "items": {
-                            "type": "object",
-                            "properties": {
-                              "description": {
-                                "type": "string",
-                                "minLength": 1,
-                                "maxLength": 1000
-                              },
-                              "mediaIds": {
-                                "minItems": 1,
-                                "maxItems": 10,
-                                "type": "array",
-                                "items": {
-                                  "type": "string",
-                                  "format": "uuid",
-                                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-                                }
-                              }
-                            },
-                            "required": [
-                              "description",
-                              "mediaIds"
-                            ],
-                            "additionalProperties": false
-                          }
-                        },
-                        "coverUrl": {
-                          "nullable": true,
-                          "type": "string",
-                          "format": "uri"
-                        },
-                        "mediaCount": {
-                          "type": "integer",
-                          "minimum": 0,
-                          "maximum": 9007199254740991
-                        },
-                        "status": {
-                          "type": "string",
-                          "enum": [
-                            "DRAFT",
-                            "PENDING_REVIEW",
-                            "REJECTED",
-                            "SUSPENDED",
-                            "ACTIVE",
-                            "HELD",
-                            "SOLD",
-                            "HIDDEN"
-                          ]
-                        },
-                        "publishedAt": {
-                          "nullable": true,
-                          "type": "string",
-                          "format": "date-time",
-                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
-                        },
-                        "heldUntil": {
-                          "nullable": true,
-                          "type": "string",
-                          "format": "date-time",
-                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
-                        },
-                        "soldAt": {
-                          "nullable": true,
-                          "type": "string",
-                          "format": "date-time",
-                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
-                        },
-                        "createdAt": {
-                          "type": "string",
-                          "format": "date-time",
-                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
-                        },
-                        "updatedAt": {
-                          "type": "string",
-                          "format": "date-time",
-                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
-                        },
-                        "category": {
-                          "nullable": true,
-                          "type": "object",
-                          "properties": {
-                            "id": {
-                              "type": "string",
-                              "format": "uuid",
-                              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-                            },
-                            "name": {
-                              "type": "string"
-                            },
-                            "slug": {
-                              "type": "string"
-                            }
-                          },
-                          "required": [
-                            "id",
-                            "name",
-                            "slug"
-                          ],
-                          "additionalProperties": false
-                        },
-                        "shop": {
-                          "type": "object",
-                          "properties": {
-                            "id": {
-                              "type": "string",
-                              "format": "uuid",
-                              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-                            },
-                            "name": {
-                              "type": "string"
-                            }
-                          },
-                          "required": [
-                            "id",
-                            "name"
-                          ],
-                          "additionalProperties": false
-                        }
-                      },
-                      "required": [
-                        "id",
-                        "categoryId",
-                        "shopId",
-                        "title",
-                        "description",
-                        "condition",
-                        "size",
-                        "color",
-                        "brand",
-                        "price",
-                        "measurements",
-                        "shippingPackage",
-                        "repairs",
-                        "defects",
-                        "coverUrl",
-                        "mediaCount",
-                        "status",
-                        "publishedAt",
-                        "heldUntil",
-                        "soldAt",
-                        "createdAt",
-                        "updatedAt",
-                        "category",
-                        "shop"
-                      ],
-                      "additionalProperties": false
-                    }
-                  },
-                  "required": [
-                    "statusCode",
-                    "message",
-                    "data"
-                  ],
-                  "additionalProperties": false
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "Products"
-        ]
-      }
-    },
-    "/api/products/{productId}/submit": {
-      "post": {
-        "operationId": "ProductController_submit",
-        "parameters": [
-          {
-            "name": "productId",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-            }
-          },
-          {
-            "name": "X-Shop-Id",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "statusCode": {
-                      "type": "number",
-                      "enum": [
-                        200
-                      ]
-                    },
-                    "message": {
-                      "type": "string"
-                    },
-                    "data": {
-                      "type": "object",
-                      "properties": {
-                        "id": {
-                          "type": "string",
-                          "format": "uuid",
-                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-                        },
-                        "categoryId": {
-                          "nullable": true,
-                          "type": "string",
-                          "format": "uuid",
-                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-                        },
-                        "shopId": {
-                          "type": "string",
-                          "format": "uuid",
-                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-                        },
-                        "title": {
-                          "nullable": true,
-                          "type": "string"
-                        },
-                        "description": {
-                          "nullable": true,
-                          "type": "string"
-                        },
-                        "condition": {
-                          "nullable": true,
-                          "type": "string",
-                          "enum": [
-                            "FAIR",
-                            "GOOD",
-                            "EXCELLENT",
-                            "PRISTINE"
-                          ]
-                        },
-                        "size": {
-                          "nullable": true,
-                          "type": "string"
-                        },
-                        "color": {
-                          "nullable": true,
-                          "type": "string"
-                        },
-                        "brand": {
-                          "nullable": true,
-                          "type": "string"
-                        },
-                        "price": {
-                          "nullable": true,
-                          "type": "integer",
-                          "minimum": 0,
-                          "maximum": 9007199254740991
-                        },
-                        "measurements": {
-                          "type": "object",
-                          "properties": {
-                            "chest": {
-                              "type": "number",
-                              "minimum": 0,
-                              "exclusiveMinimum": true,
-                              "maximum": 500
-                            },
-                            "waist": {
-                              "type": "number",
-                              "minimum": 0,
-                              "exclusiveMinimum": true,
-                              "maximum": 500
-                            },
-                            "hip": {
-                              "type": "number",
-                              "minimum": 0,
-                              "exclusiveMinimum": true,
-                              "maximum": 500
-                            },
-                            "length": {
-                              "type": "number",
-                              "minimum": 0,
-                              "exclusiveMinimum": true,
-                              "maximum": 500
-                            },
-                            "shoulder": {
-                              "type": "number",
-                              "minimum": 0,
-                              "exclusiveMinimum": true,
-                              "maximum": 500
-                            },
-                            "sleeve": {
-                              "type": "number",
-                              "minimum": 0,
-                              "exclusiveMinimum": true,
-                              "maximum": 500
-                            },
-                            "inseam": {
-                              "type": "number",
-                              "minimum": 0,
-                              "exclusiveMinimum": true,
-                              "maximum": 500
-                            }
-                          },
-                          "additionalProperties": false
-                        },
-                        "shippingPackage": {
-                          "default": null,
-                          "nullable": true,
-                          "type": "object",
-                          "properties": {
-                            "weightGrams": {
-                              "type": "integer",
-                              "minimum": 0,
-                              "exclusiveMinimum": true,
-                              "maximum": 50000
-                            },
-                            "lengthCm": {
-                              "type": "number",
-                              "minimum": 0,
-                              "exclusiveMinimum": true,
-                              "maximum": 200
-                            },
-                            "widthCm": {
-                              "type": "number",
-                              "minimum": 0,
-                              "exclusiveMinimum": true,
-                              "maximum": 200
-                            },
-                            "heightCm": {
-                              "type": "number",
-                              "minimum": 0,
-                              "exclusiveMinimum": true,
-                              "maximum": 200
-                            }
-                          },
-                          "required": [
-                            "weightGrams",
-                            "lengthCm",
-                            "widthCm",
-                            "heightCm"
-                          ],
-                          "additionalProperties": false
-                        },
-                        "repairs": {
-                          "nullable": true,
-                          "type": "string"
-                        },
-                        "defects": {
-                          "type": "array",
-                          "items": {
-                            "type": "object",
-                            "properties": {
-                              "description": {
-                                "type": "string",
-                                "minLength": 1,
-                                "maxLength": 1000
-                              },
-                              "mediaIds": {
-                                "minItems": 1,
-                                "maxItems": 10,
-                                "type": "array",
-                                "items": {
-                                  "type": "string",
-                                  "format": "uuid",
-                                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-                                }
-                              }
-                            },
-                            "required": [
-                              "description",
-                              "mediaIds"
-                            ],
-                            "additionalProperties": false
-                          }
-                        },
-                        "coverUrl": {
-                          "nullable": true,
-                          "type": "string",
-                          "format": "uri"
-                        },
-                        "mediaCount": {
-                          "type": "integer",
-                          "minimum": 0,
-                          "maximum": 9007199254740991
-                        },
-                        "status": {
-                          "type": "string",
-                          "enum": [
-                            "DRAFT",
-                            "PENDING_REVIEW",
-                            "REJECTED",
-                            "SUSPENDED",
-                            "ACTIVE",
-                            "HELD",
-                            "SOLD",
-                            "HIDDEN"
-                          ]
-                        },
-                        "publishedAt": {
-                          "nullable": true,
-                          "type": "string",
-                          "format": "date-time",
-                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
-                        },
-                        "heldUntil": {
-                          "nullable": true,
-                          "type": "string",
-                          "format": "date-time",
-                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
-                        },
-                        "soldAt": {
-                          "nullable": true,
-                          "type": "string",
-                          "format": "date-time",
-                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
-                        },
-                        "createdAt": {
-                          "type": "string",
-                          "format": "date-time",
-                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
-                        },
-                        "updatedAt": {
-                          "type": "string",
-                          "format": "date-time",
-                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
-                        },
-                        "category": {
-                          "nullable": true,
-                          "type": "object",
-                          "properties": {
-                            "id": {
-                              "type": "string",
-                              "format": "uuid",
-                              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-                            },
-                            "name": {
-                              "type": "string"
-                            },
-                            "slug": {
-                              "type": "string"
-                            }
-                          },
-                          "required": [
-                            "id",
-                            "name",
-                            "slug"
-                          ],
-                          "additionalProperties": false
-                        },
-                        "shop": {
-                          "type": "object",
-                          "properties": {
-                            "id": {
-                              "type": "string",
-                              "format": "uuid",
-                              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-                            },
-                            "name": {
-                              "type": "string"
-                            }
-                          },
-                          "required": [
-                            "id",
-                            "name"
-                          ],
-                          "additionalProperties": false
-                        }
-                      },
-                      "required": [
-                        "id",
-                        "categoryId",
-                        "shopId",
-                        "title",
-                        "description",
-                        "condition",
-                        "size",
-                        "color",
-                        "brand",
-                        "price",
-                        "measurements",
-                        "shippingPackage",
-                        "repairs",
-                        "defects",
-                        "coverUrl",
-                        "mediaCount",
-                        "status",
-                        "publishedAt",
-                        "heldUntil",
-                        "soldAt",
-                        "createdAt",
-                        "updatedAt",
-                        "category",
-                        "shop"
-                      ],
-                      "additionalProperties": false
-                    }
-                  },
-                  "required": [
-                    "statusCode",
-                    "message",
-                    "data"
-                  ],
-                  "additionalProperties": false
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "Products"
-        ]
-      }
-    },
-    "/api/products/{productId}/cancel-submission": {
-      "post": {
-        "operationId": "ProductController_cancelSubmission",
-        "parameters": [
-          {
-            "name": "productId",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-            }
-          },
-          {
-            "name": "X-Shop-Id",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "statusCode": {
-                      "type": "number",
-                      "enum": [
-                        200
-                      ]
-                    },
-                    "message": {
-                      "type": "string"
-                    },
-                    "data": {
-                      "type": "object",
-                      "properties": {
-                        "id": {
-                          "type": "string",
-                          "format": "uuid",
-                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-                        },
-                        "categoryId": {
-                          "nullable": true,
-                          "type": "string",
-                          "format": "uuid",
-                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-                        },
-                        "shopId": {
-                          "type": "string",
-                          "format": "uuid",
-                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-                        },
-                        "title": {
-                          "nullable": true,
-                          "type": "string"
-                        },
-                        "description": {
-                          "nullable": true,
-                          "type": "string"
-                        },
-                        "condition": {
-                          "nullable": true,
-                          "type": "string",
-                          "enum": [
-                            "FAIR",
-                            "GOOD",
-                            "EXCELLENT",
-                            "PRISTINE"
-                          ]
-                        },
-                        "size": {
-                          "nullable": true,
-                          "type": "string"
-                        },
-                        "color": {
-                          "nullable": true,
-                          "type": "string"
-                        },
-                        "brand": {
-                          "nullable": true,
-                          "type": "string"
-                        },
-                        "price": {
-                          "nullable": true,
-                          "type": "integer",
-                          "minimum": 0,
-                          "maximum": 9007199254740991
-                        },
-                        "measurements": {
-                          "type": "object",
-                          "properties": {
-                            "chest": {
-                              "type": "number",
-                              "minimum": 0,
-                              "exclusiveMinimum": true,
-                              "maximum": 500
-                            },
-                            "waist": {
-                              "type": "number",
-                              "minimum": 0,
-                              "exclusiveMinimum": true,
-                              "maximum": 500
-                            },
-                            "hip": {
-                              "type": "number",
-                              "minimum": 0,
-                              "exclusiveMinimum": true,
-                              "maximum": 500
-                            },
-                            "length": {
-                              "type": "number",
-                              "minimum": 0,
-                              "exclusiveMinimum": true,
-                              "maximum": 500
-                            },
-                            "shoulder": {
-                              "type": "number",
-                              "minimum": 0,
-                              "exclusiveMinimum": true,
-                              "maximum": 500
-                            },
-                            "sleeve": {
-                              "type": "number",
-                              "minimum": 0,
-                              "exclusiveMinimum": true,
-                              "maximum": 500
-                            },
-                            "inseam": {
-                              "type": "number",
-                              "minimum": 0,
-                              "exclusiveMinimum": true,
-                              "maximum": 500
-                            }
-                          },
-                          "additionalProperties": false
-                        },
-                        "shippingPackage": {
-                          "default": null,
-                          "nullable": true,
-                          "type": "object",
-                          "properties": {
-                            "weightGrams": {
-                              "type": "integer",
-                              "minimum": 0,
-                              "exclusiveMinimum": true,
-                              "maximum": 50000
-                            },
-                            "lengthCm": {
-                              "type": "number",
-                              "minimum": 0,
-                              "exclusiveMinimum": true,
-                              "maximum": 200
-                            },
-                            "widthCm": {
-                              "type": "number",
-                              "minimum": 0,
-                              "exclusiveMinimum": true,
-                              "maximum": 200
-                            },
-                            "heightCm": {
-                              "type": "number",
-                              "minimum": 0,
-                              "exclusiveMinimum": true,
-                              "maximum": 200
-                            }
-                          },
-                          "required": [
-                            "weightGrams",
-                            "lengthCm",
-                            "widthCm",
-                            "heightCm"
-                          ],
-                          "additionalProperties": false
-                        },
-                        "repairs": {
-                          "nullable": true,
-                          "type": "string"
-                        },
-                        "defects": {
-                          "type": "array",
-                          "items": {
-                            "type": "object",
-                            "properties": {
-                              "description": {
-                                "type": "string",
-                                "minLength": 1,
-                                "maxLength": 1000
-                              },
-                              "mediaIds": {
-                                "minItems": 1,
-                                "maxItems": 10,
-                                "type": "array",
-                                "items": {
-                                  "type": "string",
-                                  "format": "uuid",
-                                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-                                }
-                              }
-                            },
-                            "required": [
-                              "description",
-                              "mediaIds"
-                            ],
-                            "additionalProperties": false
-                          }
-                        },
-                        "coverUrl": {
-                          "nullable": true,
-                          "type": "string",
-                          "format": "uri"
-                        },
-                        "mediaCount": {
-                          "type": "integer",
-                          "minimum": 0,
-                          "maximum": 9007199254740991
-                        },
-                        "status": {
-                          "type": "string",
-                          "enum": [
-                            "DRAFT",
-                            "PENDING_REVIEW",
-                            "REJECTED",
-                            "SUSPENDED",
-                            "ACTIVE",
-                            "HELD",
-                            "SOLD",
-                            "HIDDEN"
-                          ]
-                        },
-                        "publishedAt": {
-                          "nullable": true,
-                          "type": "string",
-                          "format": "date-time",
-                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
-                        },
-                        "heldUntil": {
-                          "nullable": true,
-                          "type": "string",
-                          "format": "date-time",
-                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
-                        },
-                        "soldAt": {
-                          "nullable": true,
-                          "type": "string",
-                          "format": "date-time",
-                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
-                        },
-                        "createdAt": {
-                          "type": "string",
-                          "format": "date-time",
-                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
-                        },
-                        "updatedAt": {
-                          "type": "string",
-                          "format": "date-time",
-                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
-                        },
-                        "category": {
-                          "nullable": true,
-                          "type": "object",
-                          "properties": {
-                            "id": {
-                              "type": "string",
-                              "format": "uuid",
-                              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-                            },
-                            "name": {
-                              "type": "string"
-                            },
-                            "slug": {
-                              "type": "string"
-                            }
-                          },
-                          "required": [
-                            "id",
-                            "name",
-                            "slug"
-                          ],
-                          "additionalProperties": false
-                        },
-                        "shop": {
-                          "type": "object",
-                          "properties": {
-                            "id": {
-                              "type": "string",
-                              "format": "uuid",
-                              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-                            },
-                            "name": {
-                              "type": "string"
-                            }
-                          },
-                          "required": [
-                            "id",
-                            "name"
-                          ],
-                          "additionalProperties": false
-                        }
-                      },
-                      "required": [
-                        "id",
-                        "categoryId",
-                        "shopId",
-                        "title",
-                        "description",
-                        "condition",
-                        "size",
-                        "color",
-                        "brand",
-                        "price",
-                        "measurements",
-                        "shippingPackage",
-                        "repairs",
-                        "defects",
-                        "coverUrl",
-                        "mediaCount",
-                        "status",
-                        "publishedAt",
-                        "heldUntil",
-                        "soldAt",
-                        "createdAt",
-                        "updatedAt",
-                        "category",
-                        "shop"
-                      ],
-                      "additionalProperties": false
-                    }
-                  },
-                  "required": [
-                    "statusCode",
-                    "message",
-                    "data"
-                  ],
-                  "additionalProperties": false
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "Products"
-        ]
-      }
-    },
-    "/api/products/admin/{productId}/suspend": {
-      "post": {
-        "operationId": "ProductController_suspend",
-        "parameters": [
-          {
-            "name": "productId",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "reason": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 2000
-                  }
-                },
-                "required": [
-                  "reason"
-                ],
-                "additionalProperties": false
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Successful response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "statusCode": {
-                      "type": "number",
-                      "enum": [
-                        200
-                      ]
-                    },
-                    "message": {
-                      "type": "string"
-                    },
-                    "data": {
-                      "type": "object",
-                      "properties": {
-                        "id": {
-                          "type": "string",
-                          "format": "uuid",
-                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-                        },
-                        "categoryId": {
-                          "nullable": true,
-                          "type": "string",
-                          "format": "uuid",
-                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-                        },
-                        "shopId": {
-                          "type": "string",
-                          "format": "uuid",
-                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-                        },
-                        "title": {
-                          "nullable": true,
-                          "type": "string"
-                        },
-                        "description": {
-                          "nullable": true,
-                          "type": "string"
-                        },
-                        "condition": {
-                          "nullable": true,
-                          "type": "string",
-                          "enum": [
-                            "FAIR",
-                            "GOOD",
-                            "EXCELLENT",
-                            "PRISTINE"
-                          ]
-                        },
-                        "size": {
-                          "nullable": true,
-                          "type": "string"
-                        },
-                        "color": {
-                          "nullable": true,
-                          "type": "string"
-                        },
-                        "brand": {
-                          "nullable": true,
-                          "type": "string"
-                        },
-                        "price": {
-                          "nullable": true,
-                          "type": "integer",
-                          "minimum": 0,
-                          "maximum": 9007199254740991
-                        },
-                        "measurements": {
-                          "type": "object",
-                          "properties": {
-                            "chest": {
-                              "type": "number",
-                              "minimum": 0,
-                              "exclusiveMinimum": true,
-                              "maximum": 500
-                            },
-                            "waist": {
-                              "type": "number",
-                              "minimum": 0,
-                              "exclusiveMinimum": true,
-                              "maximum": 500
-                            },
-                            "hip": {
-                              "type": "number",
-                              "minimum": 0,
-                              "exclusiveMinimum": true,
-                              "maximum": 500
-                            },
-                            "length": {
-                              "type": "number",
-                              "minimum": 0,
-                              "exclusiveMinimum": true,
-                              "maximum": 500
-                            },
-                            "shoulder": {
-                              "type": "number",
-                              "minimum": 0,
-                              "exclusiveMinimum": true,
-                              "maximum": 500
-                            },
-                            "sleeve": {
-                              "type": "number",
-                              "minimum": 0,
-                              "exclusiveMinimum": true,
-                              "maximum": 500
-                            },
-                            "inseam": {
-                              "type": "number",
-                              "minimum": 0,
-                              "exclusiveMinimum": true,
-                              "maximum": 500
-                            }
-                          },
-                          "additionalProperties": false
-                        },
-                        "shippingPackage": {
-                          "default": null,
-                          "nullable": true,
-                          "type": "object",
-                          "properties": {
-                            "weightGrams": {
-                              "type": "integer",
-                              "minimum": 0,
-                              "exclusiveMinimum": true,
-                              "maximum": 50000
-                            },
-                            "lengthCm": {
-                              "type": "number",
-                              "minimum": 0,
-                              "exclusiveMinimum": true,
-                              "maximum": 200
-                            },
-                            "widthCm": {
-                              "type": "number",
-                              "minimum": 0,
-                              "exclusiveMinimum": true,
-                              "maximum": 200
-                            },
-                            "heightCm": {
-                              "type": "number",
-                              "minimum": 0,
-                              "exclusiveMinimum": true,
-                              "maximum": 200
-                            }
-                          },
-                          "required": [
-                            "weightGrams",
-                            "lengthCm",
-                            "widthCm",
-                            "heightCm"
-                          ],
-                          "additionalProperties": false
-                        },
-                        "repairs": {
-                          "nullable": true,
-                          "type": "string"
-                        },
-                        "defects": {
-                          "type": "array",
-                          "items": {
-                            "type": "object",
-                            "properties": {
-                              "description": {
-                                "type": "string",
-                                "minLength": 1,
-                                "maxLength": 1000
-                              },
-                              "mediaIds": {
-                                "minItems": 1,
-                                "maxItems": 10,
-                                "type": "array",
-                                "items": {
-                                  "type": "string",
-                                  "format": "uuid",
-                                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-                                }
-                              }
-                            },
-                            "required": [
-                              "description",
-                              "mediaIds"
-                            ],
-                            "additionalProperties": false
-                          }
-                        },
-                        "coverUrl": {
-                          "nullable": true,
-                          "type": "string",
-                          "format": "uri"
-                        },
-                        "mediaCount": {
-                          "type": "integer",
-                          "minimum": 0,
-                          "maximum": 9007199254740991
-                        },
-                        "status": {
-                          "type": "string",
-                          "enum": [
-                            "DRAFT",
-                            "PENDING_REVIEW",
-                            "REJECTED",
-                            "SUSPENDED",
-                            "ACTIVE",
-                            "HELD",
-                            "SOLD",
-                            "HIDDEN"
-                          ]
-                        },
-                        "publishedAt": {
-                          "nullable": true,
-                          "type": "string",
-                          "format": "date-time",
-                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
-                        },
-                        "heldUntil": {
-                          "nullable": true,
-                          "type": "string",
-                          "format": "date-time",
-                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
-                        },
-                        "soldAt": {
-                          "nullable": true,
-                          "type": "string",
-                          "format": "date-time",
-                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
-                        },
-                        "createdAt": {
-                          "type": "string",
-                          "format": "date-time",
-                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
-                        },
-                        "updatedAt": {
-                          "type": "string",
-                          "format": "date-time",
-                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
-                        },
-                        "category": {
-                          "nullable": true,
-                          "type": "object",
-                          "properties": {
-                            "id": {
-                              "type": "string",
-                              "format": "uuid",
-                              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-                            },
-                            "name": {
-                              "type": "string"
-                            },
-                            "slug": {
-                              "type": "string"
-                            }
-                          },
-                          "required": [
-                            "id",
-                            "name",
-                            "slug"
-                          ],
-                          "additionalProperties": false
-                        },
-                        "shop": {
-                          "type": "object",
-                          "properties": {
-                            "id": {
-                              "type": "string",
-                              "format": "uuid",
-                              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-                            },
-                            "name": {
-                              "type": "string"
-                            }
-                          },
-                          "required": [
-                            "id",
-                            "name"
+                            "logoUrl"
                           ],
                           "additionalProperties": false
                         }
@@ -19340,7 +16964,6 @@
                           "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                         },
                         "categoryId": {
-                          "nullable": true,
                           "type": "string",
                           "format": "uuid",
                           "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
@@ -19519,12 +17142,11 @@
                           "enum": [
                             "DRAFT",
                             "PENDING_REVIEW",
-                            "REJECTED",
                             "SUSPENDED",
                             "ACTIVE",
                             "HELD",
                             "SOLD",
-                            "HIDDEN"
+                            "INACTIVE"
                           ]
                         },
                         "publishedAt": {
@@ -19588,11 +17210,17 @@
                             },
                             "name": {
                               "type": "string"
+                            },
+                            "logoUrl": {
+                              "default": null,
+                              "nullable": true,
+                              "type": "string"
                             }
                           },
                           "required": [
                             "id",
-                            "name"
+                            "name",
+                            "logoUrl"
                           ],
                           "additionalProperties": false
                         }
@@ -19672,7 +17300,6 @@
                 "type": "object",
                 "properties": {
                   "categoryId": {
-                    "nullable": true,
                     "type": "string",
                     "format": "uuid",
                     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
@@ -19870,7 +17497,6 @@
                           "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                         },
                         "categoryId": {
-                          "nullable": true,
                           "type": "string",
                           "format": "uuid",
                           "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
@@ -20049,12 +17675,11 @@
                           "enum": [
                             "DRAFT",
                             "PENDING_REVIEW",
-                            "REJECTED",
                             "SUSPENDED",
                             "ACTIVE",
                             "HELD",
                             "SOLD",
-                            "HIDDEN"
+                            "INACTIVE"
                           ]
                         },
                         "publishedAt": {
@@ -20118,11 +17743,17 @@
                             },
                             "name": {
                               "type": "string"
+                            },
+                            "logoUrl": {
+                              "default": null,
+                              "nullable": true,
+                              "type": "string"
                             }
                           },
                           "required": [
                             "id",
-                            "name"
+                            "name",
+                            "logoUrl"
                           ],
                           "additionalProperties": false
                         }
@@ -20177,9 +17808,9 @@
         ]
       }
     },
-    "/api/products/{productId}/status": {
-      "patch": {
-        "operationId": "ProductController_updateStatus",
+    "/api/moderations/shop/{productId}": {
+      "get": {
+        "operationId": "ModerationController_findOneForShop",
         "parameters": [
           {
             "name": "productId",
@@ -20201,29 +17832,719 @@
             }
           }
         ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "status": {
-                    "type": "string",
-                    "enum": [
-                      "ACTIVE",
-                      "HIDDEN"
-                    ]
-                  }
-                },
-                "required": [
-                  "status"
-                ],
-                "additionalProperties": false
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "number",
+                      "enum": [
+                        200
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "productId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        },
+                        "version": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "exclusiveMinimum": true,
+                          "maximum": 9007199254740991
+                        },
+                        "reason": {
+                          "nullable": true,
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "productId",
+                        "version",
+                        "reason"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "data"
+                  ],
+                  "additionalProperties": false
+                }
               }
             }
           }
         },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Moderation"
+        ]
+      }
+    },
+    "/api/moderations": {
+      "get": {
+        "operationId": "ModerationController_findAll",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "Page number to retrieve. If you provide invalid value the default page number will applied\n\n**Example:** 1\n\n\n**Default Value:** 1\n\n",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "Number of records per page.\n\n\n**Example:** 20\n\n\n\n**Default Value:** 10\n\n\n\n**Max Value:** 100\n\n\nIf provided value is greater than max value, max value will be applied.\n",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "filter.categoryId",
+            "required": false,
+            "in": "query",
+            "description": "Filter by categoryId query param.\n\n**Format:** filter.categoryId={$not}:OPERATION:VALUE\n\n\n\n**Example:** filter.categoryId=$eq:John Doe\n\n**Available Operations**\n- $eq\n\n- $and\n\n- $or",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "name": "filter.shopId",
+            "required": false,
+            "in": "query",
+            "description": "Filter by shopId query param.\n\n**Format:** filter.shopId={$not}:OPERATION:VALUE\n\n\n\n**Example:** filter.shopId=$eq:John Doe\n\n**Available Operations**\n- $eq\n\n- $and\n\n- $or",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "name": "filter.shop.pickupLocation.provinceId",
+            "required": false,
+            "in": "query",
+            "description": "Filter by shop.pickupLocation.provinceId query param.\n\n**Format:** filter.shop.pickupLocation.provinceId={$not}:OPERATION:VALUE\n\n\n\n**Example:** filter.shop.pickupLocation.provinceId=$eq:John Doe\n\n**Available Operations**\n- $eq\n\n- $and\n\n- $or",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "name": "filter.condition",
+            "required": false,
+            "in": "query",
+            "description": "Filter by condition query param.\n\n**Format:** filter.condition={$not}:OPERATION:VALUE\n\n\n\n**Example:** filter.condition=$eq:John Doe\n\n**Available Operations**\n- $eq\n\n- $and\n\n- $or",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "name": "filter.status",
+            "required": false,
+            "in": "query",
+            "description": "Filter by status query param.\n\n**Format:** filter.status={$not}:OPERATION:VALUE\n\n\n\n**Example:** filter.status=$eq:John Doe\n\n**Available Operations**\n- $eq\n\n- $and\n\n- $or",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "name": "filter.size",
+            "required": false,
+            "in": "query",
+            "description": "Filter by size query param.\n\n**Format:** filter.size={$not}:OPERATION:VALUE\n\n\n\n**Example:** filter.size=$ilike:John Doe\n\n**Available Operations**\n- $ilike\n\n- $and\n\n- $or",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "name": "filter.color",
+            "required": false,
+            "in": "query",
+            "description": "Filter by color query param.\n\n**Format:** filter.color={$not}:OPERATION:VALUE\n\n\n\n**Example:** filter.color=$ilike:John Doe\n\n**Available Operations**\n- $ilike\n\n- $and\n\n- $or",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "name": "filter.brand",
+            "required": false,
+            "in": "query",
+            "description": "Filter by brand query param.\n\n**Format:** filter.brand={$not}:OPERATION:VALUE\n\n\n\n**Example:** filter.brand=$ilike:John Doe\n\n**Available Operations**\n- $ilike\n\n- $and\n\n- $or",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "name": "filter.price",
+            "required": false,
+            "in": "query",
+            "description": "Filter by price query param.\n\n**Format:** filter.price={$not}:OPERATION:VALUE\n\n\n\n**Example:** filter.price=$gte:John Doe&filter.price=$lte:John Doe\n\n**Available Operations**\n- $gte\n\n- $lte\n\n- $and\n\n- $or",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "name": "sortBy",
+            "required": false,
+            "in": "query",
+            "description": "Parameter to sort by.\nTo sort by multiple fields, just provide query param multiple types. The order in url defines an order of sorting\n\n**Format:** {fieldName}:{DIRECTION}\n\n\n**Example:** sortBy=createdAt:DESC&sortBy=price:DESC\n\n\n**Default Value:** createdAt:DESC,id:DESC\n\n**Available Fields**\n- createdAt\n\n- price\n\n- publishedAt\n\n- id\n",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "createdAt:ASC",
+                  "createdAt:DESC",
+                  "price:ASC",
+                  "price:DESC",
+                  "publishedAt:ASC",
+                  "publishedAt:DESC",
+                  "id:ASC",
+                  "id:DESC"
+                ]
+              }
+            }
+          },
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "description": "Search term to filter result values\n\n**Example:** John\n\n\n**Default Value:** No default value\n\n",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "searchBy",
+            "required": false,
+            "in": "query",
+            "description": "List of fields to search by term to filter result values\n\n**Example:** title,brand\n\n\n**Default Value:** By default all fields mentioned below will be used to search by term\n\n**Available Fields**\n- title\n\n- brand\n",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "number",
+                      "enum": [
+                        200
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "data": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "format": "uuid",
+                                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                              },
+                              "categoryId": {
+                                "type": "string",
+                                "format": "uuid",
+                                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                              },
+                              "shopId": {
+                                "type": "string",
+                                "format": "uuid",
+                                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                              },
+                              "title": {
+                                "nullable": true,
+                                "type": "string"
+                              },
+                              "description": {
+                                "nullable": true,
+                                "type": "string"
+                              },
+                              "condition": {
+                                "nullable": true,
+                                "type": "string",
+                                "enum": [
+                                  "FAIR",
+                                  "GOOD",
+                                  "EXCELLENT",
+                                  "PRISTINE"
+                                ]
+                              },
+                              "size": {
+                                "nullable": true,
+                                "type": "string"
+                              },
+                              "color": {
+                                "nullable": true,
+                                "type": "string"
+                              },
+                              "brand": {
+                                "nullable": true,
+                                "type": "string"
+                              },
+                              "price": {
+                                "nullable": true,
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 9007199254740991
+                              },
+                              "measurements": {
+                                "type": "object",
+                                "properties": {
+                                  "chest": {
+                                    "type": "number",
+                                    "minimum": 0,
+                                    "exclusiveMinimum": true,
+                                    "maximum": 500
+                                  },
+                                  "waist": {
+                                    "type": "number",
+                                    "minimum": 0,
+                                    "exclusiveMinimum": true,
+                                    "maximum": 500
+                                  },
+                                  "hip": {
+                                    "type": "number",
+                                    "minimum": 0,
+                                    "exclusiveMinimum": true,
+                                    "maximum": 500
+                                  },
+                                  "length": {
+                                    "type": "number",
+                                    "minimum": 0,
+                                    "exclusiveMinimum": true,
+                                    "maximum": 500
+                                  },
+                                  "shoulder": {
+                                    "type": "number",
+                                    "minimum": 0,
+                                    "exclusiveMinimum": true,
+                                    "maximum": 500
+                                  },
+                                  "sleeve": {
+                                    "type": "number",
+                                    "minimum": 0,
+                                    "exclusiveMinimum": true,
+                                    "maximum": 500
+                                  },
+                                  "inseam": {
+                                    "type": "number",
+                                    "minimum": 0,
+                                    "exclusiveMinimum": true,
+                                    "maximum": 500
+                                  }
+                                },
+                                "additionalProperties": false
+                              },
+                              "shippingPackage": {
+                                "default": null,
+                                "nullable": true,
+                                "type": "object",
+                                "properties": {
+                                  "weightGrams": {
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "exclusiveMinimum": true,
+                                    "maximum": 50000
+                                  },
+                                  "lengthCm": {
+                                    "type": "number",
+                                    "minimum": 0,
+                                    "exclusiveMinimum": true,
+                                    "maximum": 200
+                                  },
+                                  "widthCm": {
+                                    "type": "number",
+                                    "minimum": 0,
+                                    "exclusiveMinimum": true,
+                                    "maximum": 200
+                                  },
+                                  "heightCm": {
+                                    "type": "number",
+                                    "minimum": 0,
+                                    "exclusiveMinimum": true,
+                                    "maximum": 200
+                                  }
+                                },
+                                "required": [
+                                  "weightGrams",
+                                  "lengthCm",
+                                  "widthCm",
+                                  "heightCm"
+                                ],
+                                "additionalProperties": false
+                              },
+                              "repairs": {
+                                "nullable": true,
+                                "type": "string"
+                              },
+                              "defects": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "description": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 1000
+                                    },
+                                    "mediaIds": {
+                                      "minItems": 1,
+                                      "maxItems": 10,
+                                      "type": "array",
+                                      "items": {
+                                        "type": "string",
+                                        "format": "uuid",
+                                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                      }
+                                    }
+                                  },
+                                  "required": [
+                                    "description",
+                                    "mediaIds"
+                                  ],
+                                  "additionalProperties": false
+                                }
+                              },
+                              "coverUrl": {
+                                "nullable": true,
+                                "type": "string",
+                                "format": "uri"
+                              },
+                              "mediaCount": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 9007199254740991
+                              },
+                              "status": {
+                                "type": "string",
+                                "enum": [
+                                  "DRAFT",
+                                  "PENDING_REVIEW",
+                                  "SUSPENDED",
+                                  "ACTIVE",
+                                  "HELD",
+                                  "SOLD",
+                                  "INACTIVE"
+                                ]
+                              },
+                              "publishedAt": {
+                                "nullable": true,
+                                "type": "string",
+                                "format": "date-time",
+                                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+                              },
+                              "heldUntil": {
+                                "nullable": true,
+                                "type": "string",
+                                "format": "date-time",
+                                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+                              },
+                              "soldAt": {
+                                "nullable": true,
+                                "type": "string",
+                                "format": "date-time",
+                                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+                              },
+                              "createdAt": {
+                                "type": "string",
+                                "format": "date-time",
+                                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+                              },
+                              "updatedAt": {
+                                "type": "string",
+                                "format": "date-time",
+                                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+                              },
+                              "category": {
+                                "nullable": true,
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string",
+                                    "format": "uuid",
+                                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                  },
+                                  "name": {
+                                    "type": "string"
+                                  },
+                                  "slug": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "name",
+                                  "slug"
+                                ],
+                                "additionalProperties": false
+                              },
+                              "shop": {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string",
+                                    "format": "uuid",
+                                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                  },
+                                  "name": {
+                                    "type": "string"
+                                  },
+                                  "logoUrl": {
+                                    "default": null,
+                                    "nullable": true,
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "name",
+                                  "logoUrl"
+                                ],
+                                "additionalProperties": false
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "categoryId",
+                              "shopId",
+                              "title",
+                              "description",
+                              "condition",
+                              "size",
+                              "color",
+                              "brand",
+                              "price",
+                              "measurements",
+                              "shippingPackage",
+                              "repairs",
+                              "defects",
+                              "coverUrl",
+                              "mediaCount",
+                              "status",
+                              "publishedAt",
+                              "heldUntil",
+                              "soldAt",
+                              "createdAt",
+                              "updatedAt",
+                              "category",
+                              "shop"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "meta": {
+                          "type": "object",
+                          "properties": {
+                            "itemsPerPage": {
+                              "type": "number"
+                            },
+                            "totalItems": {
+                              "type": "number"
+                            },
+                            "currentPage": {
+                              "type": "number"
+                            },
+                            "totalPages": {
+                              "type": "number"
+                            },
+                            "sortBy": {
+                              "type": "array",
+                              "items": {
+                                "type": "array",
+                                "items": {
+                                  "anyOf": [
+                                    {
+                                      "anyOf": [
+                                        {
+                                          "type": "string"
+                                        },
+                                        {
+                                          "type": "array",
+                                          "items": {
+                                            "type": "string"
+                                          }
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "string"
+                                    }
+                                  ]
+                                },
+                                "minItems": 2,
+                                "maxItems": 2
+                              }
+                            },
+                            "searchBy": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            },
+                            "search": {
+                              "type": "string"
+                            },
+                            "select": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            },
+                            "filter": {
+                              "type": "object",
+                              "additionalProperties": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "string"
+                                    }
+                                  }
+                                ]
+                              }
+                            },
+                            "cursor": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "itemsPerPage",
+                            "sortBy"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "links": {
+                          "type": "object",
+                          "properties": {
+                            "first": {
+                              "type": "string"
+                            },
+                            "previous": {
+                              "type": "string"
+                            },
+                            "current": {
+                              "type": "string"
+                            },
+                            "next": {
+                              "type": "string"
+                            },
+                            "last": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "current"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": [
+                        "data",
+                        "meta",
+                        "links"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "data"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Moderation"
+        ]
+      }
+    },
+    "/api/moderations/{productId}": {
+      "get": {
+        "operationId": "ModerationController_findOne",
+        "parameters": [
+          {
+            "name": "productId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "Successful response",
@@ -20250,7 +18571,6 @@
                           "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                         },
                         "categoryId": {
-                          "nullable": true,
                           "type": "string",
                           "format": "uuid",
                           "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
@@ -20429,12 +18749,11 @@
                           "enum": [
                             "DRAFT",
                             "PENDING_REVIEW",
-                            "REJECTED",
                             "SUSPENDED",
                             "ACTIVE",
                             "HELD",
                             "SOLD",
-                            "HIDDEN"
+                            "INACTIVE"
                           ]
                         },
                         "publishedAt": {
@@ -20498,11 +18817,37 @@
                             },
                             "name": {
                               "type": "string"
+                            },
+                            "logoUrl": {
+                              "default": null,
+                              "nullable": true,
+                              "type": "string"
                             }
                           },
                           "required": [
                             "id",
-                            "name"
+                            "name",
+                            "logoUrl"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "moderation": {
+                          "type": "object",
+                          "properties": {
+                            "version": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "exclusiveMinimum": true,
+                              "maximum": 9007199254740991
+                            },
+                            "reason": {
+                              "nullable": true,
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "version",
+                            "reason"
                           ],
                           "additionalProperties": false
                         }
@@ -20531,7 +18876,8 @@
                         "createdAt",
                         "updatedAt",
                         "category",
-                        "shop"
+                        "shop",
+                        "moderation"
                       ],
                       "additionalProperties": false
                     }
@@ -20553,7 +18899,208 @@
           }
         ],
         "tags": [
-          "Products"
+          "Moderation"
+        ]
+      }
+    },
+    "/api/moderations/{productId}/submit": {
+      "post": {
+        "operationId": "ModerationController_submit",
+        "parameters": [
+          {
+            "name": "productId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          {
+            "name": "X-Shop-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Moderation"
+        ]
+      }
+    },
+    "/api/moderations/{productId}/cancel-submission": {
+      "post": {
+        "operationId": "ModerationController_cancelSubmission",
+        "parameters": [
+          {
+            "name": "productId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          {
+            "name": "X-Shop-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Moderation"
+        ]
+      }
+    },
+    "/api/moderations/{productId}/decision": {
+      "post": {
+        "operationId": "ModerationController_moderate",
+        "parameters": [
+          {
+            "name": "productId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "version": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "exclusiveMinimum": true,
+                    "maximum": 9007199254740991
+                  },
+                  "decision": {
+                    "type": "string",
+                    "enum": [
+                      "APPROVE",
+                      "REJECT"
+                    ]
+                  },
+                  "reason": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000
+                  }
+                },
+                "required": [
+                  "version",
+                  "decision"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Moderation"
+        ]
+      }
+    },
+    "/api/moderations/{productId}/suspend": {
+      "post": {
+        "operationId": "ModerationController_suspend",
+        "parameters": [
+          {
+            "name": "productId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "version": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "exclusiveMinimum": true,
+                    "maximum": 9007199254740991
+                  },
+                  "reason": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000
+                  }
+                },
+                "required": [
+                  "version",
+                  "reason"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Moderation"
         ]
       }
     },
@@ -26086,7 +24633,7 @@
     },
     "/api/products/{productId}/media": {
       "get": {
-        "operationId": "MediaController_findAll",
+        "operationId": "ProductMediaController_findAll",
         "parameters": [
           {
             "name": "productId",
@@ -26133,7 +24680,8 @@
                           "mediaType": {
                             "type": "string",
                             "enum": [
-                              "IMAGE"
+                              "IMAGE",
+                              "VIDEO"
                             ]
                           },
                           "mimeType": {
@@ -26203,7 +24751,7 @@
         ]
       },
       "post": {
-        "operationId": "MediaController_confirmUpload",
+        "operationId": "ProductMediaController_confirmUpload",
         "parameters": [
           {
             "name": "productId",
@@ -26232,18 +24780,10 @@
               "schema": {
                 "type": "object",
                 "properties": {
-                  "mimeType": {
+                  "mediaId": {
                     "type": "string",
-                    "maxLength": 100
-                  },
-                  "sizeBytes": {
-                    "type": "integer",
-                    "minimum": 1,
-                    "maximum": 9007199254740991
-                  },
-                  "storageKey": {
-                    "type": "string",
-                    "maxLength": 512
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                   },
                   "angle": {
                     "nullable": true,
@@ -26258,9 +24798,7 @@
                   }
                 },
                 "required": [
-                  "mimeType",
-                  "sizeBytes",
-                  "storageKey"
+                  "mediaId"
                 ],
                 "additionalProperties": false
               }
@@ -26299,7 +24837,8 @@
                         "mediaType": {
                           "type": "string",
                           "enum": [
-                            "IMAGE"
+                            "IMAGE",
+                            "VIDEO"
                           ]
                         },
                         "mimeType": {
@@ -26375,7 +24914,7 @@
     },
     "/api/products/{productId}/media/manage": {
       "get": {
-        "operationId": "MediaController_findForManagement",
+        "operationId": "ProductMediaController_findForManagement",
         "parameters": [
           {
             "name": "productId",
@@ -26431,7 +24970,8 @@
                           "mediaType": {
                             "type": "string",
                             "enum": [
-                              "IMAGE"
+                              "IMAGE",
+                              "VIDEO"
                             ]
                           },
                           "mimeType": {
@@ -26506,9 +25046,9 @@
         ]
       }
     },
-    "/api/products/{productId}/media/{mediaId}/metadata": {
+    "/api/products/{productId}/media/{mediaId}/angle": {
       "patch": {
-        "operationId": "MediaController_updateMetadata",
+        "operationId": "ProductMediaController_updateAngle",
         "parameters": [
           {
             "name": "productId",
@@ -26599,7 +25139,8 @@
                         "mediaType": {
                           "type": "string",
                           "enum": [
-                            "IMAGE"
+                            "IMAGE",
+                            "VIDEO"
                           ]
                         },
                         "mimeType": {
@@ -26673,140 +25214,9 @@
         ]
       }
     },
-    "/api/products/{productId}/media/upload-ticket": {
-      "post": {
-        "operationId": "MediaController_createUploadTicket",
-        "parameters": [
-          {
-            "name": "productId",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-            }
-          },
-          {
-            "name": "X-Shop-Id",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "mimeType": {
-                    "type": "string",
-                    "maxLength": 100
-                  },
-                  "sizeBytes": {
-                    "type": "integer",
-                    "minimum": 1,
-                    "maximum": 9007199254740991
-                  }
-                },
-                "required": [
-                  "mimeType",
-                  "sizeBytes"
-                ],
-                "additionalProperties": false
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "Successful response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "statusCode": {
-                      "type": "number",
-                      "enum": [
-                        201
-                      ]
-                    },
-                    "message": {
-                      "type": "string"
-                    },
-                    "data": {
-                      "type": "object",
-                      "properties": {
-                        "storageKey": {
-                          "type": "string"
-                        },
-                        "uploadUrl": {
-                          "type": "string",
-                          "format": "uri"
-                        },
-                        "publicUrl": {
-                          "type": "string",
-                          "format": "uri"
-                        },
-                        "method": {
-                          "type": "string",
-                          "enum": [
-                            "PUT"
-                          ]
-                        },
-                        "headers": {
-                          "type": "object",
-                          "additionalProperties": {
-                            "type": "string"
-                          }
-                        },
-                        "expiresAt": {
-                          "type": "string",
-                          "format": "date-time",
-                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
-                        }
-                      },
-                      "required": [
-                        "storageKey",
-                        "uploadUrl",
-                        "publicUrl",
-                        "method",
-                        "headers",
-                        "expiresAt"
-                      ],
-                      "additionalProperties": false
-                    }
-                  },
-                  "required": [
-                    "statusCode",
-                    "message",
-                    "data"
-                  ],
-                  "additionalProperties": false
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "Product media"
-        ]
-      }
-    },
     "/api/products/{productId}/media/order": {
       "patch": {
-        "operationId": "MediaController_reorder",
+        "operationId": "ProductMediaController_reorder",
         "parameters": [
           {
             "name": "productId",
@@ -26888,7 +25298,8 @@
                           "mediaType": {
                             "type": "string",
                             "enum": [
-                              "IMAGE"
+                              "IMAGE",
+                              "VIDEO"
                             ]
                           },
                           "mimeType": {
@@ -26965,7 +25376,7 @@
     },
     "/api/products/{productId}/media/{mediaId}/cover": {
       "patch": {
-        "operationId": "MediaController_setCover",
+        "operationId": "ProductMediaController_setCover",
         "parameters": [
           {
             "name": "productId",
@@ -27029,7 +25440,8 @@
                         "mediaType": {
                           "type": "string",
                           "enum": [
-                            "IMAGE"
+                            "IMAGE",
+                            "VIDEO"
                           ]
                         },
                         "mimeType": {
@@ -27105,7 +25517,7 @@
     },
     "/api/products/{productId}/media/{mediaId}": {
       "delete": {
-        "operationId": "MediaController_delete",
+        "operationId": "ProductMediaController_delete",
         "parameters": [
           {
             "name": "productId",
@@ -27171,7 +25583,8 @@
                           "mediaType": {
                             "type": "string",
                             "enum": [
-                              "IMAGE"
+                              "IMAGE",
+                              "VIDEO"
                             ]
                           },
                           "mimeType": {

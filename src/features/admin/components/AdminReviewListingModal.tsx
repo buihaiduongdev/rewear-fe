@@ -3,8 +3,8 @@
 import { useState } from 'react';
 
 import { getApiErrorMessage } from '@/shared/api/api-error';
-import type { ProductControllerReviewQueue200DataDataItem } from '@/shared/api/models';
-import { useMediaControllerFindAll } from '@/shared/api/query-generated/product-media/product-media';
+import type { ModerationControllerFindAll200DataDataItem } from '@/shared/api/models';
+import { useProductMediaControllerFindAll } from '@/shared/api/query-generated/product-media/product-media';
 import { ProductPhoto } from '@/shared/components/marketplace/ProductPhoto';
 import {
   Dialog,
@@ -14,16 +14,19 @@ import {
   DialogTitle,
 } from '@/shared/components/ui/dialog';
 import { formatCondition, formatPrice } from '@/shared/utils/product';
+import { useQueryClient } from '@tanstack/react-query';
+import { isAxiosError } from 'axios';
 import { AlertTriangle, CheckCircle2, ImageIcon } from 'lucide-react';
 
 import {
+  adminModerationQueueKey,
   useAdminListingDecision,
   useAdminListingSuspension,
   useAdminModerationDetail,
 } from '../hooks/use-admin-moderation';
 
 interface AdminReviewListingModalProps {
-  listing: ProductControllerReviewQueue200DataDataItem | null;
+  listing: ModerationControllerFindAll200DataDataItem | null;
   onClose: () => void;
   onModerated: (message: string) => void;
 }
@@ -34,6 +37,7 @@ export function AdminReviewListingModal({
   onModerated,
 }: AdminReviewListingModalProps) {
   const productId = listing?.id ?? '';
+  const queryClient = useQueryClient();
   const [reason, setReason] = useState('');
   const [actionError, setActionError] = useState('');
   const [selectedPhotoUrl, setSelectedPhotoUrl] = useState<string | null>(null);
@@ -50,8 +54,9 @@ export function AdminReviewListingModal({
 
   const detail = detailQuery.data?.data ?? listing;
   const isPublishedActive = detail?.status === 'ACTIVE';
+  const canSuspend = isPublishedActive || detail?.status === 'INACTIVE';
 
-  const mediaQuery = useMediaControllerFindAll(productId, {
+  const mediaQuery = useProductMediaControllerFindAll(productId, {
     query: {
       enabled: Boolean(productId) && isPublishedActive,
       retry: false,
@@ -64,7 +69,10 @@ export function AdminReviewListingModal({
 
   const moderation = detailQuery.data?.data.moderation;
   const isPendingReview = detail?.status === 'PENDING_REVIEW';
-  const busy = moderateMutation.isPending || suspendMutation.isPending;
+  const busy =
+    moderateMutation.isPending ||
+    suspendMutation.isPending ||
+    detailQuery.isFetching;
 
   const galleryItems = mediaQuery.data?.data ?? [];
   const activePhotoUrl =
@@ -73,6 +81,18 @@ export function AdminReviewListingModal({
   const measurementEntries = Object.entries(detail?.measurements ?? {}).filter(
     ([, value]) => typeof value === 'number' && value > 0,
   );
+
+  function handleActionError(error: unknown) {
+    if (isAxiosError(error) && error.response?.status === 409) {
+      setActionError(
+        'This listing changed. Review the latest details before trying again.',
+      );
+      void detailQuery.refetch();
+      void queryClient.invalidateQueries({ queryKey: adminModerationQueueKey });
+      return;
+    }
+    setActionError(getApiErrorMessage(error));
+  }
 
   async function handleApprove() {
     if (!productId || !moderation) return;
@@ -88,7 +108,7 @@ export function AdminReviewListingModal({
       onModerated(`Approved "${detail?.title ?? 'listing'}".`);
       onClose();
     } catch (error) {
-      setActionError(getApiErrorMessage(error));
+      handleActionError(error);
     }
   }
 
@@ -112,7 +132,7 @@ export function AdminReviewListingModal({
       onModerated(`Rejected "${detail?.title ?? 'listing'}".`);
       onClose();
     } catch (error) {
-      setActionError(getApiErrorMessage(error));
+      handleActionError(error);
     }
   }
 
@@ -132,7 +152,7 @@ export function AdminReviewListingModal({
       onModerated(`Suspended "${detail?.title ?? 'listing'}".`);
       onClose();
     } catch (error) {
-      setActionError(getApiErrorMessage(error));
+      handleActionError(error);
     }
   }
 
@@ -417,7 +437,7 @@ export function AdminReviewListingModal({
             )}
 
             {/* Suspend Action for ACTIVE listings */}
-            {isPublishedActive && (
+            {canSuspend && (
               <div className="border-rewear-border space-y-3 border-t pt-5">
                 <label
                   htmlFor="moderation-suspend-reason"
@@ -432,7 +452,7 @@ export function AdminReviewListingModal({
                   value={reason}
                   disabled={busy}
                   onChange={(event) => setReason(event.target.value)}
-                  placeholder="Provide policy reason to suspend this active listing..."
+                  placeholder="Enter the reason for suspending this listing"
                   className="border-rewear-border bg-rewear-soft text-rewear-text placeholder:text-rewear-muted focus:border-rewear-text focus:bg-rewear-surface w-full rounded-[8px] border p-3 text-sm transition outline-none"
                 />
                 <button

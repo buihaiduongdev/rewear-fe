@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 
-import type { ProductControllerReviewQueue200DataDataItem } from '@/shared/api/models';
+import type { ModerationControllerFindAll200DataDataItem } from '@/shared/api/models';
 import { ProductPhoto } from '@/shared/components/marketplace/ProductPhoto';
 import {
   Pagination,
@@ -23,19 +23,21 @@ import {
 import { AdminReviewListingModal } from './AdminReviewListingModal';
 
 export type ModerationStatusTab =
-  'PENDING_REVIEW' | 'ACTIVE' | 'REJECTED' | 'SUSPENDED';
+  'PENDING_REVIEW' | 'ACTIVE' | 'DRAFT' | 'INACTIVE' | 'SUSPENDED';
 
 const STATUS_TABS: Array<{ key: ModerationStatusTab; label: string }> = [
   { key: 'PENDING_REVIEW', label: 'Pending review' },
   { key: 'ACTIVE', label: 'Active' },
-  { key: 'REJECTED', label: 'Rejected' },
+  { key: 'DRAFT', label: 'Draft' },
+  { key: 'INACTIVE', label: 'Inactive' },
   { key: 'SUSPENDED', label: 'Suspended' },
 ];
 
 const STATUS_STYLE: Record<string, string> = {
   PENDING_REVIEW: 'border-amber-300 bg-amber-50 text-amber-900',
   ACTIVE: 'border-rewear-text bg-rewear-accent text-rewear-text',
-  REJECTED: 'border-red-300 bg-red-50 text-[#BA1A1A]',
+  DRAFT: 'border-rewear-border bg-rewear-soft text-rewear-muted',
+  INACTIVE: 'border-rewear-border bg-rewear-soft text-rewear-muted',
   SUSPENDED: 'border-red-300 bg-red-50 text-[#BA1A1A]',
 };
 
@@ -48,7 +50,7 @@ export function AdminProductModerationPage() {
   const [searchInput, setSearchInput] = useState('');
   const [page, setPage] = useState(1);
   const [selectedListing, setSelectedListing] =
-    useState<ProductControllerReviewQueue200DataDataItem | null>(null);
+    useState<ModerationControllerFindAll200DataDataItem | null>(null);
   const [feedback, setFeedback] = useState('');
 
   const debouncedSearch = useDebounce(searchInput.trim(), 300);

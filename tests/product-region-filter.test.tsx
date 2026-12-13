@@ -111,7 +111,7 @@ describe('Shop region (provinceId) filter', () => {
     expect(onClose).toHaveBeenCalled();
   });
 
-  it('passes numeric provinceId to catalog query, shows active region chip, and clears it', () => {
+  it('passes the pickup province filter to the catalog, shows the region chip, and clears it', () => {
     navMock.search = 'provinceId=202';
 
     render(
@@ -121,7 +121,9 @@ describe('Shop region (provinceId) filter', () => {
     );
 
     expect(navMock.findAllSpy).toHaveBeenCalledWith(
-      expect.objectContaining({ provinceId: 202 }),
+      expect.objectContaining({
+        'filter.shop.pickupLocation.provinceId': ['$eq:202'],
+      }),
     );
     expect(screen.getByText(/Region: Hồ Chí Minh/)).toBeInTheDocument();
 

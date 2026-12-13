@@ -6889,12 +6889,11 @@ export type ShippingControllerUpdatePackage200DataStatus =
 export const ShippingControllerUpdatePackage200DataStatus = {
   DRAFT: 'DRAFT',
   PENDING_REVIEW: 'PENDING_REVIEW',
-  REJECTED: 'REJECTED',
   SUSPENDED: 'SUSPENDED',
   ACTIVE: 'ACTIVE',
   HELD: 'HELD',
   SOLD: 'SOLD',
-  HIDDEN: 'HIDDEN',
+  INACTIVE: 'INACTIVE',
 } as const;
 
 /**
@@ -6911,16 +6910,15 @@ export type ShippingControllerUpdatePackage200DataShop = {
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
   id: string;
   name: string;
+  /** @nullable */
+  logoUrl: string | null;
 };
 
 export type ShippingControllerUpdatePackage200Data = {
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
   id: string;
-  /**
-   * @nullable
-   * @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
-   */
-  categoryId: string | null;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  categoryId: string;
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
   shopId: string;
   /** @nullable */
@@ -7191,6 +7189,23 @@ export type ProductControllerFindAllParams = {
    */
   'filter.shopId'?: string[];
   /**
+   * Filter by shop.pickupLocation.provinceId query param.
+   *
+   * **Format:** filter.shop.pickupLocation.provinceId={$not}:OPERATION:VALUE
+   *
+   *
+   *
+   * **Example:** filter.shop.pickupLocation.provinceId=$eq:John Doe
+   *
+   * **Available Operations**
+   * - $eq
+   *
+   * - $and
+   *
+   * - $or
+   */
+  'filter.shop.pickupLocation.provinceId'?: string[];
+  /**
    * Filter by condition query param.
    *
    * **Format:** filter.condition={$not}:OPERATION:VALUE
@@ -7328,15 +7343,13 @@ export type ProductControllerFindAllParams = {
   /**
    * List of fields to search by term to filter result values
    *
-   * **Example:** title,description,brand
+   * **Example:** title,brand
    *
    *
    * **Default Value:** By default all fields mentioned below will be used to search by term
    *
    * **Available Fields**
    * - title
-   *
-   * - description
    *
    * - brand
    */
@@ -7462,12 +7475,11 @@ export type ProductControllerFindAll200DataDataItemStatus =
 export const ProductControllerFindAll200DataDataItemStatus = {
   DRAFT: 'DRAFT',
   PENDING_REVIEW: 'PENDING_REVIEW',
-  REJECTED: 'REJECTED',
   SUSPENDED: 'SUSPENDED',
   ACTIVE: 'ACTIVE',
   HELD: 'HELD',
   SOLD: 'SOLD',
-  HIDDEN: 'HIDDEN',
+  INACTIVE: 'INACTIVE',
 } as const;
 
 /**
@@ -7484,16 +7496,15 @@ export type ProductControllerFindAll200DataDataItemShop = {
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
   id: string;
   name: string;
+  /** @nullable */
+  logoUrl: string | null;
 };
 
 export type ProductControllerFindAll200DataDataItem = {
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
   id: string;
-  /**
-   * @nullable
-   * @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
-   */
-  categoryId: string | null;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  categoryId: string;
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
   shopId: string;
   /** @nullable */
@@ -7686,11 +7697,8 @@ export type ProductControllerCreateBodyDefectsItem = {
 };
 
 export type ProductControllerCreateBody = {
-  /**
-   * @nullable
-   * @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
-   */
-  categoryId?: string | null;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  categoryId: string;
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
   shopId: string;
   /**
@@ -7844,12 +7852,11 @@ export type ProductControllerCreate201DataStatus =
 export const ProductControllerCreate201DataStatus = {
   DRAFT: 'DRAFT',
   PENDING_REVIEW: 'PENDING_REVIEW',
-  REJECTED: 'REJECTED',
   SUSPENDED: 'SUSPENDED',
   ACTIVE: 'ACTIVE',
   HELD: 'HELD',
   SOLD: 'SOLD',
-  HIDDEN: 'HIDDEN',
+  INACTIVE: 'INACTIVE',
 } as const;
 
 /**
@@ -7866,16 +7873,15 @@ export type ProductControllerCreate201DataShop = {
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
   id: string;
   name: string;
+  /** @nullable */
+  logoUrl: string | null;
 };
 
 export type ProductControllerCreate201Data = {
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
   id: string;
-  /**
-   * @nullable
-   * @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
-   */
-  categoryId: string | null;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  categoryId: string;
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
   shopId: string;
   /** @nullable */
@@ -7940,6 +7946,125 @@ export type ProductControllerCreate201 = {
   data: ProductControllerCreate201Data;
 };
 
+export type ProductControllerSuggestDescriptionBodyCondition =
+  (typeof ProductControllerSuggestDescriptionBodyCondition)[keyof typeof ProductControllerSuggestDescriptionBodyCondition];
+
+export const ProductControllerSuggestDescriptionBodyCondition = {
+  FAIR: 'FAIR',
+  GOOD: 'GOOD',
+  EXCELLENT: 'EXCELLENT',
+  PRISTINE: 'PRISTINE',
+} as const;
+
+export type ProductControllerSuggestDescriptionBodyMeasurements = {
+  /**
+   * @maximum 500
+   * @exclusiveMinimum 0
+   */
+  chest?: number;
+  /**
+   * @maximum 500
+   * @exclusiveMinimum 0
+   */
+  waist?: number;
+  /**
+   * @maximum 500
+   * @exclusiveMinimum 0
+   */
+  hip?: number;
+  /**
+   * @maximum 500
+   * @exclusiveMinimum 0
+   */
+  length?: number;
+  /**
+   * @maximum 500
+   * @exclusiveMinimum 0
+   */
+  shoulder?: number;
+  /**
+   * @maximum 500
+   * @exclusiveMinimum 0
+   */
+  sleeve?: number;
+  /**
+   * @maximum 500
+   * @exclusiveMinimum 0
+   */
+  inseam?: number;
+};
+
+export type ProductControllerSuggestDescriptionBody = {
+  /**
+   * @minLength 1
+   * @maxLength 150
+   */
+  title: string;
+  /**
+   * @minLength 1
+   * @maxLength 100
+   */
+  categoryName?: string;
+  /**
+   * @minLength 1
+   * @maxLength 100
+   */
+  brand?: string;
+  condition?: ProductControllerSuggestDescriptionBodyCondition;
+  /**
+   * @minLength 1
+   * @maxLength 50
+   */
+  size?: string;
+  /**
+   * @minLength 1
+   * @maxLength 50
+   */
+  color?: string;
+  /**
+   * @minLength 1
+   * @maxLength 100
+   */
+  material?: string;
+  measurements?: ProductControllerSuggestDescriptionBodyMeasurements;
+  /**
+   * @minLength 1
+   * @maxLength 1000
+   */
+  repairs?: string;
+  /**
+   * @maxItems 20
+   * @items.minLength 1
+   * @items.maxLength 500
+   */
+  defects?: string[];
+  /**
+   * @minLength 1
+   * @maxLength 1000
+   */
+  notes?: string;
+};
+
+export type ProductControllerSuggestDescription200StatusCode =
+  (typeof ProductControllerSuggestDescription200StatusCode)[keyof typeof ProductControllerSuggestDescription200StatusCode];
+
+export const ProductControllerSuggestDescription200StatusCode = {
+  NUMBER_200: 200,
+} as const;
+
+export type ProductControllerSuggestDescription200Data = {
+  /** @minLength 1 */
+  description: string;
+  /** @minLength 1 */
+  model: string;
+};
+
+export type ProductControllerSuggestDescription200 = {
+  statusCode: ProductControllerSuggestDescription200StatusCode;
+  message: string;
+  data: ProductControllerSuggestDescription200Data;
+};
+
 export type ProductControllerFindMineParams = {
   /**
    * Page number to retrieve. If you provide invalid value the default page number will applied
@@ -8002,6 +8127,23 @@ export type ProductControllerFindMineParams = {
    * - $or
    */
   'filter.shopId'?: string[];
+  /**
+   * Filter by shop.pickupLocation.provinceId query param.
+   *
+   * **Format:** filter.shop.pickupLocation.provinceId={$not}:OPERATION:VALUE
+   *
+   *
+   *
+   * **Example:** filter.shop.pickupLocation.provinceId=$eq:John Doe
+   *
+   * **Available Operations**
+   * - $eq
+   *
+   * - $and
+   *
+   * - $or
+   */
+  'filter.shop.pickupLocation.provinceId'?: string[];
   /**
    * Filter by condition query param.
    *
@@ -8140,15 +8282,13 @@ export type ProductControllerFindMineParams = {
   /**
    * List of fields to search by term to filter result values
    *
-   * **Example:** title,description,brand
+   * **Example:** title,brand
    *
    *
    * **Default Value:** By default all fields mentioned below will be used to search by term
    *
    * **Available Fields**
    * - title
-   *
-   * - description
    *
    * - brand
    */
@@ -8274,12 +8414,11 @@ export type ProductControllerFindMine200DataDataItemStatus =
 export const ProductControllerFindMine200DataDataItemStatus = {
   DRAFT: 'DRAFT',
   PENDING_REVIEW: 'PENDING_REVIEW',
-  REJECTED: 'REJECTED',
   SUSPENDED: 'SUSPENDED',
   ACTIVE: 'ACTIVE',
   HELD: 'HELD',
   SOLD: 'SOLD',
-  HIDDEN: 'HIDDEN',
+  INACTIVE: 'INACTIVE',
 } as const;
 
 /**
@@ -8296,16 +8435,15 @@ export type ProductControllerFindMine200DataDataItemShop = {
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
   id: string;
   name: string;
+  /** @nullable */
+  logoUrl: string | null;
 };
 
 export type ProductControllerFindMine200DataDataItem = {
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
   id: string;
-  /**
-   * @nullable
-   * @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
-   */
-  categoryId: string | null;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  categoryId: string;
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
   shopId: string;
   /** @nullable */
@@ -8510,12 +8648,11 @@ export type ProductControllerFindManaged200DataStatus =
 export const ProductControllerFindManaged200DataStatus = {
   DRAFT: 'DRAFT',
   PENDING_REVIEW: 'PENDING_REVIEW',
-  REJECTED: 'REJECTED',
   SUSPENDED: 'SUSPENDED',
   ACTIVE: 'ACTIVE',
   HELD: 'HELD',
   SOLD: 'SOLD',
-  HIDDEN: 'HIDDEN',
+  INACTIVE: 'INACTIVE',
 } as const;
 
 /**
@@ -8532,16 +8669,15 @@ export type ProductControllerFindManaged200DataShop = {
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
   id: string;
   name: string;
+  /** @nullable */
+  logoUrl: string | null;
 };
 
 export type ProductControllerFindManaged200Data = {
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
   id: string;
-  /**
-   * @nullable
-   * @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
-   */
-  categoryId: string | null;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  categoryId: string;
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
   shopId: string;
   /** @nullable */
@@ -8604,1582 +8740,6 @@ export type ProductControllerFindManaged200 = {
   statusCode: ProductControllerFindManaged200StatusCode;
   message: string;
   data: ProductControllerFindManaged200Data;
-};
-
-export type ProductControllerModerationForOwner200StatusCode =
-  (typeof ProductControllerModerationForOwner200StatusCode)[keyof typeof ProductControllerModerationForOwner200StatusCode];
-
-export const ProductControllerModerationForOwner200StatusCode = {
-  NUMBER_200: 200,
-} as const;
-
-export type ProductControllerModerationForOwner200DataStatus =
-  (typeof ProductControllerModerationForOwner200DataStatus)[keyof typeof ProductControllerModerationForOwner200DataStatus];
-
-export const ProductControllerModerationForOwner200DataStatus = {
-  DRAFT: 'DRAFT',
-  PENDING: 'PENDING',
-  APPROVED: 'APPROVED',
-  REJECTED: 'REJECTED',
-  CANCELLED: 'CANCELLED',
-  SUSPENDED: 'SUSPENDED',
-} as const;
-
-export type ProductControllerModerationForOwner200Data = {
-  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
-  productId: string;
-  status: ProductControllerModerationForOwner200DataStatus;
-  /**
-   * @maximum 9007199254740991
-   * @exclusiveMinimum 0
-   */
-  version: number;
-  /** @nullable */
-  reason: string | null;
-};
-
-export type ProductControllerModerationForOwner200 = {
-  statusCode: ProductControllerModerationForOwner200StatusCode;
-  message: string;
-  data: ProductControllerModerationForOwner200Data;
-};
-
-export type ProductControllerReviewQueueParams = {
-  /**
-   * Page number to retrieve. If you provide invalid value the default page number will applied
-   *
-   * **Example:** 1
-   *
-   *
-   * **Default Value:** 1
-   */
-  page?: number;
-  /**
-   * Number of records per page.
-   *
-   *
-   * **Example:** 20
-   *
-   *
-   *
-   * **Default Value:** 10
-   *
-   *
-   *
-   * **Max Value:** 100
-   *
-   *
-   * If provided value is greater than max value, max value will be applied.
-   */
-  limit?: number;
-  /**
-   * Filter by categoryId query param.
-   *
-   * **Format:** filter.categoryId={$not}:OPERATION:VALUE
-   *
-   *
-   *
-   * **Example:** filter.categoryId=$eq:John Doe
-   *
-   * **Available Operations**
-   * - $eq
-   *
-   * - $and
-   *
-   * - $or
-   */
-  'filter.categoryId'?: string[];
-  /**
-   * Filter by shopId query param.
-   *
-   * **Format:** filter.shopId={$not}:OPERATION:VALUE
-   *
-   *
-   *
-   * **Example:** filter.shopId=$eq:John Doe
-   *
-   * **Available Operations**
-   * - $eq
-   *
-   * - $and
-   *
-   * - $or
-   */
-  'filter.shopId'?: string[];
-  /**
-   * Filter by condition query param.
-   *
-   * **Format:** filter.condition={$not}:OPERATION:VALUE
-   *
-   *
-   *
-   * **Example:** filter.condition=$eq:John Doe
-   *
-   * **Available Operations**
-   * - $eq
-   *
-   * - $and
-   *
-   * - $or
-   */
-  'filter.condition'?: string[];
-  /**
-   * Filter by status query param.
-   *
-   * **Format:** filter.status={$not}:OPERATION:VALUE
-   *
-   *
-   *
-   * **Example:** filter.status=$eq:John Doe
-   *
-   * **Available Operations**
-   * - $eq
-   *
-   * - $and
-   *
-   * - $or
-   */
-  'filter.status'?: string[];
-  /**
-   * Filter by size query param.
-   *
-   * **Format:** filter.size={$not}:OPERATION:VALUE
-   *
-   *
-   *
-   * **Example:** filter.size=$ilike:John Doe
-   *
-   * **Available Operations**
-   * - $ilike
-   *
-   * - $and
-   *
-   * - $or
-   */
-  'filter.size'?: string[];
-  /**
-   * Filter by color query param.
-   *
-   * **Format:** filter.color={$not}:OPERATION:VALUE
-   *
-   *
-   *
-   * **Example:** filter.color=$ilike:John Doe
-   *
-   * **Available Operations**
-   * - $ilike
-   *
-   * - $and
-   *
-   * - $or
-   */
-  'filter.color'?: string[];
-  /**
-   * Filter by brand query param.
-   *
-   * **Format:** filter.brand={$not}:OPERATION:VALUE
-   *
-   *
-   *
-   * **Example:** filter.brand=$ilike:John Doe
-   *
-   * **Available Operations**
-   * - $ilike
-   *
-   * - $and
-   *
-   * - $or
-   */
-  'filter.brand'?: string[];
-  /**
-   * Filter by price query param.
-   *
-   * **Format:** filter.price={$not}:OPERATION:VALUE
-   *
-   *
-   *
-   * **Example:** filter.price=$gte:John Doe&filter.price=$lte:John Doe
-   *
-   * **Available Operations**
-   * - $gte
-   *
-   * - $lte
-   *
-   * - $and
-   *
-   * - $or
-   */
-  'filter.price'?: string[];
-  /**
-   * Parameter to sort by.
-   * To sort by multiple fields, just provide query param multiple types. The order in url defines an order of sorting
-   *
-   * **Format:** {fieldName}:{DIRECTION}
-   *
-   *
-   * **Example:** sortBy=createdAt:DESC&sortBy=price:DESC
-   *
-   *
-   * **Default Value:** createdAt:DESC,id:DESC
-   *
-   * **Available Fields**
-   * - createdAt
-   *
-   * - price
-   *
-   * - publishedAt
-   *
-   * - id
-   */
-  sortBy?: ProductControllerReviewQueueSortByItem[];
-  /**
-   * Search term to filter result values
-   *
-   * **Example:** John
-   *
-   *
-   * **Default Value:** No default value
-   */
-  search?: string;
-  /**
-   * List of fields to search by term to filter result values
-   *
-   * **Example:** title,description,brand
-   *
-   *
-   * **Default Value:** By default all fields mentioned below will be used to search by term
-   *
-   * **Available Fields**
-   * - title
-   *
-   * - description
-   *
-   * - brand
-   */
-  searchBy?: string[];
-};
-
-export type ProductControllerReviewQueueSortByItem =
-  (typeof ProductControllerReviewQueueSortByItem)[keyof typeof ProductControllerReviewQueueSortByItem];
-
-export const ProductControllerReviewQueueSortByItem = {
-  'createdAt:ASC': 'createdAt:ASC',
-  'createdAt:DESC': 'createdAt:DESC',
-  'price:ASC': 'price:ASC',
-  'price:DESC': 'price:DESC',
-  'publishedAt:ASC': 'publishedAt:ASC',
-  'publishedAt:DESC': 'publishedAt:DESC',
-  'id:ASC': 'id:ASC',
-  'id:DESC': 'id:DESC',
-} as const;
-
-export type ProductControllerReviewQueue200StatusCode =
-  (typeof ProductControllerReviewQueue200StatusCode)[keyof typeof ProductControllerReviewQueue200StatusCode];
-
-export const ProductControllerReviewQueue200StatusCode = {
-  NUMBER_200: 200,
-} as const;
-
-/**
- * @nullable
- */
-export type ProductControllerReviewQueue200DataDataItemCondition =
-  | (typeof ProductControllerReviewQueue200DataDataItemCondition)[keyof typeof ProductControllerReviewQueue200DataDataItemCondition]
-  | null;
-
-export const ProductControllerReviewQueue200DataDataItemCondition = {
-  FAIR: 'FAIR',
-  GOOD: 'GOOD',
-  EXCELLENT: 'EXCELLENT',
-  PRISTINE: 'PRISTINE',
-} as const;
-
-export type ProductControllerReviewQueue200DataDataItemMeasurements = {
-  /**
-   * @maximum 500
-   * @exclusiveMinimum 0
-   */
-  chest?: number;
-  /**
-   * @maximum 500
-   * @exclusiveMinimum 0
-   */
-  waist?: number;
-  /**
-   * @maximum 500
-   * @exclusiveMinimum 0
-   */
-  hip?: number;
-  /**
-   * @maximum 500
-   * @exclusiveMinimum 0
-   */
-  length?: number;
-  /**
-   * @maximum 500
-   * @exclusiveMinimum 0
-   */
-  shoulder?: number;
-  /**
-   * @maximum 500
-   * @exclusiveMinimum 0
-   */
-  sleeve?: number;
-  /**
-   * @maximum 500
-   * @exclusiveMinimum 0
-   */
-  inseam?: number;
-};
-
-/**
- * @nullable
- */
-export type ProductControllerReviewQueue200DataDataItemShippingPackage = {
-  /**
-   * @maximum 50000
-   * @exclusiveMinimum 0
-   */
-  weightGrams: number;
-  /**
-   * @maximum 200
-   * @exclusiveMinimum 0
-   */
-  lengthCm: number;
-  /**
-   * @maximum 200
-   * @exclusiveMinimum 0
-   */
-  widthCm: number;
-  /**
-   * @maximum 200
-   * @exclusiveMinimum 0
-   */
-  heightCm: number;
-} | null;
-
-export type ProductControllerReviewQueue200DataDataItemDefectsItem = {
-  /**
-   * @minLength 1
-   * @maxLength 1000
-   */
-  description: string;
-  /**
-   * @minItems 1
-   * @maxItems 10
-   * @items.pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
-   */
-  mediaIds: string[];
-};
-
-export type ProductControllerReviewQueue200DataDataItemStatus =
-  (typeof ProductControllerReviewQueue200DataDataItemStatus)[keyof typeof ProductControllerReviewQueue200DataDataItemStatus];
-
-export const ProductControllerReviewQueue200DataDataItemStatus = {
-  DRAFT: 'DRAFT',
-  PENDING_REVIEW: 'PENDING_REVIEW',
-  REJECTED: 'REJECTED',
-  SUSPENDED: 'SUSPENDED',
-  ACTIVE: 'ACTIVE',
-  HELD: 'HELD',
-  SOLD: 'SOLD',
-  HIDDEN: 'HIDDEN',
-} as const;
-
-/**
- * @nullable
- */
-export type ProductControllerReviewQueue200DataDataItemCategory = {
-  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
-  id: string;
-  name: string;
-  slug: string;
-} | null;
-
-export type ProductControllerReviewQueue200DataDataItemShop = {
-  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
-  id: string;
-  name: string;
-};
-
-export type ProductControllerReviewQueue200DataDataItem = {
-  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
-  id: string;
-  /**
-   * @nullable
-   * @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
-   */
-  categoryId: string | null;
-  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
-  shopId: string;
-  /** @nullable */
-  title: string | null;
-  /** @nullable */
-  description: string | null;
-  /** @nullable */
-  condition: ProductControllerReviewQueue200DataDataItemCondition;
-  /** @nullable */
-  size: string | null;
-  /** @nullable */
-  color: string | null;
-  /** @nullable */
-  brand: string | null;
-  /**
-   * @minimum 0
-   * @maximum 9007199254740991
-   * @nullable
-   */
-  price: number | null;
-  measurements: ProductControllerReviewQueue200DataDataItemMeasurements;
-  /** @nullable */
-  shippingPackage: ProductControllerReviewQueue200DataDataItemShippingPackage;
-  /** @nullable */
-  repairs: string | null;
-  defects: ProductControllerReviewQueue200DataDataItemDefectsItem[];
-  /** @nullable */
-  coverUrl: string | null;
-  /**
-   * @minimum 0
-   * @maximum 9007199254740991
-   */
-  mediaCount: number;
-  status: ProductControllerReviewQueue200DataDataItemStatus;
-  /**
-   * @nullable
-   * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
-   */
-  publishedAt: string | null;
-  /**
-   * @nullable
-   * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
-   */
-  heldUntil: string | null;
-  /**
-   * @nullable
-   * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
-   */
-  soldAt: string | null;
-  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
-  createdAt: string;
-  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
-  updatedAt: string;
-  /** @nullable */
-  category: ProductControllerReviewQueue200DataDataItemCategory;
-  shop: ProductControllerReviewQueue200DataDataItemShop;
-};
-
-export type ProductControllerReviewQueue200DataMetaFilter = {
-  [key: string]: string | string[];
-};
-
-export type ProductControllerReviewQueue200DataMeta = {
-  itemsPerPage: number;
-  totalItems?: number;
-  currentPage?: number;
-  totalPages?: number;
-  /**
-   * @items.minItems 2
-   * @items.maxItems 2
-   */
-  sortBy: (string | string[])[][];
-  searchBy?: string[];
-  search?: string;
-  select?: string[];
-  filter?: ProductControllerReviewQueue200DataMetaFilter;
-  cursor?: string;
-};
-
-export type ProductControllerReviewQueue200DataLinks = {
-  first?: string;
-  previous?: string;
-  current: string;
-  next?: string;
-  last?: string;
-};
-
-export type ProductControllerReviewQueue200Data = {
-  data: ProductControllerReviewQueue200DataDataItem[];
-  meta: ProductControllerReviewQueue200DataMeta;
-  links: ProductControllerReviewQueue200DataLinks;
-};
-
-export type ProductControllerReviewQueue200 = {
-  statusCode: ProductControllerReviewQueue200StatusCode;
-  message: string;
-  data: ProductControllerReviewQueue200Data;
-};
-
-export type ProductControllerReviewDetail200StatusCode =
-  (typeof ProductControllerReviewDetail200StatusCode)[keyof typeof ProductControllerReviewDetail200StatusCode];
-
-export const ProductControllerReviewDetail200StatusCode = {
-  NUMBER_200: 200,
-} as const;
-
-/**
- * @nullable
- */
-export type ProductControllerReviewDetail200DataCondition =
-  | (typeof ProductControllerReviewDetail200DataCondition)[keyof typeof ProductControllerReviewDetail200DataCondition]
-  | null;
-
-export const ProductControllerReviewDetail200DataCondition = {
-  FAIR: 'FAIR',
-  GOOD: 'GOOD',
-  EXCELLENT: 'EXCELLENT',
-  PRISTINE: 'PRISTINE',
-} as const;
-
-export type ProductControllerReviewDetail200DataMeasurements = {
-  /**
-   * @maximum 500
-   * @exclusiveMinimum 0
-   */
-  chest?: number;
-  /**
-   * @maximum 500
-   * @exclusiveMinimum 0
-   */
-  waist?: number;
-  /**
-   * @maximum 500
-   * @exclusiveMinimum 0
-   */
-  hip?: number;
-  /**
-   * @maximum 500
-   * @exclusiveMinimum 0
-   */
-  length?: number;
-  /**
-   * @maximum 500
-   * @exclusiveMinimum 0
-   */
-  shoulder?: number;
-  /**
-   * @maximum 500
-   * @exclusiveMinimum 0
-   */
-  sleeve?: number;
-  /**
-   * @maximum 500
-   * @exclusiveMinimum 0
-   */
-  inseam?: number;
-};
-
-/**
- * @nullable
- */
-export type ProductControllerReviewDetail200DataShippingPackage = {
-  /**
-   * @maximum 50000
-   * @exclusiveMinimum 0
-   */
-  weightGrams: number;
-  /**
-   * @maximum 200
-   * @exclusiveMinimum 0
-   */
-  lengthCm: number;
-  /**
-   * @maximum 200
-   * @exclusiveMinimum 0
-   */
-  widthCm: number;
-  /**
-   * @maximum 200
-   * @exclusiveMinimum 0
-   */
-  heightCm: number;
-} | null;
-
-export type ProductControllerReviewDetail200DataDefectsItem = {
-  /**
-   * @minLength 1
-   * @maxLength 1000
-   */
-  description: string;
-  /**
-   * @minItems 1
-   * @maxItems 10
-   * @items.pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
-   */
-  mediaIds: string[];
-};
-
-export type ProductControllerReviewDetail200DataStatus =
-  (typeof ProductControllerReviewDetail200DataStatus)[keyof typeof ProductControllerReviewDetail200DataStatus];
-
-export const ProductControllerReviewDetail200DataStatus = {
-  DRAFT: 'DRAFT',
-  PENDING_REVIEW: 'PENDING_REVIEW',
-  REJECTED: 'REJECTED',
-  SUSPENDED: 'SUSPENDED',
-  ACTIVE: 'ACTIVE',
-  HELD: 'HELD',
-  SOLD: 'SOLD',
-  HIDDEN: 'HIDDEN',
-} as const;
-
-/**
- * @nullable
- */
-export type ProductControllerReviewDetail200DataCategory = {
-  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
-  id: string;
-  name: string;
-  slug: string;
-} | null;
-
-export type ProductControllerReviewDetail200DataShop = {
-  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
-  id: string;
-  name: string;
-};
-
-export type ProductControllerReviewDetail200Data = {
-  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
-  id: string;
-  /**
-   * @nullable
-   * @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
-   */
-  categoryId: string | null;
-  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
-  shopId: string;
-  /** @nullable */
-  title: string | null;
-  /** @nullable */
-  description: string | null;
-  /** @nullable */
-  condition: ProductControllerReviewDetail200DataCondition;
-  /** @nullable */
-  size: string | null;
-  /** @nullable */
-  color: string | null;
-  /** @nullable */
-  brand: string | null;
-  /**
-   * @minimum 0
-   * @maximum 9007199254740991
-   * @nullable
-   */
-  price: number | null;
-  measurements: ProductControllerReviewDetail200DataMeasurements;
-  /** @nullable */
-  shippingPackage: ProductControllerReviewDetail200DataShippingPackage;
-  /** @nullable */
-  repairs: string | null;
-  defects: ProductControllerReviewDetail200DataDefectsItem[];
-  /** @nullable */
-  coverUrl: string | null;
-  /**
-   * @minimum 0
-   * @maximum 9007199254740991
-   */
-  mediaCount: number;
-  status: ProductControllerReviewDetail200DataStatus;
-  /**
-   * @nullable
-   * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
-   */
-  publishedAt: string | null;
-  /**
-   * @nullable
-   * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
-   */
-  heldUntil: string | null;
-  /**
-   * @nullable
-   * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
-   */
-  soldAt: string | null;
-  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
-  createdAt: string;
-  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
-  updatedAt: string;
-  /** @nullable */
-  category: ProductControllerReviewDetail200DataCategory;
-  shop: ProductControllerReviewDetail200DataShop;
-};
-
-export type ProductControllerReviewDetail200 = {
-  statusCode: ProductControllerReviewDetail200StatusCode;
-  message: string;
-  data: ProductControllerReviewDetail200Data;
-};
-
-export type ProductControllerModerationForAdmin200StatusCode =
-  (typeof ProductControllerModerationForAdmin200StatusCode)[keyof typeof ProductControllerModerationForAdmin200StatusCode];
-
-export const ProductControllerModerationForAdmin200StatusCode = {
-  NUMBER_200: 200,
-} as const;
-
-export type ProductControllerModerationForAdmin200DataStatus =
-  (typeof ProductControllerModerationForAdmin200DataStatus)[keyof typeof ProductControllerModerationForAdmin200DataStatus];
-
-export const ProductControllerModerationForAdmin200DataStatus = {
-  DRAFT: 'DRAFT',
-  PENDING: 'PENDING',
-  APPROVED: 'APPROVED',
-  REJECTED: 'REJECTED',
-  CANCELLED: 'CANCELLED',
-  SUSPENDED: 'SUSPENDED',
-} as const;
-
-export type ProductControllerModerationForAdmin200Data = {
-  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
-  productId: string;
-  status: ProductControllerModerationForAdmin200DataStatus;
-  /**
-   * @maximum 9007199254740991
-   * @exclusiveMinimum 0
-   */
-  version: number;
-  /** @nullable */
-  reason: string | null;
-};
-
-export type ProductControllerModerationForAdmin200 = {
-  statusCode: ProductControllerModerationForAdmin200StatusCode;
-  message: string;
-  data: ProductControllerModerationForAdmin200Data;
-};
-
-export type ProductControllerModerateBodyDecision =
-  (typeof ProductControllerModerateBodyDecision)[keyof typeof ProductControllerModerateBodyDecision];
-
-export const ProductControllerModerateBodyDecision = {
-  APPROVE: 'APPROVE',
-  REJECT: 'REJECT',
-} as const;
-
-export type ProductControllerModerateBody = {
-  /**
-   * @maximum 9007199254740991
-   * @exclusiveMinimum 0
-   */
-  version: number;
-  decision: ProductControllerModerateBodyDecision;
-  /**
-   * @minLength 1
-   * @maxLength 2000
-   */
-  reason?: string;
-};
-
-export type ProductControllerModerate200StatusCode =
-  (typeof ProductControllerModerate200StatusCode)[keyof typeof ProductControllerModerate200StatusCode];
-
-export const ProductControllerModerate200StatusCode = {
-  NUMBER_200: 200,
-} as const;
-
-/**
- * @nullable
- */
-export type ProductControllerModerate200DataCondition =
-  | (typeof ProductControllerModerate200DataCondition)[keyof typeof ProductControllerModerate200DataCondition]
-  | null;
-
-export const ProductControllerModerate200DataCondition = {
-  FAIR: 'FAIR',
-  GOOD: 'GOOD',
-  EXCELLENT: 'EXCELLENT',
-  PRISTINE: 'PRISTINE',
-} as const;
-
-export type ProductControllerModerate200DataMeasurements = {
-  /**
-   * @maximum 500
-   * @exclusiveMinimum 0
-   */
-  chest?: number;
-  /**
-   * @maximum 500
-   * @exclusiveMinimum 0
-   */
-  waist?: number;
-  /**
-   * @maximum 500
-   * @exclusiveMinimum 0
-   */
-  hip?: number;
-  /**
-   * @maximum 500
-   * @exclusiveMinimum 0
-   */
-  length?: number;
-  /**
-   * @maximum 500
-   * @exclusiveMinimum 0
-   */
-  shoulder?: number;
-  /**
-   * @maximum 500
-   * @exclusiveMinimum 0
-   */
-  sleeve?: number;
-  /**
-   * @maximum 500
-   * @exclusiveMinimum 0
-   */
-  inseam?: number;
-};
-
-/**
- * @nullable
- */
-export type ProductControllerModerate200DataShippingPackage = {
-  /**
-   * @maximum 50000
-   * @exclusiveMinimum 0
-   */
-  weightGrams: number;
-  /**
-   * @maximum 200
-   * @exclusiveMinimum 0
-   */
-  lengthCm: number;
-  /**
-   * @maximum 200
-   * @exclusiveMinimum 0
-   */
-  widthCm: number;
-  /**
-   * @maximum 200
-   * @exclusiveMinimum 0
-   */
-  heightCm: number;
-} | null;
-
-export type ProductControllerModerate200DataDefectsItem = {
-  /**
-   * @minLength 1
-   * @maxLength 1000
-   */
-  description: string;
-  /**
-   * @minItems 1
-   * @maxItems 10
-   * @items.pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
-   */
-  mediaIds: string[];
-};
-
-export type ProductControllerModerate200DataStatus =
-  (typeof ProductControllerModerate200DataStatus)[keyof typeof ProductControllerModerate200DataStatus];
-
-export const ProductControllerModerate200DataStatus = {
-  DRAFT: 'DRAFT',
-  PENDING_REVIEW: 'PENDING_REVIEW',
-  REJECTED: 'REJECTED',
-  SUSPENDED: 'SUSPENDED',
-  ACTIVE: 'ACTIVE',
-  HELD: 'HELD',
-  SOLD: 'SOLD',
-  HIDDEN: 'HIDDEN',
-} as const;
-
-/**
- * @nullable
- */
-export type ProductControllerModerate200DataCategory = {
-  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
-  id: string;
-  name: string;
-  slug: string;
-} | null;
-
-export type ProductControllerModerate200DataShop = {
-  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
-  id: string;
-  name: string;
-};
-
-export type ProductControllerModerate200Data = {
-  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
-  id: string;
-  /**
-   * @nullable
-   * @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
-   */
-  categoryId: string | null;
-  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
-  shopId: string;
-  /** @nullable */
-  title: string | null;
-  /** @nullable */
-  description: string | null;
-  /** @nullable */
-  condition: ProductControllerModerate200DataCondition;
-  /** @nullable */
-  size: string | null;
-  /** @nullable */
-  color: string | null;
-  /** @nullable */
-  brand: string | null;
-  /**
-   * @minimum 0
-   * @maximum 9007199254740991
-   * @nullable
-   */
-  price: number | null;
-  measurements: ProductControllerModerate200DataMeasurements;
-  /** @nullable */
-  shippingPackage: ProductControllerModerate200DataShippingPackage;
-  /** @nullable */
-  repairs: string | null;
-  defects: ProductControllerModerate200DataDefectsItem[];
-  /** @nullable */
-  coverUrl: string | null;
-  /**
-   * @minimum 0
-   * @maximum 9007199254740991
-   */
-  mediaCount: number;
-  status: ProductControllerModerate200DataStatus;
-  /**
-   * @nullable
-   * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
-   */
-  publishedAt: string | null;
-  /**
-   * @nullable
-   * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
-   */
-  heldUntil: string | null;
-  /**
-   * @nullable
-   * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
-   */
-  soldAt: string | null;
-  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
-  createdAt: string;
-  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
-  updatedAt: string;
-  /** @nullable */
-  category: ProductControllerModerate200DataCategory;
-  shop: ProductControllerModerate200DataShop;
-};
-
-export type ProductControllerModerate200 = {
-  statusCode: ProductControllerModerate200StatusCode;
-  message: string;
-  data: ProductControllerModerate200Data;
-};
-
-export type ProductControllerSubmit200StatusCode =
-  (typeof ProductControllerSubmit200StatusCode)[keyof typeof ProductControllerSubmit200StatusCode];
-
-export const ProductControllerSubmit200StatusCode = {
-  NUMBER_200: 200,
-} as const;
-
-/**
- * @nullable
- */
-export type ProductControllerSubmit200DataCondition =
-  | (typeof ProductControllerSubmit200DataCondition)[keyof typeof ProductControllerSubmit200DataCondition]
-  | null;
-
-export const ProductControllerSubmit200DataCondition = {
-  FAIR: 'FAIR',
-  GOOD: 'GOOD',
-  EXCELLENT: 'EXCELLENT',
-  PRISTINE: 'PRISTINE',
-} as const;
-
-export type ProductControllerSubmit200DataMeasurements = {
-  /**
-   * @maximum 500
-   * @exclusiveMinimum 0
-   */
-  chest?: number;
-  /**
-   * @maximum 500
-   * @exclusiveMinimum 0
-   */
-  waist?: number;
-  /**
-   * @maximum 500
-   * @exclusiveMinimum 0
-   */
-  hip?: number;
-  /**
-   * @maximum 500
-   * @exclusiveMinimum 0
-   */
-  length?: number;
-  /**
-   * @maximum 500
-   * @exclusiveMinimum 0
-   */
-  shoulder?: number;
-  /**
-   * @maximum 500
-   * @exclusiveMinimum 0
-   */
-  sleeve?: number;
-  /**
-   * @maximum 500
-   * @exclusiveMinimum 0
-   */
-  inseam?: number;
-};
-
-/**
- * @nullable
- */
-export type ProductControllerSubmit200DataShippingPackage = {
-  /**
-   * @maximum 50000
-   * @exclusiveMinimum 0
-   */
-  weightGrams: number;
-  /**
-   * @maximum 200
-   * @exclusiveMinimum 0
-   */
-  lengthCm: number;
-  /**
-   * @maximum 200
-   * @exclusiveMinimum 0
-   */
-  widthCm: number;
-  /**
-   * @maximum 200
-   * @exclusiveMinimum 0
-   */
-  heightCm: number;
-} | null;
-
-export type ProductControllerSubmit200DataDefectsItem = {
-  /**
-   * @minLength 1
-   * @maxLength 1000
-   */
-  description: string;
-  /**
-   * @minItems 1
-   * @maxItems 10
-   * @items.pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
-   */
-  mediaIds: string[];
-};
-
-export type ProductControllerSubmit200DataStatus =
-  (typeof ProductControllerSubmit200DataStatus)[keyof typeof ProductControllerSubmit200DataStatus];
-
-export const ProductControllerSubmit200DataStatus = {
-  DRAFT: 'DRAFT',
-  PENDING_REVIEW: 'PENDING_REVIEW',
-  REJECTED: 'REJECTED',
-  SUSPENDED: 'SUSPENDED',
-  ACTIVE: 'ACTIVE',
-  HELD: 'HELD',
-  SOLD: 'SOLD',
-  HIDDEN: 'HIDDEN',
-} as const;
-
-/**
- * @nullable
- */
-export type ProductControllerSubmit200DataCategory = {
-  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
-  id: string;
-  name: string;
-  slug: string;
-} | null;
-
-export type ProductControllerSubmit200DataShop = {
-  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
-  id: string;
-  name: string;
-};
-
-export type ProductControllerSubmit200Data = {
-  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
-  id: string;
-  /**
-   * @nullable
-   * @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
-   */
-  categoryId: string | null;
-  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
-  shopId: string;
-  /** @nullable */
-  title: string | null;
-  /** @nullable */
-  description: string | null;
-  /** @nullable */
-  condition: ProductControllerSubmit200DataCondition;
-  /** @nullable */
-  size: string | null;
-  /** @nullable */
-  color: string | null;
-  /** @nullable */
-  brand: string | null;
-  /**
-   * @minimum 0
-   * @maximum 9007199254740991
-   * @nullable
-   */
-  price: number | null;
-  measurements: ProductControllerSubmit200DataMeasurements;
-  /** @nullable */
-  shippingPackage: ProductControllerSubmit200DataShippingPackage;
-  /** @nullable */
-  repairs: string | null;
-  defects: ProductControllerSubmit200DataDefectsItem[];
-  /** @nullable */
-  coverUrl: string | null;
-  /**
-   * @minimum 0
-   * @maximum 9007199254740991
-   */
-  mediaCount: number;
-  status: ProductControllerSubmit200DataStatus;
-  /**
-   * @nullable
-   * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
-   */
-  publishedAt: string | null;
-  /**
-   * @nullable
-   * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
-   */
-  heldUntil: string | null;
-  /**
-   * @nullable
-   * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
-   */
-  soldAt: string | null;
-  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
-  createdAt: string;
-  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
-  updatedAt: string;
-  /** @nullable */
-  category: ProductControllerSubmit200DataCategory;
-  shop: ProductControllerSubmit200DataShop;
-};
-
-export type ProductControllerSubmit200 = {
-  statusCode: ProductControllerSubmit200StatusCode;
-  message: string;
-  data: ProductControllerSubmit200Data;
-};
-
-export type ProductControllerCancelSubmission200StatusCode =
-  (typeof ProductControllerCancelSubmission200StatusCode)[keyof typeof ProductControllerCancelSubmission200StatusCode];
-
-export const ProductControllerCancelSubmission200StatusCode = {
-  NUMBER_200: 200,
-} as const;
-
-/**
- * @nullable
- */
-export type ProductControllerCancelSubmission200DataCondition =
-  | (typeof ProductControllerCancelSubmission200DataCondition)[keyof typeof ProductControllerCancelSubmission200DataCondition]
-  | null;
-
-export const ProductControllerCancelSubmission200DataCondition = {
-  FAIR: 'FAIR',
-  GOOD: 'GOOD',
-  EXCELLENT: 'EXCELLENT',
-  PRISTINE: 'PRISTINE',
-} as const;
-
-export type ProductControllerCancelSubmission200DataMeasurements = {
-  /**
-   * @maximum 500
-   * @exclusiveMinimum 0
-   */
-  chest?: number;
-  /**
-   * @maximum 500
-   * @exclusiveMinimum 0
-   */
-  waist?: number;
-  /**
-   * @maximum 500
-   * @exclusiveMinimum 0
-   */
-  hip?: number;
-  /**
-   * @maximum 500
-   * @exclusiveMinimum 0
-   */
-  length?: number;
-  /**
-   * @maximum 500
-   * @exclusiveMinimum 0
-   */
-  shoulder?: number;
-  /**
-   * @maximum 500
-   * @exclusiveMinimum 0
-   */
-  sleeve?: number;
-  /**
-   * @maximum 500
-   * @exclusiveMinimum 0
-   */
-  inseam?: number;
-};
-
-/**
- * @nullable
- */
-export type ProductControllerCancelSubmission200DataShippingPackage = {
-  /**
-   * @maximum 50000
-   * @exclusiveMinimum 0
-   */
-  weightGrams: number;
-  /**
-   * @maximum 200
-   * @exclusiveMinimum 0
-   */
-  lengthCm: number;
-  /**
-   * @maximum 200
-   * @exclusiveMinimum 0
-   */
-  widthCm: number;
-  /**
-   * @maximum 200
-   * @exclusiveMinimum 0
-   */
-  heightCm: number;
-} | null;
-
-export type ProductControllerCancelSubmission200DataDefectsItem = {
-  /**
-   * @minLength 1
-   * @maxLength 1000
-   */
-  description: string;
-  /**
-   * @minItems 1
-   * @maxItems 10
-   * @items.pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
-   */
-  mediaIds: string[];
-};
-
-export type ProductControllerCancelSubmission200DataStatus =
-  (typeof ProductControllerCancelSubmission200DataStatus)[keyof typeof ProductControllerCancelSubmission200DataStatus];
-
-export const ProductControllerCancelSubmission200DataStatus = {
-  DRAFT: 'DRAFT',
-  PENDING_REVIEW: 'PENDING_REVIEW',
-  REJECTED: 'REJECTED',
-  SUSPENDED: 'SUSPENDED',
-  ACTIVE: 'ACTIVE',
-  HELD: 'HELD',
-  SOLD: 'SOLD',
-  HIDDEN: 'HIDDEN',
-} as const;
-
-/**
- * @nullable
- */
-export type ProductControllerCancelSubmission200DataCategory = {
-  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
-  id: string;
-  name: string;
-  slug: string;
-} | null;
-
-export type ProductControllerCancelSubmission200DataShop = {
-  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
-  id: string;
-  name: string;
-};
-
-export type ProductControllerCancelSubmission200Data = {
-  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
-  id: string;
-  /**
-   * @nullable
-   * @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
-   */
-  categoryId: string | null;
-  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
-  shopId: string;
-  /** @nullable */
-  title: string | null;
-  /** @nullable */
-  description: string | null;
-  /** @nullable */
-  condition: ProductControllerCancelSubmission200DataCondition;
-  /** @nullable */
-  size: string | null;
-  /** @nullable */
-  color: string | null;
-  /** @nullable */
-  brand: string | null;
-  /**
-   * @minimum 0
-   * @maximum 9007199254740991
-   * @nullable
-   */
-  price: number | null;
-  measurements: ProductControllerCancelSubmission200DataMeasurements;
-  /** @nullable */
-  shippingPackage: ProductControllerCancelSubmission200DataShippingPackage;
-  /** @nullable */
-  repairs: string | null;
-  defects: ProductControllerCancelSubmission200DataDefectsItem[];
-  /** @nullable */
-  coverUrl: string | null;
-  /**
-   * @minimum 0
-   * @maximum 9007199254740991
-   */
-  mediaCount: number;
-  status: ProductControllerCancelSubmission200DataStatus;
-  /**
-   * @nullable
-   * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
-   */
-  publishedAt: string | null;
-  /**
-   * @nullable
-   * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
-   */
-  heldUntil: string | null;
-  /**
-   * @nullable
-   * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
-   */
-  soldAt: string | null;
-  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
-  createdAt: string;
-  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
-  updatedAt: string;
-  /** @nullable */
-  category: ProductControllerCancelSubmission200DataCategory;
-  shop: ProductControllerCancelSubmission200DataShop;
-};
-
-export type ProductControllerCancelSubmission200 = {
-  statusCode: ProductControllerCancelSubmission200StatusCode;
-  message: string;
-  data: ProductControllerCancelSubmission200Data;
-};
-
-export type ProductControllerSuspendBody = {
-  /**
-   * @minLength 1
-   * @maxLength 2000
-   */
-  reason: string;
-};
-
-export type ProductControllerSuspend200StatusCode =
-  (typeof ProductControllerSuspend200StatusCode)[keyof typeof ProductControllerSuspend200StatusCode];
-
-export const ProductControllerSuspend200StatusCode = {
-  NUMBER_200: 200,
-} as const;
-
-/**
- * @nullable
- */
-export type ProductControllerSuspend200DataCondition =
-  | (typeof ProductControllerSuspend200DataCondition)[keyof typeof ProductControllerSuspend200DataCondition]
-  | null;
-
-export const ProductControllerSuspend200DataCondition = {
-  FAIR: 'FAIR',
-  GOOD: 'GOOD',
-  EXCELLENT: 'EXCELLENT',
-  PRISTINE: 'PRISTINE',
-} as const;
-
-export type ProductControllerSuspend200DataMeasurements = {
-  /**
-   * @maximum 500
-   * @exclusiveMinimum 0
-   */
-  chest?: number;
-  /**
-   * @maximum 500
-   * @exclusiveMinimum 0
-   */
-  waist?: number;
-  /**
-   * @maximum 500
-   * @exclusiveMinimum 0
-   */
-  hip?: number;
-  /**
-   * @maximum 500
-   * @exclusiveMinimum 0
-   */
-  length?: number;
-  /**
-   * @maximum 500
-   * @exclusiveMinimum 0
-   */
-  shoulder?: number;
-  /**
-   * @maximum 500
-   * @exclusiveMinimum 0
-   */
-  sleeve?: number;
-  /**
-   * @maximum 500
-   * @exclusiveMinimum 0
-   */
-  inseam?: number;
-};
-
-/**
- * @nullable
- */
-export type ProductControllerSuspend200DataShippingPackage = {
-  /**
-   * @maximum 50000
-   * @exclusiveMinimum 0
-   */
-  weightGrams: number;
-  /**
-   * @maximum 200
-   * @exclusiveMinimum 0
-   */
-  lengthCm: number;
-  /**
-   * @maximum 200
-   * @exclusiveMinimum 0
-   */
-  widthCm: number;
-  /**
-   * @maximum 200
-   * @exclusiveMinimum 0
-   */
-  heightCm: number;
-} | null;
-
-export type ProductControllerSuspend200DataDefectsItem = {
-  /**
-   * @minLength 1
-   * @maxLength 1000
-   */
-  description: string;
-  /**
-   * @minItems 1
-   * @maxItems 10
-   * @items.pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
-   */
-  mediaIds: string[];
-};
-
-export type ProductControllerSuspend200DataStatus =
-  (typeof ProductControllerSuspend200DataStatus)[keyof typeof ProductControllerSuspend200DataStatus];
-
-export const ProductControllerSuspend200DataStatus = {
-  DRAFT: 'DRAFT',
-  PENDING_REVIEW: 'PENDING_REVIEW',
-  REJECTED: 'REJECTED',
-  SUSPENDED: 'SUSPENDED',
-  ACTIVE: 'ACTIVE',
-  HELD: 'HELD',
-  SOLD: 'SOLD',
-  HIDDEN: 'HIDDEN',
-} as const;
-
-/**
- * @nullable
- */
-export type ProductControllerSuspend200DataCategory = {
-  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
-  id: string;
-  name: string;
-  slug: string;
-} | null;
-
-export type ProductControllerSuspend200DataShop = {
-  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
-  id: string;
-  name: string;
-};
-
-export type ProductControllerSuspend200Data = {
-  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
-  id: string;
-  /**
-   * @nullable
-   * @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
-   */
-  categoryId: string | null;
-  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
-  shopId: string;
-  /** @nullable */
-  title: string | null;
-  /** @nullable */
-  description: string | null;
-  /** @nullable */
-  condition: ProductControllerSuspend200DataCondition;
-  /** @nullable */
-  size: string | null;
-  /** @nullable */
-  color: string | null;
-  /** @nullable */
-  brand: string | null;
-  /**
-   * @minimum 0
-   * @maximum 9007199254740991
-   * @nullable
-   */
-  price: number | null;
-  measurements: ProductControllerSuspend200DataMeasurements;
-  /** @nullable */
-  shippingPackage: ProductControllerSuspend200DataShippingPackage;
-  /** @nullable */
-  repairs: string | null;
-  defects: ProductControllerSuspend200DataDefectsItem[];
-  /** @nullable */
-  coverUrl: string | null;
-  /**
-   * @minimum 0
-   * @maximum 9007199254740991
-   */
-  mediaCount: number;
-  status: ProductControllerSuspend200DataStatus;
-  /**
-   * @nullable
-   * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
-   */
-  publishedAt: string | null;
-  /**
-   * @nullable
-   * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
-   */
-  heldUntil: string | null;
-  /**
-   * @nullable
-   * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
-   */
-  soldAt: string | null;
-  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
-  createdAt: string;
-  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
-  updatedAt: string;
-  /** @nullable */
-  category: ProductControllerSuspend200DataCategory;
-  shop: ProductControllerSuspend200DataShop;
-};
-
-export type ProductControllerSuspend200 = {
-  statusCode: ProductControllerSuspend200StatusCode;
-  message: string;
-  data: ProductControllerSuspend200Data;
 };
 
 export type ProductControllerFindOne200StatusCode =
@@ -10287,12 +8847,11 @@ export type ProductControllerFindOne200DataStatus =
 export const ProductControllerFindOne200DataStatus = {
   DRAFT: 'DRAFT',
   PENDING_REVIEW: 'PENDING_REVIEW',
-  REJECTED: 'REJECTED',
   SUSPENDED: 'SUSPENDED',
   ACTIVE: 'ACTIVE',
   HELD: 'HELD',
   SOLD: 'SOLD',
-  HIDDEN: 'HIDDEN',
+  INACTIVE: 'INACTIVE',
 } as const;
 
 /**
@@ -10309,16 +8868,15 @@ export type ProductControllerFindOne200DataShop = {
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
   id: string;
   name: string;
+  /** @nullable */
+  logoUrl: string | null;
 };
 
 export type ProductControllerFindOne200Data = {
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
   id: string;
-  /**
-   * @nullable
-   * @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
-   */
-  categoryId: string | null;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  categoryId: string;
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
   shopId: string;
   /** @nullable */
@@ -10476,11 +9034,8 @@ export type ProductControllerUpdateBodyDefectsItem = {
 };
 
 export type ProductControllerUpdateBody = {
-  /**
-   * @nullable
-   * @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
-   */
-  categoryId?: string | null;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  categoryId?: string;
   /**
    * @minLength 1
    * @maxLength 150
@@ -10632,12 +9187,11 @@ export type ProductControllerUpdate200DataStatus =
 export const ProductControllerUpdate200DataStatus = {
   DRAFT: 'DRAFT',
   PENDING_REVIEW: 'PENDING_REVIEW',
-  REJECTED: 'REJECTED',
   SUSPENDED: 'SUSPENDED',
   ACTIVE: 'ACTIVE',
   HELD: 'HELD',
   SOLD: 'SOLD',
-  HIDDEN: 'HIDDEN',
+  INACTIVE: 'INACTIVE',
 } as const;
 
 /**
@@ -10654,16 +9208,15 @@ export type ProductControllerUpdate200DataShop = {
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
   id: string;
   name: string;
+  /** @nullable */
+  logoUrl: string | null;
 };
 
 export type ProductControllerUpdate200Data = {
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
   id: string;
-  /**
-   * @nullable
-   * @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
-   */
-  categoryId: string | null;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  categoryId: string;
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
   shopId: string;
   /** @nullable */
@@ -10728,40 +9281,297 @@ export type ProductControllerUpdate200 = {
   data: ProductControllerUpdate200Data;
 };
 
-export type ProductControllerUpdateStatusBodyStatus =
-  (typeof ProductControllerUpdateStatusBodyStatus)[keyof typeof ProductControllerUpdateStatusBodyStatus];
+export type ModerationControllerFindOneForShop200StatusCode =
+  (typeof ModerationControllerFindOneForShop200StatusCode)[keyof typeof ModerationControllerFindOneForShop200StatusCode];
 
-export const ProductControllerUpdateStatusBodyStatus = {
-  ACTIVE: 'ACTIVE',
-  HIDDEN: 'HIDDEN',
+export const ModerationControllerFindOneForShop200StatusCode = {
+  NUMBER_200: 200,
 } as const;
 
-export type ProductControllerUpdateStatusBody = {
-  status: ProductControllerUpdateStatusBodyStatus;
+export type ModerationControllerFindOneForShop200Data = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  productId: string;
+  /**
+   * @maximum 9007199254740991
+   * @exclusiveMinimum 0
+   */
+  version: number;
+  /** @nullable */
+  reason: string | null;
 };
 
-export type ProductControllerUpdateStatus200StatusCode =
-  (typeof ProductControllerUpdateStatus200StatusCode)[keyof typeof ProductControllerUpdateStatus200StatusCode];
+export type ModerationControllerFindOneForShop200 = {
+  statusCode: ModerationControllerFindOneForShop200StatusCode;
+  message: string;
+  data: ModerationControllerFindOneForShop200Data;
+};
 
-export const ProductControllerUpdateStatus200StatusCode = {
+export type ModerationControllerFindAllParams = {
+  /**
+   * Page number to retrieve. If you provide invalid value the default page number will applied
+   *
+   * **Example:** 1
+   *
+   *
+   * **Default Value:** 1
+   */
+  page?: number;
+  /**
+   * Number of records per page.
+   *
+   *
+   * **Example:** 20
+   *
+   *
+   *
+   * **Default Value:** 10
+   *
+   *
+   *
+   * **Max Value:** 100
+   *
+   *
+   * If provided value is greater than max value, max value will be applied.
+   */
+  limit?: number;
+  /**
+   * Filter by categoryId query param.
+   *
+   * **Format:** filter.categoryId={$not}:OPERATION:VALUE
+   *
+   *
+   *
+   * **Example:** filter.categoryId=$eq:John Doe
+   *
+   * **Available Operations**
+   * - $eq
+   *
+   * - $and
+   *
+   * - $or
+   */
+  'filter.categoryId'?: string[];
+  /**
+   * Filter by shopId query param.
+   *
+   * **Format:** filter.shopId={$not}:OPERATION:VALUE
+   *
+   *
+   *
+   * **Example:** filter.shopId=$eq:John Doe
+   *
+   * **Available Operations**
+   * - $eq
+   *
+   * - $and
+   *
+   * - $or
+   */
+  'filter.shopId'?: string[];
+  /**
+   * Filter by shop.pickupLocation.provinceId query param.
+   *
+   * **Format:** filter.shop.pickupLocation.provinceId={$not}:OPERATION:VALUE
+   *
+   *
+   *
+   * **Example:** filter.shop.pickupLocation.provinceId=$eq:John Doe
+   *
+   * **Available Operations**
+   * - $eq
+   *
+   * - $and
+   *
+   * - $or
+   */
+  'filter.shop.pickupLocation.provinceId'?: string[];
+  /**
+   * Filter by condition query param.
+   *
+   * **Format:** filter.condition={$not}:OPERATION:VALUE
+   *
+   *
+   *
+   * **Example:** filter.condition=$eq:John Doe
+   *
+   * **Available Operations**
+   * - $eq
+   *
+   * - $and
+   *
+   * - $or
+   */
+  'filter.condition'?: string[];
+  /**
+   * Filter by status query param.
+   *
+   * **Format:** filter.status={$not}:OPERATION:VALUE
+   *
+   *
+   *
+   * **Example:** filter.status=$eq:John Doe
+   *
+   * **Available Operations**
+   * - $eq
+   *
+   * - $and
+   *
+   * - $or
+   */
+  'filter.status'?: string[];
+  /**
+   * Filter by size query param.
+   *
+   * **Format:** filter.size={$not}:OPERATION:VALUE
+   *
+   *
+   *
+   * **Example:** filter.size=$ilike:John Doe
+   *
+   * **Available Operations**
+   * - $ilike
+   *
+   * - $and
+   *
+   * - $or
+   */
+  'filter.size'?: string[];
+  /**
+   * Filter by color query param.
+   *
+   * **Format:** filter.color={$not}:OPERATION:VALUE
+   *
+   *
+   *
+   * **Example:** filter.color=$ilike:John Doe
+   *
+   * **Available Operations**
+   * - $ilike
+   *
+   * - $and
+   *
+   * - $or
+   */
+  'filter.color'?: string[];
+  /**
+   * Filter by brand query param.
+   *
+   * **Format:** filter.brand={$not}:OPERATION:VALUE
+   *
+   *
+   *
+   * **Example:** filter.brand=$ilike:John Doe
+   *
+   * **Available Operations**
+   * - $ilike
+   *
+   * - $and
+   *
+   * - $or
+   */
+  'filter.brand'?: string[];
+  /**
+   * Filter by price query param.
+   *
+   * **Format:** filter.price={$not}:OPERATION:VALUE
+   *
+   *
+   *
+   * **Example:** filter.price=$gte:John Doe&filter.price=$lte:John Doe
+   *
+   * **Available Operations**
+   * - $gte
+   *
+   * - $lte
+   *
+   * - $and
+   *
+   * - $or
+   */
+  'filter.price'?: string[];
+  /**
+   * Parameter to sort by.
+   * To sort by multiple fields, just provide query param multiple types. The order in url defines an order of sorting
+   *
+   * **Format:** {fieldName}:{DIRECTION}
+   *
+   *
+   * **Example:** sortBy=createdAt:DESC&sortBy=price:DESC
+   *
+   *
+   * **Default Value:** createdAt:DESC,id:DESC
+   *
+   * **Available Fields**
+   * - createdAt
+   *
+   * - price
+   *
+   * - publishedAt
+   *
+   * - id
+   */
+  sortBy?: ModerationControllerFindAllSortByItem[];
+  /**
+   * Search term to filter result values
+   *
+   * **Example:** John
+   *
+   *
+   * **Default Value:** No default value
+   */
+  search?: string;
+  /**
+   * List of fields to search by term to filter result values
+   *
+   * **Example:** title,brand
+   *
+   *
+   * **Default Value:** By default all fields mentioned below will be used to search by term
+   *
+   * **Available Fields**
+   * - title
+   *
+   * - brand
+   */
+  searchBy?: string[];
+};
+
+export type ModerationControllerFindAllSortByItem =
+  (typeof ModerationControllerFindAllSortByItem)[keyof typeof ModerationControllerFindAllSortByItem];
+
+export const ModerationControllerFindAllSortByItem = {
+  'createdAt:ASC': 'createdAt:ASC',
+  'createdAt:DESC': 'createdAt:DESC',
+  'price:ASC': 'price:ASC',
+  'price:DESC': 'price:DESC',
+  'publishedAt:ASC': 'publishedAt:ASC',
+  'publishedAt:DESC': 'publishedAt:DESC',
+  'id:ASC': 'id:ASC',
+  'id:DESC': 'id:DESC',
+} as const;
+
+export type ModerationControllerFindAll200StatusCode =
+  (typeof ModerationControllerFindAll200StatusCode)[keyof typeof ModerationControllerFindAll200StatusCode];
+
+export const ModerationControllerFindAll200StatusCode = {
   NUMBER_200: 200,
 } as const;
 
 /**
  * @nullable
  */
-export type ProductControllerUpdateStatus200DataCondition =
-  | (typeof ProductControllerUpdateStatus200DataCondition)[keyof typeof ProductControllerUpdateStatus200DataCondition]
+export type ModerationControllerFindAll200DataDataItemCondition =
+  | (typeof ModerationControllerFindAll200DataDataItemCondition)[keyof typeof ModerationControllerFindAll200DataDataItemCondition]
   | null;
 
-export const ProductControllerUpdateStatus200DataCondition = {
+export const ModerationControllerFindAll200DataDataItemCondition = {
   FAIR: 'FAIR',
   GOOD: 'GOOD',
   EXCELLENT: 'EXCELLENT',
   PRISTINE: 'PRISTINE',
 } as const;
 
-export type ProductControllerUpdateStatus200DataMeasurements = {
+export type ModerationControllerFindAll200DataDataItemMeasurements = {
   /**
    * @maximum 500
    * @exclusiveMinimum 0
@@ -10802,7 +9612,7 @@ export type ProductControllerUpdateStatus200DataMeasurements = {
 /**
  * @nullable
  */
-export type ProductControllerUpdateStatus200DataShippingPackage = {
+export type ModerationControllerFindAll200DataDataItemShippingPackage = {
   /**
    * @maximum 50000
    * @exclusiveMinimum 0
@@ -10825,7 +9635,7 @@ export type ProductControllerUpdateStatus200DataShippingPackage = {
   heightCm: number;
 } | null;
 
-export type ProductControllerUpdateStatus200DataDefectsItem = {
+export type ModerationControllerFindAll200DataDataItemDefectsItem = {
   /**
    * @minLength 1
    * @maxLength 1000
@@ -10839,44 +9649,42 @@ export type ProductControllerUpdateStatus200DataDefectsItem = {
   mediaIds: string[];
 };
 
-export type ProductControllerUpdateStatus200DataStatus =
-  (typeof ProductControllerUpdateStatus200DataStatus)[keyof typeof ProductControllerUpdateStatus200DataStatus];
+export type ModerationControllerFindAll200DataDataItemStatus =
+  (typeof ModerationControllerFindAll200DataDataItemStatus)[keyof typeof ModerationControllerFindAll200DataDataItemStatus];
 
-export const ProductControllerUpdateStatus200DataStatus = {
+export const ModerationControllerFindAll200DataDataItemStatus = {
   DRAFT: 'DRAFT',
   PENDING_REVIEW: 'PENDING_REVIEW',
-  REJECTED: 'REJECTED',
   SUSPENDED: 'SUSPENDED',
   ACTIVE: 'ACTIVE',
   HELD: 'HELD',
   SOLD: 'SOLD',
-  HIDDEN: 'HIDDEN',
+  INACTIVE: 'INACTIVE',
 } as const;
 
 /**
  * @nullable
  */
-export type ProductControllerUpdateStatus200DataCategory = {
+export type ModerationControllerFindAll200DataDataItemCategory = {
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
   id: string;
   name: string;
   slug: string;
 } | null;
 
-export type ProductControllerUpdateStatus200DataShop = {
+export type ModerationControllerFindAll200DataDataItemShop = {
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
   id: string;
   name: string;
+  /** @nullable */
+  logoUrl: string | null;
 };
 
-export type ProductControllerUpdateStatus200Data = {
+export type ModerationControllerFindAll200DataDataItem = {
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
   id: string;
-  /**
-   * @nullable
-   * @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
-   */
-  categoryId: string | null;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  categoryId: string;
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
   shopId: string;
   /** @nullable */
@@ -10884,7 +9692,7 @@ export type ProductControllerUpdateStatus200Data = {
   /** @nullable */
   description: string | null;
   /** @nullable */
-  condition: ProductControllerUpdateStatus200DataCondition;
+  condition: ModerationControllerFindAll200DataDataItemCondition;
   /** @nullable */
   size: string | null;
   /** @nullable */
@@ -10897,12 +9705,12 @@ export type ProductControllerUpdateStatus200Data = {
    * @nullable
    */
   price: number | null;
-  measurements: ProductControllerUpdateStatus200DataMeasurements;
+  measurements: ModerationControllerFindAll200DataDataItemMeasurements;
   /** @nullable */
-  shippingPackage: ProductControllerUpdateStatus200DataShippingPackage;
+  shippingPackage: ModerationControllerFindAll200DataDataItemShippingPackage;
   /** @nullable */
   repairs: string | null;
-  defects: ProductControllerUpdateStatus200DataDefectsItem[];
+  defects: ModerationControllerFindAll200DataDataItemDefectsItem[];
   /** @nullable */
   coverUrl: string | null;
   /**
@@ -10910,7 +9718,7 @@ export type ProductControllerUpdateStatus200Data = {
    * @maximum 9007199254740991
    */
   mediaCount: number;
-  status: ProductControllerUpdateStatus200DataStatus;
+  status: ModerationControllerFindAll200DataDataItemStatus;
   /**
    * @nullable
    * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
@@ -10931,14 +9739,294 @@ export type ProductControllerUpdateStatus200Data = {
   /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
   updatedAt: string;
   /** @nullable */
-  category: ProductControllerUpdateStatus200DataCategory;
-  shop: ProductControllerUpdateStatus200DataShop;
+  category: ModerationControllerFindAll200DataDataItemCategory;
+  shop: ModerationControllerFindAll200DataDataItemShop;
 };
 
-export type ProductControllerUpdateStatus200 = {
-  statusCode: ProductControllerUpdateStatus200StatusCode;
+export type ModerationControllerFindAll200DataMetaFilter = {
+  [key: string]: string | string[];
+};
+
+export type ModerationControllerFindAll200DataMeta = {
+  itemsPerPage: number;
+  totalItems?: number;
+  currentPage?: number;
+  totalPages?: number;
+  /**
+   * @items.minItems 2
+   * @items.maxItems 2
+   */
+  sortBy: (string | string[])[][];
+  searchBy?: string[];
+  search?: string;
+  select?: string[];
+  filter?: ModerationControllerFindAll200DataMetaFilter;
+  cursor?: string;
+};
+
+export type ModerationControllerFindAll200DataLinks = {
+  first?: string;
+  previous?: string;
+  current: string;
+  next?: string;
+  last?: string;
+};
+
+export type ModerationControllerFindAll200Data = {
+  data: ModerationControllerFindAll200DataDataItem[];
+  meta: ModerationControllerFindAll200DataMeta;
+  links: ModerationControllerFindAll200DataLinks;
+};
+
+export type ModerationControllerFindAll200 = {
+  statusCode: ModerationControllerFindAll200StatusCode;
   message: string;
-  data: ProductControllerUpdateStatus200Data;
+  data: ModerationControllerFindAll200Data;
+};
+
+export type ModerationControllerFindOne200StatusCode =
+  (typeof ModerationControllerFindOne200StatusCode)[keyof typeof ModerationControllerFindOne200StatusCode];
+
+export const ModerationControllerFindOne200StatusCode = {
+  NUMBER_200: 200,
+} as const;
+
+/**
+ * @nullable
+ */
+export type ModerationControllerFindOne200DataCondition =
+  | (typeof ModerationControllerFindOne200DataCondition)[keyof typeof ModerationControllerFindOne200DataCondition]
+  | null;
+
+export const ModerationControllerFindOne200DataCondition = {
+  FAIR: 'FAIR',
+  GOOD: 'GOOD',
+  EXCELLENT: 'EXCELLENT',
+  PRISTINE: 'PRISTINE',
+} as const;
+
+export type ModerationControllerFindOne200DataMeasurements = {
+  /**
+   * @maximum 500
+   * @exclusiveMinimum 0
+   */
+  chest?: number;
+  /**
+   * @maximum 500
+   * @exclusiveMinimum 0
+   */
+  waist?: number;
+  /**
+   * @maximum 500
+   * @exclusiveMinimum 0
+   */
+  hip?: number;
+  /**
+   * @maximum 500
+   * @exclusiveMinimum 0
+   */
+  length?: number;
+  /**
+   * @maximum 500
+   * @exclusiveMinimum 0
+   */
+  shoulder?: number;
+  /**
+   * @maximum 500
+   * @exclusiveMinimum 0
+   */
+  sleeve?: number;
+  /**
+   * @maximum 500
+   * @exclusiveMinimum 0
+   */
+  inseam?: number;
+};
+
+/**
+ * @nullable
+ */
+export type ModerationControllerFindOne200DataShippingPackage = {
+  /**
+   * @maximum 50000
+   * @exclusiveMinimum 0
+   */
+  weightGrams: number;
+  /**
+   * @maximum 200
+   * @exclusiveMinimum 0
+   */
+  lengthCm: number;
+  /**
+   * @maximum 200
+   * @exclusiveMinimum 0
+   */
+  widthCm: number;
+  /**
+   * @maximum 200
+   * @exclusiveMinimum 0
+   */
+  heightCm: number;
+} | null;
+
+export type ModerationControllerFindOne200DataDefectsItem = {
+  /**
+   * @minLength 1
+   * @maxLength 1000
+   */
+  description: string;
+  /**
+   * @minItems 1
+   * @maxItems 10
+   * @items.pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
+   */
+  mediaIds: string[];
+};
+
+export type ModerationControllerFindOne200DataStatus =
+  (typeof ModerationControllerFindOne200DataStatus)[keyof typeof ModerationControllerFindOne200DataStatus];
+
+export const ModerationControllerFindOne200DataStatus = {
+  DRAFT: 'DRAFT',
+  PENDING_REVIEW: 'PENDING_REVIEW',
+  SUSPENDED: 'SUSPENDED',
+  ACTIVE: 'ACTIVE',
+  HELD: 'HELD',
+  SOLD: 'SOLD',
+  INACTIVE: 'INACTIVE',
+} as const;
+
+/**
+ * @nullable
+ */
+export type ModerationControllerFindOne200DataCategory = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  name: string;
+  slug: string;
+} | null;
+
+export type ModerationControllerFindOne200DataShop = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  name: string;
+  /** @nullable */
+  logoUrl: string | null;
+};
+
+export type ModerationControllerFindOne200DataModeration = {
+  /**
+   * @maximum 9007199254740991
+   * @exclusiveMinimum 0
+   */
+  version: number;
+  /** @nullable */
+  reason: string | null;
+};
+
+export type ModerationControllerFindOne200Data = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  categoryId: string;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  shopId: string;
+  /** @nullable */
+  title: string | null;
+  /** @nullable */
+  description: string | null;
+  /** @nullable */
+  condition: ModerationControllerFindOne200DataCondition;
+  /** @nullable */
+  size: string | null;
+  /** @nullable */
+  color: string | null;
+  /** @nullable */
+  brand: string | null;
+  /**
+   * @minimum 0
+   * @maximum 9007199254740991
+   * @nullable
+   */
+  price: number | null;
+  measurements: ModerationControllerFindOne200DataMeasurements;
+  /** @nullable */
+  shippingPackage: ModerationControllerFindOne200DataShippingPackage;
+  /** @nullable */
+  repairs: string | null;
+  defects: ModerationControllerFindOne200DataDefectsItem[];
+  /** @nullable */
+  coverUrl: string | null;
+  /**
+   * @minimum 0
+   * @maximum 9007199254740991
+   */
+  mediaCount: number;
+  status: ModerationControllerFindOne200DataStatus;
+  /**
+   * @nullable
+   * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
+   */
+  publishedAt: string | null;
+  /**
+   * @nullable
+   * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
+   */
+  heldUntil: string | null;
+  /**
+   * @nullable
+   * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
+   */
+  soldAt: string | null;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
+  createdAt: string;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
+  updatedAt: string;
+  /** @nullable */
+  category: ModerationControllerFindOne200DataCategory;
+  shop: ModerationControllerFindOne200DataShop;
+  moderation: ModerationControllerFindOne200DataModeration;
+};
+
+export type ModerationControllerFindOne200 = {
+  statusCode: ModerationControllerFindOne200StatusCode;
+  message: string;
+  data: ModerationControllerFindOne200Data;
+};
+
+export type ModerationControllerModerateBodyDecision =
+  (typeof ModerationControllerModerateBodyDecision)[keyof typeof ModerationControllerModerateBodyDecision];
+
+export const ModerationControllerModerateBodyDecision = {
+  APPROVE: 'APPROVE',
+  REJECT: 'REJECT',
+} as const;
+
+export type ModerationControllerModerateBody = {
+  /**
+   * @maximum 9007199254740991
+   * @exclusiveMinimum 0
+   */
+  version: number;
+  decision: ModerationControllerModerateBodyDecision;
+  /**
+   * @minLength 1
+   * @maxLength 2000
+   */
+  reason?: string;
+};
+
+export type ModerationControllerSuspendBody = {
+  /**
+   * @maximum 9007199254740991
+   * @exclusiveMinimum 0
+   */
+  version: number;
+  /**
+   * @minLength 1
+   * @maxLength 2000
+   */
+  reason: string;
 };
 
 export type ShipmentControllerInspectBodyCondition =
@@ -13988,40 +13076,41 @@ export type CarrierIncidentControllerDecide200 = {
   data: CarrierIncidentControllerDecide200Data;
 };
 
-export type MediaControllerFindAll200StatusCode =
-  (typeof MediaControllerFindAll200StatusCode)[keyof typeof MediaControllerFindAll200StatusCode];
+export type ProductMediaControllerFindAll200StatusCode =
+  (typeof ProductMediaControllerFindAll200StatusCode)[keyof typeof ProductMediaControllerFindAll200StatusCode];
 
-export const MediaControllerFindAll200StatusCode = {
+export const ProductMediaControllerFindAll200StatusCode = {
   NUMBER_200: 200,
 } as const;
 
-export type MediaControllerFindAll200DataItemMediaType =
-  (typeof MediaControllerFindAll200DataItemMediaType)[keyof typeof MediaControllerFindAll200DataItemMediaType];
+export type ProductMediaControllerFindAll200DataItemMediaType =
+  (typeof ProductMediaControllerFindAll200DataItemMediaType)[keyof typeof ProductMediaControllerFindAll200DataItemMediaType];
 
-export const MediaControllerFindAll200DataItemMediaType = {
+export const ProductMediaControllerFindAll200DataItemMediaType = {
   IMAGE: 'IMAGE',
+  VIDEO: 'VIDEO',
 } as const;
 
-export type MediaControllerFindAll200DataItemRole =
-  (typeof MediaControllerFindAll200DataItemRole)[keyof typeof MediaControllerFindAll200DataItemRole];
+export type ProductMediaControllerFindAll200DataItemRole =
+  (typeof ProductMediaControllerFindAll200DataItemRole)[keyof typeof ProductMediaControllerFindAll200DataItemRole];
 
-export const MediaControllerFindAll200DataItemRole = {
+export const ProductMediaControllerFindAll200DataItemRole = {
   COVER: 'COVER',
   GALLERY: 'GALLERY',
 } as const;
 
-export type MediaControllerFindAll200DataItem = {
+export type ProductMediaControllerFindAll200DataItem = {
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
   id: string;
   url: string;
-  mediaType: MediaControllerFindAll200DataItemMediaType;
+  mediaType: ProductMediaControllerFindAll200DataItemMediaType;
   mimeType: string;
   /**
    * @minimum 0
    * @maximum 9007199254740991
    */
   sizeBytes: number;
-  role: MediaControllerFindAll200DataItemRole;
+  role: ProductMediaControllerFindAll200DataItemRole;
   /** @nullable */
   angle: string | null;
   /**
@@ -14035,20 +13124,20 @@ export type MediaControllerFindAll200DataItem = {
   updatedAt: string;
 };
 
-export type MediaControllerFindAll200 = {
-  statusCode: MediaControllerFindAll200StatusCode;
+export type ProductMediaControllerFindAll200 = {
+  statusCode: ProductMediaControllerFindAll200StatusCode;
   message: string;
-  data: MediaControllerFindAll200DataItem[];
+  data: ProductMediaControllerFindAll200DataItem[];
 };
 
 /**
  * @nullable
  */
-export type MediaControllerConfirmUploadBodyAngle =
-  | (typeof MediaControllerConfirmUploadBodyAngle)[keyof typeof MediaControllerConfirmUploadBodyAngle]
+export type ProductMediaControllerConfirmUploadBodyAngle =
+  | (typeof ProductMediaControllerConfirmUploadBodyAngle)[keyof typeof ProductMediaControllerConfirmUploadBodyAngle]
   | null;
 
-export const MediaControllerConfirmUploadBodyAngle = {
+export const ProductMediaControllerConfirmUploadBodyAngle = {
   FRONT: 'FRONT',
   BACK: 'BACK',
   LABEL: 'LABEL',
@@ -14056,54 +13145,48 @@ export const MediaControllerConfirmUploadBodyAngle = {
   DEFECT: 'DEFECT',
 } as const;
 
-export type MediaControllerConfirmUploadBody = {
-  /** @maxLength 100 */
-  mimeType: string;
-  /**
-   * @minimum 1
-   * @maximum 9007199254740991
-   */
-  sizeBytes: number;
-  /** @maxLength 512 */
-  storageKey: string;
+export type ProductMediaControllerConfirmUploadBody = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  mediaId: string;
   /** @nullable */
-  angle?: MediaControllerConfirmUploadBodyAngle;
+  angle?: ProductMediaControllerConfirmUploadBodyAngle;
 };
 
-export type MediaControllerConfirmUpload201StatusCode =
-  (typeof MediaControllerConfirmUpload201StatusCode)[keyof typeof MediaControllerConfirmUpload201StatusCode];
+export type ProductMediaControllerConfirmUpload201StatusCode =
+  (typeof ProductMediaControllerConfirmUpload201StatusCode)[keyof typeof ProductMediaControllerConfirmUpload201StatusCode];
 
-export const MediaControllerConfirmUpload201StatusCode = {
+export const ProductMediaControllerConfirmUpload201StatusCode = {
   NUMBER_201: 201,
 } as const;
 
-export type MediaControllerConfirmUpload201DataMediaType =
-  (typeof MediaControllerConfirmUpload201DataMediaType)[keyof typeof MediaControllerConfirmUpload201DataMediaType];
+export type ProductMediaControllerConfirmUpload201DataMediaType =
+  (typeof ProductMediaControllerConfirmUpload201DataMediaType)[keyof typeof ProductMediaControllerConfirmUpload201DataMediaType];
 
-export const MediaControllerConfirmUpload201DataMediaType = {
+export const ProductMediaControllerConfirmUpload201DataMediaType = {
   IMAGE: 'IMAGE',
+  VIDEO: 'VIDEO',
 } as const;
 
-export type MediaControllerConfirmUpload201DataRole =
-  (typeof MediaControllerConfirmUpload201DataRole)[keyof typeof MediaControllerConfirmUpload201DataRole];
+export type ProductMediaControllerConfirmUpload201DataRole =
+  (typeof ProductMediaControllerConfirmUpload201DataRole)[keyof typeof ProductMediaControllerConfirmUpload201DataRole];
 
-export const MediaControllerConfirmUpload201DataRole = {
+export const ProductMediaControllerConfirmUpload201DataRole = {
   COVER: 'COVER',
   GALLERY: 'GALLERY',
 } as const;
 
-export type MediaControllerConfirmUpload201Data = {
+export type ProductMediaControllerConfirmUpload201Data = {
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
   id: string;
   url: string;
-  mediaType: MediaControllerConfirmUpload201DataMediaType;
+  mediaType: ProductMediaControllerConfirmUpload201DataMediaType;
   mimeType: string;
   /**
    * @minimum 0
    * @maximum 9007199254740991
    */
   sizeBytes: number;
-  role: MediaControllerConfirmUpload201DataRole;
+  role: ProductMediaControllerConfirmUpload201DataRole;
   /** @nullable */
   angle: string | null;
   /**
@@ -14117,46 +13200,47 @@ export type MediaControllerConfirmUpload201Data = {
   updatedAt: string;
 };
 
-export type MediaControllerConfirmUpload201 = {
-  statusCode: MediaControllerConfirmUpload201StatusCode;
+export type ProductMediaControllerConfirmUpload201 = {
+  statusCode: ProductMediaControllerConfirmUpload201StatusCode;
   message: string;
-  data: MediaControllerConfirmUpload201Data;
+  data: ProductMediaControllerConfirmUpload201Data;
 };
 
-export type MediaControllerFindForManagement200StatusCode =
-  (typeof MediaControllerFindForManagement200StatusCode)[keyof typeof MediaControllerFindForManagement200StatusCode];
+export type ProductMediaControllerFindForManagement200StatusCode =
+  (typeof ProductMediaControllerFindForManagement200StatusCode)[keyof typeof ProductMediaControllerFindForManagement200StatusCode];
 
-export const MediaControllerFindForManagement200StatusCode = {
+export const ProductMediaControllerFindForManagement200StatusCode = {
   NUMBER_200: 200,
 } as const;
 
-export type MediaControllerFindForManagement200DataItemMediaType =
-  (typeof MediaControllerFindForManagement200DataItemMediaType)[keyof typeof MediaControllerFindForManagement200DataItemMediaType];
+export type ProductMediaControllerFindForManagement200DataItemMediaType =
+  (typeof ProductMediaControllerFindForManagement200DataItemMediaType)[keyof typeof ProductMediaControllerFindForManagement200DataItemMediaType];
 
-export const MediaControllerFindForManagement200DataItemMediaType = {
+export const ProductMediaControllerFindForManagement200DataItemMediaType = {
   IMAGE: 'IMAGE',
+  VIDEO: 'VIDEO',
 } as const;
 
-export type MediaControllerFindForManagement200DataItemRole =
-  (typeof MediaControllerFindForManagement200DataItemRole)[keyof typeof MediaControllerFindForManagement200DataItemRole];
+export type ProductMediaControllerFindForManagement200DataItemRole =
+  (typeof ProductMediaControllerFindForManagement200DataItemRole)[keyof typeof ProductMediaControllerFindForManagement200DataItemRole];
 
-export const MediaControllerFindForManagement200DataItemRole = {
+export const ProductMediaControllerFindForManagement200DataItemRole = {
   COVER: 'COVER',
   GALLERY: 'GALLERY',
 } as const;
 
-export type MediaControllerFindForManagement200DataItem = {
+export type ProductMediaControllerFindForManagement200DataItem = {
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
   id: string;
   url: string;
-  mediaType: MediaControllerFindForManagement200DataItemMediaType;
+  mediaType: ProductMediaControllerFindForManagement200DataItemMediaType;
   mimeType: string;
   /**
    * @minimum 0
    * @maximum 9007199254740991
    */
   sizeBytes: number;
-  role: MediaControllerFindForManagement200DataItemRole;
+  role: ProductMediaControllerFindForManagement200DataItemRole;
   /** @nullable */
   angle: string | null;
   /**
@@ -14170,20 +13254,20 @@ export type MediaControllerFindForManagement200DataItem = {
   updatedAt: string;
 };
 
-export type MediaControllerFindForManagement200 = {
-  statusCode: MediaControllerFindForManagement200StatusCode;
+export type ProductMediaControllerFindForManagement200 = {
+  statusCode: ProductMediaControllerFindForManagement200StatusCode;
   message: string;
-  data: MediaControllerFindForManagement200DataItem[];
+  data: ProductMediaControllerFindForManagement200DataItem[];
 };
 
 /**
  * @nullable
  */
-export type MediaControllerUpdateMetadataBodyAngle =
-  | (typeof MediaControllerUpdateMetadataBodyAngle)[keyof typeof MediaControllerUpdateMetadataBodyAngle]
+export type ProductMediaControllerUpdateAngleBodyAngle =
+  | (typeof ProductMediaControllerUpdateAngleBodyAngle)[keyof typeof ProductMediaControllerUpdateAngleBodyAngle]
   | null;
 
-export const MediaControllerUpdateMetadataBodyAngle = {
+export const ProductMediaControllerUpdateAngleBodyAngle = {
   FRONT: 'FRONT',
   BACK: 'BACK',
   LABEL: 'LABEL',
@@ -14191,45 +13275,46 @@ export const MediaControllerUpdateMetadataBodyAngle = {
   DEFECT: 'DEFECT',
 } as const;
 
-export type MediaControllerUpdateMetadataBody = {
+export type ProductMediaControllerUpdateAngleBody = {
   /** @nullable */
-  angle: MediaControllerUpdateMetadataBodyAngle;
+  angle: ProductMediaControllerUpdateAngleBodyAngle;
 };
 
-export type MediaControllerUpdateMetadata200StatusCode =
-  (typeof MediaControllerUpdateMetadata200StatusCode)[keyof typeof MediaControllerUpdateMetadata200StatusCode];
+export type ProductMediaControllerUpdateAngle200StatusCode =
+  (typeof ProductMediaControllerUpdateAngle200StatusCode)[keyof typeof ProductMediaControllerUpdateAngle200StatusCode];
 
-export const MediaControllerUpdateMetadata200StatusCode = {
+export const ProductMediaControllerUpdateAngle200StatusCode = {
   NUMBER_200: 200,
 } as const;
 
-export type MediaControllerUpdateMetadata200DataMediaType =
-  (typeof MediaControllerUpdateMetadata200DataMediaType)[keyof typeof MediaControllerUpdateMetadata200DataMediaType];
+export type ProductMediaControllerUpdateAngle200DataMediaType =
+  (typeof ProductMediaControllerUpdateAngle200DataMediaType)[keyof typeof ProductMediaControllerUpdateAngle200DataMediaType];
 
-export const MediaControllerUpdateMetadata200DataMediaType = {
+export const ProductMediaControllerUpdateAngle200DataMediaType = {
   IMAGE: 'IMAGE',
+  VIDEO: 'VIDEO',
 } as const;
 
-export type MediaControllerUpdateMetadata200DataRole =
-  (typeof MediaControllerUpdateMetadata200DataRole)[keyof typeof MediaControllerUpdateMetadata200DataRole];
+export type ProductMediaControllerUpdateAngle200DataRole =
+  (typeof ProductMediaControllerUpdateAngle200DataRole)[keyof typeof ProductMediaControllerUpdateAngle200DataRole];
 
-export const MediaControllerUpdateMetadata200DataRole = {
+export const ProductMediaControllerUpdateAngle200DataRole = {
   COVER: 'COVER',
   GALLERY: 'GALLERY',
 } as const;
 
-export type MediaControllerUpdateMetadata200Data = {
+export type ProductMediaControllerUpdateAngle200Data = {
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
   id: string;
   url: string;
-  mediaType: MediaControllerUpdateMetadata200DataMediaType;
+  mediaType: ProductMediaControllerUpdateAngle200DataMediaType;
   mimeType: string;
   /**
    * @minimum 0
    * @maximum 9007199254740991
    */
   sizeBytes: number;
-  role: MediaControllerUpdateMetadata200DataRole;
+  role: ProductMediaControllerUpdateAngle200DataRole;
   /** @nullable */
   angle: string | null;
   /**
@@ -14243,57 +13328,13 @@ export type MediaControllerUpdateMetadata200Data = {
   updatedAt: string;
 };
 
-export type MediaControllerUpdateMetadata200 = {
-  statusCode: MediaControllerUpdateMetadata200StatusCode;
+export type ProductMediaControllerUpdateAngle200 = {
+  statusCode: ProductMediaControllerUpdateAngle200StatusCode;
   message: string;
-  data: MediaControllerUpdateMetadata200Data;
+  data: ProductMediaControllerUpdateAngle200Data;
 };
 
-export type MediaControllerCreateUploadTicketBody = {
-  /** @maxLength 100 */
-  mimeType: string;
-  /**
-   * @minimum 1
-   * @maximum 9007199254740991
-   */
-  sizeBytes: number;
-};
-
-export type MediaControllerCreateUploadTicket201StatusCode =
-  (typeof MediaControllerCreateUploadTicket201StatusCode)[keyof typeof MediaControllerCreateUploadTicket201StatusCode];
-
-export const MediaControllerCreateUploadTicket201StatusCode = {
-  NUMBER_201: 201,
-} as const;
-
-export type MediaControllerCreateUploadTicket201DataMethod =
-  (typeof MediaControllerCreateUploadTicket201DataMethod)[keyof typeof MediaControllerCreateUploadTicket201DataMethod];
-
-export const MediaControllerCreateUploadTicket201DataMethod = {
-  PUT: 'PUT',
-} as const;
-
-export type MediaControllerCreateUploadTicket201DataHeaders = {
-  [key: string]: string;
-};
-
-export type MediaControllerCreateUploadTicket201Data = {
-  storageKey: string;
-  uploadUrl: string;
-  publicUrl: string;
-  method: MediaControllerCreateUploadTicket201DataMethod;
-  headers: MediaControllerCreateUploadTicket201DataHeaders;
-  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
-  expiresAt: string;
-};
-
-export type MediaControllerCreateUploadTicket201 = {
-  statusCode: MediaControllerCreateUploadTicket201StatusCode;
-  message: string;
-  data: MediaControllerCreateUploadTicket201Data;
-};
-
-export type MediaControllerReorderBody = {
+export type ProductMediaControllerReorderBody = {
   /**
    * @maxItems 10
    * @items.pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$
@@ -14301,40 +13342,41 @@ export type MediaControllerReorderBody = {
   mediaIds: string[];
 };
 
-export type MediaControllerReorder200StatusCode =
-  (typeof MediaControllerReorder200StatusCode)[keyof typeof MediaControllerReorder200StatusCode];
+export type ProductMediaControllerReorder200StatusCode =
+  (typeof ProductMediaControllerReorder200StatusCode)[keyof typeof ProductMediaControllerReorder200StatusCode];
 
-export const MediaControllerReorder200StatusCode = {
+export const ProductMediaControllerReorder200StatusCode = {
   NUMBER_200: 200,
 } as const;
 
-export type MediaControllerReorder200DataItemMediaType =
-  (typeof MediaControllerReorder200DataItemMediaType)[keyof typeof MediaControllerReorder200DataItemMediaType];
+export type ProductMediaControllerReorder200DataItemMediaType =
+  (typeof ProductMediaControllerReorder200DataItemMediaType)[keyof typeof ProductMediaControllerReorder200DataItemMediaType];
 
-export const MediaControllerReorder200DataItemMediaType = {
+export const ProductMediaControllerReorder200DataItemMediaType = {
   IMAGE: 'IMAGE',
+  VIDEO: 'VIDEO',
 } as const;
 
-export type MediaControllerReorder200DataItemRole =
-  (typeof MediaControllerReorder200DataItemRole)[keyof typeof MediaControllerReorder200DataItemRole];
+export type ProductMediaControllerReorder200DataItemRole =
+  (typeof ProductMediaControllerReorder200DataItemRole)[keyof typeof ProductMediaControllerReorder200DataItemRole];
 
-export const MediaControllerReorder200DataItemRole = {
+export const ProductMediaControllerReorder200DataItemRole = {
   COVER: 'COVER',
   GALLERY: 'GALLERY',
 } as const;
 
-export type MediaControllerReorder200DataItem = {
+export type ProductMediaControllerReorder200DataItem = {
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
   id: string;
   url: string;
-  mediaType: MediaControllerReorder200DataItemMediaType;
+  mediaType: ProductMediaControllerReorder200DataItemMediaType;
   mimeType: string;
   /**
    * @minimum 0
    * @maximum 9007199254740991
    */
   sizeBytes: number;
-  role: MediaControllerReorder200DataItemRole;
+  role: ProductMediaControllerReorder200DataItemRole;
   /** @nullable */
   angle: string | null;
   /**
@@ -14348,46 +13390,47 @@ export type MediaControllerReorder200DataItem = {
   updatedAt: string;
 };
 
-export type MediaControllerReorder200 = {
-  statusCode: MediaControllerReorder200StatusCode;
+export type ProductMediaControllerReorder200 = {
+  statusCode: ProductMediaControllerReorder200StatusCode;
   message: string;
-  data: MediaControllerReorder200DataItem[];
+  data: ProductMediaControllerReorder200DataItem[];
 };
 
-export type MediaControllerSetCover200StatusCode =
-  (typeof MediaControllerSetCover200StatusCode)[keyof typeof MediaControllerSetCover200StatusCode];
+export type ProductMediaControllerSetCover200StatusCode =
+  (typeof ProductMediaControllerSetCover200StatusCode)[keyof typeof ProductMediaControllerSetCover200StatusCode];
 
-export const MediaControllerSetCover200StatusCode = {
+export const ProductMediaControllerSetCover200StatusCode = {
   NUMBER_200: 200,
 } as const;
 
-export type MediaControllerSetCover200DataMediaType =
-  (typeof MediaControllerSetCover200DataMediaType)[keyof typeof MediaControllerSetCover200DataMediaType];
+export type ProductMediaControllerSetCover200DataMediaType =
+  (typeof ProductMediaControllerSetCover200DataMediaType)[keyof typeof ProductMediaControllerSetCover200DataMediaType];
 
-export const MediaControllerSetCover200DataMediaType = {
+export const ProductMediaControllerSetCover200DataMediaType = {
   IMAGE: 'IMAGE',
+  VIDEO: 'VIDEO',
 } as const;
 
-export type MediaControllerSetCover200DataRole =
-  (typeof MediaControllerSetCover200DataRole)[keyof typeof MediaControllerSetCover200DataRole];
+export type ProductMediaControllerSetCover200DataRole =
+  (typeof ProductMediaControllerSetCover200DataRole)[keyof typeof ProductMediaControllerSetCover200DataRole];
 
-export const MediaControllerSetCover200DataRole = {
+export const ProductMediaControllerSetCover200DataRole = {
   COVER: 'COVER',
   GALLERY: 'GALLERY',
 } as const;
 
-export type MediaControllerSetCover200Data = {
+export type ProductMediaControllerSetCover200Data = {
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
   id: string;
   url: string;
-  mediaType: MediaControllerSetCover200DataMediaType;
+  mediaType: ProductMediaControllerSetCover200DataMediaType;
   mimeType: string;
   /**
    * @minimum 0
    * @maximum 9007199254740991
    */
   sizeBytes: number;
-  role: MediaControllerSetCover200DataRole;
+  role: ProductMediaControllerSetCover200DataRole;
   /** @nullable */
   angle: string | null;
   /**
@@ -14401,46 +13444,47 @@ export type MediaControllerSetCover200Data = {
   updatedAt: string;
 };
 
-export type MediaControllerSetCover200 = {
-  statusCode: MediaControllerSetCover200StatusCode;
+export type ProductMediaControllerSetCover200 = {
+  statusCode: ProductMediaControllerSetCover200StatusCode;
   message: string;
-  data: MediaControllerSetCover200Data;
+  data: ProductMediaControllerSetCover200Data;
 };
 
-export type MediaControllerDelete200StatusCode =
-  (typeof MediaControllerDelete200StatusCode)[keyof typeof MediaControllerDelete200StatusCode];
+export type ProductMediaControllerDelete200StatusCode =
+  (typeof ProductMediaControllerDelete200StatusCode)[keyof typeof ProductMediaControllerDelete200StatusCode];
 
-export const MediaControllerDelete200StatusCode = {
+export const ProductMediaControllerDelete200StatusCode = {
   NUMBER_200: 200,
 } as const;
 
-export type MediaControllerDelete200DataItemMediaType =
-  (typeof MediaControllerDelete200DataItemMediaType)[keyof typeof MediaControllerDelete200DataItemMediaType];
+export type ProductMediaControllerDelete200DataItemMediaType =
+  (typeof ProductMediaControllerDelete200DataItemMediaType)[keyof typeof ProductMediaControllerDelete200DataItemMediaType];
 
-export const MediaControllerDelete200DataItemMediaType = {
+export const ProductMediaControllerDelete200DataItemMediaType = {
   IMAGE: 'IMAGE',
+  VIDEO: 'VIDEO',
 } as const;
 
-export type MediaControllerDelete200DataItemRole =
-  (typeof MediaControllerDelete200DataItemRole)[keyof typeof MediaControllerDelete200DataItemRole];
+export type ProductMediaControllerDelete200DataItemRole =
+  (typeof ProductMediaControllerDelete200DataItemRole)[keyof typeof ProductMediaControllerDelete200DataItemRole];
 
-export const MediaControllerDelete200DataItemRole = {
+export const ProductMediaControllerDelete200DataItemRole = {
   COVER: 'COVER',
   GALLERY: 'GALLERY',
 } as const;
 
-export type MediaControllerDelete200DataItem = {
+export type ProductMediaControllerDelete200DataItem = {
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
   id: string;
   url: string;
-  mediaType: MediaControllerDelete200DataItemMediaType;
+  mediaType: ProductMediaControllerDelete200DataItemMediaType;
   mimeType: string;
   /**
    * @minimum 0
    * @maximum 9007199254740991
    */
   sizeBytes: number;
-  role: MediaControllerDelete200DataItemRole;
+  role: ProductMediaControllerDelete200DataItemRole;
   /** @nullable */
   angle: string | null;
   /**
@@ -14454,10 +13498,10 @@ export type MediaControllerDelete200DataItem = {
   updatedAt: string;
 };
 
-export type MediaControllerDelete200 = {
-  statusCode: MediaControllerDelete200StatusCode;
+export type ProductMediaControllerDelete200 = {
+  statusCode: ProductMediaControllerDelete200StatusCode;
   message: string;
-  data: MediaControllerDelete200DataItem[];
+  data: ProductMediaControllerDelete200DataItem[];
 };
 
 export type UserControllerGetMe200StatusCode =

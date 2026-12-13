@@ -32,13 +32,9 @@ const STATUS_BADGE_MAP: Record<string, { label: string; className: string }> = {
     label: 'Active',
     className: 'border-rewear-text bg-rewear-accent text-rewear-text',
   },
-  HIDDEN: {
-    label: 'Hidden',
+  INACTIVE: {
+    label: 'Inactive',
     className: 'border-rewear-border bg-rewear-soft text-rewear-muted',
-  },
-  REJECTED: {
-    label: 'Rejected',
-    className: 'border-red-300 bg-red-50 text-red-800',
   },
   HELD: {
     label: 'Held',
@@ -78,7 +74,9 @@ export function SellerListingEditorPage({ shopId }: { shopId: string }) {
     product,
     categories,
     media,
+    moderation,
     save,
+    cancelSubmission,
     suggestDescription,
     upload,
     updatePhoto,
@@ -139,7 +137,11 @@ export function SellerListingEditorPage({ shopId }: { shopId: string }) {
   }
 
   const currentStatus = current?.status;
-  const isPublished = currentStatus === 'ACTIVE' || currentStatus === 'HIDDEN';
+  const isPublished =
+    currentStatus === 'ACTIVE' || currentStatus === 'INACTIVE';
+  const isPendingReview = currentStatus === 'PENDING_REVIEW';
+  const canSubmit = currentStatus === 'DRAFT';
+  const moderationReason = moderation.data?.data.reason;
   const isLocked = Boolean(currentStatus && LOCKED_STATUSES.has(currentStatus));
   const statusBadge = currentStatus ? STATUS_BADGE_MAP[currentStatus] : null;
   const descriptionValue = draftDescription ?? current?.description ?? '';
@@ -192,7 +194,6 @@ export function SellerListingEditorPage({ shopId }: { shopId: string }) {
         </button>
       </div>
 
-      {/* Explicit Re-moderation Warning for ACTIVE / HIDDEN listings */}
       {isPublished && (
         <div
           role="note"
@@ -206,18 +207,35 @@ export function SellerListingEditorPage({ shopId }: { shopId: string }) {
           />
           <div className="space-y-1 text-sm">
             <p className="font-semibold">
-              Saving changes triggers Admin re-review
+              Saving changes moves this listing to Draft
             </p>
             <p className="text-amber-900">
               This listing is currently{' '}
               {currentStatus === 'ACTIVE'
                 ? 'live on the marketplace'
-                : 'hidden'}
-              . Saving any content or price changes will hide it from buyers
-              until an Admin approves the updated listing again.
+                : 'inactive'}
+              . Submit the updated draft for review to publish it again.
             </p>
           </div>
         </div>
+      )}
+
+      {moderationReason && (
+        <p role="note" className="bg-rewear-soft rounded-lg p-4 text-sm">
+          <strong>Moderation reason</strong>
+          <span className="mt-1 block">{moderationReason}</span>
+        </p>
+      )}
+
+      {isPendingReview && (
+        <button
+          type="button"
+          disabled={busy}
+          onClick={() => void cancelSubmission()}
+          className="border-rewear-border min-h-11 rounded-lg border px-4 text-sm font-semibold disabled:opacity-50"
+        >
+          Cancel submission
+        </button>
       )}
 
       {/* Locked State Notice */}
@@ -293,9 +311,11 @@ export function SellerListingEditorPage({ shopId }: { shopId: string }) {
             <label className="text-rewear-text block text-sm font-semibold">
               Category
               <select
+                key={String(categories.isPending)}
                 name="categoryId"
                 defaultValue={current?.categoryId ?? ''}
                 disabled={isLocked}
+                required
                 className={fieldClassName}
               >
                 <option value="">Select category</option>
@@ -545,9 +565,9 @@ export function SellerListingEditorPage({ shopId }: { shopId: string }) {
             disabled={busy || isLocked}
             className="bg-rewear-accent text-rewear-text hover:bg-rewear-accent/90 inline-flex min-h-12 cursor-pointer items-center justify-center rounded-[8px] px-6 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50"
           >
-            {isPublished ? 'Save changes for review' : 'Save draft'}
+            {isPublished ? 'Save as draft' : 'Save draft'}
           </button>
-          {!isPublished && (
+          {canSubmit && (
             <button
               type="button"
               disabled={busy || isLocked}

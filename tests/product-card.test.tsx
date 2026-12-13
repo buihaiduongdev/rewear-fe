@@ -14,6 +14,7 @@ const mockProduct: Product = {
   shop: {
     id: 'shop-123',
     name: 'hanoivintage',
+    logoUrl: null,
   },
   categoryId: 'cat-1',
   category: { id: 'cat-1', name: 'Outerwear', slug: 'outerwear' },
