@@ -841,4 +841,4 @@ Ghi một mục cho mỗi task có dùng AI. Cập nhật liên kết PR/commit 
 - **Phần tự làm hoặc đã chỉnh sửa:** Đối chiếu trực tiếp từng phản hồi giao diện trên trình duyệt local, quyết định giữ thanh điều hướng đáy trên mobile đồng bộ dạng ô phẳng, rà soát bằng `slop-lint` và kiểm tra lại toàn bộ bộ test trước khi tạo PR.
 - **Cách kiểm chứng:** `pnpm check` pass 100%; `pnpm test` pass 48/48 test files (245/245 tests); kiểm tra thực tế trên trình duyệt tại `/`, `/login`, `/products` (desktop & mobile) đạt 0 lỗi console và tải ảnh sạch.
 - **Lỗi hoặc đề xuất sai của AI đã phát hiện:** Đã phát hiện và khắc phục việc thay đổi nút giỏ hàng mặc định làm lệch ô điều hướng trên mobile, đồng thời cập nhật lại một assertion kiểm thử cũ cho hộp thoại trợ giúp.
-- **Minh chứng:** Branch `refactor/marketplace-ui-polish`.
+- **Minh chứng:** PR #68, branch `refactor/marketplace-ui-polish`, commit `589c766`.
