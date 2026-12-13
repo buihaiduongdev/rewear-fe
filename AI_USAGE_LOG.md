@@ -866,3 +866,15 @@ Ghi một mục cho mỗi task có dùng AI. Cập nhật liên kết PR/commit 
 - **Cách kiểm chứng:** `pnpm check` pass 100%, `pnpm test` pass 48/48 files (244/244 tests).
 - **Lỗi hoặc đề xuất sai của AI đã phát hiện:** Phát hiện và cập nhật lại các mock kiểm thử bị lệch chữ ký hàm khi chuyển từ lớp bọc viết tay sang client Orval.
 - **Minh chứng:** PR #71, branch `refactor/orval-api-sync`, commit `41766c8`.
+
+### 2026-12-14 — Dọn mã chết và gộp các cụm giao diện lặp theo kết quả quét rule
+
+- **Người thực hiện:** Bùi Hải Dương
+- **Công cụ:** Antigravity
+- **Mục đích và phạm vi:** Loại bỏ toàn bộ tệp, export, kiểu dữ liệu không còn sử dụng và gộp các đoạn giao diện trùng lặp trên frontend nhằm giữ codebase gọn sạch trước khi rà soát chi tiết từng tính năng.
+- **Prompt chính:** Quét toàn bộ mã nguồn frontend bằng bộ kiểm tra quy tắc để phát hiện và dọn sạch tệp thừa, export/type không dùng và các cụm giao diện bị lặp, sau đó kiểm chứng lại toàn bộ kiểm thử và mở PR.
+- **Đầu ra AI được sử dụng:** Xoá 5 tệp không sử dụng, dọn toàn bộ export và type dư thừa theo báo cáo knip, tách thành phần dùng chung cho phần hiển thị đánh giá và khung hộp thoại quản lý đội ngũ/chi trả để xoá toàn bộ trùng lặp theo jscpd.
+- **Phần tự làm hoặc đã chỉnh sửa:** Quyết định phạm vi dọn nhóm mã chết và trùng lặp trước khi đi sâu từng phân hệ, rà soát kết quả quét lại và kiểm thử.
+- **Cách kiểm chứng:** Quét lại `slop-lint` đạt 0 lỗi `knip` và 0 lỗi `jscpd`, `pnpm check` pass 100%, `pnpm test` pass 48/48 files (244/244 tests).
+- **Lỗi hoặc đề xuất sai của AI đã phát hiện:** Khôi phục lại import icon ngôi sao bị gỡ nhầm trong quá trình tách thành phần đánh giá dùng chung.
+- **Minh chứng:** PR #TBD, branch `refactor/dead-code-and-duplication-cleanup`, commit `858bf19`.
