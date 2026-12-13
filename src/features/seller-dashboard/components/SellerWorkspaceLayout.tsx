@@ -9,6 +9,7 @@ import {
   PolicyModals,
   type PolicyModalType,
 } from '@/shared/components/marketplace/PolicyModals';
+import { ShopAvatar } from '@/shared/components/marketplace/ShopAvatar';
 import { Menu, X } from 'lucide-react';
 
 import type { SellerNavKey } from '../types';
@@ -29,6 +30,7 @@ const NAV_ITEMS: { key: SellerNavKey; label: string; href?: string }[] = [
   { key: 'orders', label: 'Orders' },
   { key: 'returns', label: 'Returns' },
   { key: 'funds', label: 'Funds' },
+  { key: 'reviews', label: 'Reviews' },
   { key: 'settings', label: 'Shop settings' },
   { key: 'messages', label: 'Messages' },
 ];
@@ -146,18 +148,12 @@ export function SellerWorkspaceLayout({
               <span className="text-rewear-text text-sm font-semibold">
                 {shopName}
               </span>
-              {shopLogo ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={shopLogo}
-                  alt={shopName}
-                  className="border-rewear-border size-8 rounded-full border object-cover"
-                />
-              ) : (
-                <div className="bg-rewear-text text-rewear-accent flex size-8 items-center justify-center rounded-full text-xs font-bold">
-                  {shopName.slice(0, 2).toUpperCase()}
-                </div>
-              )}
+              <ShopAvatar
+                name={shopName}
+                logoUrl={shopLogo}
+                size="sm"
+                className="border-rewear-border border"
+              />
             </div>
           </div>
         </header>

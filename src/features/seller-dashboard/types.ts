@@ -22,5 +22,6 @@ export type SellerNavKey =
   | 'orders'
   | 'returns'
   | 'funds'
+  | 'reviews'
   | 'settings'
   | 'messages';

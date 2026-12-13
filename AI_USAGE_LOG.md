@@ -842,3 +842,15 @@ Ghi một mục cho mỗi task có dùng AI. Cập nhật liên kết PR/commit 
 - **Cách kiểm chứng:** `pnpm check`, `pnpm test` (48/48 files, 245/245 tests) và kiểm tra trình duyệt tại `/`, `/login`, `/products` đều đạt.
 - **Lỗi hoặc đề xuất sai của AI đã phát hiện:** Khắc phục lỗi lệch ô điều hướng mobile của nút giỏ hàng và cập nhật test hộp thoại trợ giúp.
 - **Minh chứng:** PR #69, branch `refactor/catalog-filter-cleanup`, commit `850cc70`.
+
+### 2026-12-13 — Đồng bộ avatar shop, trang chi tiết sản phẩm và mục trả lời đánh giá cho người bán
+
+- **Người thực hiện:** Bùi Hải Dương
+- **Công cụ:** Antigravity
+- **Mục đích và phạm vi:** Đồng bộ hiển thị avatar shop dùng chung, tinh gọn chi tiết sản phẩm và bổ sung mục xem/trả lời đánh giá cho seller.
+- **Prompt chính:** Gom hiển thị avatar shop thành phần dùng chung, chỉnh giao diện chi tiết sản phẩm và drawer đánh giá, tắt toast thành công dư thừa và bổ sung tab trả lời đánh giá trong trang quản lý shop.
+- **Đầu ra AI được sử dụng:** Tạo component avatar shop dùng chung kèm fallback khi ảnh lỗi, cập nhật thẻ sản phẩm liên quan và nút giỏ hàng ở trang chi tiết, chuyển xem đánh giá sang drawer cạnh trái, bỏ global success toast và thêm tab quản lý/trả lời đánh giá cho seller.
+- **Phần tự làm hoặc đã chỉnh sửa:** Kiểm tra trực quan từng màn hình, đề xuất bố cục drawer, rà soát toast và chạy toàn bộ bộ kiểm thử trước khi mở PR.
+- **Cách kiểm chứng:** `pnpm check` pass 100%, `pnpm test` pass 48/48 files (245/245 tests).
+- **Lỗi hoặc đề xuất sai của AI đã phát hiện:** Đã bổ sung header `X-Shop-Id` cho API trả lời đánh giá để qua guard phân quyền ở backend.
+- **Minh chứng:** PR #70, branch `feat/shop-avatar-reviews-and-detail-polish`, commit `046bb5a`.
