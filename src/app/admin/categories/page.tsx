@@ -1,11 +1,11 @@
 'use client';
 
+import { AdminWorkspaceLayout } from '@/features/admin/AdminWorkspaceLayout';
 import { AdminCategoriesPage } from '@/features/admin/components/AdminCategoriesPage';
-import { AdminWorkspaceLayout } from '@/features/admin/components/AdminWorkspaceLayout';
 
 export default function AdminCategoriesRoutePage() {
   return (
-    <AdminWorkspaceLayout activeNav="categories">
+    <AdminWorkspaceLayout activeNav="categories" title="Categories">
       <AdminCategoriesPage />
     </AdminWorkspaceLayout>
   );

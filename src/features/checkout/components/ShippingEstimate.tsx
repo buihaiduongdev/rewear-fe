@@ -3,15 +3,15 @@
 import { useEffect, useState } from 'react';
 
 import { getApiErrorMessage } from '@/shared/api/api-error';
-import type {
-  CheckoutControllerFind200,
-  CheckoutControllerQuote200Data,
-} from '@/shared/api/models';
+import type { CheckoutControllerFind200 } from '@/shared/api/models';
 import { useCheckoutControllerQuote } from '@/shared/api/query-generated/checkout/checkout';
 import { formatPrice } from '@/shared/utils/product';
 
 import type { PaymentMethodId } from '../types';
-import { getShippingEstimateState } from '../utils/shipping-estimate-state';
+import {
+  getShippingEstimateState,
+  type ShippingQuote,
+} from '../utils/shipping-estimate-state';
 import { DeliveryMethodModal } from './DeliveryMethodModal';
 import { getPaymentMethodLabel } from './PaymentMethodModal';
 
@@ -68,7 +68,7 @@ export function ShippingEstimateForOrder({
   orderId,
   shopName,
 }: {
-  quote: CheckoutControllerQuote200Data | undefined;
+  quote: ShippingQuote | undefined;
   state: State;
   orderId: string;
   shopName?: string;
@@ -76,7 +76,9 @@ export function ShippingEstimateForOrder({
   const [deliveryModalOpen, setDeliveryModalOpen] = useState(false);
   const order = quote?.orders.find((row) => row.orderId === orderId);
   const quoted =
-    state.fresh && order?.status === 'QUOTED' && order.fee !== null;
+    state.fresh &&
+    (order?.status === 'QUOTED' || order?.status === 'AVAILABLE') &&
+    order.fee !== null;
   const estimatedDate = quoted
     ? formatEstimatedDelivery(order.estimatedDeliveryAt)
     : null;
@@ -144,8 +146,8 @@ export function ShippingEstimateSummary({
 }: {
   checkout: Checkout;
   state: State;
-  quote: CheckoutControllerQuote200Data | undefined;
-  onQuote: (quote: CheckoutControllerQuote200Data) => void;
+  quote: ShippingQuote | undefined;
+  onQuote: (quote: ShippingQuote) => void;
   selectedPaymentMethod?: PaymentMethodId;
   onChangePaymentMethod?: () => void;
   coinDiscount?: number;

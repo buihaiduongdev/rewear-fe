@@ -1,17 +1,18 @@
 'use client';
 
-import { type FormEvent, useState } from 'react';
+import { useRef, useState } from 'react';
 
 import {
   type CodReceiptHistoryEntry,
   type CodReceiptInput,
-  codReceiptInputSchema,
   type CodReceiptSummary,
+  getCodReceiptEvidenceUrl,
   listCodReceiptHistory,
   listCodReceipts,
   recordCodReceipt,
 } from '@/modules/cod/admin-cod-receipts-api';
 import { getApiErrorMessage } from '@/shared/api/api-error';
+import { uploadPrivateMedia } from '@/shared/api/private-media';
 import { Button } from '@/shared/components/ui/button';
 import {
   Dialog,
@@ -19,12 +20,13 @@ import {
   DialogDescription,
   DialogTitle,
 } from '@/shared/components/ui/dialog';
-import { Input } from '@/shared/components/ui/input';
-import { Textarea } from '@/shared/components/ui/textarea';
+import { PrivateReceiptPreview } from '@/shared/components/ui/private-receipt-preview';
 import { formatPrice } from '@/shared/utils/product';
 import { Tabs } from '@base-ui/react/tabs';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useSession } from 'next-auth/react';
+
+import { ReceiptForm } from './ReceiptForm';
 
 function remainingBalance(order: CodReceiptSummary) {
   return order.expectedAmount - order.cashReceived - order.feeDeducted;
@@ -59,6 +61,7 @@ function CodReceiptWorkspace({ userId }: { userId: string }) {
   const [pageOffsets, setPageOffsets] = useState({ queue: [0], history: [0] });
   const [selected, setSelected] = useState<CodReceiptSummary | null>(null);
   const [notice, setNotice] = useState('');
+  const uploadedImage = useRef<{ file: File; mediaId: string } | null>(null);
   const offsets = pageOffsets[tab];
   const queueOffset = pageOffsets.queue.at(-1) ?? 0;
   const historyOffset = pageOffsets.history.at(-1) ?? 0;
@@ -81,8 +84,27 @@ function CodReceiptWorkspace({ userId }: { userId: string }) {
   const nextOffset = activeQuery.data?.nextOffset;
 
   const receipt = useMutation({
-    mutationFn: ({ id, input }: { id: string; input: CodReceiptInput }) =>
-      recordCodReceipt(id, input),
+    mutationFn: async ({
+      id,
+      input,
+      image,
+    }: {
+      id: string;
+      input: CodReceiptInput;
+      image?: File;
+    }) => {
+      if (!image) return recordCodReceipt(id, input);
+      if (uploadedImage.current?.file !== image) {
+        uploadedImage.current = {
+          file: image,
+          mediaId: await uploadPrivateMedia(image),
+        };
+      }
+      return recordCodReceipt(id, {
+        ...input,
+        evidenceMediaId: uploadedImage.current.mediaId,
+      });
+    },
     meta: { skipErrorToast: true, skipSuccessToast: true },
     onSuccess: async (updated) => {
       const remaining = remainingBalance(updated);
@@ -101,10 +123,16 @@ function CodReceiptWorkspace({ userId }: { userId: string }) {
 
   return (
     <section className="space-y-4" aria-labelledby="cod-receipts-heading">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 id="cod-receipts-heading" className="text-xl font-semibold">
-          COD receipt reconciliation
-        </h1>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="space-y-1">
+          <h1 id="cod-receipts-heading" className="text-xl font-semibold">
+            COD receipt reconciliation
+          </h1>
+          <p className="text-rewear-muted max-w-xl text-sm">
+            Record confirmed transfers using your bank statement and carrier fee
+            evidence. Incomplete reconciliation keeps the seller payout on hold.
+          </p>
+        </div>
         <Button
           variant="outline"
           disabled={isBusy}
@@ -149,42 +177,19 @@ function CodReceiptWorkspace({ userId }: { userId: string }) {
             </p>
           )}
           {items.length > 0 && (
-            <ul className="border-rewear-border divide-rewear-border divide-y rounded-lg border bg-white">
+            <ul className="space-y-3">
               {items.map((item) => (
-                <li key={item.orderId} className="space-y-3 p-4">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <h2 className="font-semibold">{item.orderCode}</h2>
-                    <Button
-                      variant="outline"
-                      disabled={isBusy}
-                      aria-label={`Record receipt for ${item.orderCode}`}
-                      onClick={() => {
-                        receipt.reset();
-                        setNotice('');
-                        setSelected(item);
-                      }}
-                    >
-                      Record receipt
-                    </Button>
-                  </div>
-                  <dl className="grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
-                    {(
-                      [
-                        ['Expected COD', item.expectedAmount],
-                        ['Cash received', item.cashReceived],
-                        ['Carrier fee recorded', item.feeDeducted],
-                        ['Remaining balance', remainingBalance(item)],
-                      ] as const
-                    ).map(([label, amount]) => (
-                      <div key={label}>
-                        <dt className="text-rewear-muted">{label}</dt>
-                        <dd className="font-medium tabular-nums">
-                          {formatPrice(amount)}
-                        </dd>
-                      </div>
-                    ))}
-                  </dl>
-                </li>
+                <ReceiptQueueItem
+                  key={item.orderId}
+                  item={item}
+                  isBusy={isBusy}
+                  onRecord={() => {
+                    receipt.reset();
+                    uploadedImage.current = null;
+                    setNotice('');
+                    setSelected(item);
+                  }}
+                />
               ))}
             </ul>
           )}
@@ -235,9 +240,9 @@ function CodReceiptWorkspace({ userId }: { userId: string }) {
           <DialogContent showCloseButton={!receipt.isPending}>
             <DialogTitle>Record receipt for {selected.orderCode}</DialogTitle>
             <DialogDescription>
-              {formatPrice(remainingBalance(selected))} remaining. Enter the
-              cash received and any carrier fee deducted for this transfer.
-              Evidence should show both amounts.
+              {formatPrice(remainingBalance(selected))} still to reconcile. Use
+              the bank reference and the amounts shown in the supporting
+              documents for this transfer.
             </DialogDescription>
             <ReceiptForm
               key={selected.orderId}
@@ -245,14 +250,78 @@ function CodReceiptWorkspace({ userId }: { userId: string }) {
               isPending={receipt.isPending}
               serverError={receipt.error}
               onCancel={() => setSelected(null)}
-              onSave={(input) =>
-                receipt.mutate({ id: selected.orderId, input })
+              onSave={(input, image) =>
+                receipt.mutate({ id: selected.orderId, input, image })
               }
             />
           </DialogContent>
         )}
       </Dialog>
     </section>
+  );
+}
+
+function ReceiptQueueItem({
+  item,
+  isBusy,
+  onRecord,
+}: {
+  item: CodReceiptSummary;
+  isBusy: boolean;
+  onRecord: () => void;
+}) {
+  const partiallyReconciled = item.cashReceived + item.feeDeducted > 0;
+
+  return (
+    <li className="border-rewear-border space-y-4 rounded-lg border bg-white p-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-2">
+          <h2 className="font-semibold">{item.orderCode}</h2>
+          <span
+            className={`rounded-full px-2.5 py-1 text-xs font-semibold ${
+              partiallyReconciled
+                ? 'bg-amber-100 text-amber-950'
+                : 'bg-rewear-soft text-rewear-text'
+            }`}
+          >
+            {partiallyReconciled ? 'Partial receipt' : 'Awaiting first receipt'}
+          </span>
+        </div>
+        <Button
+          variant="outline"
+          disabled={isBusy}
+          aria-label={`Record receipt for ${item.orderCode}`}
+          onClick={onRecord}
+        >
+          Record receipt
+        </Button>
+      </div>
+      <dl className="grid grid-cols-2 items-start gap-3 text-sm sm:grid-cols-4">
+        <div className="col-span-2 rounded-md bg-amber-50 px-3 py-2 text-amber-950 sm:col-span-1">
+          <dt>Still to reconcile</dt>
+          <dd className="text-base font-semibold tabular-nums">
+            {formatPrice(remainingBalance(item))}
+          </dd>
+        </div>
+        {(
+          [
+            ['Expected COD', item.expectedAmount],
+            ['Cash received', item.cashReceived],
+            ['Carrier fee recorded', item.feeDeducted],
+          ] as const
+        ).map(([label, amount]) => (
+          <div key={label} className="py-2">
+            <dt className="text-rewear-muted">{label}</dt>
+            <dd className="font-medium tabular-nums">{formatPrice(amount)}</dd>
+          </div>
+        ))}
+      </dl>
+      <p className="text-rewear-muted text-sm">
+        {partiallyReconciled
+          ? 'Check the bank statement and carrier fees for the remaining balance.'
+          : 'Waiting for evidence of the first transfer.'}
+      </p>
+    </li>
   );
 }
 
@@ -310,119 +379,19 @@ function ReceiptHistory({ items }: { items: CodReceiptHistoryEntry[] }) {
               <dt className="text-rewear-muted">Evidence</dt>
               <dd className="wrap-anywhere whitespace-pre-wrap">
                 {item.evidence}
+                {item.hasEvidenceImage && (
+                  <div>
+                    <PrivateReceiptPreview
+                      label="View COD evidence image"
+                      getUrl={() => getCodReceiptEvidenceUrl(item.id)}
+                    />
+                  </div>
+                )}
               </dd>
             </div>
           </dl>
         </li>
       ))}
     </ul>
-  );
-}
-
-function ReceiptForm({
-  remaining,
-  isPending,
-  serverError,
-  onCancel,
-  onSave,
-}: {
-  remaining: number;
-  isPending: boolean;
-  serverError: Error | null;
-  onCancel: () => void;
-  onSave: (input: CodReceiptInput) => void;
-}) {
-  const [validationError, setValidationError] = useState('');
-
-  function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (isPending) return;
-
-    const fields = new FormData(event.currentTarget);
-    const parsed = codReceiptInputSchema.safeParse({
-      cashAmount: Number(fields.get('cashAmount')),
-      feeDeducted: Number(fields.get('feeDeducted')),
-      bankReference: fields.get('bankReference'),
-      evidence: fields.get('evidence'),
-    });
-    if (!parsed.success) {
-      setValidationError(getApiErrorMessage(parsed.error));
-      return;
-    }
-    if (parsed.data.cashAmount + parsed.data.feeDeducted > remaining) {
-      setValidationError(
-        'Cash and carrier fee together cannot exceed the remaining balance.',
-      );
-      return;
-    }
-
-    setValidationError('');
-    onSave(parsed.data);
-  }
-
-  const error =
-    validationError || (serverError && getApiErrorMessage(serverError));
-
-  return (
-    <form onSubmit={submit} className="space-y-4">
-      <fieldset disabled={isPending} className="space-y-3">
-        <div className="grid gap-3 sm:grid-cols-2">
-          <label className="grid gap-1.5 text-sm font-medium">
-            Cash received (VND)
-            <Input
-              className="min-h-10"
-              name="cashAmount"
-              type="number"
-              min={1}
-              step={1}
-              required
-            />
-          </label>
-          <label className="grid gap-1.5 text-sm font-medium">
-            Carrier fee deducted (VND)
-            <Input
-              className="min-h-10"
-              name="feeDeducted"
-              type="number"
-              min={0}
-              step={1}
-              defaultValue="0"
-              required
-            />
-          </label>
-        </div>
-        <label className="grid gap-1.5 text-sm font-medium">
-          Bank reference
-          <Input
-            className="min-h-10"
-            name="bankReference"
-            maxLength={200}
-            required
-          />
-        </label>
-        <label className="grid gap-1.5 text-sm font-medium">
-          Evidence
-          <Textarea name="evidence" maxLength={2000} required />
-        </label>
-      </fieldset>
-      {error && (
-        <p role="alert" className="text-destructive text-sm">
-          {error}
-        </p>
-      )}
-      <div className="flex justify-end gap-2">
-        <Button
-          type="button"
-          variant="outline"
-          disabled={isPending}
-          onClick={onCancel}
-        >
-          Cancel
-        </Button>
-        <Button type="submit" disabled={isPending}>
-          {isPending ? 'Saving receipt…' : 'Save receipt'}
-        </Button>
-      </div>
-    </form>
   );
 }

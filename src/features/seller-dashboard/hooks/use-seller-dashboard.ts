@@ -53,8 +53,9 @@ export function useSellerDashboard() {
 
   // Query seller products if shopId is present
   const myProductsQuery = useProductControllerFindMine(
-    { page: productsPage, limit: 20, 'filter.shopId': [shopId] },
+    { page: productsPage, limit: 20 },
     {
+      request: { headers: { 'X-Shop-Id': shopId } },
       query: {
         enabled: Boolean(enabled && shopId),
         queryKey: ['seller-my-products', shopId, productsPage],

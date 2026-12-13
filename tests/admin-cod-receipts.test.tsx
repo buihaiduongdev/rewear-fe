@@ -48,7 +48,12 @@ it('records partial cash and fees before completing the remaining COD balance', 
     'aria-current',
     'page',
   );
-  fireEvent.click(await screen.findByRole('button', formButton));
+  const recordButton = await screen.findByRole('button', formButton);
+  expect(screen.getByText('Awaiting first receipt')).toBeVisible();
+  expect(
+    screen.getByText('Still to reconcile').nextElementSibling?.textContent,
+  ).toBe(formatPrice(105_000));
+  fireEvent.click(recordButton);
   expect(axiosClient.get).toHaveBeenCalledWith('/admin/orders/cod/receipts', {
     params: { offset: 0 },
     signal: expect.any(AbortSignal),
@@ -96,6 +101,11 @@ it('records partial cash and fees before completing the remaining COD balance', 
   await waitFor(() =>
     expect(screen.getByRole('button', formButton)).toBeEnabled(),
   );
+  expect(screen.getByText('Partial receipt')).toBeVisible();
+  expect(
+    screen.getByText('Still to reconcile').nextElementSibling?.textContent,
+  ).toBe(formatPrice(40_000));
+  expect(screen.getByText(/check the bank statement/i)).toBeVisible();
   fireEvent.click(screen.getByRole('button', formButton));
   fill(40_000, 0, 'BANK-FINAL');
   submit();

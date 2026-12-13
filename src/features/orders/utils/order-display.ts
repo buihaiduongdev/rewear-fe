@@ -31,6 +31,37 @@ export function getBuyerOrderStatus(order: {
   };
 }
 
+export function getOrderSummaryActions(order: {
+  status: OrderControllerBuyerListStatus;
+  cancelState?: string | null;
+  paymentMethod: string;
+  items: Record<string, unknown>[];
+}) {
+  const { status, paymentMethod } = order;
+  const awaitingCarrierCancellation =
+    status === 'preparing' && order.cancelState === 'APPROVED';
+  const canCancel =
+    status === 'pending' ||
+    (status === 'preparing' && !awaitingCarrierCancellation);
+  const cancellablePaymentMethod =
+    paymentMethod === 'COD' ||
+    paymentMethod === 'WALLET' ||
+    paymentMethod === 'PAYOS';
+  const reportItems = ['delivered', 'completed', 'dispute'].includes(status)
+    ? order.items.flatMap((item) => {
+        const id = getItemText(item, 'productId');
+        return id ? [{ id, title: getItemText(item, 'title') ?? 'Item' }] : [];
+      })
+    : [];
+  const method: 'COD' | 'WALLET' | 'PAYOS' | null =
+    canCancel && cancellablePaymentMethod ? paymentMethod : null;
+  return {
+    awaitingCarrierCancellation,
+    paymentMethod: method,
+    reportItems,
+  };
+}
+
 export function getItemText(
   item: Record<string, unknown>,
   key: string,

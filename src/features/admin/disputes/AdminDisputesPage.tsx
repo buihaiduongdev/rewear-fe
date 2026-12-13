@@ -26,11 +26,8 @@ import { formatPrice } from '@/shared/utils/product';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { AlertTriangle, Clock, FileText, Scale } from 'lucide-react';
 
-import {
-  DisputeDecisionDialog,
-  ExtendSlaDialog,
-  ReturnLabelDialog,
-} from './AdminDisputeModals';
+import { DisputeDecisionDialog, ExtendSlaDialog } from './AdminDisputeModals';
+import { ReturnLabelDialog } from './ReturnLabelDialog';
 
 type QueueFilter = 'ALL' | 'OPEN' | 'OVERDUE' | 'APPEALS' | 'CLOSED';
 
@@ -260,7 +257,8 @@ export function AdminDisputesPage() {
                       {first && (
                         <>
                           <p className="mt-2 text-sm font-semibold">
-                            {DISPUTE_KIND_LABELS[first.kind]}
+                            {first.productTitle ??
+                              DISPUTE_KIND_LABELS[first.kind]}
                           </p>
                           <p className="text-rewear-muted mt-1 line-clamp-2 text-xs">
                             {first.description}
@@ -336,9 +334,11 @@ export function AdminDisputesPage() {
                     const decision = detail.decisions.find(
                       (d) => d.issueId === issue.id,
                     );
-                    const appeal = decision
-                      ? detail.appeals.find((a) => a.decisionId === decision.id)
-                      : undefined;
+                    const appeals = decision
+                      ? detail.appeals.filter(
+                          (a) => a.decisionId === decision.id,
+                        )
+                      : [];
                     const returnCase = decision
                       ? detail.returns.find((r) => r.decisionId === decision.id)
                       : undefined;
@@ -350,6 +350,11 @@ export function AdminDisputesPage() {
                             <h3 className="text-base font-semibold">
                               {DISPUTE_KIND_LABELS[issue.kind]}
                             </h3>
+                            {issue.productTitle && (
+                              <p className="text-sm font-medium">
+                                {issue.productTitle}
+                              </p>
+                            )}
                             <p className="mt-1 text-sm leading-6">
                               {issue.description}
                             </p>
@@ -517,8 +522,11 @@ export function AdminDisputesPage() {
                             </p>
                             <p>{decision.finalReason ?? decision.reason}</p>
 
-                            {appeal && (
-                              <div className="border-rewear-border space-y-2 rounded-lg border bg-white p-4">
+                            {appeals.map((appeal) => (
+                              <div
+                                key={appeal.id}
+                                className="border-rewear-border space-y-2 rounded-lg border bg-white p-4"
+                              >
                                 <div className="flex items-center justify-between text-xs">
                                   <span className="font-semibold">
                                     Appeal filed by {appeal.party}
@@ -544,23 +552,24 @@ export function AdminDisputesPage() {
                                     ))}
                                   </div>
                                 )}
-                                {issue.status === 'APPEAL_REVIEW' && (
-                                  <button
-                                    type="button"
-                                    onClick={() =>
-                                      setRulingTarget({
-                                        issue,
-                                        mode: 'APPEAL',
-                                        decision,
-                                      })
-                                    }
-                                    className="bg-rewear-accent text-rewear-text min-h-11 rounded-lg px-4 text-xs font-semibold"
-                                  >
-                                    Conclude appeal
-                                  </button>
-                                )}
                               </div>
-                            )}
+                            ))}
+                            {appeals.length > 0 &&
+                              issue.status === 'APPEAL_REVIEW' && (
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    setRulingTarget({
+                                      issue,
+                                      mode: 'APPEAL',
+                                      decision,
+                                    })
+                                  }
+                                  className="bg-rewear-accent text-rewear-text min-h-11 rounded-lg px-4 text-xs font-semibold"
+                                >
+                                  Conclude appeal
+                                </button>
+                              )}
 
                             {/* Return Logistics Controls */}
                             {returnCase && (

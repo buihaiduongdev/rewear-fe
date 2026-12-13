@@ -26,6 +26,7 @@ const historyEntrySchema = z.object({
   feeDeducted: z.int().nonnegative(),
   bankReference: z.string(),
   evidence: z.string(),
+  hasEvidenceImage: z.boolean().optional(),
   recordedAt: z.iso.datetime(),
   actorId: z.uuid(),
   actorName: z.string().nullable(),
@@ -42,6 +43,7 @@ export const codReceiptInputSchema = z.object({
   feeDeducted: z.int().nonnegative(),
   bankReference: z.string().trim().min(1, 'Enter the bank reference.').max(200),
   evidence: z.string().trim().min(1, 'Enter the receipt evidence.').max(2000),
+  evidenceMediaId: z.uuid().optional(),
 });
 
 export type CodReceiptInput = z.infer<typeof codReceiptInputSchema>;
@@ -73,4 +75,12 @@ export async function recordCodReceipt(id: string, input: CodReceiptInput) {
     codReceiptInputSchema.parse(input),
   );
   return receiptResponseSchema.parse(response).data;
+}
+
+export async function getCodReceiptEvidenceUrl(id: string) {
+  const response = await axiosClient.get<never, unknown>(
+    `/admin/orders/cod/receipts/${z.uuid().parse(id)}/evidence`,
+  );
+  return z.object({ data: z.object({ url: z.url() }) }).parse(response).data
+    .url;
 }

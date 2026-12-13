@@ -1,11 +1,11 @@
 'use client';
 
+import { AdminWorkspaceLayout } from '@/features/admin/AdminWorkspaceLayout';
 import { AdminProductModerationPage } from '@/features/admin/components/AdminProductModerationPage';
-import { AdminWorkspaceLayout } from '@/features/admin/components/AdminWorkspaceLayout';
 
 export default function AdminProductsRoutePage() {
   return (
-    <AdminWorkspaceLayout activeNav="products">
+    <AdminWorkspaceLayout activeNav="products" title="Product moderation">
       <AdminProductModerationPage />
     </AdminWorkspaceLayout>
   );

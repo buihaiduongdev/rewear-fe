@@ -41,6 +41,7 @@ export interface DisputeIssueView {
   id: string;
   caseId: string;
   productId: string;
+  productTitle?: string;
   kind: DisputeKind;
   description: string;
   evidenceIds: string[];
@@ -143,10 +144,20 @@ export interface DisputeDecisionInput {
   refundAmount?: number | null;
 }
 
-export interface ReturnLabelInput {
-  waybillCode?: string;
+export type ReturnLabelInput = {
   instructions?: string;
-}
+} & (
+  | { waybillCode: string; parcel?: never }
+  | {
+      waybillCode?: never;
+      parcel: {
+        weightGrams: number;
+        lengthCm: number;
+        widthCm: number;
+        heightCm: number;
+      };
+    }
+);
 
 type ApiEnvelope<T> = { data: T };
 
@@ -226,6 +237,31 @@ export function getDisputeByOrder(orderId: string, offset = 0) {
     method: 'GET',
     params: { offset },
   });
+}
+
+export function getDisputeByCase(caseId: string, offset = 0) {
+  return orvalRequest<ApiEnvelope<DisputeCaseDetail>>({
+    url: `/api/disputes/${caseId}`,
+    method: 'GET',
+    params: { offset },
+  });
+}
+
+export function canRequestDisputeAppeal(
+  status: DisputeIssueState,
+  decision: DisputeDecisionView,
+  appeals: DisputeAppealView[],
+  party: DisputeParty,
+  now: number,
+) {
+  return (
+    (status === 'AWAITING_APPEAL' || status === 'APPEAL_REVIEW') &&
+    !decision.finalizedAt &&
+    Date.parse(decision.appealUntil) > now &&
+    !appeals.some(
+      (appeal) => appeal.decisionId === decision.id && appeal.party === party,
+    )
+  );
 }
 
 export function getShopDisputes(shopId: string, offset = 0) {

@@ -24,7 +24,7 @@ const mockApi = vi.hoisted(() => ({
   fetchCoinBalance: vi.fn(),
   selectCheckoutCoins: vi.fn(),
   changeCheckoutAddress: vi.fn(),
-  reserveWalletCheckout: vi.fn(),
+  payWithWallet: vi.fn(),
   confirmWalletCheckout: vi.fn(),
   saveLastPaymentSession: vi.fn(),
   redirectToExternalUrl: vi.fn(),
@@ -52,7 +52,7 @@ vi.mock('@/modules/cart/hooks/use-cart', () => ({
 }));
 
 vi.mock('@/modules/cart/components/CartLink', () => ({
-  CartLink: () => <a href="/cart">Cart</a>,
+  CartLink: () => <span>Cart</span>,
 }));
 
 vi.mock('@/shared/components/marketplace/MarketplaceHeader', () => ({
@@ -95,10 +95,7 @@ vi.mock('@/shared/api/query-generated/wallet/wallet', () => ({
 }));
 
 vi.mock('@/shared/api/query-generated/cod/cod', () => ({
-  useCodControllerPlace: () => ({
-    mutateAsync: codMutateAsync,
-    isPending: false,
-  }),
+  codControllerPlace: codMutateAsync,
 }));
 
 vi.mock('@/shared/api/query-generated/checkout/checkout', () => ({
@@ -243,15 +240,15 @@ describe('CheckoutPage payments', () => {
         refunds: [],
       },
     });
-    mockApi.reserveWalletCheckout.mockResolvedValue({
+    mockApi.payWithWallet.mockResolvedValue({
       statusCode: 200,
       message: 'ok',
-      data: { id: 'hold-1', amount: 225000, state: 'HELD' },
-    });
-    mockApi.confirmWalletCheckout.mockResolvedValue({
-      statusCode: 200,
-      message: 'ok',
-      data: { id: 'hold-1', amount: 225000, state: 'CAPTURED' },
+      data: {
+        id: 'debit-1',
+        checkoutId: 'chk-1',
+        amount: 205000,
+        paidAt: '2026-12-11T00:00:00.000Z',
+      },
     });
     codMutateAsync.mockResolvedValue({ data: [{ id: 'ord-1' }] });
   });
@@ -396,15 +393,14 @@ describe('CheckoutPage payments', () => {
     fireEvent.click(screen.getByRole('button', { name: /Place COD order/i }));
 
     await waitFor(() =>
-      expect(codMutateAsync).toHaveBeenCalledWith({
-        id: 'chk-1',
-        data: { expectedTotal: 225000 },
+      expect(codMutateAsync).toHaveBeenCalledWith('chk-1', {
+        expectedTotal: 225000,
       }),
     );
     expect(routerPush).toHaveBeenCalledWith('/orders');
   });
 
-  it('applies Reward Coins (10% cap) and pays 100% from Refund Wallet', async () => {
+  it('uses one wallet payment request after applying reward coins', async () => {
     renderCheckout();
 
     const coinsCheckbox = await screen.findByLabelText('Use Reward Coins');
@@ -428,11 +424,12 @@ describe('CheckoutPage payments', () => {
     fireEvent.click(walletPayBtn);
 
     await waitFor(() =>
-      expect(mockApi.reserveWalletCheckout).toHaveBeenCalledWith('chk-1', {
+      expect(mockApi.payWithWallet).toHaveBeenCalledWith('chk-1', {
         expectedTotal: 205000,
       }),
     );
-    expect(mockApi.confirmWalletCheckout).toHaveBeenCalledWith('hold-1');
+    expect(mockApi.payWithWallet).toHaveBeenCalledTimes(1);
+    expect(mockApi.confirmWalletCheckout).not.toHaveBeenCalled();
     expect(routerPush).toHaveBeenCalledWith('/orders');
   });
 

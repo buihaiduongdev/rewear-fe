@@ -3,10 +3,6 @@
 import { useState } from 'react';
 
 import type { ProductControllerReviewQueue200DataDataItem } from '@/shared/api/models';
-import {
-  getProductControllerReviewQueueQueryKey,
-  useProductControllerReviewQueue,
-} from '@/shared/api/query-generated/products/products';
 import { ProductPhoto } from '@/shared/components/marketplace/ProductPhoto';
 import {
   Pagination,
@@ -20,6 +16,10 @@ import { formatCondition, formatPrice } from '@/shared/utils/product';
 import { useQueryClient } from '@tanstack/react-query';
 import { CheckCircle2, Search } from 'lucide-react';
 
+import {
+  adminModerationQueueKey,
+  useAdminModerationQueue,
+} from '../hooks/use-admin-moderation';
 import { AdminReviewListingModal } from './AdminReviewListingModal';
 
 export type ModerationStatusTab =
@@ -53,19 +53,12 @@ export function AdminProductModerationPage() {
 
   const debouncedSearch = useDebounce(searchInput.trim(), 300);
 
-  const queueQuery = useProductControllerReviewQueue(
-    {
-      page,
-      limit: PAGE_LIMIT,
-      'filter.status': [statusTab],
-      ...(debouncedSearch ? { search: debouncedSearch } : {}),
-    },
-    {
-      query: {
-        meta: { skipErrorToast: true },
-      },
-    },
-  );
+  const queueQuery = useAdminModerationQueue({
+    page,
+    limit: PAGE_LIMIT,
+    'filter.status': [statusTab],
+    ...(debouncedSearch ? { search: debouncedSearch } : {}),
+  });
 
   const items = queueQuery.data?.data.data ?? [];
   const meta = queueQuery.data?.data.meta;
@@ -80,7 +73,7 @@ export function AdminProductModerationPage() {
   function handleModerated(message: string) {
     setFeedback(message);
     void queryClient.invalidateQueries({
-      queryKey: getProductControllerReviewQueueQueryKey(),
+      queryKey: adminModerationQueueKey,
     });
   }
 
