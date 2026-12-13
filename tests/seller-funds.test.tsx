@@ -1,6 +1,12 @@
 import { SellerFundsSection } from '@/features/seller-dashboard/components/SellerFundsSection';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const { api, useFinance } = vi.hoisted(() => ({
@@ -45,6 +51,34 @@ describe('SellerFundsSection', () => {
           held: 1800000,
           payoutLocked: 500000,
           paidOut: 1200000,
+          settlements: [
+            {
+              id: 'settlement-1',
+              orderId: 'order-1',
+              orderCode: 'RW-1234567890',
+              amount: 77600,
+              createdAt: '2026-11-25T08:00:00.000Z',
+            },
+          ],
+          refunds: [
+            {
+              id: 'refund-1',
+              orderId: 'order-1',
+              orderCode: 'RW-1234567890',
+              sellerDebit: 38800,
+              createdAt: '2026-11-25T08:00:00.000Z',
+            },
+          ],
+          entries: [
+            {
+              id: 'entry-1',
+              orderId: 'order-2',
+              orderCode: 'RW-1234567891',
+              type: 'COD_SHIPPING_DEBIT',
+              amount: 41800,
+              createdAt: '2026-11-25T08:00:00.000Z',
+            },
+          ],
         },
       },
     });
@@ -72,7 +106,7 @@ describe('SellerFundsSection', () => {
             ownerId: 'owner-1',
             requestId: 'WD-0261',
             mode: 'EVIDENCE',
-            status: 'PENDING',
+            status: 'SUCCEEDED',
             amount: 500000,
             bankAccountId: 'bank-1',
             recipientSnapshot: {
@@ -105,6 +139,17 @@ describe('SellerFundsSection', () => {
     expect(screen.getByText(/2\.400\.000/)).toBeInTheDocument();
     expect(screen.getByText(/1\.800\.000/)).toBeInTheDocument();
     expect(screen.getByText('WD-0261')).toBeInTheDocument();
+    const settlements = screen.getByRole('table', {
+      name: 'Order settlements & deductions',
+    });
+    const settledOrder = within(settlements).getByRole('row', {
+      name: /RW-1234567890/,
+    });
+    expect(within(settledOrder).getByText(/77\.600/)).toBeVisible();
+    expect(within(settledOrder).getByText(/-38\.800/)).toBeVisible();
+    expect(
+      within(settlements).getByRole('row', { name: /RW-1234567891.*-41\.800/ }),
+    ).toBeVisible();
 
     fireEvent.click(screen.getByRole('button', { name: 'Request withdrawal' }));
     const amountInput = await screen.findByLabelText(/Amount \(VND\)/i);
@@ -128,9 +173,25 @@ describe('SellerFundsSection', () => {
   });
 
   it('allows cancelling a pending withdrawal', async () => {
+    const { data } = await api.getOwnerPayouts();
+    api.getOwnerPayouts.mockResolvedValue({
+      data: {
+        ...data,
+        payouts: data.payouts.map((payout: { status: string }) => ({
+          ...payout,
+          status: 'PENDING',
+        })),
+      },
+    });
     renderFunds();
 
     const cancelButton = await screen.findByRole('button', { name: 'Cancel' });
+    expect(
+      screen.getByRole('button', { name: 'Request withdrawal' }),
+    ).toBeDisabled();
+    expect(
+      screen.getByText('A withdrawal is already pending or processing.'),
+    ).toBeVisible();
     fireEvent.click(cancelButton);
 
     await waitFor(() =>

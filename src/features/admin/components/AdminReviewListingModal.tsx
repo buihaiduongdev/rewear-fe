@@ -5,12 +5,6 @@ import { useState } from 'react';
 import { getApiErrorMessage } from '@/shared/api/api-error';
 import type { ProductControllerReviewQueue200DataDataItem } from '@/shared/api/models';
 import { useMediaControllerFindAll } from '@/shared/api/query-generated/product-media/product-media';
-import {
-  useProductControllerModerate,
-  useProductControllerModerationForAdmin,
-  useProductControllerReviewDetail,
-  useProductControllerSuspend,
-} from '@/shared/api/query-generated/products/products';
 import { ProductPhoto } from '@/shared/components/marketplace/ProductPhoto';
 import {
   Dialog,
@@ -21,6 +15,12 @@ import {
 } from '@/shared/components/ui/dialog';
 import { formatCondition, formatPrice } from '@/shared/utils/product';
 import { AlertTriangle, CheckCircle2, ImageIcon } from 'lucide-react';
+
+import {
+  useAdminListingDecision,
+  useAdminListingSuspension,
+  useAdminModerationDetail,
+} from '../hooks/use-admin-moderation';
 
 interface AdminReviewListingModalProps {
   listing: ProductControllerReviewQueue200DataDataItem | null;
@@ -46,19 +46,7 @@ export function AdminReviewListingModal({
     setSelectedPhotoUrl(null);
   }
 
-  const detailQuery = useProductControllerReviewDetail(productId, {
-    query: {
-      enabled: Boolean(productId),
-      meta: { skipErrorToast: true },
-    },
-  });
-
-  const moderationQuery = useProductControllerModerationForAdmin(productId, {
-    query: {
-      enabled: Boolean(productId),
-      meta: { skipErrorToast: true },
-    },
-  });
+  const detailQuery = useAdminModerationDetail(productId);
 
   const detail = detailQuery.data?.data ?? listing;
   const isPublishedActive = detail?.status === 'ACTIVE';
@@ -71,10 +59,10 @@ export function AdminReviewListingModal({
     },
   });
 
-  const moderateMutation = useProductControllerModerate();
-  const suspendMutation = useProductControllerSuspend();
+  const moderateMutation = useAdminListingDecision();
+  const suspendMutation = useAdminListingSuspension();
 
-  const moderation = moderationQuery.data?.data;
+  const moderation = detailQuery.data?.data.moderation;
   const isPendingReview = detail?.status === 'PENDING_REVIEW';
   const busy = moderateMutation.isPending || suspendMutation.isPending;
 
@@ -129,7 +117,7 @@ export function AdminReviewListingModal({
   }
 
   async function handleSuspend() {
-    if (!productId) return;
+    if (!productId || !moderation) return;
     const trimmedReason = reason.trim();
     if (!trimmedReason) {
       setActionError('Please enter a suspension reason before suspending.');
@@ -139,7 +127,7 @@ export function AdminReviewListingModal({
     try {
       await suspendMutation.mutateAsync({
         productId,
-        data: { reason: trimmedReason },
+        data: { reason: trimmedReason, version: moderation.version },
       });
       onModerated(`Suspended "${detail?.title ?? 'listing'}".`);
       onClose();
@@ -368,16 +356,16 @@ export function AdminReviewListingModal({
             {/* Moderation Controls for PENDING_REVIEW */}
             {isPendingReview && (
               <div className="border-rewear-border space-y-4 border-t pt-5">
-                {moderationQuery.isPending ? (
+                {detailQuery.isPending ? (
                   <p role="status" className="text-rewear-muted text-sm">
                     Loading review version…
                   </p>
-                ) : moderationQuery.isError ? (
+                ) : detailQuery.isError ? (
                   <div role="alert" className="text-sm text-[#BA1A1A]">
                     Could not load moderation state.{' '}
                     <button
                       type="button"
-                      onClick={() => void moderationQuery.refetch()}
+                      onClick={() => void detailQuery.refetch()}
                       className="font-semibold underline"
                     >
                       Retry
@@ -449,7 +437,7 @@ export function AdminReviewListingModal({
                 />
                 <button
                   type="button"
-                  disabled={busy}
+                  disabled={busy || !moderation}
                   onClick={() => void handleSuspend()}
                   className="border-rewear-border flex h-11 w-full cursor-pointer items-center justify-center rounded-[8px] border text-sm font-semibold text-[#BA1A1A] transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
                 >

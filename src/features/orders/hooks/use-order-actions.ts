@@ -48,7 +48,12 @@ export function useOrderActions(
   const reportIssue = useMutation({
     mutationFn: (input: OrderIssueInput) => reportOrderIssue(id, input),
     meta: { skipSuccessToast: true, skipErrorToast: true },
-    onSuccess: refreshAll,
+    onSuccess: async () => {
+      await Promise.all([
+        refreshAll(),
+        client.invalidateQueries({ queryKey: ['buyer-order-dispute', id] }),
+      ]);
+    },
   });
   return { shipment, cancel, reportIssue };
 }

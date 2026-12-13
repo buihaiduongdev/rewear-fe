@@ -1,6 +1,6 @@
+import { AdminWorkspaceLayout } from '@/features/admin/AdminWorkspaceLayout';
 import { AdminCategoriesPage } from '@/features/admin/components/AdminCategoriesPage';
 import { AdminProductModerationPage } from '@/features/admin/components/AdminProductModerationPage';
-import { AdminWorkspaceLayout } from '@/features/admin/components/AdminWorkspaceLayout';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -64,9 +64,9 @@ const pendingListing = {
   },
 };
 
-vi.mock('@/shared/api/query-generated/products/products', () => ({
-  getProductControllerReviewQueueQueryKey: () => ['/api/products/admin'],
-  useProductControllerReviewQueue: (params: unknown) => {
+vi.mock('@/features/admin/hooks/use-admin-moderation', () => ({
+  adminModerationQueueKey: ['/api/moderations'],
+  useAdminModerationQueue: (params: unknown) => {
     mocks.queueSpy(params);
     return {
       data: {
@@ -86,29 +86,19 @@ vi.mock('@/shared/api/query-generated/products/products', () => ({
       refetch: vi.fn(),
     };
   },
-  useProductControllerReviewDetail: () => ({
-    data: { data: pendingListing },
-    isPending: false,
-    isError: false,
-  }),
-  useProductControllerModerationForAdmin: () => ({
+  useAdminModerationDetail: () => ({
     data: {
-      data: {
-        productId: 'prod-1',
-        status: 'PENDING',
-        version: 3,
-        reason: null,
-      },
+      data: { ...pendingListing, moderation: { version: 3, reason: null } },
     },
     isPending: false,
     isError: false,
     refetch: vi.fn(),
   }),
-  useProductControllerModerate: () => ({
+  useAdminListingDecision: () => ({
     mutateAsync: mocks.moderateMutateAsync,
     isPending: false,
   }),
-  useProductControllerSuspend: () => ({
+  useAdminListingSuspension: () => ({
     mutateAsync: mocks.suspendMutateAsync,
     isPending: false,
   }),
@@ -197,28 +187,27 @@ describe('AdminWorkspaceLayout role guard', () => {
     };
 
     render(
-      <AdminWorkspaceLayout activeNav="products">
+      <AdminWorkspaceLayout activeNav="products" title="Product moderation">
         <div>Secret panel</div>
       </AdminWorkspaceLayout>,
     );
 
-    expect(screen.getByRole('alert')).toHaveTextContent(
-      'Admin access required',
-    );
+    expect(screen.getByRole('alert')).toHaveTextContent('Access denied');
     expect(screen.queryByText('Secret panel')).not.toBeInTheDocument();
   });
 
   it('renders admin sidebar links for ADMIN role', () => {
     render(
-      <AdminWorkspaceLayout activeNav="products">
+      <AdminWorkspaceLayout activeNav="products" title="Product moderation">
         <div>Moderation content</div>
       </AdminWorkspaceLayout>,
     );
 
     expect(screen.getByText('Moderation content')).toBeInTheDocument();
-    expect(
-      screen.getByRole('link', { name: 'Product moderation' }),
-    ).toHaveAttribute('href', '/admin/products');
+    expect(screen.getByRole('link', { name: 'Moderation' })).toHaveAttribute(
+      'href',
+      '/admin/products',
+    );
     expect(screen.getByRole('link', { name: 'Categories' })).toHaveAttribute(
       'href',
       '/admin/categories',

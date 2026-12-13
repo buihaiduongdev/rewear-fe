@@ -1,4 +1,4 @@
-import { AdminPayoutsPage } from '@/features/admin-payouts/components/AdminPayoutsPage';
+import AdminPayoutsPage from '@/app/admin/payouts/page';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -111,10 +111,10 @@ describe('AdminPayoutsPage', () => {
       data: { user: { id: 'buyer-1', fullName: 'Buyer', role: 'USER' } },
     });
     renderAdminPayouts();
-    expect(screen.getByText('Admin access required')).toBeInTheDocument();
+    expect(screen.getByText('Access denied')).toBeInTheDocument();
   });
 
-  it('renders all 7 unified admin workspace navigation links with Withdrawals active', async () => {
+  it('keeps COD Receipts in the shared navigation with Withdrawals active', async () => {
     renderAdminPayouts();
 
     const expectedLinks = [
@@ -122,6 +122,7 @@ describe('AdminPayoutsPage', () => {
       { name: 'Categories', href: '/admin/categories', current: null },
       { name: 'Disputes', href: '/admin/disputes', current: null },
       { name: 'Users & Shops', href: '/admin/users', current: null },
+      { name: 'COD Receipts', href: '/admin/cod-receipts', current: null },
       { name: 'Withdrawals', href: '/admin/payouts', current: 'page' },
       { name: 'Refunds', href: '/admin/refunds', current: null },
       { name: 'COD & Settings', href: '/admin/settings', current: null },

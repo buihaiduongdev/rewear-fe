@@ -2,11 +2,8 @@
 
 import { useState } from 'react';
 
+import type { DisputeEvidenceTag, DisputeKind } from '@/modules/disputes/api';
 import { getApiErrorMessage } from '@/shared/api/api-error';
-import type {
-  DisputeControllerOpenBodyKind,
-  DisputeControllerUploadBodyTagsItem,
-} from '@/shared/api/models';
 import {
   Dialog,
   DialogContent,
@@ -29,12 +26,11 @@ export function ReportIssueDialog({
 }) {
   const [open, setOpen] = useState(false);
   const [productId, setProductId] = useState(items[0]?.id ?? '');
-  const [kind, setKind] =
-    useState<DisputeControllerOpenBodyKind>('NOT_AS_DESCRIBED');
+  const [kind, setKind] = useState<DisputeKind>('NOT_AS_DESCRIBED');
   const [description, setDescription] = useState('');
   const [files, setFiles] = useState<File[]>([]);
   const [fileError, setFileError] = useState('');
-  const [tags, setTags] = useState<DisputeControllerUploadBodyTagsItem[]>([]);
+  const [tags, setTags] = useState<DisputeEvidenceTag[]>([]);
   const submit = () => {
     if (!productId || !description.trim()) return;
     if (
@@ -57,18 +53,13 @@ export function ReportIssueDialog({
       );
       return;
     }
-    const required =
+    const required: DisputeEvidenceTag[] =
       kind === 'MISSING_ITEM'
         ? ['PARCEL', 'LABEL', 'RECEIVED_ITEMS']
         : kind === 'TRANSIT_DAMAGE'
           ? ['PARCEL', 'LABEL', 'DAMAGE']
           : ['ISSUE'];
-    if (
-      !files.length ||
-      !required.every((tag) =>
-        tags.includes(tag as DisputeControllerUploadBodyTagsItem),
-      )
-    ) {
+    if (!files.length || !required.every((tag) => tags.includes(tag))) {
       setFileError(
         'Attach evidence and select all required categories for this issue.',
       );
@@ -110,9 +101,7 @@ export function ReportIssueDialog({
           <select
             className="border-rewear-border min-h-11 border p-2"
             value={kind}
-            onChange={(e) =>
-              setKind(e.target.value as DisputeControllerOpenBodyKind)
-            }
+            onChange={(e) => setKind(e.target.value as DisputeKind)}
           >
             <option value="NOT_AS_DESCRIBED">Not as described</option>
             <option value="WRONG_ITEM">Wrong item</option>

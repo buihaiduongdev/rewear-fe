@@ -51,6 +51,8 @@ export function SellerOrderRowDetail({
   });
 
   const shipment = shipmentQuery.data?.data;
+  const simulated =
+    shipment && 'simulated' in shipment && shipment.simulated === true;
   const shipmentMissing =
     isAxiosError(shipmentQuery.error) &&
     shipmentQuery.error.response?.status === 404;
@@ -184,9 +186,17 @@ export function SellerOrderRowDetail({
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-rewear-muted">GHN tracking code</span>
                     <span className="font-mono font-semibold">
-                      {shipment.orderCode ?? 'Pending carrier code'}
+                      {shipment.orderCode ??
+                        (simulated
+                          ? 'No GHN booking (demo)'
+                          : 'Pending carrier code')}
                     </span>
                   </div>
+                  {simulated && (
+                    <p className="rounded bg-amber-50 px-2 py-1 text-amber-950">
+                      Delivery status is simulated for this demo order.
+                    </p>
+                  )}
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-rewear-muted">Amount to collect</span>
                     <span className="font-mono font-semibold">

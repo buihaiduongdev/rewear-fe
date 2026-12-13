@@ -1,49 +1,24 @@
-import type {
-  DisputeControllerOpenBodyKind,
-  DisputeControllerUploadBodyMimeType,
-  DisputeControllerUploadBodyTagsItem,
-} from '@/shared/api/models';
 import {
-  disputeControllerConfirm,
-  disputeControllerOpen,
-  disputeControllerUpload,
-} from '@/shared/api/query-generated/disputes/disputes';
+  attachDisputeEvidence,
+  type DisputeEvidenceTag,
+  type DisputeKind,
+} from '@/modules/disputes/api';
+import { disputeControllerOpen } from '@/shared/api/query-generated/disputes/disputes';
 
 export type OrderIssueInput = {
   productId: string;
-  kind: DisputeControllerOpenBodyKind;
+  kind: DisputeKind;
   description: string;
   files: File[];
-  tags: DisputeControllerUploadBodyTagsItem[];
+  tags: DisputeEvidenceTag[];
 };
 
-async function uploadOrderEvidence(
-  id: string,
-  files: File[],
-  tags: DisputeControllerUploadBodyTagsItem[],
-) {
-  const evidenceIds: string[] = [];
-  for (const file of files) {
-    const { data: ticket } = await disputeControllerUpload(id, {
-      mimeType: file.type as DisputeControllerUploadBodyMimeType,
-      sizeBytes: file.size,
-      tags,
-    });
-    const response = await fetch(ticket.uploadUrl, {
-      method: ticket.method,
-      headers: ticket.headers,
-      body: file,
-    });
-    if (!response.ok)
-      throw new Error('Could not upload evidence. Please try again.');
-    await disputeControllerConfirm(ticket.id, {});
-    evidenceIds.push(ticket.id);
-  }
-  return evidenceIds;
-}
-
 export async function reportOrderIssue(id: string, input: OrderIssueInput) {
-  const evidenceIds = await uploadOrderEvidence(id, input.files, input.tags);
+  const evidenceIds: string[] = [];
+  for (const file of input.files) {
+    const evidence = await attachDisputeEvidence(id, file, input.tags);
+    evidenceIds.push(evidence.id);
+  }
   await disputeControllerOpen(id, {
     productId: input.productId,
     kind: input.kind,

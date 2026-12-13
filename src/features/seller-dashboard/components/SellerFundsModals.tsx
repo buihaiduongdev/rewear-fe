@@ -7,7 +7,11 @@ import {
   shopFinanceApi,
 } from '@/modules/shop-finance/shop-finance-api';
 import { getApiErrorMessage } from '@/shared/api/api-error';
-import { Dialog, DialogContent } from '@/shared/components/ui/dialog';
+import {
+  Dialog,
+  DialogContent,
+  DialogTitle,
+} from '@/shared/components/ui/dialog';
 import { formatPrice } from '@/shared/utils/product';
 import { useMutation } from '@tanstack/react-query';
 
@@ -35,11 +39,12 @@ export function RequestWithdrawalModal({
   );
   const [bankAccountId, setBankAccountId] = useState(defaultBankId);
   const [error, setError] = useState<string | null>(null);
+  const [requestId] = useState(() => `WD-${crypto.randomUUID()}`);
 
   const mutation = useMutation({
     mutationFn: (amount: number) =>
       shopFinanceApi.requestPayout(shopId, {
-        requestId: `WD-${Date.now()}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`,
+        requestId,
         amount,
         bankAccountId,
       }),
@@ -50,9 +55,13 @@ export function RequestWithdrawalModal({
   const handleSubmit = (event: React.FormEvent) => {
     event.preventDefault();
     setError(null);
-    const amount = Number(amountText);
-    if (!Number.isInteger(amount) || amount <= 0) {
-      setError('Enter a valid withdrawal amount in VND.');
+    if (mutation.isPending) return;
+    const input = amountText.trim();
+    const amount = Number(input);
+    if (!/^\d+$/.test(input) || !Number.isSafeInteger(amount) || amount <= 0) {
+      setError(
+        'Enter a positive whole amount in VND using digits only, for example 50000.',
+      );
       return;
     }
     if (amount > available) {
@@ -81,9 +90,9 @@ export function RequestWithdrawalModal({
             Close ×
           </button>
 
-          <h2 className="text-[28px] leading-[34px] font-semibold tracking-[-0.02em]">
+          <DialogTitle className="text-[28px] leading-[34px] font-semibold tracking-[-0.02em]">
             Request withdrawal
-          </h2>
+          </DialogTitle>
 
           <div className="space-y-4">
             <div className="bg-rewear-soft space-y-1 p-4">
@@ -95,10 +104,7 @@ export function RequestWithdrawalModal({
               </label>
               <input
                 id="withdraw-amount"
-                type="number"
-                min={1}
-                max={available}
-                step={1}
+                inputMode="numeric"
                 required
                 value={amountText}
                 onChange={(e) => setAmountText(e.target.value)}

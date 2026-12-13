@@ -1,7 +1,6 @@
 import * as React from 'react';
 
 import { AdminWorkspaceLayout } from '@/features/admin/AdminWorkspaceLayout';
-import { AdminWorkspaceLayout as ModerationLayout } from '@/features/admin/components/AdminWorkspaceLayout';
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -15,15 +14,12 @@ vi.mock('next-auth/react', () => ({
 
 vi.mock('next/navigation', () => ({ usePathname: () => '/admin/refunds' }));
 
-describe.each([
-  ['workspace', AdminWorkspaceLayout],
-  ['moderation', ModerationLayout],
-] as const)('%s navigation', (_, Layout) => {
+describe('admin navigation', () => {
   it('links to refunds, marks it active, and closes the mobile drawer on selection', () => {
     render(
-      <Layout activeNav="refunds" title="Refunds">
+      <AdminWorkspaceLayout activeNav="refunds" title="Refunds">
         Content
-      </Layout>,
+      </AdminWorkspaceLayout>,
     );
 
     const navigation = screen.getByRole('navigation', {

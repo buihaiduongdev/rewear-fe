@@ -3,7 +3,6 @@
 import { useState } from 'react';
 
 import {
-  type PayoutStatus,
   type PendingCodHold,
   type ShopBankAccount,
   shopFinanceApi,
@@ -22,24 +21,8 @@ import {
   RequestWithdrawalModal,
   SettlementInfoModal,
 } from './SellerFundsModals';
-
-const STATUS_BADGE_STYLES: Record<PayoutStatus, string> = {
-  PENDING: 'bg-amber-50 text-amber-800',
-  PROCESSING: 'bg-sky-50 text-sky-800',
-  SUCCEEDED: 'bg-emerald-50 text-emerald-800',
-  CANCELLED: 'bg-rewear-soft text-rewear-muted',
-  REJECTED: 'bg-red-50 text-red-700',
-  FAILED: 'bg-red-50 text-red-700',
-};
-
-const STATUS_LABELS: Record<PayoutStatus, string> = {
-  PENDING: 'Pending',
-  PROCESSING: 'Processing',
-  SUCCEEDED: 'Completed',
-  CANCELLED: 'Cancelled',
-  REJECTED: 'Rejected',
-  FAILED: 'Failed',
-};
+import { SellerOrderFundHistory } from './SellerOrderFundHistory';
+import { SellerWithdrawalHistory } from './SellerWithdrawalHistory';
 
 const COD_HOLD_LABELS: Record<PendingCodHold['reason'], string> = {
   DISPUTE_OPEN: 'Dispute is open',
@@ -177,6 +160,16 @@ export function SellerFundsSection({
   const payoutLocked = Number(finance?.payoutLocked ?? 0);
   const paidOut = Number(finance?.paidOut ?? 0);
   const pendingCod = finance?.pendingCod ?? [];
+  const activePayout = payouts.some(
+    ({ status }) => status === 'PENDING' || status === 'PROCESSING',
+  );
+  const withdrawalBlockedReason = activePayout
+    ? 'A withdrawal is already pending or processing.'
+    : !defaultAccount
+      ? 'Add a receiving bank account to request a withdrawal.'
+      : available <= 0
+        ? 'Funds become available after order settlement.'
+        : null;
 
   return (
     <div className="max-w-[960px] space-y-8">
@@ -200,14 +193,27 @@ export function SellerFundsSection({
               {formatPrice(available)}
             </p>
           </div>
-          <button
-            type="button"
-            onClick={() => setWithdrawOpen(true)}
-            disabled={available <= 0 || accounts.length === 0}
-            className="bg-rewear-accent text-rewear-text hover:bg-rewear-accent/90 min-h-12 w-full px-6 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto sm:min-w-[240px]"
-          >
-            Request withdrawal
-          </button>
+          <div className="space-y-2">
+            <button
+              type="button"
+              onClick={() => setWithdrawOpen(true)}
+              disabled={Boolean(withdrawalBlockedReason)}
+              aria-describedby={
+                withdrawalBlockedReason ? 'withdrawal-unavailable' : undefined
+              }
+              className="bg-rewear-accent text-rewear-text hover:bg-rewear-accent/90 min-h-12 w-full px-6 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto sm:min-w-[240px]"
+            >
+              Request withdrawal
+            </button>
+            {withdrawalBlockedReason && (
+              <p
+                id="withdrawal-unavailable"
+                className="text-rewear-muted text-xs"
+              >
+                {withdrawalBlockedReason}
+              </p>
+            )}
+          </div>
         </div>
 
         <dl className="border-rewear-border grid gap-4 border-t pt-6 text-sm sm:grid-cols-3">
@@ -256,7 +262,7 @@ export function SellerFundsSection({
               <div className="text-sm">
                 <p className="font-semibold">No bank account added</p>
                 <p className="text-rewear-muted text-xs">
-                  Add a verified bank account before requesting a withdrawal.
+                  Choose the account where you want to receive payouts.
                 </p>
               </div>
             )}
@@ -340,7 +346,15 @@ export function SellerFundsSection({
           </h2>
           <ul className="border-rewear-border divide-rewear-border divide-y border bg-white">
             {pendingCod.map(
-              ({ orderId, orderCode, reason, disputeDeadlineAt }) => (
+              ({
+                orderId,
+                orderCode,
+                reason,
+                disputeDeadlineAt,
+                expectedCod,
+                cashReceived = 0,
+                feeDeducted = 0,
+              }) => (
                 <li
                   key={orderId}
                   className="flex flex-wrap items-start justify-between gap-x-5 gap-y-1 px-4 py-3 text-sm"
@@ -348,6 +362,15 @@ export function SellerFundsSection({
                   <span className="font-mono font-semibold">{orderCode}</span>
                   <div>
                     <p>{COD_HOLD_LABELS[reason]}</p>
+                    {expectedCod !== undefined && (
+                      <p className="text-rewear-muted mt-1 text-xs">
+                        Received {formatPrice(cashReceived)} · fees{' '}
+                        {formatPrice(feeDeducted)} · to reconcile{' '}
+                        {formatPrice(
+                          Math.max(0, expectedCod - cashReceived - feeDeducted),
+                        )}
+                      </p>
+                    )}
                     {reason === 'WAITING_DISPUTE_WINDOW' &&
                       disputeDeadlineAt && (
                         <time
@@ -365,94 +388,18 @@ export function SellerFundsSection({
         </section>
       )}
 
-      {/* Payout requests table — Figma 53:1517 */}
-      <section className="space-y-4">
-        <h2 className="text-2xl font-semibold tracking-[-0.02em]">
-          Recent activity
-        </h2>
+      <SellerOrderFundHistory
+        settlements={finance?.settlements ?? []}
+        refunds={finance?.refunds ?? []}
+        entries={finance?.entries ?? []}
+      />
 
-        {payouts.length === 0 ? (
-          <p className="border-rewear-border text-rewear-muted border bg-white p-6 text-sm">
-            No withdrawal requests yet.
-          </p>
-        ) : (
-          <div className="border-rewear-border overflow-x-auto border bg-white">
-            <table className="w-full text-left text-sm">
-              <thead className="bg-rewear-soft text-rewear-muted text-xs uppercase">
-                <tr>
-                  <th className="px-4 py-3 font-semibold">Request</th>
-                  <th className="px-4 py-3 font-semibold">Receiving account</th>
-                  <th className="px-4 py-3 font-semibold">Status</th>
-                  <th className="px-4 py-3 font-semibold">Requested</th>
-                  <th className="px-4 py-3 text-right font-semibold">Amount</th>
-                  <th className="px-4 py-3 text-right font-semibold">Action</th>
-                </tr>
-              </thead>
-              <tbody className="divide-rewear-border divide-y">
-                {payouts.map((payout) => (
-                  <tr key={payout.id}>
-                    <td className="px-4 py-3.5">
-                      <p className="font-mono text-xs font-semibold">
-                        {payout.requestId}
-                      </p>
-                      {payout.bankReference && (
-                        <p className="text-rewear-muted mt-0.5 font-mono text-xs">
-                          Ref: {payout.bankReference}
-                        </p>
-                      )}
-                      {payout.reason && (
-                        <p className="mt-0.5 text-xs text-red-700">
-                          {payout.reason}
-                        </p>
-                      )}
-                    </td>
-                    <td className="px-4 py-3.5 text-xs">
-                      <p className="font-semibold">
-                        {payout.recipientSnapshot.bankCode} ·{' '}
-                        <span className="font-mono">
-                          {maskAccountNumber(
-                            payout.recipientSnapshot.accountNumber,
-                          )}
-                        </span>
-                      </p>
-                      <p className="text-rewear-muted">
-                        {payout.recipientSnapshot.accountName}
-                      </p>
-                    </td>
-                    <td className="px-4 py-3.5">
-                      <span
-                        className={`inline-block px-2.5 py-1 text-xs font-semibold ${STATUS_BADGE_STYLES[payout.status]}`}
-                      >
-                        {STATUS_LABELS[payout.status]}
-                      </span>
-                    </td>
-                    <td className="text-rewear-muted px-4 py-3.5 text-xs">
-                      {formatDate(payout.createdAt)}
-                    </td>
-                    <td className="px-4 py-3.5 text-right font-mono font-semibold tabular-nums">
-                      {formatPrice(payout.amount)}
-                    </td>
-                    <td className="px-4 py-3.5 text-right">
-                      {payout.status === 'PENDING' ? (
-                        <button
-                          type="button"
-                          disabled={cancelPayoutMutation.isPending}
-                          onClick={() => cancelPayoutMutation.mutate(payout.id)}
-                          className="text-xs font-semibold text-red-700 underline underline-offset-4 disabled:opacity-50"
-                        >
-                          Cancel
-                        </button>
-                      ) : (
-                        <span className="text-rewear-muted text-xs">—</span>
-                      )}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </section>
+      <SellerWithdrawalHistory
+        shopId={shopId}
+        payouts={payouts}
+        cancelling={cancelPayoutMutation.isPending}
+        onCancel={cancelPayoutMutation.mutate}
+      />
 
       <div>
         <button

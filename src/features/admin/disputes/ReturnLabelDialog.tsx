@@ -33,10 +33,12 @@ export function ReturnLabelDialog({
   onDone: () => Promise<void>;
 }) {
   const [useExisting, setUseExisting] = useState(false);
+  const [inputError, setInputError] = useState('');
   const mutation = useReturnLabel(returnCase.id, onDone);
 
   function selectMode(existing: boolean) {
     mutation.reset();
+    setInputError('');
     setUseExisting(existing);
   }
 
@@ -44,12 +46,25 @@ export function ReturnLabelDialog({
     event.preventDefault();
     if (mutation.isPending) return;
     const form = new FormData(event.currentTarget);
+    setInputError('');
     const instructions =
       String(form.get('instructions') ?? '').trim() || undefined;
     if (useExisting) {
       const waybillCode = String(form.get('waybillCode') ?? '').trim();
-      if (waybillCode) mutation.mutate({ waybillCode, instructions });
+      if (!waybillCode) {
+        setInputError('Enter the existing waybill or tracking code.');
+        return;
+      }
+      mutation.mutate({ waybillCode, instructions });
       return;
+    }
+    for (const { name, label, max } of parcelFields) {
+      const rawValue = String(form.get(name) ?? '').trim();
+      const value = Number(rawValue);
+      if (!/^\d+$/.test(rawValue) || value < 1 || value > max) {
+        setInputError(`${label} must be a whole number between 1 and ${max}.`);
+        return;
+      }
     }
     mutation.mutate({
       parcel: {
@@ -73,7 +88,7 @@ export function ReturnLabelDialog({
           The buyer can view the waybill and handover deadline once the label is
           issued.
         </DialogDescription>
-        <form className="space-y-4" onSubmit={handleSubmit}>
+        <form className="space-y-4" onSubmit={handleSubmit} noValidate>
           <fieldset className="space-y-4" disabled={mutation.isPending}>
             <legend className="mb-2 font-semibold">Return label source</legend>
             <div className="grid gap-2 sm:grid-cols-2">
@@ -115,16 +130,12 @@ export function ReturnLabelDialog({
                   recover any tracking code already issued.
                 </p>
                 <div className="grid grid-cols-2 gap-3">
-                  {parcelFields.map(({ name, label, max }) => (
+                  {parcelFields.map(({ name, label }) => (
                     <label key={name} className="grid gap-1.5 font-semibold">
                       {label}
                       <input
                         name={name}
-                        type="number"
                         inputMode="numeric"
-                        min={1}
-                        max={max}
-                        step={1}
                         required
                         className={fieldClass}
                       />
@@ -144,9 +155,9 @@ export function ReturnLabelDialog({
               />
             </label>
           </fieldset>
-          {mutation.isError && (
+          {(inputError || mutation.isError) && (
             <p role="alert" className="text-xs text-[#BA1A1A]">
-              {getApiErrorMessage(mutation.error)}
+              {inputError || getApiErrorMessage(mutation.error)}
             </p>
           )}
           <div className="flex flex-wrap justify-end gap-3">

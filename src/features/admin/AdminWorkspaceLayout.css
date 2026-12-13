@@ -1,0 +1,21 @@
+.rewear-admin-sidebar {
+  overscroll-behavior: contain;
+}
+
+@media (min-width: 64rem) {
+  .rewear-admin-layout {
+    flex-direction: row;
+  }
+
+  .rewear-admin-sidebar {
+    position: sticky;
+    top: 0;
+    height: 100dvh;
+    align-self: flex-start;
+    translate: 0;
+  }
+
+  .rewear-admin-menu-control {
+    display: none;
+  }
+}

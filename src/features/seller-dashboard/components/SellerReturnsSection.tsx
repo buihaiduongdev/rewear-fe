@@ -4,13 +4,14 @@ import { useState } from 'react';
 
 import {
   attachDisputeEvidence,
+  canRequestDisputeAppeal,
   confirmReturnReceipt,
   DISPUTE_ISSUE_STATUS_LABELS,
   DISPUTE_KIND_LABELS,
   DISPUTE_OUTCOME_LABELS,
   type DisputeCaseView,
   formatIctDateTime,
-  getDisputeByOrder,
+  getDisputeByCase,
   getShopDisputes,
   openDisputeEvidenceDownload,
   replyToDisputeIssue,
@@ -53,9 +54,9 @@ export function SellerReturnsSection({
   });
 
   const detailQuery = useQuery({
-    queryKey: ['seller-dispute-detail', selectedCase?.orderId],
-    queryFn: () => getDisputeByOrder(selectedCase!.orderId),
-    enabled: enabled && Boolean(selectedCase?.orderId),
+    queryKey: ['seller-dispute-detail', selectedCase?.id],
+    queryFn: () => getDisputeByCase(selectedCase!.id),
+    enabled: enabled && Boolean(selectedCase?.id),
     retry: false,
   });
 
@@ -250,7 +251,8 @@ export function SellerReturnsSection({
                   {primaryIssue && (
                     <>
                       <p className="mt-2 text-sm font-semibold">
-                        {DISPUTE_KIND_LABELS[primaryIssue.kind]}
+                        {primaryIssue.productTitle ??
+                          DISPUTE_KIND_LABELS[primaryIssue.kind]}
                       </p>
                       <p className="text-rewear-muted mt-1 line-clamp-2 text-xs">
                         {primaryIssue.description}
@@ -334,9 +336,9 @@ export function SellerReturnsSection({
                   const decision = detail.decisions.find(
                     (d) => d.issueId === issue.id,
                   );
-                  const appeal = decision
-                    ? detail.appeals.find((a) => a.decisionId === decision.id)
-                    : undefined;
+                  const appeals = decision
+                    ? detail.appeals.filter((a) => a.decisionId === decision.id)
+                    : [];
                   const returnCase = decision
                     ? detail.returns.find((r) => r.decisionId === decision.id)
                     : undefined;
@@ -348,6 +350,11 @@ export function SellerReturnsSection({
                           <h3 className="font-semibold">
                             {DISPUTE_KIND_LABELS[issue.kind]}
                           </h3>
+                          {issue.productTitle && (
+                            <p className="text-sm font-medium">
+                              {issue.productTitle}
+                            </p>
+                          )}
                           <p className="mt-1 text-sm leading-6">
                             {issue.description}
                           </p>
@@ -528,49 +535,64 @@ export function SellerReturnsSection({
                             {decision.finalReason ?? decision.reason}
                           </p>
 
-                          {issue.status === 'AWAITING_APPEAL' &&
-                            !decision.finalizedAt &&
-                            !appeal && (
-                              <form
-                                className="border-rewear-border space-y-2 border-t pt-3"
-                                onSubmit={(e) => {
-                                  e.preventDefault();
-                                  if (!appealReason.trim()) return;
-                                  appealMutation.mutate({
-                                    decisionId: decision.id,
-                                    reason: appealReason,
-                                  });
-                                }}
-                              >
-                                <label className="grid gap-1 text-xs font-semibold">
-                                  Request reconsideration (due{' '}
-                                  {formatIctDateTime(decision.appealUntil)})
-                                  <textarea
-                                    rows={2}
-                                    required
-                                    maxLength={2000}
-                                    value={appealReason}
-                                    onChange={(e) =>
-                                      setAppealReason(e.target.value)
-                                    }
-                                    placeholder="State grounds for appealing this ruling…"
-                                    className="border-rewear-border rounded-lg border bg-white p-2 font-normal"
-                                  />
-                                </label>
-                                <button
-                                  type="submit"
-                                  disabled={
-                                    appealMutation.isPending ||
-                                    !appealReason.trim()
+                          {appeals.map((appeal) => (
+                            <div
+                              key={appeal.id}
+                              className="border-rewear-border space-y-1 border-t pt-3"
+                            >
+                              <p className="font-semibold">
+                                Reconsideration requested ({appeal.party})
+                              </p>
+                              <p>{appeal.reason}</p>
+                            </div>
+                          ))}
+                          {canRequestDisputeAppeal(
+                            issue.status,
+                            decision,
+                            appeals,
+                            'SELLER',
+                            renderedAt,
+                          ) && (
+                            <form
+                              className="border-rewear-border space-y-2 border-t pt-3"
+                              onSubmit={(e) => {
+                                e.preventDefault();
+                                if (!appealReason.trim()) return;
+                                appealMutation.mutate({
+                                  decisionId: decision.id,
+                                  reason: appealReason,
+                                });
+                              }}
+                            >
+                              <label className="grid gap-1 text-xs font-semibold">
+                                Request reconsideration (due{' '}
+                                {formatIctDateTime(decision.appealUntil)})
+                                <textarea
+                                  rows={2}
+                                  required
+                                  maxLength={2000}
+                                  value={appealReason}
+                                  onChange={(e) =>
+                                    setAppealReason(e.target.value)
                                   }
-                                  className="border-rewear-text min-h-11 rounded-lg border px-4 text-xs font-semibold disabled:opacity-50"
-                                >
-                                  {appealMutation.isPending
-                                    ? 'Submitting…'
-                                    : 'Submit appeal'}
-                                </button>
-                              </form>
-                            )}
+                                  placeholder="State grounds for appealing this ruling…"
+                                  className="border-rewear-border rounded-lg border bg-white p-2 font-normal"
+                                />
+                              </label>
+                              <button
+                                type="submit"
+                                disabled={
+                                  appealMutation.isPending ||
+                                  !appealReason.trim()
+                                }
+                                className="border-rewear-text min-h-11 rounded-lg border px-4 text-xs font-semibold disabled:opacity-50"
+                              >
+                                {appealMutation.isPending
+                                  ? 'Submitting…'
+                                  : 'Submit appeal'}
+                              </button>
+                            </form>
+                          )}
                         </div>
                       )}
 

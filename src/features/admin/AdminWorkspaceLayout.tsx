@@ -11,6 +11,8 @@ import {
 import { Menu, ShieldAlert, X } from 'lucide-react';
 import { signOut, useSession } from 'next-auth/react';
 
+import './AdminWorkspaceLayout.css';
+
 export type AdminNavKey =
   | 'products'
   | 'categories'
@@ -114,11 +116,10 @@ export function AdminWorkspaceLayout({
   const adminName = session.user.fullName || session.user.email || 'Admin';
 
   return (
-    <div className="text-rewear-text flex min-h-dvh flex-col bg-[#F9F9FB] lg:flex-row">
-      {/* Fixed 256px Left Aside */}
+    <div className="rewear-admin-layout text-rewear-text flex min-h-dvh flex-col bg-[#F9F9FB]">
       <aside
         id="admin-navigation"
-        className={`border-rewear-border bg-rewear-surface fixed inset-y-0 left-0 z-40 flex w-64 shrink-0 flex-col justify-between overflow-y-auto border-r p-6 transition-transform duration-200 lg:static lg:translate-x-0 ${
+        className={`rewear-admin-sidebar border-rewear-border bg-rewear-surface fixed inset-y-0 left-0 z-40 flex w-64 shrink-0 flex-col gap-6 overflow-y-auto border-r p-6 transition-transform duration-200 ${
           mobileMenuOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
@@ -155,7 +156,7 @@ export function AdminWorkspaceLayout({
           </nav>
         </div>
 
-        <div className="border-rewear-border border-t pt-6">
+        <div className="border-rewear-border mt-auto shrink-0 border-t pt-6">
           <Link
             href="/"
             className="text-rewear-text hover:text-rewear-muted inline-flex min-h-11 items-center text-sm font-semibold transition-colors"
@@ -169,7 +170,7 @@ export function AdminWorkspaceLayout({
         <button
           type="button"
           aria-label="Close navigation menu"
-          className="fixed inset-0 z-30 bg-black/30 lg:hidden"
+          className="rewear-admin-menu-control fixed inset-0 z-30 bg-black/30"
           onClick={() => setMobileMenuOpen(false)}
         />
       )}
@@ -181,7 +182,7 @@ export function AdminWorkspaceLayout({
             <button
               type="button"
               onClick={() => setMobileMenuOpen((open) => !open)}
-              className="border-rewear-border inline-flex size-11 shrink-0 items-center justify-center rounded-lg border lg:hidden"
+              className="rewear-admin-menu-control border-rewear-border inline-flex size-11 shrink-0 items-center justify-center rounded-lg border"
               aria-label="Toggle admin navigation"
               aria-controls="admin-navigation"
               aria-expanded={mobileMenuOpen}
@@ -208,7 +209,7 @@ export function AdminWorkspaceLayout({
           </div>
         </header>
 
-        <main className="mx-auto w-full max-w-[960px] flex-1 px-6 py-8 sm:px-8">
+        <main className="mx-auto w-full max-w-[1024px] min-w-0 flex-1 px-4 py-8 sm:px-8">
           {children}
         </main>
 

@@ -15,6 +15,7 @@ const mocks = vi.hoisted(() => ({
   useSession: vi.fn(),
   signOut: vi.fn(),
   getDisputeByOrder: vi.fn(),
+  getDisputeByCase: vi.fn(),
   getShopDisputes: vi.fn(),
   getAdminDisputes: vi.fn(),
   getAdminDisputeDetail: vi.fn(),
@@ -44,6 +45,7 @@ vi.mock('@/modules/disputes/api', async (importOriginal) => {
   return {
     ...actual,
     getDisputeByOrder: mocks.getDisputeByOrder,
+    getDisputeByCase: mocks.getDisputeByCase,
     getShopDisputes: mocks.getShopDisputes,
     getAdminDisputes: mocks.getAdminDisputes,
     getAdminDisputeDetail: mocks.getAdminDisputeDetail,
@@ -195,7 +197,22 @@ describe('Admin workspace, disputes, KYC & COD reconciliation', () => {
   });
 
   it('renders BuyerDisputePanel ruling, submits 2-day appeal, and confirms return handover', async () => {
-    mocks.getDisputeByOrder.mockResolvedValue({ data: sampleDisputeDetail });
+    mocks.getDisputeByOrder.mockResolvedValue({
+      data: {
+        ...sampleDisputeDetail,
+        issues: [{ ...sampleDisputeDetail.issues[0], status: 'APPEAL_REVIEW' }],
+        appeals: [
+          {
+            id: 'seller-appeal',
+            decisionId: sampleDisputeDetail.decisions[0].id,
+            party: 'SELLER',
+            reason: 'Seller requests reconsideration.',
+            filedAt: futureIso,
+            reviewDueAt: futureIso,
+          },
+        ],
+      },
+    });
     mocks.submitDisputeAppeal.mockResolvedValue({ data: {} });
     mocks.handoverReturn.mockResolvedValue({ data: {} });
 
@@ -204,6 +221,7 @@ describe('Admin workspace, disputes, KYC & COD reconciliation', () => {
         orderId={sampleDisputeDetail.orderId}
         shopName="Saigon Thrift Studio"
         enabled={true}
+        active
       />,
     );
 
@@ -211,6 +229,7 @@ describe('Admin workspace, disputes, KYC & COD reconciliation', () => {
       await screen.findByText('Undisclosed tear on sleeve cuff.'),
     ).toBeInTheDocument();
     expect(screen.getByText('RETURN-4091')).toBeInTheDocument();
+    expect(screen.getByText('Seller requests reconsideration.')).toBeVisible();
     expect(
       screen.getByRole('button', { name: 'View return shipping details' }),
     ).toBeInTheDocument();
@@ -241,6 +260,58 @@ describe('Admin workspace, disputes, KYC & COD reconciliation', () => {
         },
       ),
     );
+  });
+
+  it('lets seller appeal a selected item case after buyer has filed once', async () => {
+    const buyerAppeal = {
+      id: 'buyer-appeal',
+      decisionId: sampleDisputeDetail.decisions[0].id,
+      party: 'BUYER',
+      reason: 'Buyer requests reconsideration.',
+      filedAt: futureIso,
+      reviewDueAt: futureIso,
+    };
+    const detail = {
+      ...sampleDisputeDetail,
+      issues: [{ ...sampleDisputeDetail.issues[0], status: 'APPEAL_REVIEW' }],
+      appeals: [buyerAppeal],
+    };
+    mocks.getShopDisputes.mockResolvedValue({ data: [detail] });
+    mocks.getDisputeByCase.mockResolvedValue({ data: detail });
+    mocks.submitDisputeAppeal.mockImplementation(async () => {
+      mocks.getDisputeByCase.mockResolvedValue({
+        data: {
+          ...detail,
+          appeals: [
+            buyerAppeal,
+            {
+              ...buyerAppeal,
+              id: 'seller-appeal',
+              party: 'SELLER',
+              reason: 'Seller appeal reason.',
+            },
+          ],
+        },
+      });
+      return { data: {} };
+    });
+    renderWithQuery(<SellerReturnsSection shopId={detail.shopId} enabled />);
+    fireEvent.click(await screen.findByRole('button', { name: /CASE #1111/i }));
+    expect(await screen.findByText(buyerAppeal.reason)).toBeVisible();
+    expect(mocks.getDisputeByCase).toHaveBeenCalledWith(detail.id);
+    fireEvent.change(
+      screen.getByPlaceholderText(/State grounds for appealing/i),
+      { target: { value: 'Seller appeal reason.' } },
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Submit appeal' }));
+    await waitFor(() => {
+      expect(
+        screen.queryByRole('button', { name: 'Submit appeal' }),
+      ).not.toBeInTheDocument();
+      expect(
+        screen.getByText('Seller appeal reason.', { selector: 'p' }),
+      ).toBeVisible();
+    });
   });
 
   it('refreshes the appeals queue and the selected case on tab selection', async () => {
@@ -323,7 +394,7 @@ describe('Admin workspace, disputes, KYC & COD reconciliation', () => {
       issues: [{ ...sampleDisputeDetail.issues[0], status: 'ACTIVE' as const }],
     };
     mocks.getShopDisputes.mockResolvedValue({ data: [activeDetail] });
-    mocks.getDisputeByOrder.mockResolvedValue({ data: activeDetail });
+    mocks.getDisputeByCase.mockResolvedValue({ data: activeDetail });
     mocks.replyToDisputeIssue.mockResolvedValue({ data: {} });
     mocks.confirmReturnReceipt.mockResolvedValue({ data: {} });
 
@@ -367,7 +438,7 @@ describe('Admin workspace, disputes, KYC & COD reconciliation', () => {
     );
   });
 
-  it('lets admin adjudicate an overdue dispute in AdminDisputesPage', async () => {
+  it('lets admin approve a partial refund on an overdue dispute', async () => {
     const activeDetail = {
       ...sampleDisputeDetail,
       issues: [{ ...sampleDisputeDetail.issues[0], status: 'ACTIVE' as const }],
@@ -388,12 +459,21 @@ describe('Admin workspace, disputes, KYC & COD reconciliation', () => {
     });
     fireEvent.click(ruleBtn);
 
+    const refundAmount = screen.getByRole('textbox', {
+      name: /Refund amount in VND/i,
+    });
+
     fireEvent.change(
       screen.getByPlaceholderText(/Document evidence findings/i),
       {
         target: { value: 'Confirmed undisclosed cuff tear from buyer photos.' },
       },
     );
+    fireEvent.change(refundAmount, { target: { value: '40.000' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Confirm ruling' }));
+    expect(screen.getByRole('alert')).toHaveTextContent('using digits only');
+    expect(mocks.decideDisputeIssue).not.toHaveBeenCalled();
+    fireEvent.change(refundAmount, { target: { value: '40000' } });
     fireEvent.click(screen.getByRole('button', { name: 'Confirm ruling' }));
 
     await waitFor(() =>
@@ -403,7 +483,7 @@ describe('Admin workspace, disputes, KYC & COD reconciliation', () => {
           outcome: 'UPHOLD_CLAIM',
           responsibility: 'SELLER',
           reason: 'Confirmed undisclosed cuff tear from buyer photos.',
-          refundAmount: null,
+          refundAmount: 40_000,
         },
       ),
     );
@@ -632,8 +712,21 @@ it('creates a GHN return with parcel data and retries against the same return', 
     fireEvent.change(screen.getByLabelText(label), { target: { value } });
   }
   const submit = screen.getByRole('button', { name: 'Create GHN waybill' });
+  fireEvent.change(screen.getByLabelText('Length (cm)'), {
+    target: { value: '30.5' },
+  });
   fireEvent.click(submit);
-  await screen.findByRole('alert');
+  expect(screen.getByRole('alert')).toHaveTextContent(
+    'Length (cm) must be a whole number between 1 and 200.',
+  );
+  expect(mocks.createReturnLabel).not.toHaveBeenCalled();
+  fireEvent.change(screen.getByLabelText('Length (cm)'), {
+    target: { value: '30' },
+  });
+  fireEvent.click(submit);
+  expect(await screen.findByRole('alert')).toHaveTextContent(
+    'GHN booking unavailable',
+  );
   expect(onDone).not.toHaveBeenCalled();
   fireEvent.click(submit);
   await waitFor(() => expect(onDone).toHaveBeenCalledOnce());

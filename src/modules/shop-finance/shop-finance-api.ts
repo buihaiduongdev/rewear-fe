@@ -39,6 +39,7 @@ export type ShopPayout = {
   bankReference: string | null;
   bankTransferredAt: string | null;
   reason: string | null;
+  hasTransferReceipt?: boolean;
 };
 
 export type AdminShopPayout = ShopPayout & {
@@ -57,6 +58,9 @@ export type PendingCodHold = {
     | 'WAITING_COD_RECEIPT'
     | 'WAITING_SETTLEMENT';
   disputeDeadlineAt: string | null;
+  expectedCod?: number;
+  cashReceived?: number;
+  feeDeducted?: number;
 };
 
 export type ShopFinanceSummary = {
@@ -71,15 +75,24 @@ export type ShopFinanceSummary = {
   reviewHeld: number;
   shippingDebit: number;
   pendingCod?: PendingCodHold[];
+  refunds?: {
+    id: string;
+    orderId: string;
+    orderCode?: string | null;
+    sellerDebit: number;
+    createdAt: string;
+  }[];
   settlements: {
     id: string;
     orderId: string;
+    orderCode?: string | null;
     amount: number;
     createdAt: string;
   }[];
   entries: {
     id: string;
     orderId: string;
+    orderCode?: string | null;
     type: string;
     amount: number;
     createdAt: string;
@@ -149,6 +162,10 @@ export const shopFinanceApi = {
     axiosClient.post<never, Envelope<ShopPayout>>(
       `/shops/${shopId}/finance/payouts/${payoutId}/cancel`,
       {},
+    ),
+  getOwnerPayoutReceipt: (shopId: string, payoutId: string) =>
+    axiosClient.get<never, Envelope<PayoutReceiptDownload>>(
+      `/shops/${shopId}/finance/payouts/${payoutId}/receipt`,
     ),
   adminListPayouts: () =>
     axiosClient.get<never, Envelope<{ payouts: AdminShopPayout[] }>>(

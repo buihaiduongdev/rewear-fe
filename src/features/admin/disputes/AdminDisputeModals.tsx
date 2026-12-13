@@ -84,6 +84,19 @@ export function DisputeDecisionDialog({
           onSubmit={(e) => {
             e.preventDefault();
             if (!reason.trim()) return;
+            const amount = refundAmount.trim();
+            if (
+              outcome !== 'REJECT_CLAIM' &&
+              amount &&
+              (!/^\d+$/.test(amount) ||
+                !Number.isSafeInteger(Number(amount)) ||
+                Number(amount) < 1)
+            ) {
+              setError(
+                'Enter a positive whole amount in VND using digits only, for example 40000.',
+              );
+              return;
+            }
             setError('');
             mutation.mutate();
           }}
@@ -123,12 +136,13 @@ export function DisputeDecisionDialog({
             <label className="grid gap-1.5 text-sm font-semibold">
               Refund amount in VND (leave blank for full item price)
               <input
-                type="number"
-                min={1}
-                step={1000}
+                inputMode="numeric"
                 value={refundAmount}
-                onChange={(e) => setRefundAmount(e.target.value)}
-                placeholder="e.g. 250000"
+                onChange={(e) => {
+                  setRefundAmount(e.target.value);
+                  setError('');
+                }}
+                placeholder="e.g. 40000"
                 className="border-rewear-border min-h-11 rounded-lg border px-3 font-mono font-normal"
               />
             </label>

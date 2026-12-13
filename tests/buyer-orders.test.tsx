@@ -227,6 +227,50 @@ describe('buyer orders', () => {
     },
   );
 
+  it('keeps closed dispute details accessible after the order returns to completed', async () => {
+    mocks.useOrderDetail.mockReturnValue({
+      data: { data: { ...order, address: {}, status: 'completed' } },
+      refetch: vi.fn(),
+    });
+    mocks.request.mockImplementation(async ({ url }) => ({
+      data:
+        url === `/api/orders/${order.id}/dispute`
+          ? {
+              id: 'case-123',
+              state: 'CLOSED',
+              issues: [
+                {
+                  id: 'issue-1',
+                  kind: 'WRONG_ITEM',
+                  description: 'Amber coat arrived instead',
+                  status: 'RESOLVED_REFUND',
+                  evidenceIds: [],
+                },
+              ],
+              decisions: [],
+              appeals: [],
+              returns: [],
+              messages: [],
+              evidence: [],
+            }
+          : {},
+    }));
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <BuyerOrderDetailPage id={order.id} />
+      </QueryClientProvider>,
+    );
+
+    const toggle = await screen.findByText('Returns & disputes history');
+    const history = toggle.closest('details');
+    expect(history).not.toHaveAttribute('open');
+    fireEvent.click(toggle);
+    expect(history).toHaveAttribute('open');
+    expect(screen.getByText('Amber coat arrived instead')).toBeVisible();
+    fireEvent.click(toggle);
+    expect(history).not.toHaveAttribute('open');
+  });
+
   it('keeps the report open after a failed upload and submits confirmed evidence on retry', async () => {
     mocks.useOrderDetail.mockReturnValue({
       data: {
@@ -241,16 +285,30 @@ describe('buyer orders', () => {
       },
       refetch: vi.fn(),
     });
-    mocks.request.mockImplementation(async ({ url }) => ({
-      data: url.endsWith('/uploads')
-        ? {
-            id: 'evidence-1',
+    const uploadPath = '/api/media/upload-ticket';
+    const evidencePath = `/api/orders/${order.id}/dispute-evidence`;
+    const issuesPath = `/api/orders/${order.id}/dispute/issues`;
+    mocks.request.mockImplementation(async ({ url }) => {
+      if (url === `/api/orders/${order.id}/dispute`) {
+        throw Object.assign(new Error('No dispute case'), {
+          isAxiosError: true,
+          response: { status: 404 },
+        });
+      }
+      if (url === uploadPath) {
+        return {
+          data: {
+            id: 'media-1',
             uploadUrl: 'https://storage.example.test/file',
             method: 'PUT',
             headers: {},
-          }
-        : {},
-    }));
+          },
+        };
+      }
+      if (url === evidencePath) return { data: { id: 'evidence-1' } };
+      if (url === issuesPath) return { data: {} };
+      return { data: {} };
+    });
     vi.spyOn(globalThis, 'fetch')
       .mockResolvedValueOnce(new Response(null, { status: 502 }))
       .mockResolvedValueOnce(new Response(null, { status: 200 }));
@@ -274,11 +332,11 @@ describe('buyer orders', () => {
     fireEvent.click(dialog.getByLabelText('The item or issue'));
     fireEvent.click(dialog.getByRole('button', { name: 'Send report' }));
     expect(await dialog.findByRole('alert')).toHaveTextContent(
-      'Could not upload evidence',
+      'Could not upload file to storage',
     );
     expect(
       mocks.request.mock.calls.map(([request]) => request.url),
-    ).not.toContain('/api/dispute-evidence/evidence-1/confirm');
+    ).not.toContain(evidencePath);
 
     fireEvent.click(dialog.getByRole('button', { name: 'Send report' }));
     await waitFor(() =>
@@ -286,6 +344,19 @@ describe('buyer orders', () => {
     );
     expect(mocks.request).toHaveBeenCalledWith(
       expect.objectContaining({
+        url: uploadPath,
+        data: { mimeType: 'image/jpeg', sizeBytes: 5, visibility: 'private' },
+      }),
+    );
+    expect(mocks.request).toHaveBeenCalledWith(
+      expect.objectContaining({
+        url: evidencePath,
+        data: { mediaId: 'media-1', tags: ['ISSUE'] },
+      }),
+    );
+    expect(mocks.request).toHaveBeenCalledWith(
+      expect.objectContaining({
+        url: issuesPath,
         data: {
           productId: 'product-1',
           kind: 'NOT_AS_DESCRIBED',

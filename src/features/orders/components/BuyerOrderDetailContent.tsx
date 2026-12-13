@@ -25,6 +25,11 @@ export function BuyerOrderDetailContent({
     'dispute',
     'returns',
   ].includes(order.status);
+  const hasActiveDispute =
+    order.status === 'dispute' || order.status === 'returns';
+  const canHaveDisputeHistory =
+    hasActiveDispute ||
+    ['delivered', 'completed', 'cancelled'].includes(order.status);
   const refresh = () => detail.order.refetch();
   const actions = useOrderActions(order.id, showShipment, refresh);
   return (
@@ -72,11 +77,12 @@ export function BuyerOrderDetailContent({
       {showShipment && (
         <BuyerOrderShipment shipment={actions.shipment} label={status.label} />
       )}
-      {(order.status === 'dispute' || order.status === 'returns') && (
+      {canHaveDisputeHistory && (
         <BuyerDisputePanel
           orderId={order.id}
           shopName={order.shopName}
           enabled={detail.enabled}
+          active={hasActiveDispute}
           onUpdated={refresh}
         />
       )}
