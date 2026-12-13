@@ -36,6 +36,7 @@ function formatJoinedDate(iso: string) {
 export function ShopStorefrontPage({ shopId }: { shopId: string }) {
   const router = useRouter();
   const [page, setPage] = useState(1);
+  const [failedLogoUrl, setFailedLogoUrl] = useState<string>();
 
   const shopQuery = useShopControllerFindOne(shopId, {
     query: { retry: false, meta: { skipErrorToast: true } },
@@ -122,12 +123,13 @@ export function ShopStorefrontPage({ shopId }: { shopId: string }) {
             >
               <div className="flex items-start gap-5">
                 <div className="bg-rewear-text text-rewear-accent flex size-20 shrink-0 items-center justify-center overflow-hidden rounded-full text-2xl font-semibold">
-                  {shopLogo ? (
+                  {shopLogo && shopLogo !== failedLogoUrl ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
                       src={shopLogo}
                       alt={shop.name}
                       className="size-full object-cover"
+                      onError={() => setFailedLogoUrl(shopLogo)}
                     />
                   ) : (
                     <span>{getShopInitials(shop.name)}</span>

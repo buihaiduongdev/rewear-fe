@@ -7,6 +7,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const push = vi.hoisted(() => vi.fn());
+const shopLogo = vi.hoisted(() => ({ url: null as string | null }));
 const followShopMock = vi.hoisted(() =>
   vi.fn().mockResolvedValue({
     statusCode: 200,
@@ -47,6 +48,7 @@ vi.mock('@/shared/api/query-generated/shops/shops', () => ({
         id: 'shop-1',
         name: 'Hanoi Archive',
         description: 'Curated Japanese and European secondhand menswear.',
+        logoUrl: shopLogo.url,
         status: 'ACTIVE',
         createdAt: '2026-01-15T00:00:00.000Z',
         updatedAt: '2026-01-15T00:00:00.000Z',
@@ -129,6 +131,7 @@ function renderWithQuery(ui: React.ReactElement) {
 describe('ShopStorefrontPage & ProductDetailsSection shop link', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    shopLogo.url = null;
     sessionState.status = 'authenticated';
     sessionState.data = { user: { id: 'user-1', fullName: 'Buyer One' } };
   });
@@ -163,6 +166,18 @@ describe('ShopStorefrontPage & ProductDetailsSection shop link', () => {
     renderWithQuery(<ShopStorefrontPage shopId="shop-1" />);
     expect(await screen.findByText('0 reviews')).toBeInTheDocument();
     expect(screen.queryByText('New independent shop')).not.toBeInTheDocument();
+  });
+
+  it('shows shop initials when the logo image cannot load', () => {
+    shopLogo.url = 'https://images.example.com/missing-logo.png';
+    renderWithQuery(<ShopStorefrontPage shopId="shop-1" />);
+
+    fireEvent.error(screen.getByRole('img', { name: 'Hanoi Archive' }));
+
+    expect(screen.getByText('HA')).toBeInTheDocument();
+    expect(
+      screen.queryByRole('img', { name: 'Hanoi Archive' }),
+    ).not.toBeInTheDocument();
   });
 
   it('does not show zero reviews when the summary request fails', async () => {
