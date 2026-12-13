@@ -9,10 +9,9 @@ export interface SellerProductItem {
     | 'Held'
     | 'In review'
     | 'Draft'
-    | 'Rejected'
     | 'Suspended'
     | 'Sold'
-    | 'Hidden';
+    | 'Inactive';
   isLocked?: boolean;
   image: string | null;
 }

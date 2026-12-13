@@ -1,6 +1,6 @@
 'use client';
 
-import { useMediaControllerFindAll } from '@/shared/api/query-generated/product-media/product-media';
+import { useProductMediaControllerFindAll } from '@/shared/api/query-generated/product-media/product-media';
 import {
   useProductControllerFindAll,
   useProductControllerFindOne,
@@ -16,7 +16,7 @@ export function useProductDetail(id: string) {
   const product = productResponse?.data;
 
   // 2. Fetch full seller photography
-  const { data: mediaResponse } = useMediaControllerFindAll(id, {
+  const { data: mediaResponse } = useProductMediaControllerFindAll(id, {
     query: { enabled: !!product?.id },
   });
   const mediaList = mediaResponse?.data ?? [];

@@ -8,6 +8,7 @@ export * from './dispute-adjudication/dispute-adjudication';
 export * from './disputes/disputes';
 export * from './follow-shop/follow-shop';
 export * from './fulfillment-recovery/fulfillment-recovery';
+export * from './moderation/moderation';
 export * from './order-receipt-and-settlement/order-receipt-and-settlement';
 export * from './orders/orders';
 export * from './payments/payments';

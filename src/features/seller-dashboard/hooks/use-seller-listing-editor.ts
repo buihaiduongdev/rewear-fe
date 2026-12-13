@@ -6,22 +6,27 @@ import { useRouter, useSearchParams } from 'next/navigation';
 
 import { getApiErrorMessage } from '@/shared/api/api-error';
 import { axiosClient } from '@/shared/api/axios-client';
-import type { MediaControllerConfirmUploadBodyAngle } from '@/shared/api/models';
+import { uploadMedia } from '@/shared/api/media-upload';
+import type { ProductMediaControllerConfirmUploadBodyAngle } from '@/shared/api/models';
 import { categoryControllerFindAll } from '@/shared/api/query-generated/categories/categories';
 import {
-  mediaControllerConfirmUpload,
-  mediaControllerCreateUploadTicket,
-  mediaControllerDelete,
-  mediaControllerFindForManagement,
-  mediaControllerSetCover,
+  moderationControllerCancelSubmission,
+  moderationControllerFindOneForShop,
+  moderationControllerSubmit,
+} from '@/shared/api/query-generated/moderation/moderation';
+import {
+  productMediaControllerConfirmUpload,
+  productMediaControllerDelete,
+  productMediaControllerFindForManagement,
+  productMediaControllerSetCover,
 } from '@/shared/api/query-generated/product-media/product-media';
 import {
   productControllerCreate,
   productControllerFindManaged,
-  productControllerSubmit,
   productControllerUpdate,
 } from '@/shared/api/query-generated/products/products';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { isAxiosError } from 'axios';
 
 import {
   getListingBody,
@@ -59,9 +64,11 @@ export function useSellerListingEditor(shopId: string) {
   const [aiError, setAiError] = useState('');
   const [aiModel, setAiModel] = useState('');
   const [angle, setAngle] =
-    useState<NonNullable<MediaControllerConfirmUploadBodyAngle>>('FRONT');
+    useState<NonNullable<ProductMediaControllerConfirmUploadBodyAngle>>(
+      'FRONT',
+    );
   const queryClient = useQueryClient();
-  const request = { headers: { 'x-shop-id': shopId } };
+  const request = { headers: { 'X-Shop-Id': shopId } };
 
   const product = useQuery({
     queryKey: ['seller-product', shopId, productId],
@@ -74,9 +81,30 @@ export function useSellerListingEditor(shopId: string) {
   });
   const media = useQuery({
     queryKey: ['seller-product-media', shopId, productId],
-    queryFn: () => mediaControllerFindForManagement(productId, request),
+    queryFn: () => productMediaControllerFindForManagement(productId, request),
     enabled: !!shopId && !!productId,
   });
+  const moderation = useQuery({
+    queryKey: ['seller-product-moderation', shopId, productId],
+    queryFn: () => moderationControllerFindOneForShop(productId, request),
+    enabled: Boolean(shopId && productId && product.data),
+    retry: false,
+    meta: { skipErrorToast: true },
+  });
+
+  async function refreshListing(id: string) {
+    await Promise.all([
+      queryClient.invalidateQueries({
+        queryKey: ['seller-my-products', shopId],
+      }),
+      queryClient.invalidateQueries({
+        queryKey: ['seller-product', shopId, id],
+      }),
+      queryClient.invalidateQueries({
+        queryKey: ['seller-product-moderation', shopId, id],
+      }),
+    ]);
+  }
 
   async function save(form: HTMLFormElement, submit: boolean) {
     setBusy(true);
@@ -85,40 +113,47 @@ export function useSellerListingEditor(shopId: string) {
     try {
       const body = getListingBody(form);
       let id = productId;
-      let updatedStatus = product.data?.data.status;
-
       if (id) {
-        const updated = await productControllerUpdate(id, body, request);
-        updatedStatus = updated?.data?.status ?? updatedStatus;
+        await productControllerUpdate(id, body, request);
       } else {
         const created = await productControllerCreate(
           { ...body, shopId },
           request,
-        );
+        ).catch((cause: unknown) => {
+          if (isAxiosError(cause) && cause.response?.status === 404) {
+            throw new Error(
+              'The selected shop or category is no longer available.',
+            );
+          }
+          throw cause;
+        });
         id = created.data.id;
-        updatedStatus = created.data.status;
         setProductId(id);
         router.replace(`/selling/new?id=${encodeURIComponent(id)}`);
       }
 
-      await queryClient.invalidateQueries({ queryKey: ['seller-my-products'] });
-      await queryClient.invalidateQueries({
-        queryKey: ['seller-product', shopId, id],
-      });
-
-      if (updatedStatus === 'PENDING_REVIEW') {
-        setMessage(
-          'Changes saved. Listing has been queued for admin re-review.',
-        );
-      } else if (submit) {
-        await productControllerSubmit(id, request);
-        await queryClient.invalidateQueries({
-          queryKey: ['seller-product', shopId, id],
-        });
-        setMessage('Listing submitted for review.');
-      } else {
-        setMessage('Draft saved.');
+      try {
+        if (submit) await moderationControllerSubmit(id, request);
+        setMessage(submit ? 'Listing submitted for review.' : 'Draft saved.');
+      } finally {
+        await refreshListing(id);
       }
+    } catch (cause) {
+      setError(getApiErrorMessage(cause));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function cancelSubmission() {
+    if (!productId) return;
+    setBusy(true);
+    setError('');
+    setMessage('');
+    try {
+      await moderationControllerCancelSubmission(productId, request);
+      await refreshListing(productId);
+      setMessage('Submission cancelled. The listing is now a draft.');
     } catch (cause) {
       setError(getApiErrorMessage(cause));
     } finally {
@@ -216,22 +251,13 @@ export function useSellerListingEditor(shopId: string) {
     setError('');
     setMessage('');
     try {
-      const info = { mimeType: file.type, sizeBytes: file.size };
-      const ticket = (
-        await mediaControllerCreateUploadTicket(productId, info, request)
-      ).data;
-      const response = await fetch(ticket.uploadUrl, {
-        method: ticket.method,
-        headers: ticket.headers,
-        body: file,
-      });
-      if (!response.ok) throw new Error('Image upload failed.');
-      await mediaControllerConfirmUpload(
+      const mediaId = await uploadMedia(file, 'public');
+      await productMediaControllerConfirmUpload(
         productId,
-        { ...info, storageKey: ticket.storageKey, angle },
+        { mediaId, angle },
         request,
       );
-      await media.refetch();
+      await Promise.all([media.refetch(), refreshListing(productId)]);
       setMessage('Photo uploaded.');
     } catch (cause) {
       setError(getApiErrorMessage(cause));
@@ -246,10 +272,9 @@ export function useSellerListingEditor(shopId: string) {
     setMessage('');
     try {
       if (action === 'delete')
-        await mediaControllerDelete(productId, id, request);
-      else await mediaControllerSetCover(productId, id, request);
-      await media.refetch();
-      await queryClient.invalidateQueries({ queryKey: ['seller-my-products'] });
+        await productMediaControllerDelete(productId, id, request);
+      else await productMediaControllerSetCover(productId, id, request);
+      await Promise.all([media.refetch(), refreshListing(productId)]);
       setMessage(
         action === 'delete' ? 'Photo removed.' : 'Cover photo updated.',
       );
@@ -273,7 +298,9 @@ export function useSellerListingEditor(shopId: string) {
     product,
     categories,
     media,
+    moderation,
     save,
+    cancelSubmission,
     suggestDescription,
     upload,
     updatePhoto,

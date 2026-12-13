@@ -6,7 +6,6 @@
  * OpenAPI spec version: 1.0
  */
 import type {
-  ProductControllerCancelSubmission200,
   ProductControllerCreate201,
   ProductControllerCreateBody,
   ProductControllerFindAll200,
@@ -15,20 +14,10 @@ import type {
   ProductControllerFindMine200,
   ProductControllerFindMineParams,
   ProductControllerFindOne200,
-  ProductControllerModerate200,
-  ProductControllerModerateBody,
-  ProductControllerModerationForAdmin200,
-  ProductControllerModerationForOwner200,
-  ProductControllerReviewDetail200,
-  ProductControllerReviewQueue200,
-  ProductControllerReviewQueueParams,
-  ProductControllerSubmit200,
-  ProductControllerSuspend200,
-  ProductControllerSuspendBody,
+  ProductControllerSuggestDescription200,
+  ProductControllerSuggestDescriptionBody,
   ProductControllerUpdate200,
   ProductControllerUpdateBody,
-  ProductControllerUpdateStatus200,
-  ProductControllerUpdateStatusBody,
 } from '../../models/index';
 import { orvalRequest } from '../../orval-request';
 
@@ -57,6 +46,22 @@ export const productControllerCreate = (
     options,
   );
 };
+export const productControllerSuggestDescription = (
+  productControllerSuggestDescriptionBody: ProductControllerSuggestDescriptionBody,
+  options?: SecondParameter<
+    typeof orvalRequest<ProductControllerSuggestDescription200>
+  >,
+) => {
+  return orvalRequest<ProductControllerSuggestDescription200>(
+    {
+      url: `/api/products/suggest-description`,
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      data: productControllerSuggestDescriptionBody,
+    },
+    options,
+  );
+};
 export const productControllerFindMine = (
   params?: ProductControllerFindMineParams,
   options?: SecondParameter<typeof orvalRequest<ProductControllerFindMine200>>,
@@ -74,100 +79,6 @@ export const productControllerFindManaged = (
 ) => {
   return orvalRequest<ProductControllerFindManaged200>(
     { url: `/api/products/manage/${productId}`, method: 'GET' },
-    options,
-  );
-};
-export const productControllerModerationForOwner = (
-  productId: string,
-  options?: SecondParameter<
-    typeof orvalRequest<ProductControllerModerationForOwner200>
-  >,
-) => {
-  return orvalRequest<ProductControllerModerationForOwner200>(
-    { url: `/api/products/manage/${productId}/moderation`, method: 'GET' },
-    options,
-  );
-};
-export const productControllerReviewQueue = (
-  params?: ProductControllerReviewQueueParams,
-  options?: SecondParameter<
-    typeof orvalRequest<ProductControllerReviewQueue200>
-  >,
-) => {
-  return orvalRequest<ProductControllerReviewQueue200>(
-    { url: `/api/products/admin`, method: 'GET', params },
-    options,
-  );
-};
-export const productControllerReviewDetail = (
-  productId: string,
-  options?: SecondParameter<
-    typeof orvalRequest<ProductControllerReviewDetail200>
-  >,
-) => {
-  return orvalRequest<ProductControllerReviewDetail200>(
-    { url: `/api/products/admin/${productId}`, method: 'GET' },
-    options,
-  );
-};
-export const productControllerModerationForAdmin = (
-  productId: string,
-  options?: SecondParameter<
-    typeof orvalRequest<ProductControllerModerationForAdmin200>
-  >,
-) => {
-  return orvalRequest<ProductControllerModerationForAdmin200>(
-    { url: `/api/products/admin/${productId}/moderation`, method: 'GET' },
-    options,
-  );
-};
-export const productControllerModerate = (
-  productId: string,
-  productControllerModerateBody: ProductControllerModerateBody,
-  options?: SecondParameter<typeof orvalRequest<ProductControllerModerate200>>,
-) => {
-  return orvalRequest<ProductControllerModerate200>(
-    {
-      url: `/api/products/admin/${productId}/moderation`,
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      data: productControllerModerateBody,
-    },
-    options,
-  );
-};
-export const productControllerSubmit = (
-  productId: string,
-  options?: SecondParameter<typeof orvalRequest<ProductControllerSubmit200>>,
-) => {
-  return orvalRequest<ProductControllerSubmit200>(
-    { url: `/api/products/${productId}/submit`, method: 'POST' },
-    options,
-  );
-};
-export const productControllerCancelSubmission = (
-  productId: string,
-  options?: SecondParameter<
-    typeof orvalRequest<ProductControllerCancelSubmission200>
-  >,
-) => {
-  return orvalRequest<ProductControllerCancelSubmission200>(
-    { url: `/api/products/${productId}/cancel-submission`, method: 'POST' },
-    options,
-  );
-};
-export const productControllerSuspend = (
-  productId: string,
-  productControllerSuspendBody: ProductControllerSuspendBody,
-  options?: SecondParameter<typeof orvalRequest<ProductControllerSuspend200>>,
-) => {
-  return orvalRequest<ProductControllerSuspend200>(
-    {
-      url: `/api/products/admin/${productId}/suspend`,
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      data: productControllerSuspendBody,
-    },
     options,
   );
 };
@@ -195,28 +106,14 @@ export const productControllerUpdate = (
     options,
   );
 };
-export const productControllerUpdateStatus = (
-  productId: string,
-  productControllerUpdateStatusBody: ProductControllerUpdateStatusBody,
-  options?: SecondParameter<
-    typeof orvalRequest<ProductControllerUpdateStatus200>
-  >,
-) => {
-  return orvalRequest<ProductControllerUpdateStatus200>(
-    {
-      url: `/api/products/${productId}/status`,
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      data: productControllerUpdateStatusBody,
-    },
-    options,
-  );
-};
 export type ProductControllerFindAllResult = NonNullable<
   Awaited<ReturnType<typeof productControllerFindAll>>
 >;
 export type ProductControllerCreateResult = NonNullable<
   Awaited<ReturnType<typeof productControllerCreate>>
+>;
+export type ProductControllerSuggestDescriptionResult = NonNullable<
+  Awaited<ReturnType<typeof productControllerSuggestDescription>>
 >;
 export type ProductControllerFindMineResult = NonNullable<
   Awaited<ReturnType<typeof productControllerFindMine>>
@@ -224,36 +121,9 @@ export type ProductControllerFindMineResult = NonNullable<
 export type ProductControllerFindManagedResult = NonNullable<
   Awaited<ReturnType<typeof productControllerFindManaged>>
 >;
-export type ProductControllerModerationForOwnerResult = NonNullable<
-  Awaited<ReturnType<typeof productControllerModerationForOwner>>
->;
-export type ProductControllerReviewQueueResult = NonNullable<
-  Awaited<ReturnType<typeof productControllerReviewQueue>>
->;
-export type ProductControllerReviewDetailResult = NonNullable<
-  Awaited<ReturnType<typeof productControllerReviewDetail>>
->;
-export type ProductControllerModerationForAdminResult = NonNullable<
-  Awaited<ReturnType<typeof productControllerModerationForAdmin>>
->;
-export type ProductControllerModerateResult = NonNullable<
-  Awaited<ReturnType<typeof productControllerModerate>>
->;
-export type ProductControllerSubmitResult = NonNullable<
-  Awaited<ReturnType<typeof productControllerSubmit>>
->;
-export type ProductControllerCancelSubmissionResult = NonNullable<
-  Awaited<ReturnType<typeof productControllerCancelSubmission>>
->;
-export type ProductControllerSuspendResult = NonNullable<
-  Awaited<ReturnType<typeof productControllerSuspend>>
->;
 export type ProductControllerFindOneResult = NonNullable<
   Awaited<ReturnType<typeof productControllerFindOne>>
 >;
 export type ProductControllerUpdateResult = NonNullable<
   Awaited<ReturnType<typeof productControllerUpdate>>
->;
-export type ProductControllerUpdateStatusResult = NonNullable<
-  Awaited<ReturnType<typeof productControllerUpdateStatus>>
 >;

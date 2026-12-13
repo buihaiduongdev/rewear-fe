@@ -6,11 +6,12 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 
 import { CartLink } from '@/modules/cart/components/CartLink';
+import { useShopMemberships } from '@/modules/shop/hooks/use-shop-memberships';
 import { getApiErrorMessage } from '@/shared/api/api-error';
+import { useModerationControllerSubmit } from '@/shared/api/query-generated/moderation/moderation';
 import {
   useProductControllerFindManaged,
   useProductControllerFindMine,
-  useProductControllerSubmit,
 } from '@/shared/api/query-generated/products/products';
 import { MarketplaceHeader } from '@/shared/components/marketplace/MarketplaceHeader';
 import { useQueryClient } from '@tanstack/react-query';
@@ -21,9 +22,8 @@ import { PackageForm } from './PackageForm';
 const labels: Record<string, string> = {
   DRAFT: 'Draft',
   PENDING_REVIEW: 'Pending review',
-  REJECTED: 'Needs changes',
   ACTIVE: 'Published',
-  HIDDEN: 'Hidden',
+  INACTIVE: 'Inactive',
   HELD: 'Reserved',
   SOLD: 'Sold',
   SUSPENDED: 'Suspended',
@@ -37,18 +37,26 @@ export function ShippingPackagesPage() {
   const [saving, setSaving] = useState(false);
   const [dirty, setDirty] = useState(false);
   const [message, setMessage] = useState('');
-  const enabled = status === 'authenticated' && !session?.error;
+  const authenticated = status === 'authenticated' && !session?.error;
+  const memberships = useShopMemberships(authenticated, session?.user.id);
+  const shopId = memberships.data?.data?.shopId;
+  const enabled = authenticated && Boolean(shopId);
+  const request = { headers: { 'X-Shop-Id': shopId } };
+  const listingsKey = ['seller-my-products', shopId];
   const listings = useProductControllerFindMine(
     { page, limit: 20 },
     {
-      query: { enabled, queryKey: ['seller-listings', session?.user.id, page] },
+      request,
+      query: { enabled, queryKey: [...listingsKey, page] },
     },
   );
-  const detailKey = ['seller-package', session?.user.id, id];
+  const detailKey = ['seller-package', shopId, id];
   const details = useProductControllerFindManaged(id, {
+    request,
     query: { enabled: enabled && !!id, queryKey: detailKey, retry: false },
   });
-  const submit = useProductControllerSubmit({
+  const submit = useModerationControllerSubmit({
+    request,
     mutation: {
       onMutate: () => client.cancelQueries({ queryKey: detailKey }),
       onError: () => {
@@ -58,7 +66,8 @@ export function ShippingPackagesPage() {
     },
   });
   const product = details.data?.data;
-  const error = listings.error || details.error || submit.error;
+  const error =
+    memberships.error || listings.error || details.error || submit.error;
   const select = (next: string) => {
     setId(next);
     setDirty(false);
@@ -98,15 +107,22 @@ export function ShippingPackagesPage() {
               type="button"
               className="min-h-11 underline"
               onClick={() => {
-                void listings.refetch();
-                if (id) void details.refetch();
+                if (!shopId) void memberships.refetch();
+                if (enabled) void listings.refetch();
+                if (enabled && id) void details.refetch();
               }}
             >
               Try again
             </button>
           </div>
         )}
-        {listings.isPending && <p role="status">Loading your listings…</p>}
+        {authenticated && memberships.isSuccess && !shopId && (
+          <p>Open a shop before managing listing packages.</p>
+        )}
+        {authenticated &&
+          (memberships.isPending || (enabled && listings.isPending)) && (
+            <p role="status">Loading your listings…</p>
+          )}
         {listings.data?.data.data.length === 0 && (
           <p>No listings on this page.</p>
         )}
@@ -165,7 +181,7 @@ export function ShippingPackagesPage() {
         {id && details.isPending && (
           <p role="status">Loading package details…</p>
         )}
-        {product && (
+        {product && shopId && (
           <section className="space-y-6">
             <div>
               <h2 className="text-[28px] leading-[34px] font-semibold tracking-[-0.02em]">
@@ -176,6 +192,7 @@ export function ShippingPackagesPage() {
             <PackageForm
               key={`${product.id}:${product.status}`}
               product={product}
+              shopId={shopId}
               onDirty={() => {
                 setDirty(true);
                 setMessage('');
@@ -186,7 +203,7 @@ export function ShippingPackagesPage() {
               onSaved={(response) => {
                 client.setQueryData(detailKey, response);
                 void client.invalidateQueries({
-                  queryKey: ['seller-listings', session?.user.id],
+                  queryKey: listingsKey,
                 });
                 setDirty(false);
                 setMessage('Package details saved.');
@@ -195,7 +212,7 @@ export function ShippingPackagesPage() {
                 void details.refetch();
               }}
             />
-            {['DRAFT', 'REJECTED'].includes(product.status) && (
+            {product.status === 'DRAFT' && (
               <div className="space-y-3">
                 <p>
                   Once the listing details and photos are complete, submit it
@@ -214,10 +231,10 @@ export function ShippingPackagesPage() {
                     submit.mutate(
                       { productId: id },
                       {
-                        onSuccess: (response) => {
-                          client.setQueryData(detailKey, response);
+                        onSuccess: () => {
+                          void details.refetch();
                           void client.invalidateQueries({
-                            queryKey: ['seller-listings', session?.user.id],
+                            queryKey: listingsKey,
                           });
                           setMessage('Listing submitted for review.');
                         },

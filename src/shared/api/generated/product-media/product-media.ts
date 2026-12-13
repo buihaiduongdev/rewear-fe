@@ -6,116 +6,103 @@
  * OpenAPI spec version: 1.0
  */
 import type {
-  MediaControllerConfirmUpload201,
-  MediaControllerConfirmUploadBody,
-  MediaControllerCreateUploadTicket201,
-  MediaControllerCreateUploadTicketBody,
-  MediaControllerDelete200,
-  MediaControllerFindAll200,
-  MediaControllerFindForManagement200,
-  MediaControllerReorder200,
-  MediaControllerReorderBody,
-  MediaControllerSetCover200,
-  MediaControllerUpdateMetadata200,
-  MediaControllerUpdateMetadataBody,
+  ProductMediaControllerConfirmUpload201,
+  ProductMediaControllerConfirmUploadBody,
+  ProductMediaControllerDelete200,
+  ProductMediaControllerFindAll200,
+  ProductMediaControllerFindForManagement200,
+  ProductMediaControllerReorder200,
+  ProductMediaControllerReorderBody,
+  ProductMediaControllerSetCover200,
+  ProductMediaControllerUpdateAngle200,
+  ProductMediaControllerUpdateAngleBody,
 } from '../../models/index';
 import { orvalRequest } from '../../orval-request';
 
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
-export const mediaControllerFindAll = (
+export const productMediaControllerFindAll = (
   productId: string,
-  options?: SecondParameter<typeof orvalRequest<MediaControllerFindAll200>>,
+  options?: SecondParameter<
+    typeof orvalRequest<ProductMediaControllerFindAll200>
+  >,
 ) => {
-  return orvalRequest<MediaControllerFindAll200>(
+  return orvalRequest<ProductMediaControllerFindAll200>(
     { url: `/api/products/${productId}/media`, method: 'GET' },
     options,
   );
 };
-export const mediaControllerConfirmUpload = (
+export const productMediaControllerConfirmUpload = (
   productId: string,
-  mediaControllerConfirmUploadBody: MediaControllerConfirmUploadBody,
+  productMediaControllerConfirmUploadBody: ProductMediaControllerConfirmUploadBody,
   options?: SecondParameter<
-    typeof orvalRequest<MediaControllerConfirmUpload201>
+    typeof orvalRequest<ProductMediaControllerConfirmUpload201>
   >,
 ) => {
-  return orvalRequest<MediaControllerConfirmUpload201>(
+  return orvalRequest<ProductMediaControllerConfirmUpload201>(
     {
       url: `/api/products/${productId}/media`,
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      data: mediaControllerConfirmUploadBody,
+      data: productMediaControllerConfirmUploadBody,
     },
     options,
   );
 };
-export const mediaControllerFindForManagement = (
+export const productMediaControllerFindForManagement = (
   productId: string,
   options?: SecondParameter<
-    typeof orvalRequest<MediaControllerFindForManagement200>
+    typeof orvalRequest<ProductMediaControllerFindForManagement200>
   >,
 ) => {
-  return orvalRequest<MediaControllerFindForManagement200>(
+  return orvalRequest<ProductMediaControllerFindForManagement200>(
     { url: `/api/products/${productId}/media/manage`, method: 'GET' },
     options,
   );
 };
-export const mediaControllerUpdateMetadata = (
+export const productMediaControllerUpdateAngle = (
   productId: string,
   mediaId: string,
-  mediaControllerUpdateMetadataBody: MediaControllerUpdateMetadataBody,
+  productMediaControllerUpdateAngleBody: ProductMediaControllerUpdateAngleBody,
   options?: SecondParameter<
-    typeof orvalRequest<MediaControllerUpdateMetadata200>
+    typeof orvalRequest<ProductMediaControllerUpdateAngle200>
   >,
 ) => {
-  return orvalRequest<MediaControllerUpdateMetadata200>(
+  return orvalRequest<ProductMediaControllerUpdateAngle200>(
     {
-      url: `/api/products/${productId}/media/${mediaId}/metadata`,
+      url: `/api/products/${productId}/media/${mediaId}/angle`,
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
-      data: mediaControllerUpdateMetadataBody,
+      data: productMediaControllerUpdateAngleBody,
     },
     options,
   );
 };
-export const mediaControllerCreateUploadTicket = (
+export const productMediaControllerReorder = (
   productId: string,
-  mediaControllerCreateUploadTicketBody: MediaControllerCreateUploadTicketBody,
+  productMediaControllerReorderBody: ProductMediaControllerReorderBody,
   options?: SecondParameter<
-    typeof orvalRequest<MediaControllerCreateUploadTicket201>
+    typeof orvalRequest<ProductMediaControllerReorder200>
   >,
 ) => {
-  return orvalRequest<MediaControllerCreateUploadTicket201>(
-    {
-      url: `/api/products/${productId}/media/upload-ticket`,
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      data: mediaControllerCreateUploadTicketBody,
-    },
-    options,
-  );
-};
-export const mediaControllerReorder = (
-  productId: string,
-  mediaControllerReorderBody: MediaControllerReorderBody,
-  options?: SecondParameter<typeof orvalRequest<MediaControllerReorder200>>,
-) => {
-  return orvalRequest<MediaControllerReorder200>(
+  return orvalRequest<ProductMediaControllerReorder200>(
     {
       url: `/api/products/${productId}/media/order`,
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
-      data: mediaControllerReorderBody,
+      data: productMediaControllerReorderBody,
     },
     options,
   );
 };
-export const mediaControllerSetCover = (
+export const productMediaControllerSetCover = (
   productId: string,
   mediaId: string,
-  options?: SecondParameter<typeof orvalRequest<MediaControllerSetCover200>>,
+  options?: SecondParameter<
+    typeof orvalRequest<ProductMediaControllerSetCover200>
+  >,
 ) => {
-  return orvalRequest<MediaControllerSetCover200>(
+  return orvalRequest<ProductMediaControllerSetCover200>(
     {
       url: `/api/products/${productId}/media/${mediaId}/cover`,
       method: 'PATCH',
@@ -123,37 +110,36 @@ export const mediaControllerSetCover = (
     options,
   );
 };
-export const mediaControllerDelete = (
+export const productMediaControllerDelete = (
   productId: string,
   mediaId: string,
-  options?: SecondParameter<typeof orvalRequest<MediaControllerDelete200>>,
+  options?: SecondParameter<
+    typeof orvalRequest<ProductMediaControllerDelete200>
+  >,
 ) => {
-  return orvalRequest<MediaControllerDelete200>(
+  return orvalRequest<ProductMediaControllerDelete200>(
     { url: `/api/products/${productId}/media/${mediaId}`, method: 'DELETE' },
     options,
   );
 };
-export type MediaControllerFindAllResult = NonNullable<
-  Awaited<ReturnType<typeof mediaControllerFindAll>>
+export type ProductMediaControllerFindAllResult = NonNullable<
+  Awaited<ReturnType<typeof productMediaControllerFindAll>>
 >;
-export type MediaControllerConfirmUploadResult = NonNullable<
-  Awaited<ReturnType<typeof mediaControllerConfirmUpload>>
+export type ProductMediaControllerConfirmUploadResult = NonNullable<
+  Awaited<ReturnType<typeof productMediaControllerConfirmUpload>>
 >;
-export type MediaControllerFindForManagementResult = NonNullable<
-  Awaited<ReturnType<typeof mediaControllerFindForManagement>>
+export type ProductMediaControllerFindForManagementResult = NonNullable<
+  Awaited<ReturnType<typeof productMediaControllerFindForManagement>>
 >;
-export type MediaControllerUpdateMetadataResult = NonNullable<
-  Awaited<ReturnType<typeof mediaControllerUpdateMetadata>>
+export type ProductMediaControllerUpdateAngleResult = NonNullable<
+  Awaited<ReturnType<typeof productMediaControllerUpdateAngle>>
 >;
-export type MediaControllerCreateUploadTicketResult = NonNullable<
-  Awaited<ReturnType<typeof mediaControllerCreateUploadTicket>>
+export type ProductMediaControllerReorderResult = NonNullable<
+  Awaited<ReturnType<typeof productMediaControllerReorder>>
 >;
-export type MediaControllerReorderResult = NonNullable<
-  Awaited<ReturnType<typeof mediaControllerReorder>>
+export type ProductMediaControllerSetCoverResult = NonNullable<
+  Awaited<ReturnType<typeof productMediaControllerSetCover>>
 >;
-export type MediaControllerSetCoverResult = NonNullable<
-  Awaited<ReturnType<typeof mediaControllerSetCover>>
->;
-export type MediaControllerDeleteResult = NonNullable<
-  Awaited<ReturnType<typeof mediaControllerDelete>>
+export type ProductMediaControllerDeleteResult = NonNullable<
+  Awaited<ReturnType<typeof productMediaControllerDelete>>
 >;

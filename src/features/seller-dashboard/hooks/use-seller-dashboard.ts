@@ -67,12 +67,11 @@ export function useSellerDashboard() {
     const statuses: Record<string, SellerProductItem['status']> = {
       DRAFT: 'Draft',
       PENDING_REVIEW: 'In review',
-      REJECTED: 'Rejected',
       SUSPENDED: 'Suspended',
       ACTIVE: 'Active',
       HELD: 'Held',
       SOLD: 'Sold',
-      HIDDEN: 'Hidden',
+      INACTIVE: 'Inactive',
     };
     return (myProductsQuery.data?.data?.data ?? []).map((product) => ({
       id: product.id,

@@ -88,10 +88,9 @@ export function SellerProductsPage({
               <option value="Held">Held</option>
               <option value="In review">In review</option>
               <option value="Draft">Draft</option>
-              <option value="Rejected">Rejected</option>
               <option value="Suspended">Suspended</option>
               <option value="Sold">Sold</option>
-              <option value="Hidden">Hidden</option>
+              <option value="Inactive">Inactive</option>
             </select>
             <ChevronDown
               size={14}

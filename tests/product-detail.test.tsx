@@ -38,7 +38,7 @@ const mockProduct: ProductControllerFindOne200Data = {
   createdAt: '2026-11-22T00:00:00.000Z',
   updatedAt: '2026-11-22T00:00:00.000Z',
   category: { id: 'cat-outerwear-1', name: 'Outerwear', slug: 'outerwear' },
-  shop: { id: 'shop-hanoi-1', name: 'Hanoi Archive' },
+  shop: { id: 'shop-hanoi-1', name: 'Hanoi Archive', logoUrl: null },
 };
 
 describe('ProductModals', () => {

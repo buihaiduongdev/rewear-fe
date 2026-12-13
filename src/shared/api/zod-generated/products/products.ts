@@ -32,6 +32,12 @@ export const ProductControllerFindAllQueryParams = zod.object({
     .describe(
       'Filter by shopId query param.\n\n**Format:** filter.shopId={$not}:OPERATION:VALUE\n\n\n\n**Example:** filter.shopId=$eq:John Doe\n\n**Available Operations**\n- $eq\n\n- $and\n\n- $or',
     ),
+  'filter.shop.pickupLocation.provinceId': zod
+    .array(zod.string())
+    .optional()
+    .describe(
+      'Filter by shop.pickupLocation.provinceId query param.\n\n**Format:** filter.shop.pickupLocation.provinceId={$not}:OPERATION:VALUE\n\n\n\n**Example:** filter.shop.pickupLocation.provinceId=$eq:John Doe\n\n**Available Operations**\n- $eq\n\n- $and\n\n- $or',
+    ),
   'filter.condition': zod
     .array(zod.string())
     .optional()
@@ -95,7 +101,7 @@ export const ProductControllerFindAllQueryParams = zod.object({
     .array(zod.string())
     .optional()
     .describe(
-      'List of fields to search by term to filter result values\n\n**Example:** title,description,brand\n\n\n**Default Value:** By default all fields mentioned below will be used to search by term\n\n**Available Fields**\n- title\n\n- description\n\n- brand\n',
+      'List of fields to search by term to filter result values\n\n**Example:** title,brand\n\n\n**Default Value:** By default all fields mentioned below will be used to search by term\n\n**Available Fields**\n- title\n\n- brand\n',
     ),
 });
 
@@ -187,6 +193,8 @@ export const productControllerFindAllResponseDataDataItemShopIdRegExpOne =
   new RegExp(
     '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
   );
+export const productControllerFindAllResponseDataDataItemShopLogoUrlDefault =
+  null;
 export const productControllerFindAllResponseDataMetaSortByItemMin = 2;
 export const productControllerFindAllResponseDataMetaSortByItemMax = 2;
 
@@ -201,8 +209,7 @@ export const ProductControllerFindAllResponse = zod.object({
           .regex(productControllerFindAllResponseDataDataItemIdRegExp),
         categoryId: zod
           .uuid()
-          .regex(productControllerFindAllResponseDataDataItemCategoryIdRegExp)
-          .nullable(),
+          .regex(productControllerFindAllResponseDataDataItemCategoryIdRegExp),
         shopId: zod
           .uuid()
           .regex(productControllerFindAllResponseDataDataItemShopIdRegExp),
@@ -358,12 +365,11 @@ export const ProductControllerFindAllResponse = zod.object({
         status: zod.enum([
           'DRAFT',
           'PENDING_REVIEW',
-          'REJECTED',
           'SUSPENDED',
           'ACTIVE',
           'HELD',
           'SOLD',
-          'HIDDEN',
+          'INACTIVE',
         ]),
         publishedAt: zod.iso
           .datetime({ offset: true })
@@ -399,6 +405,12 @@ export const ProductControllerFindAllResponse = zod.object({
             .uuid()
             .regex(productControllerFindAllResponseDataDataItemShopIdRegExpOne),
           name: zod.string(),
+          logoUrl: zod
+            .string()
+            .nullable()
+            .default(
+              productControllerFindAllResponseDataDataItemShopLogoUrlDefault,
+            ),
         }),
       }),
     ),
@@ -508,10 +520,7 @@ export const productControllerCreateBodyDefectsItemMediaIdsMax = 10;
 export const productControllerCreateBodyDefectsMax = 20;
 
 export const ProductControllerCreateBody = zod.strictObject({
-  categoryId: zod
-    .uuid()
-    .regex(productControllerCreateBodyCategoryIdRegExp)
-    .nullish(),
+  categoryId: zod.uuid().regex(productControllerCreateBodyCategoryIdRegExp),
   shopId: zod.uuid().regex(productControllerCreateBodyShopIdRegExp),
   title: zod.string().min(1).max(productControllerCreateBodyTitleMax).nullish(),
   description: zod
@@ -695,6 +704,7 @@ export const productControllerCreateResponseDataCategoryIdRegExpOne =
 export const productControllerCreateResponseDataShopIdRegExpOne = new RegExp(
   '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
 );
+export const productControllerCreateResponseDataShopLogoUrlDefault = null;
 
 export const ProductControllerCreateResponse = zod.object({
   statusCode: zod.literal(201),
@@ -703,8 +713,7 @@ export const ProductControllerCreateResponse = zod.object({
     id: zod.uuid().regex(productControllerCreateResponseDataIdRegExp),
     categoryId: zod
       .uuid()
-      .regex(productControllerCreateResponseDataCategoryIdRegExp)
-      .nullable(),
+      .regex(productControllerCreateResponseDataCategoryIdRegExp),
     shopId: zod.uuid().regex(productControllerCreateResponseDataShopIdRegExp),
     title: zod.string().nullable(),
     description: zod.string().nullable(),
@@ -820,12 +829,11 @@ export const ProductControllerCreateResponse = zod.object({
     status: zod.enum([
       'DRAFT',
       'PENDING_REVIEW',
-      'REJECTED',
       'SUSPENDED',
       'ACTIVE',
       'HELD',
       'SOLD',
-      'HIDDEN',
+      'INACTIVE',
     ]),
     publishedAt: zod.iso
       .datetime({ offset: true })
@@ -857,7 +865,168 @@ export const ProductControllerCreateResponse = zod.object({
     shop: zod.object({
       id: zod.uuid().regex(productControllerCreateResponseDataShopIdRegExpOne),
       name: zod.string(),
+      logoUrl: zod
+        .string()
+        .nullable()
+        .default(productControllerCreateResponseDataShopLogoUrlDefault),
     }),
+  }),
+});
+
+export const ProductControllerSuggestDescriptionHeader = zod.object({
+  'X-Shop-Id': zod.uuid(),
+});
+
+export const productControllerSuggestDescriptionBodyTitleMax = 150;
+
+export const productControllerSuggestDescriptionBodyCategoryNameMax = 100;
+
+export const productControllerSuggestDescriptionBodyBrandMax = 100;
+
+export const productControllerSuggestDescriptionBodySizeMax = 50;
+
+export const productControllerSuggestDescriptionBodyColorMax = 50;
+
+export const productControllerSuggestDescriptionBodyMaterialMax = 100;
+
+export const productControllerSuggestDescriptionBodyMeasurementsChestExclusiveMin = 0;
+export const productControllerSuggestDescriptionBodyMeasurementsChestMax = 500;
+
+export const productControllerSuggestDescriptionBodyMeasurementsWaistExclusiveMin = 0;
+export const productControllerSuggestDescriptionBodyMeasurementsWaistMax = 500;
+
+export const productControllerSuggestDescriptionBodyMeasurementsHipExclusiveMin = 0;
+export const productControllerSuggestDescriptionBodyMeasurementsHipMax = 500;
+
+export const productControllerSuggestDescriptionBodyMeasurementsLengthExclusiveMin = 0;
+export const productControllerSuggestDescriptionBodyMeasurementsLengthMax = 500;
+
+export const productControllerSuggestDescriptionBodyMeasurementsShoulderExclusiveMin = 0;
+export const productControllerSuggestDescriptionBodyMeasurementsShoulderMax = 500;
+
+export const productControllerSuggestDescriptionBodyMeasurementsSleeveExclusiveMin = 0;
+export const productControllerSuggestDescriptionBodyMeasurementsSleeveMax = 500;
+
+export const productControllerSuggestDescriptionBodyMeasurementsInseamExclusiveMin = 0;
+export const productControllerSuggestDescriptionBodyMeasurementsInseamMax = 500;
+
+export const productControllerSuggestDescriptionBodyRepairsMax = 1000;
+
+export const productControllerSuggestDescriptionBodyDefectsItemMax = 500;
+
+export const productControllerSuggestDescriptionBodyDefectsMax = 20;
+
+export const productControllerSuggestDescriptionBodyNotesMax = 1000;
+
+export const ProductControllerSuggestDescriptionBody = zod.strictObject({
+  title: zod
+    .string()
+    .min(1)
+    .max(productControllerSuggestDescriptionBodyTitleMax),
+  categoryName: zod
+    .string()
+    .min(1)
+    .max(productControllerSuggestDescriptionBodyCategoryNameMax)
+    .optional(),
+  brand: zod
+    .string()
+    .min(1)
+    .max(productControllerSuggestDescriptionBodyBrandMax)
+    .optional(),
+  condition: zod.enum(['FAIR', 'GOOD', 'EXCELLENT', 'PRISTINE']).optional(),
+  size: zod
+    .string()
+    .min(1)
+    .max(productControllerSuggestDescriptionBodySizeMax)
+    .optional(),
+  color: zod
+    .string()
+    .min(1)
+    .max(productControllerSuggestDescriptionBodyColorMax)
+    .optional(),
+  material: zod
+    .string()
+    .min(1)
+    .max(productControllerSuggestDescriptionBodyMaterialMax)
+    .optional(),
+  measurements: zod
+    .strictObject({
+      chest: zod
+        .number()
+        .gt(
+          productControllerSuggestDescriptionBodyMeasurementsChestExclusiveMin,
+        )
+        .max(productControllerSuggestDescriptionBodyMeasurementsChestMax)
+        .optional(),
+      waist: zod
+        .number()
+        .gt(
+          productControllerSuggestDescriptionBodyMeasurementsWaistExclusiveMin,
+        )
+        .max(productControllerSuggestDescriptionBodyMeasurementsWaistMax)
+        .optional(),
+      hip: zod
+        .number()
+        .gt(productControllerSuggestDescriptionBodyMeasurementsHipExclusiveMin)
+        .max(productControllerSuggestDescriptionBodyMeasurementsHipMax)
+        .optional(),
+      length: zod
+        .number()
+        .gt(
+          productControllerSuggestDescriptionBodyMeasurementsLengthExclusiveMin,
+        )
+        .max(productControllerSuggestDescriptionBodyMeasurementsLengthMax)
+        .optional(),
+      shoulder: zod
+        .number()
+        .gt(
+          productControllerSuggestDescriptionBodyMeasurementsShoulderExclusiveMin,
+        )
+        .max(productControllerSuggestDescriptionBodyMeasurementsShoulderMax)
+        .optional(),
+      sleeve: zod
+        .number()
+        .gt(
+          productControllerSuggestDescriptionBodyMeasurementsSleeveExclusiveMin,
+        )
+        .max(productControllerSuggestDescriptionBodyMeasurementsSleeveMax)
+        .optional(),
+      inseam: zod
+        .number()
+        .gt(
+          productControllerSuggestDescriptionBodyMeasurementsInseamExclusiveMin,
+        )
+        .max(productControllerSuggestDescriptionBodyMeasurementsInseamMax)
+        .optional(),
+    })
+    .optional(),
+  repairs: zod
+    .string()
+    .min(1)
+    .max(productControllerSuggestDescriptionBodyRepairsMax)
+    .optional(),
+  defects: zod
+    .array(
+      zod
+        .string()
+        .min(1)
+        .max(productControllerSuggestDescriptionBodyDefectsItemMax),
+    )
+    .max(productControllerSuggestDescriptionBodyDefectsMax)
+    .optional(),
+  notes: zod
+    .string()
+    .min(1)
+    .max(productControllerSuggestDescriptionBodyNotesMax)
+    .optional(),
+});
+
+export const ProductControllerSuggestDescriptionResponse = zod.object({
+  statusCode: zod.literal(200),
+  message: zod.string(),
+  data: zod.object({
+    description: zod.string().min(1),
+    model: zod.string().min(1),
   }),
 });
 
@@ -885,6 +1054,12 @@ export const ProductControllerFindMineQueryParams = zod.object({
     .optional()
     .describe(
       'Filter by shopId query param.\n\n**Format:** filter.shopId={$not}:OPERATION:VALUE\n\n\n\n**Example:** filter.shopId=$eq:John Doe\n\n**Available Operations**\n- $eq\n\n- $and\n\n- $or',
+    ),
+  'filter.shop.pickupLocation.provinceId': zod
+    .array(zod.string())
+    .optional()
+    .describe(
+      'Filter by shop.pickupLocation.provinceId query param.\n\n**Format:** filter.shop.pickupLocation.provinceId={$not}:OPERATION:VALUE\n\n\n\n**Example:** filter.shop.pickupLocation.provinceId=$eq:John Doe\n\n**Available Operations**\n- $eq\n\n- $and\n\n- $or',
     ),
   'filter.condition': zod
     .array(zod.string())
@@ -949,8 +1124,12 @@ export const ProductControllerFindMineQueryParams = zod.object({
     .array(zod.string())
     .optional()
     .describe(
-      'List of fields to search by term to filter result values\n\n**Example:** title,description,brand\n\n\n**Default Value:** By default all fields mentioned below will be used to search by term\n\n**Available Fields**\n- title\n\n- description\n\n- brand\n',
+      'List of fields to search by term to filter result values\n\n**Example:** title,brand\n\n\n**Default Value:** By default all fields mentioned below will be used to search by term\n\n**Available Fields**\n- title\n\n- brand\n',
     ),
+});
+
+export const ProductControllerFindMineHeader = zod.object({
+  'X-Shop-Id': zod.uuid(),
 });
 
 export const productControllerFindMineResponseDataDataItemIdRegExp = new RegExp(
@@ -1041,6 +1220,8 @@ export const productControllerFindMineResponseDataDataItemShopIdRegExpOne =
   new RegExp(
     '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
   );
+export const productControllerFindMineResponseDataDataItemShopLogoUrlDefault =
+  null;
 export const productControllerFindMineResponseDataMetaSortByItemMin = 2;
 export const productControllerFindMineResponseDataMetaSortByItemMax = 2;
 
@@ -1055,8 +1236,7 @@ export const ProductControllerFindMineResponse = zod.object({
           .regex(productControllerFindMineResponseDataDataItemIdRegExp),
         categoryId: zod
           .uuid()
-          .regex(productControllerFindMineResponseDataDataItemCategoryIdRegExp)
-          .nullable(),
+          .regex(productControllerFindMineResponseDataDataItemCategoryIdRegExp),
         shopId: zod
           .uuid()
           .regex(productControllerFindMineResponseDataDataItemShopIdRegExp),
@@ -1214,12 +1394,11 @@ export const ProductControllerFindMineResponse = zod.object({
         status: zod.enum([
           'DRAFT',
           'PENDING_REVIEW',
-          'REJECTED',
           'SUSPENDED',
           'ACTIVE',
           'HELD',
           'SOLD',
-          'HIDDEN',
+          'INACTIVE',
         ]),
         publishedAt: zod.iso
           .datetime({ offset: true })
@@ -1257,6 +1436,12 @@ export const ProductControllerFindMineResponse = zod.object({
               productControllerFindMineResponseDataDataItemShopIdRegExpOne,
             ),
           name: zod.string(),
+          logoUrl: zod
+            .string()
+            .nullable()
+            .default(
+              productControllerFindMineResponseDataDataItemShopLogoUrlDefault,
+            ),
         }),
       }),
     ),
@@ -1395,6 +1580,7 @@ export const productControllerFindManagedResponseDataShopIdRegExpOne =
   new RegExp(
     '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
   );
+export const productControllerFindManagedResponseDataShopLogoUrlDefault = null;
 
 export const ProductControllerFindManagedResponse = zod.object({
   statusCode: zod.literal(200),
@@ -1403,8 +1589,7 @@ export const ProductControllerFindManagedResponse = zod.object({
     id: zod.uuid().regex(productControllerFindManagedResponseDataIdRegExp),
     categoryId: zod
       .uuid()
-      .regex(productControllerFindManagedResponseDataCategoryIdRegExp)
-      .nullable(),
+      .regex(productControllerFindManagedResponseDataCategoryIdRegExp),
     shopId: zod
       .uuid()
       .regex(productControllerFindManagedResponseDataShopIdRegExp),
@@ -1542,12 +1727,11 @@ export const ProductControllerFindManagedResponse = zod.object({
     status: zod.enum([
       'DRAFT',
       'PENDING_REVIEW',
-      'REJECTED',
       'SUSPENDED',
       'ACTIVE',
       'HELD',
       'SOLD',
-      'HIDDEN',
+      'INACTIVE',
     ]),
     publishedAt: zod.iso
       .datetime({ offset: true })
@@ -1581,1921 +1765,10 @@ export const ProductControllerFindManagedResponse = zod.object({
         .uuid()
         .regex(productControllerFindManagedResponseDataShopIdRegExpOne),
       name: zod.string(),
-    }),
-  }),
-});
-
-export const productControllerModerationForOwnerPathProductIdRegExp =
-  new RegExp(
-    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
-  );
-
-export const ProductControllerModerationForOwnerParams = zod.object({
-  productId: zod
-    .uuid()
-    .regex(productControllerModerationForOwnerPathProductIdRegExp),
-});
-
-export const ProductControllerModerationForOwnerHeader = zod.object({
-  'X-Shop-Id': zod.uuid(),
-});
-
-export const productControllerModerationForOwnerResponseDataProductIdRegExp =
-  new RegExp(
-    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
-  );
-export const productControllerModerationForOwnerResponseDataVersionExclusiveMin = 0;
-export const productControllerModerationForOwnerResponseDataVersionMax = 9007199254740991;
-
-export const ProductControllerModerationForOwnerResponse = zod.object({
-  statusCode: zod.literal(200),
-  message: zod.string(),
-  data: zod.object({
-    productId: zod
-      .uuid()
-      .regex(productControllerModerationForOwnerResponseDataProductIdRegExp),
-    status: zod.enum([
-      'DRAFT',
-      'PENDING',
-      'APPROVED',
-      'REJECTED',
-      'CANCELLED',
-      'SUSPENDED',
-    ]),
-    version: zod
-      .int()
-      .gt(productControllerModerationForOwnerResponseDataVersionExclusiveMin)
-      .max(productControllerModerationForOwnerResponseDataVersionMax),
-    reason: zod.string().nullable(),
-  }),
-});
-
-export const ProductControllerReviewQueueQueryParams = zod.object({
-  page: zod
-    .number()
-    .optional()
-    .describe(
-      'Page number to retrieve. If you provide invalid value the default page number will applied\n\n**Example:** 1\n\n\n**Default Value:** 1\n\n',
-    ),
-  limit: zod
-    .number()
-    .optional()
-    .describe(
-      'Number of records per page.\n\n\n**Example:** 20\n\n\n\n**Default Value:** 10\n\n\n\n**Max Value:** 100\n\n\nIf provided value is greater than max value, max value will be applied.\n',
-    ),
-  'filter.categoryId': zod
-    .array(zod.string())
-    .optional()
-    .describe(
-      'Filter by categoryId query param.\n\n**Format:** filter.categoryId={$not}:OPERATION:VALUE\n\n\n\n**Example:** filter.categoryId=$eq:John Doe\n\n**Available Operations**\n- $eq\n\n- $and\n\n- $or',
-    ),
-  'filter.shopId': zod
-    .array(zod.string())
-    .optional()
-    .describe(
-      'Filter by shopId query param.\n\n**Format:** filter.shopId={$not}:OPERATION:VALUE\n\n\n\n**Example:** filter.shopId=$eq:John Doe\n\n**Available Operations**\n- $eq\n\n- $and\n\n- $or',
-    ),
-  'filter.condition': zod
-    .array(zod.string())
-    .optional()
-    .describe(
-      'Filter by condition query param.\n\n**Format:** filter.condition={$not}:OPERATION:VALUE\n\n\n\n**Example:** filter.condition=$eq:John Doe\n\n**Available Operations**\n- $eq\n\n- $and\n\n- $or',
-    ),
-  'filter.status': zod
-    .array(zod.string())
-    .optional()
-    .describe(
-      'Filter by status query param.\n\n**Format:** filter.status={$not}:OPERATION:VALUE\n\n\n\n**Example:** filter.status=$eq:John Doe\n\n**Available Operations**\n- $eq\n\n- $and\n\n- $or',
-    ),
-  'filter.size': zod
-    .array(zod.string())
-    .optional()
-    .describe(
-      'Filter by size query param.\n\n**Format:** filter.size={$not}:OPERATION:VALUE\n\n\n\n**Example:** filter.size=$ilike:John Doe\n\n**Available Operations**\n- $ilike\n\n- $and\n\n- $or',
-    ),
-  'filter.color': zod
-    .array(zod.string())
-    .optional()
-    .describe(
-      'Filter by color query param.\n\n**Format:** filter.color={$not}:OPERATION:VALUE\n\n\n\n**Example:** filter.color=$ilike:John Doe\n\n**Available Operations**\n- $ilike\n\n- $and\n\n- $or',
-    ),
-  'filter.brand': zod
-    .array(zod.string())
-    .optional()
-    .describe(
-      'Filter by brand query param.\n\n**Format:** filter.brand={$not}:OPERATION:VALUE\n\n\n\n**Example:** filter.brand=$ilike:John Doe\n\n**Available Operations**\n- $ilike\n\n- $and\n\n- $or',
-    ),
-  'filter.price': zod
-    .array(zod.string())
-    .optional()
-    .describe(
-      'Filter by price query param.\n\n**Format:** filter.price={$not}:OPERATION:VALUE\n\n\n\n**Example:** filter.price=$gte:John Doe&filter.price=$lte:John Doe\n\n**Available Operations**\n- $gte\n\n- $lte\n\n- $and\n\n- $or',
-    ),
-  sortBy: zod
-    .array(
-      zod.enum([
-        'createdAt:ASC',
-        'createdAt:DESC',
-        'price:ASC',
-        'price:DESC',
-        'publishedAt:ASC',
-        'publishedAt:DESC',
-        'id:ASC',
-        'id:DESC',
-      ]),
-    )
-    .optional()
-    .describe(
-      'Parameter to sort by.\nTo sort by multiple fields, just provide query param multiple types. The order in url defines an order of sorting\n\n**Format:** {fieldName}:{DIRECTION}\n\n\n**Example:** sortBy=createdAt:DESC&sortBy=price:DESC\n\n\n**Default Value:** createdAt:DESC,id:DESC\n\n**Available Fields**\n- createdAt\n\n- price\n\n- publishedAt\n\n- id\n',
-    ),
-  search: zod
-    .string()
-    .optional()
-    .describe(
-      'Search term to filter result values\n\n**Example:** John\n\n\n**Default Value:** No default value\n\n',
-    ),
-  searchBy: zod
-    .array(zod.string())
-    .optional()
-    .describe(
-      'List of fields to search by term to filter result values\n\n**Example:** title,description,brand\n\n\n**Default Value:** By default all fields mentioned below will be used to search by term\n\n**Available Fields**\n- title\n\n- description\n\n- brand\n',
-    ),
-});
-
-export const productControllerReviewQueueResponseDataDataItemIdRegExp =
-  new RegExp(
-    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
-  );
-export const productControllerReviewQueueResponseDataDataItemCategoryIdRegExp =
-  new RegExp(
-    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
-  );
-export const productControllerReviewQueueResponseDataDataItemShopIdRegExp =
-  new RegExp(
-    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
-  );
-export const productControllerReviewQueueResponseDataDataItemPriceMin = 0;
-export const productControllerReviewQueueResponseDataDataItemPriceMax = 9007199254740991;
-
-export const productControllerReviewQueueResponseDataDataItemMeasurementsChestExclusiveMin = 0;
-export const productControllerReviewQueueResponseDataDataItemMeasurementsChestMax = 500;
-
-export const productControllerReviewQueueResponseDataDataItemMeasurementsWaistExclusiveMin = 0;
-export const productControllerReviewQueueResponseDataDataItemMeasurementsWaistMax = 500;
-
-export const productControllerReviewQueueResponseDataDataItemMeasurementsHipExclusiveMin = 0;
-export const productControllerReviewQueueResponseDataDataItemMeasurementsHipMax = 500;
-
-export const productControllerReviewQueueResponseDataDataItemMeasurementsLengthExclusiveMin = 0;
-export const productControllerReviewQueueResponseDataDataItemMeasurementsLengthMax = 500;
-
-export const productControllerReviewQueueResponseDataDataItemMeasurementsShoulderExclusiveMin = 0;
-export const productControllerReviewQueueResponseDataDataItemMeasurementsShoulderMax = 500;
-
-export const productControllerReviewQueueResponseDataDataItemMeasurementsSleeveExclusiveMin = 0;
-export const productControllerReviewQueueResponseDataDataItemMeasurementsSleeveMax = 500;
-
-export const productControllerReviewQueueResponseDataDataItemMeasurementsInseamExclusiveMin = 0;
-export const productControllerReviewQueueResponseDataDataItemMeasurementsInseamMax = 500;
-
-export const productControllerReviewQueueResponseDataDataItemShippingPackageWeightGramsExclusiveMin = 0;
-export const productControllerReviewQueueResponseDataDataItemShippingPackageWeightGramsMax = 50000;
-
-export const productControllerReviewQueueResponseDataDataItemShippingPackageLengthCmExclusiveMin = 0;
-export const productControllerReviewQueueResponseDataDataItemShippingPackageLengthCmMax = 200;
-
-export const productControllerReviewQueueResponseDataDataItemShippingPackageWidthCmExclusiveMin = 0;
-export const productControllerReviewQueueResponseDataDataItemShippingPackageWidthCmMax = 200;
-
-export const productControllerReviewQueueResponseDataDataItemShippingPackageHeightCmExclusiveMin = 0;
-export const productControllerReviewQueueResponseDataDataItemShippingPackageHeightCmMax = 200;
-
-export const productControllerReviewQueueResponseDataDataItemShippingPackageDefault =
-  null;
-export const productControllerReviewQueueResponseDataDataItemDefectsItemDescriptionMax = 1000;
-
-export const productControllerReviewQueueResponseDataDataItemDefectsItemMediaIdsItemRegExp =
-  new RegExp(
-    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
-  );
-export const productControllerReviewQueueResponseDataDataItemDefectsItemMediaIdsMax = 10;
-
-export const productControllerReviewQueueResponseDataDataItemMediaCountMin = 0;
-export const productControllerReviewQueueResponseDataDataItemMediaCountMax = 9007199254740991;
-
-export const productControllerReviewQueueResponseDataDataItemPublishedAtRegExp =
-  new RegExp(
-    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
-  );
-export const productControllerReviewQueueResponseDataDataItemHeldUntilRegExp =
-  new RegExp(
-    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
-  );
-export const productControllerReviewQueueResponseDataDataItemSoldAtRegExp =
-  new RegExp(
-    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
-  );
-export const productControllerReviewQueueResponseDataDataItemCreatedAtRegExp =
-  new RegExp(
-    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
-  );
-export const productControllerReviewQueueResponseDataDataItemUpdatedAtRegExp =
-  new RegExp(
-    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
-  );
-export const productControllerReviewQueueResponseDataDataItemCategoryIdRegExpOne =
-  new RegExp(
-    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
-  );
-export const productControllerReviewQueueResponseDataDataItemShopIdRegExpOne =
-  new RegExp(
-    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
-  );
-export const productControllerReviewQueueResponseDataMetaSortByItemMin = 2;
-export const productControllerReviewQueueResponseDataMetaSortByItemMax = 2;
-
-export const ProductControllerReviewQueueResponse = zod.object({
-  statusCode: zod.literal(200),
-  message: zod.string(),
-  data: zod.object({
-    data: zod.array(
-      zod.object({
-        id: zod
-          .uuid()
-          .regex(productControllerReviewQueueResponseDataDataItemIdRegExp),
-        categoryId: zod
-          .uuid()
-          .regex(
-            productControllerReviewQueueResponseDataDataItemCategoryIdRegExp,
-          )
-          .nullable(),
-        shopId: zod
-          .uuid()
-          .regex(productControllerReviewQueueResponseDataDataItemShopIdRegExp),
-        title: zod.string().nullable(),
-        description: zod.string().nullable(),
-        condition: zod
-          .union([
-            zod.literal('FAIR'),
-            zod.literal('GOOD'),
-            zod.literal('EXCELLENT'),
-            zod.literal('PRISTINE'),
-            zod.literal(null),
-          ])
-          .nullable(),
-        size: zod.string().nullable(),
-        color: zod.string().nullable(),
-        brand: zod.string().nullable(),
-        price: zod
-          .int()
-          .min(productControllerReviewQueueResponseDataDataItemPriceMin)
-          .max(productControllerReviewQueueResponseDataDataItemPriceMax)
-          .nullable(),
-        measurements: zod.object({
-          chest: zod
-            .number()
-            .gt(
-              productControllerReviewQueueResponseDataDataItemMeasurementsChestExclusiveMin,
-            )
-            .max(
-              productControllerReviewQueueResponseDataDataItemMeasurementsChestMax,
-            )
-            .optional(),
-          waist: zod
-            .number()
-            .gt(
-              productControllerReviewQueueResponseDataDataItemMeasurementsWaistExclusiveMin,
-            )
-            .max(
-              productControllerReviewQueueResponseDataDataItemMeasurementsWaistMax,
-            )
-            .optional(),
-          hip: zod
-            .number()
-            .gt(
-              productControllerReviewQueueResponseDataDataItemMeasurementsHipExclusiveMin,
-            )
-            .max(
-              productControllerReviewQueueResponseDataDataItemMeasurementsHipMax,
-            )
-            .optional(),
-          length: zod
-            .number()
-            .gt(
-              productControllerReviewQueueResponseDataDataItemMeasurementsLengthExclusiveMin,
-            )
-            .max(
-              productControllerReviewQueueResponseDataDataItemMeasurementsLengthMax,
-            )
-            .optional(),
-          shoulder: zod
-            .number()
-            .gt(
-              productControllerReviewQueueResponseDataDataItemMeasurementsShoulderExclusiveMin,
-            )
-            .max(
-              productControllerReviewQueueResponseDataDataItemMeasurementsShoulderMax,
-            )
-            .optional(),
-          sleeve: zod
-            .number()
-            .gt(
-              productControllerReviewQueueResponseDataDataItemMeasurementsSleeveExclusiveMin,
-            )
-            .max(
-              productControllerReviewQueueResponseDataDataItemMeasurementsSleeveMax,
-            )
-            .optional(),
-          inseam: zod
-            .number()
-            .gt(
-              productControllerReviewQueueResponseDataDataItemMeasurementsInseamExclusiveMin,
-            )
-            .max(
-              productControllerReviewQueueResponseDataDataItemMeasurementsInseamMax,
-            )
-            .optional(),
-        }),
-        shippingPackage: zod
-          .object({
-            weightGrams: zod
-              .int()
-              .gt(
-                productControllerReviewQueueResponseDataDataItemShippingPackageWeightGramsExclusiveMin,
-              )
-              .max(
-                productControllerReviewQueueResponseDataDataItemShippingPackageWeightGramsMax,
-              ),
-            lengthCm: zod
-              .number()
-              .gt(
-                productControllerReviewQueueResponseDataDataItemShippingPackageLengthCmExclusiveMin,
-              )
-              .max(
-                productControllerReviewQueueResponseDataDataItemShippingPackageLengthCmMax,
-              ),
-            widthCm: zod
-              .number()
-              .gt(
-                productControllerReviewQueueResponseDataDataItemShippingPackageWidthCmExclusiveMin,
-              )
-              .max(
-                productControllerReviewQueueResponseDataDataItemShippingPackageWidthCmMax,
-              ),
-            heightCm: zod
-              .number()
-              .gt(
-                productControllerReviewQueueResponseDataDataItemShippingPackageHeightCmExclusiveMin,
-              )
-              .max(
-                productControllerReviewQueueResponseDataDataItemShippingPackageHeightCmMax,
-              ),
-          })
-          .nullable()
-          .default(
-            productControllerReviewQueueResponseDataDataItemShippingPackageDefault,
-          ),
-        repairs: zod.string().nullable(),
-        defects: zod.array(
-          zod.object({
-            description: zod
-              .string()
-              .min(1)
-              .max(
-                productControllerReviewQueueResponseDataDataItemDefectsItemDescriptionMax,
-              ),
-            mediaIds: zod
-              .array(
-                zod
-                  .uuid()
-                  .regex(
-                    productControllerReviewQueueResponseDataDataItemDefectsItemMediaIdsItemRegExp,
-                  ),
-              )
-              .min(1)
-              .max(
-                productControllerReviewQueueResponseDataDataItemDefectsItemMediaIdsMax,
-              ),
-          }),
-        ),
-        coverUrl: zod.url().nullable(),
-        mediaCount: zod
-          .int()
-          .min(productControllerReviewQueueResponseDataDataItemMediaCountMin)
-          .max(productControllerReviewQueueResponseDataDataItemMediaCountMax),
-        status: zod.enum([
-          'DRAFT',
-          'PENDING_REVIEW',
-          'REJECTED',
-          'SUSPENDED',
-          'ACTIVE',
-          'HELD',
-          'SOLD',
-          'HIDDEN',
-        ]),
-        publishedAt: zod.iso
-          .datetime({ offset: true })
-          .regex(
-            productControllerReviewQueueResponseDataDataItemPublishedAtRegExp,
-          )
-          .nullable(),
-        heldUntil: zod.iso
-          .datetime({ offset: true })
-          .regex(
-            productControllerReviewQueueResponseDataDataItemHeldUntilRegExp,
-          )
-          .nullable(),
-        soldAt: zod.iso
-          .datetime({ offset: true })
-          .regex(productControllerReviewQueueResponseDataDataItemSoldAtRegExp)
-          .nullable(),
-        createdAt: zod.iso
-          .datetime({ offset: true })
-          .regex(
-            productControllerReviewQueueResponseDataDataItemCreatedAtRegExp,
-          ),
-        updatedAt: zod.iso
-          .datetime({ offset: true })
-          .regex(
-            productControllerReviewQueueResponseDataDataItemUpdatedAtRegExp,
-          ),
-        category: zod
-          .object({
-            id: zod
-              .uuid()
-              .regex(
-                productControllerReviewQueueResponseDataDataItemCategoryIdRegExpOne,
-              ),
-            name: zod.string(),
-            slug: zod.string(),
-          })
-          .nullable(),
-        shop: zod.object({
-          id: zod
-            .uuid()
-            .regex(
-              productControllerReviewQueueResponseDataDataItemShopIdRegExpOne,
-            ),
-          name: zod.string(),
-        }),
-      }),
-    ),
-    meta: zod.object({
-      itemsPerPage: zod.number(),
-      totalItems: zod.number().optional(),
-      currentPage: zod.number().optional(),
-      totalPages: zod.number().optional(),
-      sortBy: zod.array(
-        zod
-          .array(
-            zod.union([
-              zod.union([zod.string(), zod.array(zod.string())]),
-              zod.string(),
-            ]),
-          )
-          .min(productControllerReviewQueueResponseDataMetaSortByItemMin)
-          .max(productControllerReviewQueueResponseDataMetaSortByItemMax),
-      ),
-      searchBy: zod.array(zod.string()).optional(),
-      search: zod.string().optional(),
-      select: zod.array(zod.string()).optional(),
-      filter: zod
-        .record(
-          zod.string(),
-          zod.union([zod.string(), zod.array(zod.string())]),
-        )
-        .optional(),
-      cursor: zod.string().optional(),
-    }),
-    links: zod.object({
-      first: zod.string().optional(),
-      previous: zod.string().optional(),
-      current: zod.string(),
-      next: zod.string().optional(),
-      last: zod.string().optional(),
-    }),
-  }),
-});
-
-export const productControllerReviewDetailPathProductIdRegExp = new RegExp(
-  '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
-);
-
-export const ProductControllerReviewDetailParams = zod.object({
-  productId: zod.uuid().regex(productControllerReviewDetailPathProductIdRegExp),
-});
-
-export const productControllerReviewDetailResponseDataIdRegExp = new RegExp(
-  '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
-);
-export const productControllerReviewDetailResponseDataCategoryIdRegExp =
-  new RegExp(
-    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
-  );
-export const productControllerReviewDetailResponseDataShopIdRegExp = new RegExp(
-  '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
-);
-export const productControllerReviewDetailResponseDataPriceMin = 0;
-export const productControllerReviewDetailResponseDataPriceMax = 9007199254740991;
-
-export const productControllerReviewDetailResponseDataMeasurementsChestExclusiveMin = 0;
-export const productControllerReviewDetailResponseDataMeasurementsChestMax = 500;
-
-export const productControllerReviewDetailResponseDataMeasurementsWaistExclusiveMin = 0;
-export const productControllerReviewDetailResponseDataMeasurementsWaistMax = 500;
-
-export const productControllerReviewDetailResponseDataMeasurementsHipExclusiveMin = 0;
-export const productControllerReviewDetailResponseDataMeasurementsHipMax = 500;
-
-export const productControllerReviewDetailResponseDataMeasurementsLengthExclusiveMin = 0;
-export const productControllerReviewDetailResponseDataMeasurementsLengthMax = 500;
-
-export const productControllerReviewDetailResponseDataMeasurementsShoulderExclusiveMin = 0;
-export const productControllerReviewDetailResponseDataMeasurementsShoulderMax = 500;
-
-export const productControllerReviewDetailResponseDataMeasurementsSleeveExclusiveMin = 0;
-export const productControllerReviewDetailResponseDataMeasurementsSleeveMax = 500;
-
-export const productControllerReviewDetailResponseDataMeasurementsInseamExclusiveMin = 0;
-export const productControllerReviewDetailResponseDataMeasurementsInseamMax = 500;
-
-export const productControllerReviewDetailResponseDataShippingPackageWeightGramsExclusiveMin = 0;
-export const productControllerReviewDetailResponseDataShippingPackageWeightGramsMax = 50000;
-
-export const productControllerReviewDetailResponseDataShippingPackageLengthCmExclusiveMin = 0;
-export const productControllerReviewDetailResponseDataShippingPackageLengthCmMax = 200;
-
-export const productControllerReviewDetailResponseDataShippingPackageWidthCmExclusiveMin = 0;
-export const productControllerReviewDetailResponseDataShippingPackageWidthCmMax = 200;
-
-export const productControllerReviewDetailResponseDataShippingPackageHeightCmExclusiveMin = 0;
-export const productControllerReviewDetailResponseDataShippingPackageHeightCmMax = 200;
-
-export const productControllerReviewDetailResponseDataShippingPackageDefault =
-  null;
-export const productControllerReviewDetailResponseDataDefectsItemDescriptionMax = 1000;
-
-export const productControllerReviewDetailResponseDataDefectsItemMediaIdsItemRegExp =
-  new RegExp(
-    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
-  );
-export const productControllerReviewDetailResponseDataDefectsItemMediaIdsMax = 10;
-
-export const productControllerReviewDetailResponseDataMediaCountMin = 0;
-export const productControllerReviewDetailResponseDataMediaCountMax = 9007199254740991;
-
-export const productControllerReviewDetailResponseDataPublishedAtRegExp =
-  new RegExp(
-    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
-  );
-export const productControllerReviewDetailResponseDataHeldUntilRegExp =
-  new RegExp(
-    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
-  );
-export const productControllerReviewDetailResponseDataSoldAtRegExp = new RegExp(
-  '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
-);
-export const productControllerReviewDetailResponseDataCreatedAtRegExp =
-  new RegExp(
-    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
-  );
-export const productControllerReviewDetailResponseDataUpdatedAtRegExp =
-  new RegExp(
-    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
-  );
-export const productControllerReviewDetailResponseDataCategoryIdRegExpOne =
-  new RegExp(
-    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
-  );
-export const productControllerReviewDetailResponseDataShopIdRegExpOne =
-  new RegExp(
-    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
-  );
-
-export const ProductControllerReviewDetailResponse = zod.object({
-  statusCode: zod.literal(200),
-  message: zod.string(),
-  data: zod.object({
-    id: zod.uuid().regex(productControllerReviewDetailResponseDataIdRegExp),
-    categoryId: zod
-      .uuid()
-      .regex(productControllerReviewDetailResponseDataCategoryIdRegExp)
-      .nullable(),
-    shopId: zod
-      .uuid()
-      .regex(productControllerReviewDetailResponseDataShopIdRegExp),
-    title: zod.string().nullable(),
-    description: zod.string().nullable(),
-    condition: zod
-      .union([
-        zod.literal('FAIR'),
-        zod.literal('GOOD'),
-        zod.literal('EXCELLENT'),
-        zod.literal('PRISTINE'),
-        zod.literal(null),
-      ])
-      .nullable(),
-    size: zod.string().nullable(),
-    color: zod.string().nullable(),
-    brand: zod.string().nullable(),
-    price: zod
-      .int()
-      .min(productControllerReviewDetailResponseDataPriceMin)
-      .max(productControllerReviewDetailResponseDataPriceMax)
-      .nullable(),
-    measurements: zod.object({
-      chest: zod
-        .number()
-        .gt(
-          productControllerReviewDetailResponseDataMeasurementsChestExclusiveMin,
-        )
-        .max(productControllerReviewDetailResponseDataMeasurementsChestMax)
-        .optional(),
-      waist: zod
-        .number()
-        .gt(
-          productControllerReviewDetailResponseDataMeasurementsWaistExclusiveMin,
-        )
-        .max(productControllerReviewDetailResponseDataMeasurementsWaistMax)
-        .optional(),
-      hip: zod
-        .number()
-        .gt(
-          productControllerReviewDetailResponseDataMeasurementsHipExclusiveMin,
-        )
-        .max(productControllerReviewDetailResponseDataMeasurementsHipMax)
-        .optional(),
-      length: zod
-        .number()
-        .gt(
-          productControllerReviewDetailResponseDataMeasurementsLengthExclusiveMin,
-        )
-        .max(productControllerReviewDetailResponseDataMeasurementsLengthMax)
-        .optional(),
-      shoulder: zod
-        .number()
-        .gt(
-          productControllerReviewDetailResponseDataMeasurementsShoulderExclusiveMin,
-        )
-        .max(productControllerReviewDetailResponseDataMeasurementsShoulderMax)
-        .optional(),
-      sleeve: zod
-        .number()
-        .gt(
-          productControllerReviewDetailResponseDataMeasurementsSleeveExclusiveMin,
-        )
-        .max(productControllerReviewDetailResponseDataMeasurementsSleeveMax)
-        .optional(),
-      inseam: zod
-        .number()
-        .gt(
-          productControllerReviewDetailResponseDataMeasurementsInseamExclusiveMin,
-        )
-        .max(productControllerReviewDetailResponseDataMeasurementsInseamMax)
-        .optional(),
-    }),
-    shippingPackage: zod
-      .object({
-        weightGrams: zod
-          .int()
-          .gt(
-            productControllerReviewDetailResponseDataShippingPackageWeightGramsExclusiveMin,
-          )
-          .max(
-            productControllerReviewDetailResponseDataShippingPackageWeightGramsMax,
-          ),
-        lengthCm: zod
-          .number()
-          .gt(
-            productControllerReviewDetailResponseDataShippingPackageLengthCmExclusiveMin,
-          )
-          .max(
-            productControllerReviewDetailResponseDataShippingPackageLengthCmMax,
-          ),
-        widthCm: zod
-          .number()
-          .gt(
-            productControllerReviewDetailResponseDataShippingPackageWidthCmExclusiveMin,
-          )
-          .max(
-            productControllerReviewDetailResponseDataShippingPackageWidthCmMax,
-          ),
-        heightCm: zod
-          .number()
-          .gt(
-            productControllerReviewDetailResponseDataShippingPackageHeightCmExclusiveMin,
-          )
-          .max(
-            productControllerReviewDetailResponseDataShippingPackageHeightCmMax,
-          ),
-      })
-      .nullable()
-      .default(productControllerReviewDetailResponseDataShippingPackageDefault),
-    repairs: zod.string().nullable(),
-    defects: zod.array(
-      zod.object({
-        description: zod
-          .string()
-          .min(1)
-          .max(
-            productControllerReviewDetailResponseDataDefectsItemDescriptionMax,
-          ),
-        mediaIds: zod
-          .array(
-            zod
-              .uuid()
-              .regex(
-                productControllerReviewDetailResponseDataDefectsItemMediaIdsItemRegExp,
-              ),
-          )
-          .min(1)
-          .max(productControllerReviewDetailResponseDataDefectsItemMediaIdsMax),
-      }),
-    ),
-    coverUrl: zod.url().nullable(),
-    mediaCount: zod
-      .int()
-      .min(productControllerReviewDetailResponseDataMediaCountMin)
-      .max(productControllerReviewDetailResponseDataMediaCountMax),
-    status: zod.enum([
-      'DRAFT',
-      'PENDING_REVIEW',
-      'REJECTED',
-      'SUSPENDED',
-      'ACTIVE',
-      'HELD',
-      'SOLD',
-      'HIDDEN',
-    ]),
-    publishedAt: zod.iso
-      .datetime({ offset: true })
-      .regex(productControllerReviewDetailResponseDataPublishedAtRegExp)
-      .nullable(),
-    heldUntil: zod.iso
-      .datetime({ offset: true })
-      .regex(productControllerReviewDetailResponseDataHeldUntilRegExp)
-      .nullable(),
-    soldAt: zod.iso
-      .datetime({ offset: true })
-      .regex(productControllerReviewDetailResponseDataSoldAtRegExp)
-      .nullable(),
-    createdAt: zod.iso
-      .datetime({ offset: true })
-      .regex(productControllerReviewDetailResponseDataCreatedAtRegExp),
-    updatedAt: zod.iso
-      .datetime({ offset: true })
-      .regex(productControllerReviewDetailResponseDataUpdatedAtRegExp),
-    category: zod
-      .object({
-        id: zod
-          .uuid()
-          .regex(productControllerReviewDetailResponseDataCategoryIdRegExpOne),
-        name: zod.string(),
-        slug: zod.string(),
-      })
-      .nullable(),
-    shop: zod.object({
-      id: zod
-        .uuid()
-        .regex(productControllerReviewDetailResponseDataShopIdRegExpOne),
-      name: zod.string(),
-    }),
-  }),
-});
-
-export const productControllerModerationForAdminPathProductIdRegExp =
-  new RegExp(
-    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
-  );
-
-export const ProductControllerModerationForAdminParams = zod.object({
-  productId: zod
-    .uuid()
-    .regex(productControllerModerationForAdminPathProductIdRegExp),
-});
-
-export const productControllerModerationForAdminResponseDataProductIdRegExp =
-  new RegExp(
-    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
-  );
-export const productControllerModerationForAdminResponseDataVersionExclusiveMin = 0;
-export const productControllerModerationForAdminResponseDataVersionMax = 9007199254740991;
-
-export const ProductControllerModerationForAdminResponse = zod.object({
-  statusCode: zod.literal(200),
-  message: zod.string(),
-  data: zod.object({
-    productId: zod
-      .uuid()
-      .regex(productControllerModerationForAdminResponseDataProductIdRegExp),
-    status: zod.enum([
-      'DRAFT',
-      'PENDING',
-      'APPROVED',
-      'REJECTED',
-      'CANCELLED',
-      'SUSPENDED',
-    ]),
-    version: zod
-      .int()
-      .gt(productControllerModerationForAdminResponseDataVersionExclusiveMin)
-      .max(productControllerModerationForAdminResponseDataVersionMax),
-    reason: zod.string().nullable(),
-  }),
-});
-
-export const productControllerModeratePathProductIdRegExp = new RegExp(
-  '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
-);
-
-export const ProductControllerModerateParams = zod.object({
-  productId: zod.uuid().regex(productControllerModeratePathProductIdRegExp),
-});
-
-export const productControllerModerateBodyVersionExclusiveMin = 0;
-export const productControllerModerateBodyVersionMax = 9007199254740991;
-
-export const productControllerModerateBodyReasonMax = 2000;
-
-export const ProductControllerModerateBody = zod.strictObject({
-  version: zod
-    .int()
-    .gt(productControllerModerateBodyVersionExclusiveMin)
-    .max(productControllerModerateBodyVersionMax),
-  decision: zod.enum(['APPROVE', 'REJECT']),
-  reason: zod
-    .string()
-    .min(1)
-    .max(productControllerModerateBodyReasonMax)
-    .optional(),
-});
-
-export const productControllerModerateResponseDataIdRegExp = new RegExp(
-  '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
-);
-export const productControllerModerateResponseDataCategoryIdRegExp = new RegExp(
-  '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
-);
-export const productControllerModerateResponseDataShopIdRegExp = new RegExp(
-  '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
-);
-export const productControllerModerateResponseDataPriceMin = 0;
-export const productControllerModerateResponseDataPriceMax = 9007199254740991;
-
-export const productControllerModerateResponseDataMeasurementsChestExclusiveMin = 0;
-export const productControllerModerateResponseDataMeasurementsChestMax = 500;
-
-export const productControllerModerateResponseDataMeasurementsWaistExclusiveMin = 0;
-export const productControllerModerateResponseDataMeasurementsWaistMax = 500;
-
-export const productControllerModerateResponseDataMeasurementsHipExclusiveMin = 0;
-export const productControllerModerateResponseDataMeasurementsHipMax = 500;
-
-export const productControllerModerateResponseDataMeasurementsLengthExclusiveMin = 0;
-export const productControllerModerateResponseDataMeasurementsLengthMax = 500;
-
-export const productControllerModerateResponseDataMeasurementsShoulderExclusiveMin = 0;
-export const productControllerModerateResponseDataMeasurementsShoulderMax = 500;
-
-export const productControllerModerateResponseDataMeasurementsSleeveExclusiveMin = 0;
-export const productControllerModerateResponseDataMeasurementsSleeveMax = 500;
-
-export const productControllerModerateResponseDataMeasurementsInseamExclusiveMin = 0;
-export const productControllerModerateResponseDataMeasurementsInseamMax = 500;
-
-export const productControllerModerateResponseDataShippingPackageWeightGramsExclusiveMin = 0;
-export const productControllerModerateResponseDataShippingPackageWeightGramsMax = 50000;
-
-export const productControllerModerateResponseDataShippingPackageLengthCmExclusiveMin = 0;
-export const productControllerModerateResponseDataShippingPackageLengthCmMax = 200;
-
-export const productControllerModerateResponseDataShippingPackageWidthCmExclusiveMin = 0;
-export const productControllerModerateResponseDataShippingPackageWidthCmMax = 200;
-
-export const productControllerModerateResponseDataShippingPackageHeightCmExclusiveMin = 0;
-export const productControllerModerateResponseDataShippingPackageHeightCmMax = 200;
-
-export const productControllerModerateResponseDataShippingPackageDefault = null;
-export const productControllerModerateResponseDataDefectsItemDescriptionMax = 1000;
-
-export const productControllerModerateResponseDataDefectsItemMediaIdsItemRegExp =
-  new RegExp(
-    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
-  );
-export const productControllerModerateResponseDataDefectsItemMediaIdsMax = 10;
-
-export const productControllerModerateResponseDataMediaCountMin = 0;
-export const productControllerModerateResponseDataMediaCountMax = 9007199254740991;
-
-export const productControllerModerateResponseDataPublishedAtRegExp =
-  new RegExp(
-    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
-  );
-export const productControllerModerateResponseDataHeldUntilRegExp = new RegExp(
-  '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
-);
-export const productControllerModerateResponseDataSoldAtRegExp = new RegExp(
-  '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
-);
-export const productControllerModerateResponseDataCreatedAtRegExp = new RegExp(
-  '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
-);
-export const productControllerModerateResponseDataUpdatedAtRegExp = new RegExp(
-  '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
-);
-export const productControllerModerateResponseDataCategoryIdRegExpOne =
-  new RegExp(
-    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
-  );
-export const productControllerModerateResponseDataShopIdRegExpOne = new RegExp(
-  '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
-);
-
-export const ProductControllerModerateResponse = zod.object({
-  statusCode: zod.literal(200),
-  message: zod.string(),
-  data: zod.object({
-    id: zod.uuid().regex(productControllerModerateResponseDataIdRegExp),
-    categoryId: zod
-      .uuid()
-      .regex(productControllerModerateResponseDataCategoryIdRegExp)
-      .nullable(),
-    shopId: zod.uuid().regex(productControllerModerateResponseDataShopIdRegExp),
-    title: zod.string().nullable(),
-    description: zod.string().nullable(),
-    condition: zod
-      .union([
-        zod.literal('FAIR'),
-        zod.literal('GOOD'),
-        zod.literal('EXCELLENT'),
-        zod.literal('PRISTINE'),
-        zod.literal(null),
-      ])
-      .nullable(),
-    size: zod.string().nullable(),
-    color: zod.string().nullable(),
-    brand: zod.string().nullable(),
-    price: zod
-      .int()
-      .min(productControllerModerateResponseDataPriceMin)
-      .max(productControllerModerateResponseDataPriceMax)
-      .nullable(),
-    measurements: zod.object({
-      chest: zod
-        .number()
-        .gt(productControllerModerateResponseDataMeasurementsChestExclusiveMin)
-        .max(productControllerModerateResponseDataMeasurementsChestMax)
-        .optional(),
-      waist: zod
-        .number()
-        .gt(productControllerModerateResponseDataMeasurementsWaistExclusiveMin)
-        .max(productControllerModerateResponseDataMeasurementsWaistMax)
-        .optional(),
-      hip: zod
-        .number()
-        .gt(productControllerModerateResponseDataMeasurementsHipExclusiveMin)
-        .max(productControllerModerateResponseDataMeasurementsHipMax)
-        .optional(),
-      length: zod
-        .number()
-        .gt(productControllerModerateResponseDataMeasurementsLengthExclusiveMin)
-        .max(productControllerModerateResponseDataMeasurementsLengthMax)
-        .optional(),
-      shoulder: zod
-        .number()
-        .gt(
-          productControllerModerateResponseDataMeasurementsShoulderExclusiveMin,
-        )
-        .max(productControllerModerateResponseDataMeasurementsShoulderMax)
-        .optional(),
-      sleeve: zod
-        .number()
-        .gt(productControllerModerateResponseDataMeasurementsSleeveExclusiveMin)
-        .max(productControllerModerateResponseDataMeasurementsSleeveMax)
-        .optional(),
-      inseam: zod
-        .number()
-        .gt(productControllerModerateResponseDataMeasurementsInseamExclusiveMin)
-        .max(productControllerModerateResponseDataMeasurementsInseamMax)
-        .optional(),
-    }),
-    shippingPackage: zod
-      .object({
-        weightGrams: zod
-          .int()
-          .gt(
-            productControllerModerateResponseDataShippingPackageWeightGramsExclusiveMin,
-          )
-          .max(
-            productControllerModerateResponseDataShippingPackageWeightGramsMax,
-          ),
-        lengthCm: zod
-          .number()
-          .gt(
-            productControllerModerateResponseDataShippingPackageLengthCmExclusiveMin,
-          )
-          .max(productControllerModerateResponseDataShippingPackageLengthCmMax),
-        widthCm: zod
-          .number()
-          .gt(
-            productControllerModerateResponseDataShippingPackageWidthCmExclusiveMin,
-          )
-          .max(productControllerModerateResponseDataShippingPackageWidthCmMax),
-        heightCm: zod
-          .number()
-          .gt(
-            productControllerModerateResponseDataShippingPackageHeightCmExclusiveMin,
-          )
-          .max(productControllerModerateResponseDataShippingPackageHeightCmMax),
-      })
-      .nullable()
-      .default(productControllerModerateResponseDataShippingPackageDefault),
-    repairs: zod.string().nullable(),
-    defects: zod.array(
-      zod.object({
-        description: zod
-          .string()
-          .min(1)
-          .max(productControllerModerateResponseDataDefectsItemDescriptionMax),
-        mediaIds: zod
-          .array(
-            zod
-              .uuid()
-              .regex(
-                productControllerModerateResponseDataDefectsItemMediaIdsItemRegExp,
-              ),
-          )
-          .min(1)
-          .max(productControllerModerateResponseDataDefectsItemMediaIdsMax),
-      }),
-    ),
-    coverUrl: zod.url().nullable(),
-    mediaCount: zod
-      .int()
-      .min(productControllerModerateResponseDataMediaCountMin)
-      .max(productControllerModerateResponseDataMediaCountMax),
-    status: zod.enum([
-      'DRAFT',
-      'PENDING_REVIEW',
-      'REJECTED',
-      'SUSPENDED',
-      'ACTIVE',
-      'HELD',
-      'SOLD',
-      'HIDDEN',
-    ]),
-    publishedAt: zod.iso
-      .datetime({ offset: true })
-      .regex(productControllerModerateResponseDataPublishedAtRegExp)
-      .nullable(),
-    heldUntil: zod.iso
-      .datetime({ offset: true })
-      .regex(productControllerModerateResponseDataHeldUntilRegExp)
-      .nullable(),
-    soldAt: zod.iso
-      .datetime({ offset: true })
-      .regex(productControllerModerateResponseDataSoldAtRegExp)
-      .nullable(),
-    createdAt: zod.iso
-      .datetime({ offset: true })
-      .regex(productControllerModerateResponseDataCreatedAtRegExp),
-    updatedAt: zod.iso
-      .datetime({ offset: true })
-      .regex(productControllerModerateResponseDataUpdatedAtRegExp),
-    category: zod
-      .object({
-        id: zod
-          .uuid()
-          .regex(productControllerModerateResponseDataCategoryIdRegExpOne),
-        name: zod.string(),
-        slug: zod.string(),
-      })
-      .nullable(),
-    shop: zod.object({
-      id: zod
-        .uuid()
-        .regex(productControllerModerateResponseDataShopIdRegExpOne),
-      name: zod.string(),
-    }),
-  }),
-});
-
-export const productControllerSubmitPathProductIdRegExp = new RegExp(
-  '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
-);
-
-export const ProductControllerSubmitParams = zod.object({
-  productId: zod.uuid().regex(productControllerSubmitPathProductIdRegExp),
-});
-
-export const ProductControllerSubmitHeader = zod.object({
-  'X-Shop-Id': zod.uuid(),
-});
-
-export const productControllerSubmitResponseDataIdRegExp = new RegExp(
-  '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
-);
-export const productControllerSubmitResponseDataCategoryIdRegExp = new RegExp(
-  '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
-);
-export const productControllerSubmitResponseDataShopIdRegExp = new RegExp(
-  '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
-);
-export const productControllerSubmitResponseDataPriceMin = 0;
-export const productControllerSubmitResponseDataPriceMax = 9007199254740991;
-
-export const productControllerSubmitResponseDataMeasurementsChestExclusiveMin = 0;
-export const productControllerSubmitResponseDataMeasurementsChestMax = 500;
-
-export const productControllerSubmitResponseDataMeasurementsWaistExclusiveMin = 0;
-export const productControllerSubmitResponseDataMeasurementsWaistMax = 500;
-
-export const productControllerSubmitResponseDataMeasurementsHipExclusiveMin = 0;
-export const productControllerSubmitResponseDataMeasurementsHipMax = 500;
-
-export const productControllerSubmitResponseDataMeasurementsLengthExclusiveMin = 0;
-export const productControllerSubmitResponseDataMeasurementsLengthMax = 500;
-
-export const productControllerSubmitResponseDataMeasurementsShoulderExclusiveMin = 0;
-export const productControllerSubmitResponseDataMeasurementsShoulderMax = 500;
-
-export const productControllerSubmitResponseDataMeasurementsSleeveExclusiveMin = 0;
-export const productControllerSubmitResponseDataMeasurementsSleeveMax = 500;
-
-export const productControllerSubmitResponseDataMeasurementsInseamExclusiveMin = 0;
-export const productControllerSubmitResponseDataMeasurementsInseamMax = 500;
-
-export const productControllerSubmitResponseDataShippingPackageWeightGramsExclusiveMin = 0;
-export const productControllerSubmitResponseDataShippingPackageWeightGramsMax = 50000;
-
-export const productControllerSubmitResponseDataShippingPackageLengthCmExclusiveMin = 0;
-export const productControllerSubmitResponseDataShippingPackageLengthCmMax = 200;
-
-export const productControllerSubmitResponseDataShippingPackageWidthCmExclusiveMin = 0;
-export const productControllerSubmitResponseDataShippingPackageWidthCmMax = 200;
-
-export const productControllerSubmitResponseDataShippingPackageHeightCmExclusiveMin = 0;
-export const productControllerSubmitResponseDataShippingPackageHeightCmMax = 200;
-
-export const productControllerSubmitResponseDataShippingPackageDefault = null;
-export const productControllerSubmitResponseDataDefectsItemDescriptionMax = 1000;
-
-export const productControllerSubmitResponseDataDefectsItemMediaIdsItemRegExp =
-  new RegExp(
-    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
-  );
-export const productControllerSubmitResponseDataDefectsItemMediaIdsMax = 10;
-
-export const productControllerSubmitResponseDataMediaCountMin = 0;
-export const productControllerSubmitResponseDataMediaCountMax = 9007199254740991;
-
-export const productControllerSubmitResponseDataPublishedAtRegExp = new RegExp(
-  '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
-);
-export const productControllerSubmitResponseDataHeldUntilRegExp = new RegExp(
-  '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
-);
-export const productControllerSubmitResponseDataSoldAtRegExp = new RegExp(
-  '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
-);
-export const productControllerSubmitResponseDataCreatedAtRegExp = new RegExp(
-  '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
-);
-export const productControllerSubmitResponseDataUpdatedAtRegExp = new RegExp(
-  '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
-);
-export const productControllerSubmitResponseDataCategoryIdRegExpOne =
-  new RegExp(
-    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
-  );
-export const productControllerSubmitResponseDataShopIdRegExpOne = new RegExp(
-  '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
-);
-
-export const ProductControllerSubmitResponse = zod.object({
-  statusCode: zod.literal(200),
-  message: zod.string(),
-  data: zod.object({
-    id: zod.uuid().regex(productControllerSubmitResponseDataIdRegExp),
-    categoryId: zod
-      .uuid()
-      .regex(productControllerSubmitResponseDataCategoryIdRegExp)
-      .nullable(),
-    shopId: zod.uuid().regex(productControllerSubmitResponseDataShopIdRegExp),
-    title: zod.string().nullable(),
-    description: zod.string().nullable(),
-    condition: zod
-      .union([
-        zod.literal('FAIR'),
-        zod.literal('GOOD'),
-        zod.literal('EXCELLENT'),
-        zod.literal('PRISTINE'),
-        zod.literal(null),
-      ])
-      .nullable(),
-    size: zod.string().nullable(),
-    color: zod.string().nullable(),
-    brand: zod.string().nullable(),
-    price: zod
-      .int()
-      .min(productControllerSubmitResponseDataPriceMin)
-      .max(productControllerSubmitResponseDataPriceMax)
-      .nullable(),
-    measurements: zod.object({
-      chest: zod
-        .number()
-        .gt(productControllerSubmitResponseDataMeasurementsChestExclusiveMin)
-        .max(productControllerSubmitResponseDataMeasurementsChestMax)
-        .optional(),
-      waist: zod
-        .number()
-        .gt(productControllerSubmitResponseDataMeasurementsWaistExclusiveMin)
-        .max(productControllerSubmitResponseDataMeasurementsWaistMax)
-        .optional(),
-      hip: zod
-        .number()
-        .gt(productControllerSubmitResponseDataMeasurementsHipExclusiveMin)
-        .max(productControllerSubmitResponseDataMeasurementsHipMax)
-        .optional(),
-      length: zod
-        .number()
-        .gt(productControllerSubmitResponseDataMeasurementsLengthExclusiveMin)
-        .max(productControllerSubmitResponseDataMeasurementsLengthMax)
-        .optional(),
-      shoulder: zod
-        .number()
-        .gt(productControllerSubmitResponseDataMeasurementsShoulderExclusiveMin)
-        .max(productControllerSubmitResponseDataMeasurementsShoulderMax)
-        .optional(),
-      sleeve: zod
-        .number()
-        .gt(productControllerSubmitResponseDataMeasurementsSleeveExclusiveMin)
-        .max(productControllerSubmitResponseDataMeasurementsSleeveMax)
-        .optional(),
-      inseam: zod
-        .number()
-        .gt(productControllerSubmitResponseDataMeasurementsInseamExclusiveMin)
-        .max(productControllerSubmitResponseDataMeasurementsInseamMax)
-        .optional(),
-    }),
-    shippingPackage: zod
-      .object({
-        weightGrams: zod
-          .int()
-          .gt(
-            productControllerSubmitResponseDataShippingPackageWeightGramsExclusiveMin,
-          )
-          .max(
-            productControllerSubmitResponseDataShippingPackageWeightGramsMax,
-          ),
-        lengthCm: zod
-          .number()
-          .gt(
-            productControllerSubmitResponseDataShippingPackageLengthCmExclusiveMin,
-          )
-          .max(productControllerSubmitResponseDataShippingPackageLengthCmMax),
-        widthCm: zod
-          .number()
-          .gt(
-            productControllerSubmitResponseDataShippingPackageWidthCmExclusiveMin,
-          )
-          .max(productControllerSubmitResponseDataShippingPackageWidthCmMax),
-        heightCm: zod
-          .number()
-          .gt(
-            productControllerSubmitResponseDataShippingPackageHeightCmExclusiveMin,
-          )
-          .max(productControllerSubmitResponseDataShippingPackageHeightCmMax),
-      })
-      .nullable()
-      .default(productControllerSubmitResponseDataShippingPackageDefault),
-    repairs: zod.string().nullable(),
-    defects: zod.array(
-      zod.object({
-        description: zod
-          .string()
-          .min(1)
-          .max(productControllerSubmitResponseDataDefectsItemDescriptionMax),
-        mediaIds: zod
-          .array(
-            zod
-              .uuid()
-              .regex(
-                productControllerSubmitResponseDataDefectsItemMediaIdsItemRegExp,
-              ),
-          )
-          .min(1)
-          .max(productControllerSubmitResponseDataDefectsItemMediaIdsMax),
-      }),
-    ),
-    coverUrl: zod.url().nullable(),
-    mediaCount: zod
-      .int()
-      .min(productControllerSubmitResponseDataMediaCountMin)
-      .max(productControllerSubmitResponseDataMediaCountMax),
-    status: zod.enum([
-      'DRAFT',
-      'PENDING_REVIEW',
-      'REJECTED',
-      'SUSPENDED',
-      'ACTIVE',
-      'HELD',
-      'SOLD',
-      'HIDDEN',
-    ]),
-    publishedAt: zod.iso
-      .datetime({ offset: true })
-      .regex(productControllerSubmitResponseDataPublishedAtRegExp)
-      .nullable(),
-    heldUntil: zod.iso
-      .datetime({ offset: true })
-      .regex(productControllerSubmitResponseDataHeldUntilRegExp)
-      .nullable(),
-    soldAt: zod.iso
-      .datetime({ offset: true })
-      .regex(productControllerSubmitResponseDataSoldAtRegExp)
-      .nullable(),
-    createdAt: zod.iso
-      .datetime({ offset: true })
-      .regex(productControllerSubmitResponseDataCreatedAtRegExp),
-    updatedAt: zod.iso
-      .datetime({ offset: true })
-      .regex(productControllerSubmitResponseDataUpdatedAtRegExp),
-    category: zod
-      .object({
-        id: zod
-          .uuid()
-          .regex(productControllerSubmitResponseDataCategoryIdRegExpOne),
-        name: zod.string(),
-        slug: zod.string(),
-      })
-      .nullable(),
-    shop: zod.object({
-      id: zod.uuid().regex(productControllerSubmitResponseDataShopIdRegExpOne),
-      name: zod.string(),
-    }),
-  }),
-});
-
-export const productControllerCancelSubmissionPathProductIdRegExp = new RegExp(
-  '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
-);
-
-export const ProductControllerCancelSubmissionParams = zod.object({
-  productId: zod
-    .uuid()
-    .regex(productControllerCancelSubmissionPathProductIdRegExp),
-});
-
-export const ProductControllerCancelSubmissionHeader = zod.object({
-  'X-Shop-Id': zod.uuid(),
-});
-
-export const productControllerCancelSubmissionResponseDataIdRegExp = new RegExp(
-  '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
-);
-export const productControllerCancelSubmissionResponseDataCategoryIdRegExp =
-  new RegExp(
-    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
-  );
-export const productControllerCancelSubmissionResponseDataShopIdRegExp =
-  new RegExp(
-    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
-  );
-export const productControllerCancelSubmissionResponseDataPriceMin = 0;
-export const productControllerCancelSubmissionResponseDataPriceMax = 9007199254740991;
-
-export const productControllerCancelSubmissionResponseDataMeasurementsChestExclusiveMin = 0;
-export const productControllerCancelSubmissionResponseDataMeasurementsChestMax = 500;
-
-export const productControllerCancelSubmissionResponseDataMeasurementsWaistExclusiveMin = 0;
-export const productControllerCancelSubmissionResponseDataMeasurementsWaistMax = 500;
-
-export const productControllerCancelSubmissionResponseDataMeasurementsHipExclusiveMin = 0;
-export const productControllerCancelSubmissionResponseDataMeasurementsHipMax = 500;
-
-export const productControllerCancelSubmissionResponseDataMeasurementsLengthExclusiveMin = 0;
-export const productControllerCancelSubmissionResponseDataMeasurementsLengthMax = 500;
-
-export const productControllerCancelSubmissionResponseDataMeasurementsShoulderExclusiveMin = 0;
-export const productControllerCancelSubmissionResponseDataMeasurementsShoulderMax = 500;
-
-export const productControllerCancelSubmissionResponseDataMeasurementsSleeveExclusiveMin = 0;
-export const productControllerCancelSubmissionResponseDataMeasurementsSleeveMax = 500;
-
-export const productControllerCancelSubmissionResponseDataMeasurementsInseamExclusiveMin = 0;
-export const productControllerCancelSubmissionResponseDataMeasurementsInseamMax = 500;
-
-export const productControllerCancelSubmissionResponseDataShippingPackageWeightGramsExclusiveMin = 0;
-export const productControllerCancelSubmissionResponseDataShippingPackageWeightGramsMax = 50000;
-
-export const productControllerCancelSubmissionResponseDataShippingPackageLengthCmExclusiveMin = 0;
-export const productControllerCancelSubmissionResponseDataShippingPackageLengthCmMax = 200;
-
-export const productControllerCancelSubmissionResponseDataShippingPackageWidthCmExclusiveMin = 0;
-export const productControllerCancelSubmissionResponseDataShippingPackageWidthCmMax = 200;
-
-export const productControllerCancelSubmissionResponseDataShippingPackageHeightCmExclusiveMin = 0;
-export const productControllerCancelSubmissionResponseDataShippingPackageHeightCmMax = 200;
-
-export const productControllerCancelSubmissionResponseDataShippingPackageDefault =
-  null;
-export const productControllerCancelSubmissionResponseDataDefectsItemDescriptionMax = 1000;
-
-export const productControllerCancelSubmissionResponseDataDefectsItemMediaIdsItemRegExp =
-  new RegExp(
-    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
-  );
-export const productControllerCancelSubmissionResponseDataDefectsItemMediaIdsMax = 10;
-
-export const productControllerCancelSubmissionResponseDataMediaCountMin = 0;
-export const productControllerCancelSubmissionResponseDataMediaCountMax = 9007199254740991;
-
-export const productControllerCancelSubmissionResponseDataPublishedAtRegExp =
-  new RegExp(
-    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
-  );
-export const productControllerCancelSubmissionResponseDataHeldUntilRegExp =
-  new RegExp(
-    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
-  );
-export const productControllerCancelSubmissionResponseDataSoldAtRegExp =
-  new RegExp(
-    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
-  );
-export const productControllerCancelSubmissionResponseDataCreatedAtRegExp =
-  new RegExp(
-    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
-  );
-export const productControllerCancelSubmissionResponseDataUpdatedAtRegExp =
-  new RegExp(
-    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
-  );
-export const productControllerCancelSubmissionResponseDataCategoryIdRegExpOne =
-  new RegExp(
-    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
-  );
-export const productControllerCancelSubmissionResponseDataShopIdRegExpOne =
-  new RegExp(
-    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
-  );
-
-export const ProductControllerCancelSubmissionResponse = zod.object({
-  statusCode: zod.literal(200),
-  message: zod.string(),
-  data: zod.object({
-    id: zod.uuid().regex(productControllerCancelSubmissionResponseDataIdRegExp),
-    categoryId: zod
-      .uuid()
-      .regex(productControllerCancelSubmissionResponseDataCategoryIdRegExp)
-      .nullable(),
-    shopId: zod
-      .uuid()
-      .regex(productControllerCancelSubmissionResponseDataShopIdRegExp),
-    title: zod.string().nullable(),
-    description: zod.string().nullable(),
-    condition: zod
-      .union([
-        zod.literal('FAIR'),
-        zod.literal('GOOD'),
-        zod.literal('EXCELLENT'),
-        zod.literal('PRISTINE'),
-        zod.literal(null),
-      ])
-      .nullable(),
-    size: zod.string().nullable(),
-    color: zod.string().nullable(),
-    brand: zod.string().nullable(),
-    price: zod
-      .int()
-      .min(productControllerCancelSubmissionResponseDataPriceMin)
-      .max(productControllerCancelSubmissionResponseDataPriceMax)
-      .nullable(),
-    measurements: zod.object({
-      chest: zod
-        .number()
-        .gt(
-          productControllerCancelSubmissionResponseDataMeasurementsChestExclusiveMin,
-        )
-        .max(productControllerCancelSubmissionResponseDataMeasurementsChestMax)
-        .optional(),
-      waist: zod
-        .number()
-        .gt(
-          productControllerCancelSubmissionResponseDataMeasurementsWaistExclusiveMin,
-        )
-        .max(productControllerCancelSubmissionResponseDataMeasurementsWaistMax)
-        .optional(),
-      hip: zod
-        .number()
-        .gt(
-          productControllerCancelSubmissionResponseDataMeasurementsHipExclusiveMin,
-        )
-        .max(productControllerCancelSubmissionResponseDataMeasurementsHipMax)
-        .optional(),
-      length: zod
-        .number()
-        .gt(
-          productControllerCancelSubmissionResponseDataMeasurementsLengthExclusiveMin,
-        )
-        .max(productControllerCancelSubmissionResponseDataMeasurementsLengthMax)
-        .optional(),
-      shoulder: zod
-        .number()
-        .gt(
-          productControllerCancelSubmissionResponseDataMeasurementsShoulderExclusiveMin,
-        )
-        .max(
-          productControllerCancelSubmissionResponseDataMeasurementsShoulderMax,
-        )
-        .optional(),
-      sleeve: zod
-        .number()
-        .gt(
-          productControllerCancelSubmissionResponseDataMeasurementsSleeveExclusiveMin,
-        )
-        .max(productControllerCancelSubmissionResponseDataMeasurementsSleeveMax)
-        .optional(),
-      inseam: zod
-        .number()
-        .gt(
-          productControllerCancelSubmissionResponseDataMeasurementsInseamExclusiveMin,
-        )
-        .max(productControllerCancelSubmissionResponseDataMeasurementsInseamMax)
-        .optional(),
-    }),
-    shippingPackage: zod
-      .object({
-        weightGrams: zod
-          .int()
-          .gt(
-            productControllerCancelSubmissionResponseDataShippingPackageWeightGramsExclusiveMin,
-          )
-          .max(
-            productControllerCancelSubmissionResponseDataShippingPackageWeightGramsMax,
-          ),
-        lengthCm: zod
-          .number()
-          .gt(
-            productControllerCancelSubmissionResponseDataShippingPackageLengthCmExclusiveMin,
-          )
-          .max(
-            productControllerCancelSubmissionResponseDataShippingPackageLengthCmMax,
-          ),
-        widthCm: zod
-          .number()
-          .gt(
-            productControllerCancelSubmissionResponseDataShippingPackageWidthCmExclusiveMin,
-          )
-          .max(
-            productControllerCancelSubmissionResponseDataShippingPackageWidthCmMax,
-          ),
-        heightCm: zod
-          .number()
-          .gt(
-            productControllerCancelSubmissionResponseDataShippingPackageHeightCmExclusiveMin,
-          )
-          .max(
-            productControllerCancelSubmissionResponseDataShippingPackageHeightCmMax,
-          ),
-      })
-      .nullable()
-      .default(
-        productControllerCancelSubmissionResponseDataShippingPackageDefault,
-      ),
-    repairs: zod.string().nullable(),
-    defects: zod.array(
-      zod.object({
-        description: zod
-          .string()
-          .min(1)
-          .max(
-            productControllerCancelSubmissionResponseDataDefectsItemDescriptionMax,
-          ),
-        mediaIds: zod
-          .array(
-            zod
-              .uuid()
-              .regex(
-                productControllerCancelSubmissionResponseDataDefectsItemMediaIdsItemRegExp,
-              ),
-          )
-          .min(1)
-          .max(
-            productControllerCancelSubmissionResponseDataDefectsItemMediaIdsMax,
-          ),
-      }),
-    ),
-    coverUrl: zod.url().nullable(),
-    mediaCount: zod
-      .int()
-      .min(productControllerCancelSubmissionResponseDataMediaCountMin)
-      .max(productControllerCancelSubmissionResponseDataMediaCountMax),
-    status: zod.enum([
-      'DRAFT',
-      'PENDING_REVIEW',
-      'REJECTED',
-      'SUSPENDED',
-      'ACTIVE',
-      'HELD',
-      'SOLD',
-      'HIDDEN',
-    ]),
-    publishedAt: zod.iso
-      .datetime({ offset: true })
-      .regex(productControllerCancelSubmissionResponseDataPublishedAtRegExp)
-      .nullable(),
-    heldUntil: zod.iso
-      .datetime({ offset: true })
-      .regex(productControllerCancelSubmissionResponseDataHeldUntilRegExp)
-      .nullable(),
-    soldAt: zod.iso
-      .datetime({ offset: true })
-      .regex(productControllerCancelSubmissionResponseDataSoldAtRegExp)
-      .nullable(),
-    createdAt: zod.iso
-      .datetime({ offset: true })
-      .regex(productControllerCancelSubmissionResponseDataCreatedAtRegExp),
-    updatedAt: zod.iso
-      .datetime({ offset: true })
-      .regex(productControllerCancelSubmissionResponseDataUpdatedAtRegExp),
-    category: zod
-      .object({
-        id: zod
-          .uuid()
-          .regex(
-            productControllerCancelSubmissionResponseDataCategoryIdRegExpOne,
-          ),
-        name: zod.string(),
-        slug: zod.string(),
-      })
-      .nullable(),
-    shop: zod.object({
-      id: zod
-        .uuid()
-        .regex(productControllerCancelSubmissionResponseDataShopIdRegExpOne),
-      name: zod.string(),
-    }),
-  }),
-});
-
-export const productControllerSuspendPathProductIdRegExp = new RegExp(
-  '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
-);
-
-export const ProductControllerSuspendParams = zod.object({
-  productId: zod.uuid().regex(productControllerSuspendPathProductIdRegExp),
-});
-
-export const productControllerSuspendBodyReasonMax = 2000;
-
-export const ProductControllerSuspendBody = zod.strictObject({
-  reason: zod.string().min(1).max(productControllerSuspendBodyReasonMax),
-});
-
-export const productControllerSuspendResponseDataIdRegExp = new RegExp(
-  '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
-);
-export const productControllerSuspendResponseDataCategoryIdRegExp = new RegExp(
-  '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
-);
-export const productControllerSuspendResponseDataShopIdRegExp = new RegExp(
-  '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
-);
-export const productControllerSuspendResponseDataPriceMin = 0;
-export const productControllerSuspendResponseDataPriceMax = 9007199254740991;
-
-export const productControllerSuspendResponseDataMeasurementsChestExclusiveMin = 0;
-export const productControllerSuspendResponseDataMeasurementsChestMax = 500;
-
-export const productControllerSuspendResponseDataMeasurementsWaistExclusiveMin = 0;
-export const productControllerSuspendResponseDataMeasurementsWaistMax = 500;
-
-export const productControllerSuspendResponseDataMeasurementsHipExclusiveMin = 0;
-export const productControllerSuspendResponseDataMeasurementsHipMax = 500;
-
-export const productControllerSuspendResponseDataMeasurementsLengthExclusiveMin = 0;
-export const productControllerSuspendResponseDataMeasurementsLengthMax = 500;
-
-export const productControllerSuspendResponseDataMeasurementsShoulderExclusiveMin = 0;
-export const productControllerSuspendResponseDataMeasurementsShoulderMax = 500;
-
-export const productControllerSuspendResponseDataMeasurementsSleeveExclusiveMin = 0;
-export const productControllerSuspendResponseDataMeasurementsSleeveMax = 500;
-
-export const productControllerSuspendResponseDataMeasurementsInseamExclusiveMin = 0;
-export const productControllerSuspendResponseDataMeasurementsInseamMax = 500;
-
-export const productControllerSuspendResponseDataShippingPackageWeightGramsExclusiveMin = 0;
-export const productControllerSuspendResponseDataShippingPackageWeightGramsMax = 50000;
-
-export const productControllerSuspendResponseDataShippingPackageLengthCmExclusiveMin = 0;
-export const productControllerSuspendResponseDataShippingPackageLengthCmMax = 200;
-
-export const productControllerSuspendResponseDataShippingPackageWidthCmExclusiveMin = 0;
-export const productControllerSuspendResponseDataShippingPackageWidthCmMax = 200;
-
-export const productControllerSuspendResponseDataShippingPackageHeightCmExclusiveMin = 0;
-export const productControllerSuspendResponseDataShippingPackageHeightCmMax = 200;
-
-export const productControllerSuspendResponseDataShippingPackageDefault = null;
-export const productControllerSuspendResponseDataDefectsItemDescriptionMax = 1000;
-
-export const productControllerSuspendResponseDataDefectsItemMediaIdsItemRegExp =
-  new RegExp(
-    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
-  );
-export const productControllerSuspendResponseDataDefectsItemMediaIdsMax = 10;
-
-export const productControllerSuspendResponseDataMediaCountMin = 0;
-export const productControllerSuspendResponseDataMediaCountMax = 9007199254740991;
-
-export const productControllerSuspendResponseDataPublishedAtRegExp = new RegExp(
-  '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
-);
-export const productControllerSuspendResponseDataHeldUntilRegExp = new RegExp(
-  '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
-);
-export const productControllerSuspendResponseDataSoldAtRegExp = new RegExp(
-  '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
-);
-export const productControllerSuspendResponseDataCreatedAtRegExp = new RegExp(
-  '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
-);
-export const productControllerSuspendResponseDataUpdatedAtRegExp = new RegExp(
-  '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
-);
-export const productControllerSuspendResponseDataCategoryIdRegExpOne =
-  new RegExp(
-    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
-  );
-export const productControllerSuspendResponseDataShopIdRegExpOne = new RegExp(
-  '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
-);
-
-export const ProductControllerSuspendResponse = zod.object({
-  statusCode: zod.literal(200),
-  message: zod.string(),
-  data: zod.object({
-    id: zod.uuid().regex(productControllerSuspendResponseDataIdRegExp),
-    categoryId: zod
-      .uuid()
-      .regex(productControllerSuspendResponseDataCategoryIdRegExp)
-      .nullable(),
-    shopId: zod.uuid().regex(productControllerSuspendResponseDataShopIdRegExp),
-    title: zod.string().nullable(),
-    description: zod.string().nullable(),
-    condition: zod
-      .union([
-        zod.literal('FAIR'),
-        zod.literal('GOOD'),
-        zod.literal('EXCELLENT'),
-        zod.literal('PRISTINE'),
-        zod.literal(null),
-      ])
-      .nullable(),
-    size: zod.string().nullable(),
-    color: zod.string().nullable(),
-    brand: zod.string().nullable(),
-    price: zod
-      .int()
-      .min(productControllerSuspendResponseDataPriceMin)
-      .max(productControllerSuspendResponseDataPriceMax)
-      .nullable(),
-    measurements: zod.object({
-      chest: zod
-        .number()
-        .gt(productControllerSuspendResponseDataMeasurementsChestExclusiveMin)
-        .max(productControllerSuspendResponseDataMeasurementsChestMax)
-        .optional(),
-      waist: zod
-        .number()
-        .gt(productControllerSuspendResponseDataMeasurementsWaistExclusiveMin)
-        .max(productControllerSuspendResponseDataMeasurementsWaistMax)
-        .optional(),
-      hip: zod
-        .number()
-        .gt(productControllerSuspendResponseDataMeasurementsHipExclusiveMin)
-        .max(productControllerSuspendResponseDataMeasurementsHipMax)
-        .optional(),
-      length: zod
-        .number()
-        .gt(productControllerSuspendResponseDataMeasurementsLengthExclusiveMin)
-        .max(productControllerSuspendResponseDataMeasurementsLengthMax)
-        .optional(),
-      shoulder: zod
-        .number()
-        .gt(
-          productControllerSuspendResponseDataMeasurementsShoulderExclusiveMin,
-        )
-        .max(productControllerSuspendResponseDataMeasurementsShoulderMax)
-        .optional(),
-      sleeve: zod
-        .number()
-        .gt(productControllerSuspendResponseDataMeasurementsSleeveExclusiveMin)
-        .max(productControllerSuspendResponseDataMeasurementsSleeveMax)
-        .optional(),
-      inseam: zod
-        .number()
-        .gt(productControllerSuspendResponseDataMeasurementsInseamExclusiveMin)
-        .max(productControllerSuspendResponseDataMeasurementsInseamMax)
-        .optional(),
-    }),
-    shippingPackage: zod
-      .object({
-        weightGrams: zod
-          .int()
-          .gt(
-            productControllerSuspendResponseDataShippingPackageWeightGramsExclusiveMin,
-          )
-          .max(
-            productControllerSuspendResponseDataShippingPackageWeightGramsMax,
-          ),
-        lengthCm: zod
-          .number()
-          .gt(
-            productControllerSuspendResponseDataShippingPackageLengthCmExclusiveMin,
-          )
-          .max(productControllerSuspendResponseDataShippingPackageLengthCmMax),
-        widthCm: zod
-          .number()
-          .gt(
-            productControllerSuspendResponseDataShippingPackageWidthCmExclusiveMin,
-          )
-          .max(productControllerSuspendResponseDataShippingPackageWidthCmMax),
-        heightCm: zod
-          .number()
-          .gt(
-            productControllerSuspendResponseDataShippingPackageHeightCmExclusiveMin,
-          )
-          .max(productControllerSuspendResponseDataShippingPackageHeightCmMax),
-      })
-      .nullable()
-      .default(productControllerSuspendResponseDataShippingPackageDefault),
-    repairs: zod.string().nullable(),
-    defects: zod.array(
-      zod.object({
-        description: zod
-          .string()
-          .min(1)
-          .max(productControllerSuspendResponseDataDefectsItemDescriptionMax),
-        mediaIds: zod
-          .array(
-            zod
-              .uuid()
-              .regex(
-                productControllerSuspendResponseDataDefectsItemMediaIdsItemRegExp,
-              ),
-          )
-          .min(1)
-          .max(productControllerSuspendResponseDataDefectsItemMediaIdsMax),
-      }),
-    ),
-    coverUrl: zod.url().nullable(),
-    mediaCount: zod
-      .int()
-      .min(productControllerSuspendResponseDataMediaCountMin)
-      .max(productControllerSuspendResponseDataMediaCountMax),
-    status: zod.enum([
-      'DRAFT',
-      'PENDING_REVIEW',
-      'REJECTED',
-      'SUSPENDED',
-      'ACTIVE',
-      'HELD',
-      'SOLD',
-      'HIDDEN',
-    ]),
-    publishedAt: zod.iso
-      .datetime({ offset: true })
-      .regex(productControllerSuspendResponseDataPublishedAtRegExp)
-      .nullable(),
-    heldUntil: zod.iso
-      .datetime({ offset: true })
-      .regex(productControllerSuspendResponseDataHeldUntilRegExp)
-      .nullable(),
-    soldAt: zod.iso
-      .datetime({ offset: true })
-      .regex(productControllerSuspendResponseDataSoldAtRegExp)
-      .nullable(),
-    createdAt: zod.iso
-      .datetime({ offset: true })
-      .regex(productControllerSuspendResponseDataCreatedAtRegExp),
-    updatedAt: zod.iso
-      .datetime({ offset: true })
-      .regex(productControllerSuspendResponseDataUpdatedAtRegExp),
-    category: zod
-      .object({
-        id: zod
-          .uuid()
-          .regex(productControllerSuspendResponseDataCategoryIdRegExpOne),
-        name: zod.string(),
-        slug: zod.string(),
-      })
-      .nullable(),
-    shop: zod.object({
-      id: zod.uuid().regex(productControllerSuspendResponseDataShopIdRegExpOne),
-      name: zod.string(),
+      logoUrl: zod
+        .string()
+        .nullable()
+        .default(productControllerFindManagedResponseDataShopLogoUrlDefault),
     }),
   }),
 });
@@ -3587,6 +1860,7 @@ export const productControllerFindOneResponseDataCategoryIdRegExpOne =
 export const productControllerFindOneResponseDataShopIdRegExpOne = new RegExp(
   '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
 );
+export const productControllerFindOneResponseDataShopLogoUrlDefault = null;
 
 export const ProductControllerFindOneResponse = zod.object({
   statusCode: zod.literal(200),
@@ -3595,8 +1869,7 @@ export const ProductControllerFindOneResponse = zod.object({
     id: zod.uuid().regex(productControllerFindOneResponseDataIdRegExp),
     categoryId: zod
       .uuid()
-      .regex(productControllerFindOneResponseDataCategoryIdRegExp)
-      .nullable(),
+      .regex(productControllerFindOneResponseDataCategoryIdRegExp),
     shopId: zod.uuid().regex(productControllerFindOneResponseDataShopIdRegExp),
     title: zod.string().nullable(),
     description: zod.string().nullable(),
@@ -3714,12 +1987,11 @@ export const ProductControllerFindOneResponse = zod.object({
     status: zod.enum([
       'DRAFT',
       'PENDING_REVIEW',
-      'REJECTED',
       'SUSPENDED',
       'ACTIVE',
       'HELD',
       'SOLD',
-      'HIDDEN',
+      'INACTIVE',
     ]),
     publishedAt: zod.iso
       .datetime({ offset: true })
@@ -3751,6 +2023,10 @@ export const ProductControllerFindOneResponse = zod.object({
     shop: zod.object({
       id: zod.uuid().regex(productControllerFindOneResponseDataShopIdRegExpOne),
       name: zod.string(),
+      logoUrl: zod
+        .string()
+        .nullable()
+        .default(productControllerFindOneResponseDataShopLogoUrlDefault),
     }),
   }),
 });
@@ -3832,7 +2108,7 @@ export const ProductControllerUpdateBody = zod.strictObject({
   categoryId: zod
     .uuid()
     .regex(productControllerUpdateBodyCategoryIdRegExp)
-    .nullish(),
+    .optional(),
   title: zod.string().min(1).max(productControllerUpdateBodyTitleMax).nullish(),
   description: zod
     .string()
@@ -4015,6 +2291,7 @@ export const productControllerUpdateResponseDataCategoryIdRegExpOne =
 export const productControllerUpdateResponseDataShopIdRegExpOne = new RegExp(
   '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
 );
+export const productControllerUpdateResponseDataShopLogoUrlDefault = null;
 
 export const ProductControllerUpdateResponse = zod.object({
   statusCode: zod.literal(200),
@@ -4023,8 +2300,7 @@ export const ProductControllerUpdateResponse = zod.object({
     id: zod.uuid().regex(productControllerUpdateResponseDataIdRegExp),
     categoryId: zod
       .uuid()
-      .regex(productControllerUpdateResponseDataCategoryIdRegExp)
-      .nullable(),
+      .regex(productControllerUpdateResponseDataCategoryIdRegExp),
     shopId: zod.uuid().regex(productControllerUpdateResponseDataShopIdRegExp),
     title: zod.string().nullable(),
     description: zod.string().nullable(),
@@ -4140,12 +2416,11 @@ export const ProductControllerUpdateResponse = zod.object({
     status: zod.enum([
       'DRAFT',
       'PENDING_REVIEW',
-      'REJECTED',
       'SUSPENDED',
       'ACTIVE',
       'HELD',
       'SOLD',
-      'HIDDEN',
+      'INACTIVE',
     ]),
     publishedAt: zod.iso
       .datetime({ offset: true })
@@ -4177,300 +2452,10 @@ export const ProductControllerUpdateResponse = zod.object({
     shop: zod.object({
       id: zod.uuid().regex(productControllerUpdateResponseDataShopIdRegExpOne),
       name: zod.string(),
-    }),
-  }),
-});
-
-export const productControllerUpdateStatusPathProductIdRegExp = new RegExp(
-  '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
-);
-
-export const ProductControllerUpdateStatusParams = zod.object({
-  productId: zod.uuid().regex(productControllerUpdateStatusPathProductIdRegExp),
-});
-
-export const ProductControllerUpdateStatusHeader = zod.object({
-  'X-Shop-Id': zod.uuid(),
-});
-
-export const ProductControllerUpdateStatusBody = zod.strictObject({
-  status: zod.enum(['ACTIVE', 'HIDDEN']),
-});
-
-export const productControllerUpdateStatusResponseDataIdRegExp = new RegExp(
-  '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
-);
-export const productControllerUpdateStatusResponseDataCategoryIdRegExp =
-  new RegExp(
-    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
-  );
-export const productControllerUpdateStatusResponseDataShopIdRegExp = new RegExp(
-  '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
-);
-export const productControllerUpdateStatusResponseDataPriceMin = 0;
-export const productControllerUpdateStatusResponseDataPriceMax = 9007199254740991;
-
-export const productControllerUpdateStatusResponseDataMeasurementsChestExclusiveMin = 0;
-export const productControllerUpdateStatusResponseDataMeasurementsChestMax = 500;
-
-export const productControllerUpdateStatusResponseDataMeasurementsWaistExclusiveMin = 0;
-export const productControllerUpdateStatusResponseDataMeasurementsWaistMax = 500;
-
-export const productControllerUpdateStatusResponseDataMeasurementsHipExclusiveMin = 0;
-export const productControllerUpdateStatusResponseDataMeasurementsHipMax = 500;
-
-export const productControllerUpdateStatusResponseDataMeasurementsLengthExclusiveMin = 0;
-export const productControllerUpdateStatusResponseDataMeasurementsLengthMax = 500;
-
-export const productControllerUpdateStatusResponseDataMeasurementsShoulderExclusiveMin = 0;
-export const productControllerUpdateStatusResponseDataMeasurementsShoulderMax = 500;
-
-export const productControllerUpdateStatusResponseDataMeasurementsSleeveExclusiveMin = 0;
-export const productControllerUpdateStatusResponseDataMeasurementsSleeveMax = 500;
-
-export const productControllerUpdateStatusResponseDataMeasurementsInseamExclusiveMin = 0;
-export const productControllerUpdateStatusResponseDataMeasurementsInseamMax = 500;
-
-export const productControllerUpdateStatusResponseDataShippingPackageWeightGramsExclusiveMin = 0;
-export const productControllerUpdateStatusResponseDataShippingPackageWeightGramsMax = 50000;
-
-export const productControllerUpdateStatusResponseDataShippingPackageLengthCmExclusiveMin = 0;
-export const productControllerUpdateStatusResponseDataShippingPackageLengthCmMax = 200;
-
-export const productControllerUpdateStatusResponseDataShippingPackageWidthCmExclusiveMin = 0;
-export const productControllerUpdateStatusResponseDataShippingPackageWidthCmMax = 200;
-
-export const productControllerUpdateStatusResponseDataShippingPackageHeightCmExclusiveMin = 0;
-export const productControllerUpdateStatusResponseDataShippingPackageHeightCmMax = 200;
-
-export const productControllerUpdateStatusResponseDataShippingPackageDefault =
-  null;
-export const productControllerUpdateStatusResponseDataDefectsItemDescriptionMax = 1000;
-
-export const productControllerUpdateStatusResponseDataDefectsItemMediaIdsItemRegExp =
-  new RegExp(
-    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
-  );
-export const productControllerUpdateStatusResponseDataDefectsItemMediaIdsMax = 10;
-
-export const productControllerUpdateStatusResponseDataMediaCountMin = 0;
-export const productControllerUpdateStatusResponseDataMediaCountMax = 9007199254740991;
-
-export const productControllerUpdateStatusResponseDataPublishedAtRegExp =
-  new RegExp(
-    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
-  );
-export const productControllerUpdateStatusResponseDataHeldUntilRegExp =
-  new RegExp(
-    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
-  );
-export const productControllerUpdateStatusResponseDataSoldAtRegExp = new RegExp(
-  '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
-);
-export const productControllerUpdateStatusResponseDataCreatedAtRegExp =
-  new RegExp(
-    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
-  );
-export const productControllerUpdateStatusResponseDataUpdatedAtRegExp =
-  new RegExp(
-    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
-  );
-export const productControllerUpdateStatusResponseDataCategoryIdRegExpOne =
-  new RegExp(
-    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
-  );
-export const productControllerUpdateStatusResponseDataShopIdRegExpOne =
-  new RegExp(
-    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
-  );
-
-export const ProductControllerUpdateStatusResponse = zod.object({
-  statusCode: zod.literal(200),
-  message: zod.string(),
-  data: zod.object({
-    id: zod.uuid().regex(productControllerUpdateStatusResponseDataIdRegExp),
-    categoryId: zod
-      .uuid()
-      .regex(productControllerUpdateStatusResponseDataCategoryIdRegExp)
-      .nullable(),
-    shopId: zod
-      .uuid()
-      .regex(productControllerUpdateStatusResponseDataShopIdRegExp),
-    title: zod.string().nullable(),
-    description: zod.string().nullable(),
-    condition: zod
-      .union([
-        zod.literal('FAIR'),
-        zod.literal('GOOD'),
-        zod.literal('EXCELLENT'),
-        zod.literal('PRISTINE'),
-        zod.literal(null),
-      ])
-      .nullable(),
-    size: zod.string().nullable(),
-    color: zod.string().nullable(),
-    brand: zod.string().nullable(),
-    price: zod
-      .int()
-      .min(productControllerUpdateStatusResponseDataPriceMin)
-      .max(productControllerUpdateStatusResponseDataPriceMax)
-      .nullable(),
-    measurements: zod.object({
-      chest: zod
-        .number()
-        .gt(
-          productControllerUpdateStatusResponseDataMeasurementsChestExclusiveMin,
-        )
-        .max(productControllerUpdateStatusResponseDataMeasurementsChestMax)
-        .optional(),
-      waist: zod
-        .number()
-        .gt(
-          productControllerUpdateStatusResponseDataMeasurementsWaistExclusiveMin,
-        )
-        .max(productControllerUpdateStatusResponseDataMeasurementsWaistMax)
-        .optional(),
-      hip: zod
-        .number()
-        .gt(
-          productControllerUpdateStatusResponseDataMeasurementsHipExclusiveMin,
-        )
-        .max(productControllerUpdateStatusResponseDataMeasurementsHipMax)
-        .optional(),
-      length: zod
-        .number()
-        .gt(
-          productControllerUpdateStatusResponseDataMeasurementsLengthExclusiveMin,
-        )
-        .max(productControllerUpdateStatusResponseDataMeasurementsLengthMax)
-        .optional(),
-      shoulder: zod
-        .number()
-        .gt(
-          productControllerUpdateStatusResponseDataMeasurementsShoulderExclusiveMin,
-        )
-        .max(productControllerUpdateStatusResponseDataMeasurementsShoulderMax)
-        .optional(),
-      sleeve: zod
-        .number()
-        .gt(
-          productControllerUpdateStatusResponseDataMeasurementsSleeveExclusiveMin,
-        )
-        .max(productControllerUpdateStatusResponseDataMeasurementsSleeveMax)
-        .optional(),
-      inseam: zod
-        .number()
-        .gt(
-          productControllerUpdateStatusResponseDataMeasurementsInseamExclusiveMin,
-        )
-        .max(productControllerUpdateStatusResponseDataMeasurementsInseamMax)
-        .optional(),
-    }),
-    shippingPackage: zod
-      .object({
-        weightGrams: zod
-          .int()
-          .gt(
-            productControllerUpdateStatusResponseDataShippingPackageWeightGramsExclusiveMin,
-          )
-          .max(
-            productControllerUpdateStatusResponseDataShippingPackageWeightGramsMax,
-          ),
-        lengthCm: zod
-          .number()
-          .gt(
-            productControllerUpdateStatusResponseDataShippingPackageLengthCmExclusiveMin,
-          )
-          .max(
-            productControllerUpdateStatusResponseDataShippingPackageLengthCmMax,
-          ),
-        widthCm: zod
-          .number()
-          .gt(
-            productControllerUpdateStatusResponseDataShippingPackageWidthCmExclusiveMin,
-          )
-          .max(
-            productControllerUpdateStatusResponseDataShippingPackageWidthCmMax,
-          ),
-        heightCm: zod
-          .number()
-          .gt(
-            productControllerUpdateStatusResponseDataShippingPackageHeightCmExclusiveMin,
-          )
-          .max(
-            productControllerUpdateStatusResponseDataShippingPackageHeightCmMax,
-          ),
-      })
-      .nullable()
-      .default(productControllerUpdateStatusResponseDataShippingPackageDefault),
-    repairs: zod.string().nullable(),
-    defects: zod.array(
-      zod.object({
-        description: zod
-          .string()
-          .min(1)
-          .max(
-            productControllerUpdateStatusResponseDataDefectsItemDescriptionMax,
-          ),
-        mediaIds: zod
-          .array(
-            zod
-              .uuid()
-              .regex(
-                productControllerUpdateStatusResponseDataDefectsItemMediaIdsItemRegExp,
-              ),
-          )
-          .min(1)
-          .max(productControllerUpdateStatusResponseDataDefectsItemMediaIdsMax),
-      }),
-    ),
-    coverUrl: zod.url().nullable(),
-    mediaCount: zod
-      .int()
-      .min(productControllerUpdateStatusResponseDataMediaCountMin)
-      .max(productControllerUpdateStatusResponseDataMediaCountMax),
-    status: zod.enum([
-      'DRAFT',
-      'PENDING_REVIEW',
-      'REJECTED',
-      'SUSPENDED',
-      'ACTIVE',
-      'HELD',
-      'SOLD',
-      'HIDDEN',
-    ]),
-    publishedAt: zod.iso
-      .datetime({ offset: true })
-      .regex(productControllerUpdateStatusResponseDataPublishedAtRegExp)
-      .nullable(),
-    heldUntil: zod.iso
-      .datetime({ offset: true })
-      .regex(productControllerUpdateStatusResponseDataHeldUntilRegExp)
-      .nullable(),
-    soldAt: zod.iso
-      .datetime({ offset: true })
-      .regex(productControllerUpdateStatusResponseDataSoldAtRegExp)
-      .nullable(),
-    createdAt: zod.iso
-      .datetime({ offset: true })
-      .regex(productControllerUpdateStatusResponseDataCreatedAtRegExp),
-    updatedAt: zod.iso
-      .datetime({ offset: true })
-      .regex(productControllerUpdateStatusResponseDataUpdatedAtRegExp),
-    category: zod
-      .object({
-        id: zod
-          .uuid()
-          .regex(productControllerUpdateStatusResponseDataCategoryIdRegExpOne),
-        name: zod.string(),
-        slug: zod.string(),
-      })
-      .nullable(),
-    shop: zod.object({
-      id: zod
-        .uuid()
-        .regex(productControllerUpdateStatusResponseDataShopIdRegExpOne),
-      name: zod.string(),
+      logoUrl: zod
+        .string()
+        .nullable()
+        .default(productControllerUpdateResponseDataShopLogoUrlDefault),
     }),
   }),
 });

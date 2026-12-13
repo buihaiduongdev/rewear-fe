@@ -7,6 +7,10 @@ const api = vi.hoisted(() => ({
   create: vi.fn(),
   update: vi.fn(),
   submit: vi.fn(),
+  cancelSubmission: vi.fn(),
+  moderation: vi.fn(),
+  upload: vi.fn(),
+  attach: vi.fn(),
   find: vi.fn(),
   categories: vi.fn(),
   media: vi.fn(),
@@ -29,15 +33,21 @@ vi.mock('@/shared/api/query-generated/categories/categories', () => ({
 vi.mock('@/shared/api/query-generated/products/products', () => ({
   productControllerCreate: api.create,
   productControllerFindManaged: api.find,
-  productControllerSubmit: api.submit,
   productControllerUpdate: api.update,
 }));
+vi.mock('@/shared/api/query-generated/moderation/moderation', () => ({
+  moderationControllerSubmit: api.submit,
+  moderationControllerCancelSubmission: api.cancelSubmission,
+  moderationControllerFindOneForShop: api.moderation,
+}));
+vi.mock('@/shared/api/media-upload', () => ({
+  uploadMedia: api.upload,
+}));
 vi.mock('@/shared/api/query-generated/product-media/product-media', () => ({
-  mediaControllerFindForManagement: api.media,
-  mediaControllerCreateUploadTicket: vi.fn(),
-  mediaControllerConfirmUpload: vi.fn(),
-  mediaControllerDelete: vi.fn(),
-  mediaControllerSetCover: vi.fn(),
+  productMediaControllerFindForManagement: api.media,
+  productMediaControllerConfirmUpload: api.attach,
+  productMediaControllerDelete: vi.fn(),
+  productMediaControllerSetCover: vi.fn(),
 }));
 
 function renderEditor() {
@@ -52,6 +62,13 @@ function renderEditor() {
   );
 }
 
+async function chooseCategory() {
+  await screen.findByRole('option', { name: 'Outerwear' });
+  fireEvent.change(screen.getByLabelText('Category'), {
+    target: { value: 'cat-1' },
+  });
+}
+
 describe('seller listing editor', () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -60,6 +77,7 @@ describe('seller listing editor', () => {
       data: [{ id: 'cat-1', name: 'Outerwear', isActive: true }],
     });
     api.media.mockResolvedValue({ data: [] });
+    api.moderation.mockResolvedValue({ data: { reason: null, version: 1 } });
   });
 
   it('creates a draft using the current shop and entered data', async () => {
@@ -81,15 +99,18 @@ describe('seller listing editor', () => {
     fireEvent.change(screen.getByLabelText('Price (VND)'), {
       target: { value: '200000' },
     });
+    expect(screen.getByLabelText('Category')).toBeRequired();
+    await chooseCategory();
     fireEvent.click(screen.getByRole('button', { name: 'Save draft' }));
     await waitFor(() =>
       expect(api.create).toHaveBeenCalledWith(
         expect.objectContaining({
           title: 'Coat',
           price: 200000,
+          categoryId: 'cat-1',
           shopId: 'shop-1',
         }),
-        { headers: { 'x-shop-id': 'shop-1' } },
+        { headers: { 'X-Shop-Id': 'shop-1' } },
       ),
     );
     expect(api.replace).toHaveBeenCalledWith('/selling/new?id=product-1');
@@ -106,16 +127,17 @@ describe('seller listing editor', () => {
       },
     });
     api.update.mockResolvedValue({ data: { status: 'DRAFT' } });
-    api.submit.mockResolvedValue({ data: { status: 'PENDING_REVIEW' } });
+    api.submit.mockResolvedValue(undefined);
     renderEditor();
     expect(await screen.findByDisplayValue('Existing')).toBeInTheDocument();
     expect(
-      screen.queryByText(/Saving changes triggers Admin re-review/i),
+      screen.queryByText(/Saving changes moves this listing to Draft/i),
     ).not.toBeInTheDocument();
+    await chooseCategory();
     fireEvent.click(screen.getByRole('button', { name: 'Submit for review' }));
     await waitFor(() =>
       expect(api.submit).toHaveBeenCalledWith('product-2', {
-        headers: { 'x-shop-id': 'shop-1' },
+        headers: { 'X-Shop-Id': 'shop-1' },
       }),
     );
     expect(api.update.mock.invocationCallOrder[0]).toBeLessThan(
@@ -126,6 +148,7 @@ describe('seller listing editor', () => {
   it('shows API errors instead of reporting a successful save', async () => {
     api.create.mockRejectedValue(new Error('Save failed'));
     renderEditor();
+    await chooseCategory();
     fireEvent.click(screen.getByRole('button', { name: 'Save draft' }));
     expect(await screen.findByRole('alert')).toHaveTextContent('Save failed');
     expect(api.replace).not.toHaveBeenCalled();
@@ -221,10 +244,63 @@ describe('seller listing editor', () => {
       await screen.findByDisplayValue('Live Trench Coat'),
     ).toBeInTheDocument();
     expect(
-      screen.getByText(/Saving changes triggers Admin re-review/i),
+      screen.getByText(/Saving changes moves this listing to Draft/i),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole('button', { name: 'Save changes for review' }),
+      screen.getByRole('button', { name: 'Save as draft' }),
     ).toBeInTheDocument();
+    api.update.mockResolvedValue({ data: { status: 'DRAFT' } });
+    await chooseCategory();
+    fireEvent.click(screen.getByRole('button', { name: 'Save as draft' }));
+    expect(await screen.findByText('Draft saved.')).toBeInTheDocument();
+    expect(api.submit).not.toHaveBeenCalled();
+  });
+
+  it('cancels a pending submission and reloads the listing after HTTP 204', async () => {
+    api.search = 'id=product-pending';
+    const draft = {
+      id: 'product-pending',
+      title: 'Pending listing',
+      categoryId: 'cat-1',
+      status: 'DRAFT',
+      measurements: {},
+    };
+    api.find
+      .mockResolvedValueOnce({ data: { ...draft, status: 'PENDING_REVIEW' } })
+      .mockResolvedValue({ data: draft });
+    api.cancelSubmission.mockResolvedValue(undefined);
+    renderEditor();
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Cancel submission' }),
+    );
+    expect(
+      await screen.findByRole('button', { name: 'Submit for review' }),
+    ).toBeInTheDocument();
+    expect(api.cancelSubmission).toHaveBeenCalledWith('product-pending', {
+      headers: { 'X-Shop-Id': 'shop-1' },
+    });
+  });
+
+  it('uploads a public photo and attaches its media ID to the draft', async () => {
+    api.search = 'id=product-photo';
+    api.find.mockResolvedValue({
+      data: { id: 'product-photo', status: 'DRAFT', measurements: {} },
+    });
+    api.upload.mockResolvedValue('media-1');
+    api.attach.mockResolvedValue(undefined);
+    renderEditor();
+
+    const file = new File(['photo'], 'coat.jpg', { type: 'image/jpeg' });
+    fireEvent.change(await screen.findByLabelText('Upload photo'), {
+      target: { files: [file] },
+    });
+
+    expect(await screen.findByText('Photo uploaded.')).toBeInTheDocument();
+    expect(api.upload).toHaveBeenCalledWith(file, 'public');
+    expect(api.attach).toHaveBeenCalledWith(
+      'product-photo',
+      { mediaId: 'media-1', angle: 'FRONT' },
+      { headers: { 'X-Shop-Id': 'shop-1' } },
+    );
   });
 });

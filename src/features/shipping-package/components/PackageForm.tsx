@@ -14,6 +14,7 @@ import { BaseInputField } from '@/shared/components/ui/input/BaseInputField';
 
 type Props = {
   product: ProductControllerFindManaged200Data;
+  shopId: string;
   disabled: boolean;
   onBeforeSave: () => Promise<void>;
   onDirty: () => void;
@@ -24,6 +25,7 @@ type Props = {
 
 export function PackageForm({
   product,
+  shopId,
   disabled,
   onBeforeSave,
   onDirty,
@@ -40,13 +42,14 @@ export function PackageForm({
   });
 
   const save = useShippingControllerUpdatePackage({
+    request: { headers: { 'X-Shop-Id': shopId } },
     mutation: {
       onMutate: onBeforeSave,
       meta: { skipSuccessToast: true, skipErrorToast: true },
     },
   });
 
-  const editable = !['HELD', 'SOLD', 'SUSPENDED'].includes(product.status);
+  const editable = ['DRAFT', 'ACTIVE', 'INACTIVE'].includes(product.status);
   const fields = [
     {
       name: 'weightGrams',

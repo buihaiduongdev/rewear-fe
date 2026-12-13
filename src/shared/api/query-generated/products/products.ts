@@ -22,7 +22,6 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
-  ProductControllerCancelSubmission200,
   ProductControllerCreate201,
   ProductControllerCreateBody,
   ProductControllerFindAll200,
@@ -31,20 +30,10 @@ import type {
   ProductControllerFindMine200,
   ProductControllerFindMineParams,
   ProductControllerFindOne200,
-  ProductControllerModerate200,
-  ProductControllerModerateBody,
-  ProductControllerModerationForAdmin200,
-  ProductControllerModerationForOwner200,
-  ProductControllerReviewDetail200,
-  ProductControllerReviewQueue200,
-  ProductControllerReviewQueueParams,
-  ProductControllerSubmit200,
-  ProductControllerSuspend200,
-  ProductControllerSuspendBody,
+  ProductControllerSuggestDescription200,
+  ProductControllerSuggestDescriptionBody,
   ProductControllerUpdate200,
   ProductControllerUpdateBody,
-  ProductControllerUpdateStatus200,
-  ProductControllerUpdateStatusBody,
 } from '../../models/index';
 import { orvalRequest } from '../../orval-request';
 
@@ -314,6 +303,99 @@ export const useProductControllerCreate = <
 > => {
   return useMutation(
     getProductControllerCreateMutationOptions(options),
+    queryClient,
+  );
+};
+export const productControllerSuggestDescription = (
+  productControllerSuggestDescriptionBody: ProductControllerSuggestDescriptionBody,
+  options?: SecondParameter<typeof orvalRequest>,
+  signal?: AbortSignal,
+) => {
+  return orvalRequest<ProductControllerSuggestDescription200>(
+    {
+      url: `/api/products/suggest-description`,
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      data: productControllerSuggestDescriptionBody,
+      signal,
+    },
+    options,
+  );
+};
+
+export const getProductControllerSuggestDescriptionMutationKey = () =>
+  ['productControllerSuggestDescription'] as const;
+
+export const getProductControllerSuggestDescriptionMutationOptions = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof productControllerSuggestDescription>>,
+    TError,
+    ProductControllerSuggestDescriptionMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof orvalRequest>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof productControllerSuggestDescription>>,
+  TError,
+  ProductControllerSuggestDescriptionMutationVariables,
+  TContext
+> => {
+  const mutationKey = getProductControllerSuggestDescriptionMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      'mutationKey' in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof productControllerSuggestDescription>>,
+    ProductControllerSuggestDescriptionMutationVariables
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return productControllerSuggestDescription(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type ProductControllerSuggestDescriptionMutationResult = NonNullable<
+  Awaited<ReturnType<typeof productControllerSuggestDescription>>
+>;
+export type ProductControllerSuggestDescriptionMutationBody =
+  ProductControllerSuggestDescriptionBody;
+export type ProductControllerSuggestDescriptionMutationError = unknown;
+export type ProductControllerSuggestDescriptionMutationVariables = {
+  data: ProductControllerSuggestDescriptionBody;
+};
+
+export const useProductControllerSuggestDescription = <
+  TError = unknown,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof productControllerSuggestDescription>>,
+      TError,
+      ProductControllerSuggestDescriptionMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof orvalRequest>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof productControllerSuggestDescription>>,
+  TError,
+  ProductControllerSuggestDescriptionMutationVariables,
+  TContext
+> => {
+  return useMutation(
+    getProductControllerSuggestDescriptionMutationOptions(options),
     queryClient,
   );
 };
@@ -642,1037 +724,6 @@ export function useProductControllerFindManaged<
   return withQueryKey(query, queryOptions.queryKey);
 }
 
-export const productControllerModerationForOwner = (
-  productId: string,
-  options?: SecondParameter<typeof orvalRequest>,
-  signal?: AbortSignal,
-) => {
-  return orvalRequest<ProductControllerModerationForOwner200>(
-    {
-      url: `/api/products/manage/${productId}/moderation`,
-      method: 'GET',
-      signal,
-    },
-    options,
-  );
-};
-
-export const getProductControllerModerationForOwnerQueryKey = (
-  productId: string,
-) => {
-  return [`/api/products/manage/${productId}/moderation`] as const;
-};
-
-export const getProductControllerModerationForOwnerQueryOptions = <
-  TData = Awaited<ReturnType<typeof productControllerModerationForOwner>>,
-  TError = unknown,
->(
-  productId: string,
-  options?: {
-    query?: Partial<
-      UseQueryOptions<
-        Awaited<ReturnType<typeof productControllerModerationForOwner>>,
-        TError,
-        TData
-      >
-    >;
-    request?: SecondParameter<typeof orvalRequest>;
-  },
-) => {
-  const { query: queryOptions, request: requestOptions } = options ?? {};
-
-  const queryKey =
-    queryOptions?.queryKey ??
-    getProductControllerModerationForOwnerQueryKey(productId);
-
-  const queryFn: QueryFunction<
-    Awaited<ReturnType<typeof productControllerModerationForOwner>>
-  > = ({ signal }) =>
-    productControllerModerationForOwner(productId, requestOptions, signal);
-
-  return {
-    queryKey,
-    queryFn,
-    enabled: productId !== null && productId !== undefined,
-    ...queryOptions,
-  } as UseQueryOptions<
-    Awaited<ReturnType<typeof productControllerModerationForOwner>>,
-    TError,
-    TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
-};
-
-export type ProductControllerModerationForOwnerQueryResult = NonNullable<
-  Awaited<ReturnType<typeof productControllerModerationForOwner>>
->;
-export type ProductControllerModerationForOwnerQueryError = unknown;
-
-export function useProductControllerModerationForOwner<
-  TData = Awaited<ReturnType<typeof productControllerModerationForOwner>>,
-  TError = unknown,
->(
-  productId: string,
-  options: {
-    query: Partial<
-      UseQueryOptions<
-        Awaited<ReturnType<typeof productControllerModerationForOwner>>,
-        TError,
-        TData
-      >
-    > &
-      Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof productControllerModerationForOwner>>,
-          TError,
-          Awaited<ReturnType<typeof productControllerModerationForOwner>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof orvalRequest>;
-  },
-  queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
-};
-export function useProductControllerModerationForOwner<
-  TData = Awaited<ReturnType<typeof productControllerModerationForOwner>>,
-  TError = unknown,
->(
-  productId: string,
-  options?: {
-    query?: Partial<
-      UseQueryOptions<
-        Awaited<ReturnType<typeof productControllerModerationForOwner>>,
-        TError,
-        TData
-      >
-    > &
-      Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof productControllerModerationForOwner>>,
-          TError,
-          Awaited<ReturnType<typeof productControllerModerationForOwner>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof orvalRequest>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
-};
-export function useProductControllerModerationForOwner<
-  TData = Awaited<ReturnType<typeof productControllerModerationForOwner>>,
-  TError = unknown,
->(
-  productId: string,
-  options?: {
-    query?: Partial<
-      UseQueryOptions<
-        Awaited<ReturnType<typeof productControllerModerationForOwner>>,
-        TError,
-        TData
-      >
-    >;
-    request?: SecondParameter<typeof orvalRequest>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
-};
-
-export function useProductControllerModerationForOwner<
-  TData = Awaited<ReturnType<typeof productControllerModerationForOwner>>,
-  TError = unknown,
->(
-  productId: string,
-  options?: {
-    query?: Partial<
-      UseQueryOptions<
-        Awaited<ReturnType<typeof productControllerModerationForOwner>>,
-        TError,
-        TData
-      >
-    >;
-    request?: SecondParameter<typeof orvalRequest>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
-} {
-  const queryOptions = getProductControllerModerationForOwnerQueryOptions(
-    productId,
-    options,
-  );
-
-  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
-    TData,
-    TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-export const productControllerReviewQueue = (
-  params?: ProductControllerReviewQueueParams,
-  options?: SecondParameter<typeof orvalRequest>,
-  signal?: AbortSignal,
-) => {
-  return orvalRequest<ProductControllerReviewQueue200>(
-    { url: `/api/products/admin`, method: 'GET', params, signal },
-    options,
-  );
-};
-
-export const getProductControllerReviewQueueQueryKey = (
-  params?: ProductControllerReviewQueueParams,
-) => {
-  return [`/api/products/admin`, ...(params ? [params] : [])] as const;
-};
-
-export const getProductControllerReviewQueueQueryOptions = <
-  TData = Awaited<ReturnType<typeof productControllerReviewQueue>>,
-  TError = unknown,
->(
-  params?: ProductControllerReviewQueueParams,
-  options?: {
-    query?: Partial<
-      UseQueryOptions<
-        Awaited<ReturnType<typeof productControllerReviewQueue>>,
-        TError,
-        TData
-      >
-    >;
-    request?: SecondParameter<typeof orvalRequest>;
-  },
-) => {
-  const { query: queryOptions, request: requestOptions } = options ?? {};
-
-  const queryKey =
-    queryOptions?.queryKey ?? getProductControllerReviewQueueQueryKey(params);
-
-  const queryFn: QueryFunction<
-    Awaited<ReturnType<typeof productControllerReviewQueue>>
-  > = ({ signal }) =>
-    productControllerReviewQueue(params, requestOptions, signal);
-
-  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
-    Awaited<ReturnType<typeof productControllerReviewQueue>>,
-    TError,
-    TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
-};
-
-export type ProductControllerReviewQueueQueryResult = NonNullable<
-  Awaited<ReturnType<typeof productControllerReviewQueue>>
->;
-export type ProductControllerReviewQueueQueryError = unknown;
-
-export function useProductControllerReviewQueue<
-  TData = Awaited<ReturnType<typeof productControllerReviewQueue>>,
-  TError = unknown,
->(
-  params: undefined | ProductControllerReviewQueueParams,
-  options: {
-    query: Partial<
-      UseQueryOptions<
-        Awaited<ReturnType<typeof productControllerReviewQueue>>,
-        TError,
-        TData
-      >
-    > &
-      Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof productControllerReviewQueue>>,
-          TError,
-          Awaited<ReturnType<typeof productControllerReviewQueue>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof orvalRequest>;
-  },
-  queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
-};
-export function useProductControllerReviewQueue<
-  TData = Awaited<ReturnType<typeof productControllerReviewQueue>>,
-  TError = unknown,
->(
-  params?: ProductControllerReviewQueueParams,
-  options?: {
-    query?: Partial<
-      UseQueryOptions<
-        Awaited<ReturnType<typeof productControllerReviewQueue>>,
-        TError,
-        TData
-      >
-    > &
-      Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof productControllerReviewQueue>>,
-          TError,
-          Awaited<ReturnType<typeof productControllerReviewQueue>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof orvalRequest>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
-};
-export function useProductControllerReviewQueue<
-  TData = Awaited<ReturnType<typeof productControllerReviewQueue>>,
-  TError = unknown,
->(
-  params?: ProductControllerReviewQueueParams,
-  options?: {
-    query?: Partial<
-      UseQueryOptions<
-        Awaited<ReturnType<typeof productControllerReviewQueue>>,
-        TError,
-        TData
-      >
-    >;
-    request?: SecondParameter<typeof orvalRequest>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
-};
-
-export function useProductControllerReviewQueue<
-  TData = Awaited<ReturnType<typeof productControllerReviewQueue>>,
-  TError = unknown,
->(
-  params?: ProductControllerReviewQueueParams,
-  options?: {
-    query?: Partial<
-      UseQueryOptions<
-        Awaited<ReturnType<typeof productControllerReviewQueue>>,
-        TError,
-        TData
-      >
-    >;
-    request?: SecondParameter<typeof orvalRequest>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
-} {
-  const queryOptions = getProductControllerReviewQueueQueryOptions(
-    params,
-    options,
-  );
-
-  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
-    TData,
-    TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-export const productControllerReviewDetail = (
-  productId: string,
-  options?: SecondParameter<typeof orvalRequest>,
-  signal?: AbortSignal,
-) => {
-  return orvalRequest<ProductControllerReviewDetail200>(
-    { url: `/api/products/admin/${productId}`, method: 'GET', signal },
-    options,
-  );
-};
-
-export const getProductControllerReviewDetailQueryKey = (productId: string) => {
-  return [`/api/products/admin/${productId}`] as const;
-};
-
-export const getProductControllerReviewDetailQueryOptions = <
-  TData = Awaited<ReturnType<typeof productControllerReviewDetail>>,
-  TError = unknown,
->(
-  productId: string,
-  options?: {
-    query?: Partial<
-      UseQueryOptions<
-        Awaited<ReturnType<typeof productControllerReviewDetail>>,
-        TError,
-        TData
-      >
-    >;
-    request?: SecondParameter<typeof orvalRequest>;
-  },
-) => {
-  const { query: queryOptions, request: requestOptions } = options ?? {};
-
-  const queryKey =
-    queryOptions?.queryKey ??
-    getProductControllerReviewDetailQueryKey(productId);
-
-  const queryFn: QueryFunction<
-    Awaited<ReturnType<typeof productControllerReviewDetail>>
-  > = ({ signal }) =>
-    productControllerReviewDetail(productId, requestOptions, signal);
-
-  return {
-    queryKey,
-    queryFn,
-    enabled: productId !== null && productId !== undefined,
-    ...queryOptions,
-  } as UseQueryOptions<
-    Awaited<ReturnType<typeof productControllerReviewDetail>>,
-    TError,
-    TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
-};
-
-export type ProductControllerReviewDetailQueryResult = NonNullable<
-  Awaited<ReturnType<typeof productControllerReviewDetail>>
->;
-export type ProductControllerReviewDetailQueryError = unknown;
-
-export function useProductControllerReviewDetail<
-  TData = Awaited<ReturnType<typeof productControllerReviewDetail>>,
-  TError = unknown,
->(
-  productId: string,
-  options: {
-    query: Partial<
-      UseQueryOptions<
-        Awaited<ReturnType<typeof productControllerReviewDetail>>,
-        TError,
-        TData
-      >
-    > &
-      Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof productControllerReviewDetail>>,
-          TError,
-          Awaited<ReturnType<typeof productControllerReviewDetail>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof orvalRequest>;
-  },
-  queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
-};
-export function useProductControllerReviewDetail<
-  TData = Awaited<ReturnType<typeof productControllerReviewDetail>>,
-  TError = unknown,
->(
-  productId: string,
-  options?: {
-    query?: Partial<
-      UseQueryOptions<
-        Awaited<ReturnType<typeof productControllerReviewDetail>>,
-        TError,
-        TData
-      >
-    > &
-      Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof productControllerReviewDetail>>,
-          TError,
-          Awaited<ReturnType<typeof productControllerReviewDetail>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof orvalRequest>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
-};
-export function useProductControllerReviewDetail<
-  TData = Awaited<ReturnType<typeof productControllerReviewDetail>>,
-  TError = unknown,
->(
-  productId: string,
-  options?: {
-    query?: Partial<
-      UseQueryOptions<
-        Awaited<ReturnType<typeof productControllerReviewDetail>>,
-        TError,
-        TData
-      >
-    >;
-    request?: SecondParameter<typeof orvalRequest>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
-};
-
-export function useProductControllerReviewDetail<
-  TData = Awaited<ReturnType<typeof productControllerReviewDetail>>,
-  TError = unknown,
->(
-  productId: string,
-  options?: {
-    query?: Partial<
-      UseQueryOptions<
-        Awaited<ReturnType<typeof productControllerReviewDetail>>,
-        TError,
-        TData
-      >
-    >;
-    request?: SecondParameter<typeof orvalRequest>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
-} {
-  const queryOptions = getProductControllerReviewDetailQueryOptions(
-    productId,
-    options,
-  );
-
-  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
-    TData,
-    TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-export const productControllerModerationForAdmin = (
-  productId: string,
-  options?: SecondParameter<typeof orvalRequest>,
-  signal?: AbortSignal,
-) => {
-  return orvalRequest<ProductControllerModerationForAdmin200>(
-    {
-      url: `/api/products/admin/${productId}/moderation`,
-      method: 'GET',
-      signal,
-    },
-    options,
-  );
-};
-
-export const getProductControllerModerationForAdminQueryKey = (
-  productId: string,
-) => {
-  return [`/api/products/admin/${productId}/moderation`] as const;
-};
-
-export const getProductControllerModerationForAdminQueryOptions = <
-  TData = Awaited<ReturnType<typeof productControllerModerationForAdmin>>,
-  TError = unknown,
->(
-  productId: string,
-  options?: {
-    query?: Partial<
-      UseQueryOptions<
-        Awaited<ReturnType<typeof productControllerModerationForAdmin>>,
-        TError,
-        TData
-      >
-    >;
-    request?: SecondParameter<typeof orvalRequest>;
-  },
-) => {
-  const { query: queryOptions, request: requestOptions } = options ?? {};
-
-  const queryKey =
-    queryOptions?.queryKey ??
-    getProductControllerModerationForAdminQueryKey(productId);
-
-  const queryFn: QueryFunction<
-    Awaited<ReturnType<typeof productControllerModerationForAdmin>>
-  > = ({ signal }) =>
-    productControllerModerationForAdmin(productId, requestOptions, signal);
-
-  return {
-    queryKey,
-    queryFn,
-    enabled: productId !== null && productId !== undefined,
-    ...queryOptions,
-  } as UseQueryOptions<
-    Awaited<ReturnType<typeof productControllerModerationForAdmin>>,
-    TError,
-    TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
-};
-
-export type ProductControllerModerationForAdminQueryResult = NonNullable<
-  Awaited<ReturnType<typeof productControllerModerationForAdmin>>
->;
-export type ProductControllerModerationForAdminQueryError = unknown;
-
-export function useProductControllerModerationForAdmin<
-  TData = Awaited<ReturnType<typeof productControllerModerationForAdmin>>,
-  TError = unknown,
->(
-  productId: string,
-  options: {
-    query: Partial<
-      UseQueryOptions<
-        Awaited<ReturnType<typeof productControllerModerationForAdmin>>,
-        TError,
-        TData
-      >
-    > &
-      Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof productControllerModerationForAdmin>>,
-          TError,
-          Awaited<ReturnType<typeof productControllerModerationForAdmin>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof orvalRequest>;
-  },
-  queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
-};
-export function useProductControllerModerationForAdmin<
-  TData = Awaited<ReturnType<typeof productControllerModerationForAdmin>>,
-  TError = unknown,
->(
-  productId: string,
-  options?: {
-    query?: Partial<
-      UseQueryOptions<
-        Awaited<ReturnType<typeof productControllerModerationForAdmin>>,
-        TError,
-        TData
-      >
-    > &
-      Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof productControllerModerationForAdmin>>,
-          TError,
-          Awaited<ReturnType<typeof productControllerModerationForAdmin>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof orvalRequest>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
-};
-export function useProductControllerModerationForAdmin<
-  TData = Awaited<ReturnType<typeof productControllerModerationForAdmin>>,
-  TError = unknown,
->(
-  productId: string,
-  options?: {
-    query?: Partial<
-      UseQueryOptions<
-        Awaited<ReturnType<typeof productControllerModerationForAdmin>>,
-        TError,
-        TData
-      >
-    >;
-    request?: SecondParameter<typeof orvalRequest>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
-};
-
-export function useProductControllerModerationForAdmin<
-  TData = Awaited<ReturnType<typeof productControllerModerationForAdmin>>,
-  TError = unknown,
->(
-  productId: string,
-  options?: {
-    query?: Partial<
-      UseQueryOptions<
-        Awaited<ReturnType<typeof productControllerModerationForAdmin>>,
-        TError,
-        TData
-      >
-    >;
-    request?: SecondParameter<typeof orvalRequest>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
-} {
-  const queryOptions = getProductControllerModerationForAdminQueryOptions(
-    productId,
-    options,
-  );
-
-  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
-    TData,
-    TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-export const productControllerModerate = (
-  productId: string,
-  productControllerModerateBody: ProductControllerModerateBody,
-  options?: SecondParameter<typeof orvalRequest>,
-  signal?: AbortSignal,
-) => {
-  return orvalRequest<ProductControllerModerate200>(
-    {
-      url: `/api/products/admin/${productId}/moderation`,
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      data: productControllerModerateBody,
-      signal,
-    },
-    options,
-  );
-};
-
-export const getProductControllerModerateMutationKey = () =>
-  ['productControllerModerate'] as const;
-
-export const getProductControllerModerateMutationOptions = <
-  TError = unknown,
-  TContext = unknown,
->(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof productControllerModerate>>,
-    TError,
-    ProductControllerModerateMutationVariables,
-    TContext
-  >;
-  request?: SecondParameter<typeof orvalRequest>;
-}): UseMutationOptions<
-  Awaited<ReturnType<typeof productControllerModerate>>,
-  TError,
-  ProductControllerModerateMutationVariables,
-  TContext
-> => {
-  const mutationKey = getProductControllerModerateMutationKey();
-  const { mutation: mutationOptions, request: requestOptions } = options
-    ? options.mutation &&
-      'mutationKey' in options.mutation &&
-      options.mutation.mutationKey
-      ? options
-      : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, request: undefined };
-
-  const mutationFn: MutationFunction<
-    Awaited<ReturnType<typeof productControllerModerate>>,
-    ProductControllerModerateMutationVariables
-  > = (props) => {
-    const { productId, data } = props ?? {};
-
-    return productControllerModerate(productId, data, requestOptions);
-  };
-
-  return { mutationFn, ...mutationOptions };
-};
-
-export type ProductControllerModerateMutationResult = NonNullable<
-  Awaited<ReturnType<typeof productControllerModerate>>
->;
-export type ProductControllerModerateMutationBody =
-  ProductControllerModerateBody;
-export type ProductControllerModerateMutationError = unknown;
-export type ProductControllerModerateMutationVariables = {
-  productId: string;
-  data: ProductControllerModerateBody;
-};
-
-export const useProductControllerModerate = <
-  TError = unknown,
-  TContext = unknown,
->(
-  options?: {
-    mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof productControllerModerate>>,
-      TError,
-      ProductControllerModerateMutationVariables,
-      TContext
-    >;
-    request?: SecondParameter<typeof orvalRequest>;
-  },
-  queryClient?: QueryClient,
-): UseMutationResult<
-  Awaited<ReturnType<typeof productControllerModerate>>,
-  TError,
-  ProductControllerModerateMutationVariables,
-  TContext
-> => {
-  return useMutation(
-    getProductControllerModerateMutationOptions(options),
-    queryClient,
-  );
-};
-export const productControllerSubmit = (
-  productId: string,
-  options?: SecondParameter<typeof orvalRequest>,
-  signal?: AbortSignal,
-) => {
-  return orvalRequest<ProductControllerSubmit200>(
-    { url: `/api/products/${productId}/submit`, method: 'POST', signal },
-    options,
-  );
-};
-
-export const getProductControllerSubmitMutationKey = () =>
-  ['productControllerSubmit'] as const;
-
-export const getProductControllerSubmitMutationOptions = <
-  TError = unknown,
-  TContext = unknown,
->(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof productControllerSubmit>>,
-    TError,
-    ProductControllerSubmitMutationVariables,
-    TContext
-  >;
-  request?: SecondParameter<typeof orvalRequest>;
-}): UseMutationOptions<
-  Awaited<ReturnType<typeof productControllerSubmit>>,
-  TError,
-  ProductControllerSubmitMutationVariables,
-  TContext
-> => {
-  const mutationKey = getProductControllerSubmitMutationKey();
-  const { mutation: mutationOptions, request: requestOptions } = options
-    ? options.mutation &&
-      'mutationKey' in options.mutation &&
-      options.mutation.mutationKey
-      ? options
-      : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, request: undefined };
-
-  const mutationFn: MutationFunction<
-    Awaited<ReturnType<typeof productControllerSubmit>>,
-    ProductControllerSubmitMutationVariables
-  > = (props) => {
-    const { productId } = props ?? {};
-
-    return productControllerSubmit(productId, requestOptions);
-  };
-
-  return { mutationFn, ...mutationOptions };
-};
-
-export type ProductControllerSubmitMutationResult = NonNullable<
-  Awaited<ReturnType<typeof productControllerSubmit>>
->;
-
-export type ProductControllerSubmitMutationError = unknown;
-export type ProductControllerSubmitMutationVariables = { productId: string };
-
-export const useProductControllerSubmit = <
-  TError = unknown,
-  TContext = unknown,
->(
-  options?: {
-    mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof productControllerSubmit>>,
-      TError,
-      ProductControllerSubmitMutationVariables,
-      TContext
-    >;
-    request?: SecondParameter<typeof orvalRequest>;
-  },
-  queryClient?: QueryClient,
-): UseMutationResult<
-  Awaited<ReturnType<typeof productControllerSubmit>>,
-  TError,
-  ProductControllerSubmitMutationVariables,
-  TContext
-> => {
-  return useMutation(
-    getProductControllerSubmitMutationOptions(options),
-    queryClient,
-  );
-};
-export const productControllerCancelSubmission = (
-  productId: string,
-  options?: SecondParameter<typeof orvalRequest>,
-  signal?: AbortSignal,
-) => {
-  return orvalRequest<ProductControllerCancelSubmission200>(
-    {
-      url: `/api/products/${productId}/cancel-submission`,
-      method: 'POST',
-      signal,
-    },
-    options,
-  );
-};
-
-export const getProductControllerCancelSubmissionMutationKey = () =>
-  ['productControllerCancelSubmission'] as const;
-
-export const getProductControllerCancelSubmissionMutationOptions = <
-  TError = unknown,
-  TContext = unknown,
->(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof productControllerCancelSubmission>>,
-    TError,
-    ProductControllerCancelSubmissionMutationVariables,
-    TContext
-  >;
-  request?: SecondParameter<typeof orvalRequest>;
-}): UseMutationOptions<
-  Awaited<ReturnType<typeof productControllerCancelSubmission>>,
-  TError,
-  ProductControllerCancelSubmissionMutationVariables,
-  TContext
-> => {
-  const mutationKey = getProductControllerCancelSubmissionMutationKey();
-  const { mutation: mutationOptions, request: requestOptions } = options
-    ? options.mutation &&
-      'mutationKey' in options.mutation &&
-      options.mutation.mutationKey
-      ? options
-      : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, request: undefined };
-
-  const mutationFn: MutationFunction<
-    Awaited<ReturnType<typeof productControllerCancelSubmission>>,
-    ProductControllerCancelSubmissionMutationVariables
-  > = (props) => {
-    const { productId } = props ?? {};
-
-    return productControllerCancelSubmission(productId, requestOptions);
-  };
-
-  return { mutationFn, ...mutationOptions };
-};
-
-export type ProductControllerCancelSubmissionMutationResult = NonNullable<
-  Awaited<ReturnType<typeof productControllerCancelSubmission>>
->;
-
-export type ProductControllerCancelSubmissionMutationError = unknown;
-export type ProductControllerCancelSubmissionMutationVariables = {
-  productId: string;
-};
-
-export const useProductControllerCancelSubmission = <
-  TError = unknown,
-  TContext = unknown,
->(
-  options?: {
-    mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof productControllerCancelSubmission>>,
-      TError,
-      ProductControllerCancelSubmissionMutationVariables,
-      TContext
-    >;
-    request?: SecondParameter<typeof orvalRequest>;
-  },
-  queryClient?: QueryClient,
-): UseMutationResult<
-  Awaited<ReturnType<typeof productControllerCancelSubmission>>,
-  TError,
-  ProductControllerCancelSubmissionMutationVariables,
-  TContext
-> => {
-  return useMutation(
-    getProductControllerCancelSubmissionMutationOptions(options),
-    queryClient,
-  );
-};
-export const productControllerSuspend = (
-  productId: string,
-  productControllerSuspendBody: ProductControllerSuspendBody,
-  options?: SecondParameter<typeof orvalRequest>,
-  signal?: AbortSignal,
-) => {
-  return orvalRequest<ProductControllerSuspend200>(
-    {
-      url: `/api/products/admin/${productId}/suspend`,
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      data: productControllerSuspendBody,
-      signal,
-    },
-    options,
-  );
-};
-
-export const getProductControllerSuspendMutationKey = () =>
-  ['productControllerSuspend'] as const;
-
-export const getProductControllerSuspendMutationOptions = <
-  TError = unknown,
-  TContext = unknown,
->(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof productControllerSuspend>>,
-    TError,
-    ProductControllerSuspendMutationVariables,
-    TContext
-  >;
-  request?: SecondParameter<typeof orvalRequest>;
-}): UseMutationOptions<
-  Awaited<ReturnType<typeof productControllerSuspend>>,
-  TError,
-  ProductControllerSuspendMutationVariables,
-  TContext
-> => {
-  const mutationKey = getProductControllerSuspendMutationKey();
-  const { mutation: mutationOptions, request: requestOptions } = options
-    ? options.mutation &&
-      'mutationKey' in options.mutation &&
-      options.mutation.mutationKey
-      ? options
-      : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, request: undefined };
-
-  const mutationFn: MutationFunction<
-    Awaited<ReturnType<typeof productControllerSuspend>>,
-    ProductControllerSuspendMutationVariables
-  > = (props) => {
-    const { productId, data } = props ?? {};
-
-    return productControllerSuspend(productId, data, requestOptions);
-  };
-
-  return { mutationFn, ...mutationOptions };
-};
-
-export type ProductControllerSuspendMutationResult = NonNullable<
-  Awaited<ReturnType<typeof productControllerSuspend>>
->;
-export type ProductControllerSuspendMutationBody = ProductControllerSuspendBody;
-export type ProductControllerSuspendMutationError = unknown;
-export type ProductControllerSuspendMutationVariables = {
-  productId: string;
-  data: ProductControllerSuspendBody;
-};
-
-export const useProductControllerSuspend = <
-  TError = unknown,
-  TContext = unknown,
->(
-  options?: {
-    mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof productControllerSuspend>>,
-      TError,
-      ProductControllerSuspendMutationVariables,
-      TContext
-    >;
-    request?: SecondParameter<typeof orvalRequest>;
-  },
-  queryClient?: QueryClient,
-): UseMutationResult<
-  Awaited<ReturnType<typeof productControllerSuspend>>,
-  TError,
-  ProductControllerSuspendMutationVariables,
-  TContext
-> => {
-  return useMutation(
-    getProductControllerSuspendMutationOptions(options),
-    queryClient,
-  );
-};
 export const productControllerFindOne = (
   productId: string,
   options?: SecondParameter<typeof orvalRequest>,
@@ -1928,101 +979,6 @@ export const useProductControllerUpdate = <
 > => {
   return useMutation(
     getProductControllerUpdateMutationOptions(options),
-    queryClient,
-  );
-};
-export const productControllerUpdateStatus = (
-  productId: string,
-  productControllerUpdateStatusBody: ProductControllerUpdateStatusBody,
-  options?: SecondParameter<typeof orvalRequest>,
-  signal?: AbortSignal,
-) => {
-  return orvalRequest<ProductControllerUpdateStatus200>(
-    {
-      url: `/api/products/${productId}/status`,
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      data: productControllerUpdateStatusBody,
-      signal,
-    },
-    options,
-  );
-};
-
-export const getProductControllerUpdateStatusMutationKey = () =>
-  ['productControllerUpdateStatus'] as const;
-
-export const getProductControllerUpdateStatusMutationOptions = <
-  TError = unknown,
-  TContext = unknown,
->(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof productControllerUpdateStatus>>,
-    TError,
-    ProductControllerUpdateStatusMutationVariables,
-    TContext
-  >;
-  request?: SecondParameter<typeof orvalRequest>;
-}): UseMutationOptions<
-  Awaited<ReturnType<typeof productControllerUpdateStatus>>,
-  TError,
-  ProductControllerUpdateStatusMutationVariables,
-  TContext
-> => {
-  const mutationKey = getProductControllerUpdateStatusMutationKey();
-  const { mutation: mutationOptions, request: requestOptions } = options
-    ? options.mutation &&
-      'mutationKey' in options.mutation &&
-      options.mutation.mutationKey
-      ? options
-      : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, request: undefined };
-
-  const mutationFn: MutationFunction<
-    Awaited<ReturnType<typeof productControllerUpdateStatus>>,
-    ProductControllerUpdateStatusMutationVariables
-  > = (props) => {
-    const { productId, data } = props ?? {};
-
-    return productControllerUpdateStatus(productId, data, requestOptions);
-  };
-
-  return { mutationFn, ...mutationOptions };
-};
-
-export type ProductControllerUpdateStatusMutationResult = NonNullable<
-  Awaited<ReturnType<typeof productControllerUpdateStatus>>
->;
-export type ProductControllerUpdateStatusMutationBody =
-  ProductControllerUpdateStatusBody;
-export type ProductControllerUpdateStatusMutationError = unknown;
-export type ProductControllerUpdateStatusMutationVariables = {
-  productId: string;
-  data: ProductControllerUpdateStatusBody;
-};
-
-export const useProductControllerUpdateStatus = <
-  TError = unknown,
-  TContext = unknown,
->(
-  options?: {
-    mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof productControllerUpdateStatus>>,
-      TError,
-      ProductControllerUpdateStatusMutationVariables,
-      TContext
-    >;
-    request?: SecondParameter<typeof orvalRequest>;
-  },
-  queryClient?: QueryClient,
-): UseMutationResult<
-  Awaited<ReturnType<typeof productControllerUpdateStatus>>,
-  TError,
-  ProductControllerUpdateStatusMutationVariables,
-  TContext
-> => {
-  return useMutation(
-    getProductControllerUpdateStatusMutationOptions(options),
     queryClient,
   );
 };
