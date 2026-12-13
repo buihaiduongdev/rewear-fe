@@ -1,4 +1,5 @@
 import type { ShopFinanceControllerViewFinance200Data as ShopFinanceSummary } from '@/shared/api/models';
+import { formatVietnamDate } from '@/shared/utils/date';
 import { formatPrice } from '@/shared/utils/product';
 
 type FinanceHistory = Pick<
@@ -14,11 +15,6 @@ type OrderActivity = {
   refundDebit: number;
   shippingDebit: number;
 };
-
-const activityDate = new Intl.DateTimeFormat('en-GB', {
-  dateStyle: 'medium',
-  timeZone: 'Asia/Ho_Chi_Minh',
-});
 
 function orderActivities({ settlements, refunds, entries }: FinanceHistory) {
   const byOrder = new Map<string, OrderActivity>();
@@ -128,7 +124,7 @@ export function SellerOrderFundHistory(props: FinanceHistory) {
                   </td>
                   <td className="text-rewear-muted px-4 py-3 text-xs">
                     <time dateTime={row.latestAt}>
-                      {activityDate.format(new Date(row.latestAt))}
+                      {formatVietnamDate(row.latestAt)}
                     </time>
                   </td>
                 </tr>

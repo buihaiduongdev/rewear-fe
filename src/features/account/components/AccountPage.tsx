@@ -20,6 +20,7 @@ import { MarketplaceHeader } from '@/shared/components/marketplace/MarketplaceHe
 import { MobileNavigation } from '@/shared/components/marketplace/MobileNavigation';
 import { Badge } from '@/shared/components/ui/badge';
 import { useToastStore } from '@/shared/stores/toast.store';
+import { formatShortDate } from '@/shared/utils/date';
 import { useQueryClient } from '@tanstack/react-query';
 import { Pencil, UserCheck } from 'lucide-react';
 import { useSession } from 'next-auth/react';
@@ -27,16 +28,6 @@ import { useSession } from 'next-auth/react';
 import { AccountAddressesSection } from './AccountAddressesSection';
 import { AccountRecentOrdersCard } from './AccountRecentOrdersCard';
 import { EditProfileDialog } from './EditProfileDialog';
-
-function formatShortDate(iso: string) {
-  const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return '';
-  return date.toLocaleDateString('en-US', {
-    month: 'short',
-    day: 'numeric',
-    year: 'numeric',
-  });
-}
 
 export function AccountPage() {
   const router = useRouter();

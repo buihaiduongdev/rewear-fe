@@ -2,6 +2,7 @@ import Link from 'next/link';
 
 import { RateShopDialog } from '@/modules/ratings/components/RateShopDialog';
 import type { OrderControllerBuyerDetail200Data } from '@/shared/api/models';
+import { formatVietnamDateTime } from '@/shared/utils/date';
 import { formatPrice } from '@/shared/utils/product';
 
 import type { useBuyerOrderDetail } from '../hooks/use-buyer-order-detail';
@@ -72,12 +73,7 @@ export function BuyerOrderSummary({
       {order.disputeDeadlineAt && (
         <p className="text-sm">
           Report an issue by{' '}
-          {new Intl.DateTimeFormat('en-GB', {
-            dateStyle: 'medium',
-            timeStyle: 'short',
-            timeZone: 'Asia/Ho_Chi_Minh',
-          }).format(new Date(order.disputeDeadlineAt))}{' '}
-          ICT
+          {formatVietnamDateTime(order.disputeDeadlineAt, { suffix: 'ICT' })}
         </p>
       )}
       {order.status === 'delivered' && !order.receiptConfirmedAt && (

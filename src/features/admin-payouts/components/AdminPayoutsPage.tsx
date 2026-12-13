@@ -2,16 +2,16 @@
 
 import { useMemo, useState } from 'react';
 
+import { PayoutStatusBadge } from '@/modules/shop';
+import { getApiErrorMessage } from '@/shared/api/api-error';
 import {
   shopFinanceControllerAdminViewPayouts,
   shopFinanceControllerGetPayoutReceipt,
   shopFinanceControllerStartPayout,
 } from '@/shared/api/generated/shop-finance/shop-finance';
 import type { ShopFinanceControllerAdminViewPayouts200DataPayoutsItem as AdminShopPayout } from '@/shared/api/models';
-
-type PayoutStatus = AdminShopPayout['status'];
-import { getApiErrorMessage } from '@/shared/api/api-error';
 import { useToastStore } from '@/shared/stores/toast.store';
+import { formatVietnamDateTime } from '@/shared/utils/date';
 import { formatPrice } from '@/shared/utils/product';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { FileImage } from 'lucide-react';
@@ -26,15 +26,6 @@ import {
 
 type StatusFilter = 'ALL' | 'PENDING' | 'PROCESSING' | 'SUCCEEDED' | 'CLOSED';
 
-const STATUS_STYLE: Record<PayoutStatus, string> = {
-  PENDING: 'bg-amber-50 text-amber-800',
-  PROCESSING: 'bg-sky-50 text-sky-800',
-  SUCCEEDED: 'bg-emerald-50 text-emerald-800',
-  CANCELLED: 'bg-rewear-soft text-rewear-muted',
-  REJECTED: 'bg-red-50 text-red-700',
-  FAILED: 'bg-red-50 text-red-700',
-};
-
 const FILTER_TABS: { key: StatusFilter; label: string }[] = [
   { key: 'ALL', label: 'All' },
   { key: 'PENDING', label: 'Pending' },
@@ -44,12 +35,7 @@ const FILTER_TABS: { key: StatusFilter; label: string }[] = [
 ];
 
 function formatDate(value: string | null) {
-  if (!value) return '—';
-  return new Intl.DateTimeFormat('en-GB', {
-    dateStyle: 'medium',
-    timeStyle: 'short',
-    timeZone: 'Asia/Ho_Chi_Minh',
-  }).format(new Date(value));
+  return formatVietnamDateTime(value);
 }
 
 export function AdminPayoutsPage() {
@@ -212,11 +198,7 @@ export function AdminPayoutsPage() {
                       <h2 className="font-mono text-sm font-semibold">
                         {payout.requestId}
                       </h2>
-                      <span
-                        className={`px-2.5 py-0.5 text-xs font-semibold ${STATUS_STYLE[payout.status]}`}
-                      >
-                        {payout.status}
-                      </span>
+                      <PayoutStatusBadge status={payout.status} raw />
                     </div>
                     <p className="text-rewear-muted text-xs">
                       Shop {payout.shopId.slice(0, 8)} · Requested{' '}

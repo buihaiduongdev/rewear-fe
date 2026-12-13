@@ -12,15 +12,16 @@ import type {
   ShopFinanceControllerViewFinance200DataPendingCodItem as PendingCodHold,
   ShopFinanceControllerViewPayouts200DataAccountsItem as ShopBankAccount,
 } from '@/shared/api/models';
+import { ShopBankAccountDialog } from '@/modules/shop';
 import { getApiErrorMessage } from '@/shared/api/api-error';
 import { useShopFinanceControllerViewFinance } from '@/shared/api/query-generated/shop-finance/shop-finance';
 import { useToastStore } from '@/shared/stores/toast.store';
+import { formatVietnamDateTime } from '@/shared/utils/date';
 import { formatPrice } from '@/shared/utils/product';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Building2, HelpCircle, Plus, Trash2 } from 'lucide-react';
 
 import {
-  AddBankAccountModal,
   maskAccountNumber,
   RequestWithdrawalModal,
   SettlementInfoModal,
@@ -37,11 +38,7 @@ const COD_HOLD_LABELS: Record<PendingCodHold['reason'], string> = {
 };
 
 function formatDate(value: string) {
-  return new Intl.DateTimeFormat('en-GB', {
-    dateStyle: 'medium',
-    timeStyle: 'short',
-    timeZone: 'Asia/Ho_Chi_Minh',
-  }).format(new Date(value));
+  return formatVietnamDateTime(value);
 }
 
 export function SellerFundsSection({
@@ -438,7 +435,7 @@ export function SellerFundsSection({
       )}
 
       {bankOpen && (
-        <AddBankAccountModal
+        <ShopBankAccountDialog
           shopId={shopId}
           onClose={() => setBankOpen(false)}
           onSuccess={() => {

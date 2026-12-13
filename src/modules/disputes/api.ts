@@ -19,6 +19,7 @@ import {
   disputeControllerCaseDetail,
 } from '@/shared/api/generated/disputes/disputes';
 import { uploadPrivateMedia } from '@/shared/api/private-media';
+import { formatVietnamDateTime } from '@/shared/utils/date';
 
 type DisputeCaseState = 'OPEN' | 'CLOSED';
 export type DisputeIssueState =
@@ -221,14 +222,7 @@ export const RETURN_STATE_LABELS: Record<ReturnState, string> = {
 };
 
 export function formatIctDateTime(iso: string | null | undefined): string {
-  if (!iso) return '—';
-  const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return iso;
-  return `${new Intl.DateTimeFormat('en-GB', {
-    dateStyle: 'medium',
-    timeStyle: 'short',
-    timeZone: 'Asia/Ho_Chi_Minh',
-  }).format(date)} ICT`;
+  return formatVietnamDateTime(iso, { suffix: 'ICT' });
 }
 
 export function shortId(id: string): string {

@@ -1,3 +1,4 @@
+import { formatShortDate } from '@/shared/utils/date';
 import { Star } from 'lucide-react';
 
 export function StarRow({ count, size = 13 }: { count: number; size?: number }) {
@@ -46,11 +47,7 @@ export function ReviewEntryBody({
           )}
         </div>
         <time className="text-rewear-muted text-xs">
-          {new Date(updatedAt).toLocaleDateString('en-US', {
-            month: 'short',
-            day: 'numeric',
-            year: 'numeric',
-          })}
+          {formatShortDate(updatedAt)}
         </time>
       </div>
       {comment && (
