@@ -877,4 +877,4 @@ Ghi một mục cho mỗi task có dùng AI. Cập nhật liên kết PR/commit 
 - **Phần tự làm hoặc đã chỉnh sửa:** Quyết định phạm vi dọn nhóm mã chết và trùng lặp trước khi đi sâu từng phân hệ, rà soát kết quả quét lại và kiểm thử.
 - **Cách kiểm chứng:** Quét lại `slop-lint` đạt 0 lỗi `knip` và 0 lỗi `jscpd`, `pnpm check` pass 100%, `pnpm test` pass 48/48 files (244/244 tests).
 - **Lỗi hoặc đề xuất sai của AI đã phát hiện:** Khôi phục lại import icon ngôi sao bị gỡ nhầm trong quá trình tách thành phần đánh giá dùng chung.
-- **Minh chứng:** PR #TBD, branch `refactor/dead-code-and-duplication-cleanup`, commit `858bf19`.
+- **Minh chứng:** PR #73, branch `refactor/dead-code-and-duplication-cleanup`, commit `858bf19`.
