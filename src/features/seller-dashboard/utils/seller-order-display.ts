@@ -2,6 +2,7 @@ import type {
   OrderControllerShopList200DataItem,
   OrderControllerShopListStatus,
 } from '@/shared/api/models';
+import { formatVietnamDateTime as formatSharedVietnamDateTime } from '@/shared/utils/date';
 
 export type SellerOrderFilter = 'all' | OrderControllerShopListStatus;
 
@@ -167,9 +168,5 @@ export function getEscrowSummary(
 }
 
 export function formatVietnamDateTime(iso: string): string {
-  return `${new Intl.DateTimeFormat('en-GB', {
-    dateStyle: 'medium',
-    timeStyle: 'short',
-    timeZone: 'Asia/Ho_Chi_Minh',
-  }).format(new Date(iso))} ICT`;
+  return formatSharedVietnamDateTime(iso, { suffix: 'ICT' });
 }

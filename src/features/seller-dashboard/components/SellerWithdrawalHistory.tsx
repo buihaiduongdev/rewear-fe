@@ -1,36 +1,14 @@
+import { PayoutStatusBadge } from '@/modules/shop';
 import { shopFinanceControllerOwnerPayoutReceipt } from '@/shared/api/generated/shop-finance/shop-finance';
 import type { ShopFinanceControllerViewPayouts200DataPayoutsItem as ShopPayout } from '@/shared/api/models';
-
-type PayoutStatus = ShopPayout['status'];
 import { PrivateReceiptPreview } from '@/shared/components/ui/private-receipt-preview';
+import { formatVietnamDateTime } from '@/shared/utils/date';
 import { formatPrice } from '@/shared/utils/product';
 
 import { maskAccountNumber } from './SellerFundsModals';
 
-const STATUS_BADGE_STYLES: Record<PayoutStatus, string> = {
-  PENDING: 'bg-amber-50 text-amber-800',
-  PROCESSING: 'bg-sky-50 text-sky-800',
-  SUCCEEDED: 'bg-emerald-50 text-emerald-800',
-  CANCELLED: 'bg-rewear-soft text-rewear-muted',
-  REJECTED: 'bg-red-50 text-red-700',
-  FAILED: 'bg-red-50 text-red-700',
-};
-
-const STATUS_LABELS: Record<PayoutStatus, string> = {
-  PENDING: 'Pending',
-  PROCESSING: 'Processing',
-  SUCCEEDED: 'Completed',
-  CANCELLED: 'Cancelled',
-  REJECTED: 'Rejected',
-  FAILED: 'Failed',
-};
-
 function formatDate(value: string) {
-  return new Intl.DateTimeFormat('en-GB', {
-    dateStyle: 'medium',
-    timeStyle: 'short',
-    timeZone: 'Asia/Ho_Chi_Minh',
-  }).format(new Date(value));
+  return formatVietnamDateTime(value);
 }
 
 export function SellerWithdrawalHistory({
@@ -99,11 +77,7 @@ export function SellerWithdrawalHistory({
                     </p>
                   </td>
                   <td className="px-4 py-3.5">
-                    <span
-                      className={`inline-block px-2.5 py-1 text-xs font-semibold ${STATUS_BADGE_STYLES[payout.status]}`}
-                    >
-                      {STATUS_LABELS[payout.status]}
-                    </span>
+                    <PayoutStatusBadge status={payout.status} />
                   </td>
                   <td className="text-rewear-muted px-4 py-3.5 text-xs">
                     {formatDate(payout.createdAt)}

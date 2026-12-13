@@ -878,6 +878,18 @@ Ghi một mục cho mỗi task có dùng AI. Cập nhật liên kết PR/commit 
 - **Cách kiểm chứng:** Quét lại `slop-lint` đạt 0 lỗi `knip` và 0 lỗi `jscpd`, `pnpm check` pass 100%, `pnpm test` pass 48/48 files (244/244 tests).
 - **Lỗi hoặc đề xuất sai của AI đã phát hiện:** Khôi phục lại import icon ngôi sao bị gỡ nhầm trong quá trình tách thành phần đánh giá dùng chung.
 - **Minh chứng:** PR #73, branch `refactor/dead-code-and-duplication-cleanup`, commit `858bf19`.
+
+### 2026-12-14 — Gom tiện ích ngày giờ, hộp thoại địa chỉ/ngân hàng và badge trạng thái dùng chung
+
+- **Người thực hiện:** Bùi Hải Dương
+- **Công cụ:** Antigravity
+- **Mục đích và phạm vi:** Tái sử dụng thống nhất các thành phần và tiện ích đang bị viết lặp giữa nhiều phân hệ frontend (định dạng ngày giờ Việt Nam, hộp thoại thêm/sửa địa chỉ, hộp thoại tài khoản ngân hàng shop, badge trạng thái chi trả và nhãn trạng thái đơn hàng).
+- **Prompt chính:** Rà soát các phần giao diện và tiện ích bị trùng lặp giữa các feature trên frontend, đưa ra module/shared dùng chung để các trang đồng bộ hành vi, kiểm chứng lại toàn bộ bộ test và mở PR.
+- **Đầu ra AI được sử dụng:** Tạo tiện ích định dạng ngày giờ Việt Nam dùng chung cho 13 tệp; đưa hộp thoại địa chỉ dùng chung vào module địa chỉ cho trang thanh toán và tài khoản; đưa hộp thoại tài khoản ngân hàng shop và badge trạng thái chi trả vào module cửa hàng dùng chung giữa các tab người bán và quản trị; gom bảng nhãn trạng thái đơn hàng dùng chung.
+- **Phần tự làm hoặc đã chỉnh sửa:** Rà soát danh sách trùng lặp giữa các feature, chốt gom đồng bộ cả 4 nhóm trước khi đi sâu từng tính năng và kiểm tra lại kết quả test.
+- **Cách kiểm chứng:** Quét lại `slop-lint` giữ vững 0 lỗi `knip` và 0 lỗi `jscpd`, `pnpm check` pass 100%, `pnpm test` pass 48/48 files (244/244 tests).
+- **Lỗi hoặc đề xuất sai của AI đã phát hiện:** Không phát hiện.
+- **Minh chứng:** PR #74, branch `refactor/unify-shared-modules`, commit `d4705d2`.
 ### 2026-12-14 — Gỡ bỏ giao diện và lời gọi duyệt huỷ đơn COD không tồn tại ở backend
 
 - **Người thực hiện:** Bùi Hải Dương

@@ -1,6 +1,5 @@
 'use client';
 
-import { UserAddressForm, type UserAddressFormValues } from '@/modules/address';
 import type { UserAddressControllerCreate201Data } from '@/shared/api/models';
 import {
   Dialog,
@@ -10,7 +9,10 @@ import {
   DialogTitle,
 } from '@/shared/components/ui/dialog';
 
-export type AddressFormDialogProps = {
+import type { UserAddressFormValues } from '../hooks/use-user-address-form';
+import { UserAddressForm } from './UserAddressForm';
+
+type AddressFormDialogProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   addressId?: string;

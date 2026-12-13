@@ -2,7 +2,10 @@
 
 import { useState } from 'react';
 
-import type { UserAddressFormValues } from '@/modules/address';
+import {
+  AddressFormDialog,
+  type UserAddressFormValues,
+} from '@/modules/address';
 import { getApiErrorMessage } from '@/shared/api/api-error';
 import type { UserAddressControllerFindAll200DataItem } from '@/shared/api/models';
 import {
@@ -15,8 +18,6 @@ import { Badge } from '@/shared/components/ui/badge';
 import { useToastStore } from '@/shared/stores/toast.store';
 import { useQueryClient } from '@tanstack/react-query';
 import { MapPin, Plus, Trash2 } from 'lucide-react';
-
-import { AddressFormDialog } from './AddressFormDialog';
 
 type AddressRecord = UserAddressControllerFindAll200DataItem;
 

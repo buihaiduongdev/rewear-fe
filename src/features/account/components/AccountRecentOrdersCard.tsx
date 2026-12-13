@@ -2,22 +2,10 @@
 
 import Link from 'next/link';
 
-import type { OrderControllerBuyerListStatus } from '@/shared/api/models';
 import { useOrderControllerBuyerList } from '@/shared/api/query-generated/orders/orders';
+import { ORDER_STATUS_LABELS } from '@/shared/utils/order-status';
 import { formatPrice } from '@/shared/utils/product';
 import { Package } from 'lucide-react';
-
-const ORDER_STATUS_LABELS: Record<OrderControllerBuyerListStatus, string> = {
-  waiting: 'Awaiting payment',
-  pending: 'Awaiting seller confirmation',
-  preparing: 'Preparing',
-  shipping: 'Shipping',
-  delivered: 'Delivered',
-  completed: 'Completed',
-  dispute: 'In dispute',
-  returns: 'Return in progress',
-  cancelled: 'Cancelled',
-};
 
 export function AccountRecentOrdersCard({
   enabled,

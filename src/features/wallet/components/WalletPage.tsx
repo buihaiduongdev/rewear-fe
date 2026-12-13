@@ -14,6 +14,7 @@ import { walletControllerMine } from '@/shared/api/generated/wallet/wallet';
 import { MarketplaceFooter } from '@/shared/components/marketplace/MarketplaceFooter';
 import { MarketplaceHeader } from '@/shared/components/marketplace/MarketplaceHeader';
 import { MobileNavigation } from '@/shared/components/marketplace/MobileNavigation';
+import { formatVietnamDateTime } from '@/shared/utils/date';
 import { formatPrice } from '@/shared/utils/product';
 import { useQuery } from '@tanstack/react-query';
 import { Coins, Info, Wallet } from 'lucide-react';
@@ -31,11 +32,7 @@ type CoinLedgerRow = {
 };
 
 function formatDateTime(value: string) {
-  return new Intl.DateTimeFormat('en-GB', {
-    dateStyle: 'medium',
-    timeStyle: 'short',
-    timeZone: 'Asia/Ho_Chi_Minh',
-  }).format(new Date(value));
+  return formatVietnamDateTime(value);
 }
 
 function formatCoins(value: number) {

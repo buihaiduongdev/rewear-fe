@@ -23,6 +23,7 @@ import {
   DialogTitle,
 } from '@/shared/components/ui/dialog';
 import { PrivateReceiptPreview } from '@/shared/components/ui/private-receipt-preview';
+import { formatVietnamDateTime } from '@/shared/utils/date';
 import { formatPrice } from '@/shared/utils/product';
 import { Tabs } from '@base-ui/react/tabs';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -33,12 +34,6 @@ import { ReceiptForm } from './ReceiptForm';
 function remainingBalance(order: CodReceiptSummary) {
   return order.expectedAmount - order.cashReceived - order.feeDeducted;
 }
-
-const historyDate = new Intl.DateTimeFormat('en-GB', {
-  dateStyle: 'medium',
-  timeStyle: 'short',
-  timeZone: 'Asia/Ho_Chi_Minh',
-});
 
 export function AdminCodReceiptsSection() {
   const { data: session, status } = useSession();
@@ -378,7 +373,7 @@ function ReceiptHistory({ items }: { items: CodReceiptHistoryEntry[] }) {
               <dt className="text-rewear-muted">Recorded at (ICT)</dt>
               <dd>
                 <time dateTime={item.recordedAt}>
-                  {historyDate.format(new Date(item.recordedAt))}
+                  {formatVietnamDateTime(item.recordedAt)}
                 </time>
               </dd>
             </div>

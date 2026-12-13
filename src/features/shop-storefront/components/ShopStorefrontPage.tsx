@@ -15,6 +15,7 @@ import { MarketplaceHeader } from '@/shared/components/marketplace/MarketplaceHe
 import { MobileNavigation } from '@/shared/components/marketplace/MobileNavigation';
 import { ProductCard } from '@/shared/components/marketplace/ProductCard';
 import { ShopAvatar } from '@/shared/components/marketplace/ShopAvatar';
+import { formatMonthYear } from '@/shared/utils/date';
 import { useQuery } from '@tanstack/react-query';
 import { Star, Store } from 'lucide-react';
 
@@ -23,9 +24,7 @@ import { ratingsControllerShop } from '@/shared/api/generated/shop-ratings/shop-
 const PAGE_LIMIT = 12;
 
 function formatJoinedDate(iso: string) {
-  const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return '';
-  return date.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
+  return formatMonthYear(iso);
 }
 
 export function ShopStorefrontPage({ shopId }: { shopId: string }) {

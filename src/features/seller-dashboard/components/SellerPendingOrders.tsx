@@ -1,5 +1,6 @@
 'use client';
 
+import { formatVietnamDateTime } from '@/shared/utils/date';
 import { formatPrice } from '@/shared/utils/product';
 
 import {
@@ -81,12 +82,9 @@ export function SellerPendingOrders({
                   <td className="px-4 py-4">{formatPrice(order.total)}</td>
                   <td className="px-4 py-4">
                     <time dateTime={order.sellerConfirmBy}>
-                      {new Intl.DateTimeFormat('en-GB', {
-                        dateStyle: 'medium',
-                        timeStyle: 'short',
-                        timeZone: 'Asia/Ho_Chi_Minh',
-                      }).format(new Date(order.sellerConfirmBy))}{' '}
-                      ICT
+                      {formatVietnamDateTime(order.sellerConfirmBy, {
+                        suffix: 'ICT',
+                      })}
                     </time>
                   </td>
                   <td className="px-4 py-4">
