@@ -3,9 +3,10 @@
 import { useState } from 'react';
 
 import {
-  type ShopBankAccount,
-  shopFinanceApi,
-} from '@/modules/shop-finance/shop-finance-api';
+  shopFinanceControllerAddBank,
+  shopFinanceControllerRequestPayout,
+} from '@/shared/api/generated/shop-finance/shop-finance';
+import type { ShopFinanceControllerViewPayouts200DataAccountsItem as ShopBankAccount } from '@/shared/api/models';
 import { getApiErrorMessage } from '@/shared/api/api-error';
 import {
   Dialog,
@@ -43,7 +44,7 @@ export function RequestWithdrawalModal({
 
   const mutation = useMutation({
     mutationFn: (amount: number) =>
-      shopFinanceApi.requestPayout(shopId, {
+      shopFinanceControllerRequestPayout(shopId, {
         requestId,
         amount,
         bankAccountId,
@@ -175,7 +176,7 @@ export function AddBankAccountModal({
 
   const mutation = useMutation({
     mutationFn: () =>
-      shopFinanceApi.addBankAccount(shopId, {
+      shopFinanceControllerAddBank(shopId, {
         bankCode: bankCode.trim().toUpperCase(),
         accountNumber: accountNumber.trim(),
         accountName: accountName.trim(),

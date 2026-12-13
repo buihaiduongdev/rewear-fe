@@ -1,11 +1,11 @@
-﻿import { adminPaymentRefundApi } from '@/modules/payment/admin-refunds-api';
+﻿import { paymentControllerListRefunds } from '@/shared/api/generated/payments/payments';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const { get } = vi.hoisted(() => ({ get: vi.fn() }));
-vi.mock('@/shared/api/axios-client', () => ({ axiosClient: { get } }));
+const { orvalRequest } = vi.hoisted(() => ({ orvalRequest: vi.fn() }));
+vi.mock('@/shared/api/orval-request', () => ({ orvalRequest }));
 
 describe('payment refund history API', () => {
-  beforeEach(() => get.mockReset());
+  beforeEach(() => orvalRequest.mockReset());
 
   it('reads posted wallet refund history with the selected status and abort signal', async () => {
     const signal = new AbortController().signal;
@@ -18,23 +18,24 @@ describe('payment refund history API', () => {
       state: 'COMPLETED',
       createdAt: '2026-11-29T01:00:00Z',
     };
-    get.mockResolvedValue({ data: { refunds: [refund] } });
+    orvalRequest.mockResolvedValue({ data: { refunds: [refund] } });
     await expect(
-      adminPaymentRefundApi.list('COMPLETED', signal),
+      paymentControllerListRefunds({ state: 'COMPLETED' }, { signal }),
     ).resolves.toEqual({ data: { refunds: [refund] } });
-    expect(get).toHaveBeenCalledWith('/admin/payments/refunds', {
-      params: { state: 'COMPLETED' },
-      signal,
-    });
+    expect(orvalRequest).toHaveBeenCalledWith(
+      {
+        url: '/api/admin/payments/refunds',
+        method: 'GET',
+        params: { state: 'COMPLETED' },
+      },
+      { signal },
+    );
   });
 
-  it('accepts an empty history and rejects an invalid envelope', async () => {
-    get
-      .mockResolvedValueOnce({ data: { refunds: [] } })
-      .mockResolvedValueOnce({ data: { refunds: null } });
-    await expect(adminPaymentRefundApi.list()).resolves.toEqual({
+  it('accepts an empty history when no filter is passed', async () => {
+    orvalRequest.mockResolvedValueOnce({ data: { refunds: [] } });
+    await expect(paymentControllerListRefunds()).resolves.toEqual({
       data: { refunds: [] },
     });
-    await expect(adminPaymentRefundApi.list()).rejects.toThrow();
   });
 });

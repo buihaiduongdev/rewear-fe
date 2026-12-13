@@ -17,11 +17,21 @@ export const OrderSettlementControllerConfirmReceiptParams = zod.object({
 
 export const OrderSettlementControllerConfirmReceiptBody = zod.strictObject({});
 
+export const orderSettlementControllerConfirmReceiptResponseDataCoinDiscountDefault = 0;
+export const orderSettlementControllerConfirmReceiptResponseDataCoinDiscountMin = 0;
+export const orderSettlementControllerConfirmReceiptResponseDataCoinDiscountMax = 9007199254740991;
+
 export const orderSettlementControllerConfirmReceiptResponseDataIdRegExp =
   new RegExp(
     '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
   );
+export const orderSettlementControllerConfirmReceiptResponseDataOrderCodeRegExp =
+  new RegExp('^RW-[0-9A-F]{10}$');
 export const orderSettlementControllerConfirmReceiptResponseDataPaymentIdRegExp =
+  new RegExp(
+    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+  );
+export const orderSettlementControllerConfirmReceiptResponseDataWalletDebitIdRegExp =
   new RegExp(
     '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
   );
@@ -54,14 +64,6 @@ export const orderSettlementControllerConfirmReceiptResponseDataCarrierReturnedA
     '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
   );
 export const orderSettlementControllerConfirmReceiptResponseDataCancelRequestedAtRegExp =
-  new RegExp(
-    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
-  );
-export const orderSettlementControllerConfirmReceiptResponseDataCancelRespondByRegExp =
-  new RegExp(
-    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
-  );
-export const orderSettlementControllerConfirmReceiptResponseDataCancelReviewUntilRegExp =
   new RegExp(
     '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
   );
@@ -120,21 +122,37 @@ export const orderSettlementControllerConfirmReceiptResponseDataEventsItemCreate
   new RegExp(
     '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
   );
-export const orderSettlementControllerConfirmReceiptResponseDataOrderCodeRegExp =
-  new RegExp('^RW-[0-9A-F]{10}$');
 
 export const OrderSettlementControllerConfirmReceiptResponse = zod.object({
   statusCode: zod.literal(200),
   message: zod.string(),
   data: zod.object({
+    coinDiscount: zod
+      .int()
+      .min(orderSettlementControllerConfirmReceiptResponseDataCoinDiscountMin)
+      .max(orderSettlementControllerConfirmReceiptResponseDataCoinDiscountMax)
+      .default(
+        orderSettlementControllerConfirmReceiptResponseDataCoinDiscountDefault,
+      ),
     id: zod
       .uuid()
       .regex(orderSettlementControllerConfirmReceiptResponseDataIdRegExp),
+    orderCode: zod
+      .string()
+      .regex(
+        orderSettlementControllerConfirmReceiptResponseDataOrderCodeRegExp,
+      ),
     paymentId: zod
       .uuid()
       .regex(orderSettlementControllerConfirmReceiptResponseDataPaymentIdRegExp)
       .nullable(),
-    paymentMethod: zod.enum(['MOMO', 'COD']),
+    walletDebitId: zod
+      .uuid()
+      .regex(
+        orderSettlementControllerConfirmReceiptResponseDataWalletDebitIdRegExp,
+      )
+      .nullable(),
+    paymentMethod: zod.enum(['PAYOS', 'COD', 'WALLET']),
     checkoutId: zod
       .uuid()
       .regex(
@@ -180,10 +198,7 @@ export const OrderSettlementControllerConfirmReceiptResponse = zod.object({
       .nullable(),
     cancelState: zod
       .union([
-        zod.literal('PENDING'),
         zod.literal('APPROVED'),
-        zod.literal('REJECTED'),
-        zod.literal('ADMIN_REVIEW'),
         zod.literal('CLOSED'),
         zod.literal(null),
       ])
@@ -194,20 +209,6 @@ export const OrderSettlementControllerConfirmReceiptResponse = zod.object({
         orderSettlementControllerConfirmReceiptResponseDataCancelRequestedAtRegExp,
       )
       .nullable(),
-    cancelRespondBy: zod.iso
-      .datetime({ offset: true })
-      .regex(
-        orderSettlementControllerConfirmReceiptResponseDataCancelRespondByRegExp,
-      )
-      .nullable(),
-    cancelReviewUntil: zod.iso
-      .datetime({ offset: true })
-      .regex(
-        orderSettlementControllerConfirmReceiptResponseDataCancelReviewUntilRegExp,
-      )
-      .nullable(),
-    cancelDecisionReason: zod.string().nullable(),
-    cancelDecisionEvidence: zod.string().nullable(),
     shopId: zod
       .uuid()
       .regex(orderSettlementControllerConfirmReceiptResponseDataShopIdRegExp),
@@ -330,8 +331,6 @@ export const OrderSettlementControllerConfirmReceiptResponse = zod.object({
             )
             .nullable(),
           reason: zod.string().nullable(),
-          evidence: zod.string().nullable(),
-          approved: zod.boolean().nullable(),
           createdAt: zod.iso
             .datetime({ offset: true })
             .regex(
@@ -340,11 +339,6 @@ export const OrderSettlementControllerConfirmReceiptResponse = zod.object({
         }),
       )
       .optional(),
-    orderCode: zod
-      .string()
-      .regex(
-        orderSettlementControllerConfirmReceiptResponseDataOrderCodeRegExp,
-      ),
   }),
 });
 
@@ -513,7 +507,7 @@ export const OrderSettlementControllerVerifyDeliveryResponse = zod.object({
         orderSettlementControllerVerifyDeliveryResponseDataWalletDebitIdRegExp,
       )
       .nullable(),
-    paymentMethod: zod.enum(['PAYOS', 'MOMO', 'COD', 'WALLET']),
+    paymentMethod: zod.enum(['PAYOS', 'COD', 'WALLET']),
     checkoutId: zod
       .uuid()
       .regex(

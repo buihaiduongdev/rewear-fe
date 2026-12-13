@@ -2,17 +2,17 @@
 
 import { AdminWorkspaceLayout } from '@/features/admin/AdminWorkspaceLayout';
 import {
-  REFUND_STATE,
-  type RefundState,
-} from '@/modules/payment/admin-refunds-api';
+  PaymentControllerListRefundsState,
+  type PaymentControllerListRefundsState as RefundState,
+} from '@/shared/api/models';
 import { getApiErrorMessage } from '@/shared/api/api-error';
 import { formatPrice } from '@/shared/utils/product';
 
 import { useAdminPaymentRefunds } from '../hooks/use-admin-payment-refunds';
 
 const REFUND_LABELS = {
-  [REFUND_STATE.COMPLETED]: 'Credited to wallet',
-  [REFUND_STATE.REVIEW_REQUIRED]: 'Needs review',
+  [PaymentControllerListRefundsState.COMPLETED]: 'Credited to wallet',
+  [PaymentControllerListRefundsState.REVIEW_REQUIRED]: 'Needs review',
 } as const;
 
 export function AdminPaymentRefundsPage() {
@@ -39,8 +39,12 @@ export function AdminPaymentRefundsPage() {
               className="border-rewear-border min-h-11 border bg-white px-3"
             >
               <option value="ALL">All statuses</option>
-              <option value={REFUND_STATE.REVIEW_REQUIRED}>Needs review</option>
-              <option value={REFUND_STATE.COMPLETED}>Credited to wallet</option>
+              <option value={PaymentControllerListRefundsState.REVIEW_REQUIRED}>
+                Needs review
+              </option>
+              <option value={PaymentControllerListRefundsState.COMPLETED}>
+                Credited to wallet
+              </option>
             </select>
           </label>
           <button

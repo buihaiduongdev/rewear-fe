@@ -7,11 +7,14 @@
  */
 import type {
   CheckoutControllerCancel200,
+  CheckoutControllerChangeAddress200,
+  CheckoutControllerChangeAddressBody,
   CheckoutControllerCreate200,
   CheckoutControllerCreateBody,
   CheckoutControllerFind200,
   CheckoutControllerQuote200,
-  CheckoutControllerQuoteBody,
+  CheckoutControllerSelectCoins200,
+  CheckoutControllerSelectCoinsBody,
 } from '../../models/index';
 import { orvalRequest } from '../../orval-request';
 
@@ -19,15 +22,26 @@ type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
 export const checkoutControllerQuote = (
   id: string,
-  checkoutControllerQuoteBody: CheckoutControllerQuoteBody,
   options?: SecondParameter<typeof orvalRequest<CheckoutControllerQuote200>>,
 ) => {
   return orvalRequest<CheckoutControllerQuote200>(
+    { url: `/api/checkouts/${id}/shipping-quotes`, method: 'POST' },
+    options,
+  );
+};
+export const checkoutControllerSelectCoins = (
+  id: string,
+  checkoutControllerSelectCoinsBody: CheckoutControllerSelectCoinsBody,
+  options?: SecondParameter<
+    typeof orvalRequest<CheckoutControllerSelectCoins200>
+  >,
+) => {
+  return orvalRequest<CheckoutControllerSelectCoins200>(
     {
-      url: `/api/checkouts/${id}/shipping-quotes`,
+      url: `/api/checkouts/${id}/coins`,
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      data: checkoutControllerQuoteBody,
+      data: checkoutControllerSelectCoinsBody,
     },
     options,
   );
@@ -55,6 +69,23 @@ export const checkoutControllerFind = (
     options,
   );
 };
+export const checkoutControllerChangeAddress = (
+  id: string,
+  checkoutControllerChangeAddressBody: CheckoutControllerChangeAddressBody,
+  options?: SecondParameter<
+    typeof orvalRequest<CheckoutControllerChangeAddress200>
+  >,
+) => {
+  return orvalRequest<CheckoutControllerChangeAddress200>(
+    {
+      url: `/api/checkouts/${id}/address`,
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      data: checkoutControllerChangeAddressBody,
+    },
+    options,
+  );
+};
 export const checkoutControllerCancel = (
   id: string,
   options?: SecondParameter<typeof orvalRequest<CheckoutControllerCancel200>>,
@@ -67,11 +98,17 @@ export const checkoutControllerCancel = (
 export type CheckoutControllerQuoteResult = NonNullable<
   Awaited<ReturnType<typeof checkoutControllerQuote>>
 >;
+export type CheckoutControllerSelectCoinsResult = NonNullable<
+  Awaited<ReturnType<typeof checkoutControllerSelectCoins>>
+>;
 export type CheckoutControllerCreateResult = NonNullable<
   Awaited<ReturnType<typeof checkoutControllerCreate>>
 >;
 export type CheckoutControllerFindResult = NonNullable<
   Awaited<ReturnType<typeof checkoutControllerFind>>
+>;
+export type CheckoutControllerChangeAddressResult = NonNullable<
+  Awaited<ReturnType<typeof checkoutControllerChangeAddress>>
 >;
 export type CheckoutControllerCancelResult = NonNullable<
   Awaited<ReturnType<typeof checkoutControllerCancel>>

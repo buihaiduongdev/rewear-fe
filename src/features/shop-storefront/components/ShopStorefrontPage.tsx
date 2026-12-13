@@ -18,7 +18,7 @@ import { ShopAvatar } from '@/shared/components/marketplace/ShopAvatar';
 import { useQuery } from '@tanstack/react-query';
 import { Star, Store } from 'lucide-react';
 
-import { fetchPublicShopRatings } from '../api/shop-storefront';
+import { ratingsControllerShop } from '@/shared/api/generated/shop-ratings/shop-ratings';
 
 const PAGE_LIMIT = 12;
 
@@ -48,7 +48,8 @@ export function ShopStorefrontPage({ shopId }: { shopId: string }) {
 
   const ratingsQuery = useQuery({
     queryKey: ['/api/ratings/shops', shopId],
-    queryFn: ({ signal }) => fetchPublicShopRatings(shopId, signal),
+    queryFn: ({ signal }) =>
+      ratingsControllerShop(shopId, { offset: 0 }, { signal }),
     enabled: Boolean(shopQuery.data?.data.id),
     retry: false,
     meta: { skipErrorToast: true },

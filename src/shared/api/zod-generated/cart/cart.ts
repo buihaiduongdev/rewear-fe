@@ -66,7 +66,6 @@ export const CartControllerFindMineResponse = zod.object({
               'HELD',
               'SOLD',
               'UNAVAILABLE',
-              'OWN_PRODUCT',
             ]),
             product: zod
               .object({
@@ -119,12 +118,6 @@ export const cartControllerAddPathProductIdRegExp = new RegExp(
 export const CartControllerAddParams = zod.object({
   productId: zod.uuid().regex(cartControllerAddPathProductIdRegExp),
 });
-
-export const cartControllerAddBodyDefault = {};
-
-export const CartControllerAddBody = zod
-  .strictObject({})
-  .default(cartControllerAddBodyDefault);
 
 export const cartControllerAddResponseDataGroupsItemShopIdRegExp = new RegExp(
   '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
@@ -184,7 +177,6 @@ export const CartControllerAddResponse = zod.object({
               'HELD',
               'SOLD',
               'UNAVAILABLE',
-              'OWN_PRODUCT',
             ]),
             product: zod
               .object({
@@ -297,7 +289,6 @@ export const CartControllerRemoveResponse = zod.object({
               'HELD',
               'SOLD',
               'UNAVAILABLE',
-              'OWN_PRODUCT',
             ]),
             product: zod
               .object({

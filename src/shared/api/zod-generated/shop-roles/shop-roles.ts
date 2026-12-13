@@ -99,6 +99,7 @@ export const ShopRoleControllerCreateBody = zod.strictObject({
       'pickup.view',
       'pickup.update',
       'chat.manage',
+      'rating.reply',
     ]),
   ),
 });
@@ -184,6 +185,7 @@ export const ShopRoleControllerUpdateBody = zod.strictObject({
         'pickup.view',
         'pickup.update',
         'chat.manage',
+        'rating.reply',
       ]),
     )
     .optional(),

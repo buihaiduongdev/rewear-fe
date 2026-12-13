@@ -19,11 +19,11 @@ export type ShippingQuote = Pick<
 
 export function getShippingEstimateState(
   quote: ShippingQuote | undefined,
-  status: Checkout['status'],
+  status: Checkout['status'] | 'EMPTY',
 ) {
   const invalid = !!quote && status !== 'HELD';
-  const ready = quote?.status === 'READY' || quote?.status === 'AVAILABLE';
-  const fresh = !invalid && (ready || quote?.status === 'PARTIAL');
+  const ready = quote?.status === 'AVAILABLE';
+  const fresh = !invalid && ready;
   return {
     fresh,
     complete: fresh && ready,

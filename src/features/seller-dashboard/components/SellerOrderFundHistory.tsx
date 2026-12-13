@@ -1,4 +1,4 @@
-import type { ShopFinanceSummary } from '@/modules/shop-finance/shop-finance-api';
+import type { ShopFinanceControllerViewFinance200Data as ShopFinanceSummary } from '@/shared/api/models';
 import { formatPrice } from '@/shared/utils/product';
 
 type FinanceHistory = Pick<

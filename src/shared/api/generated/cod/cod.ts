@@ -8,10 +8,17 @@
 import type {
   CodControllerCancel200,
   CodControllerCancelBody,
-  CodControllerMine200,
+  CodControllerDownloadReceiptEvidence200,
+  CodControllerListReceiptHistory200,
+  CodControllerListReceiptHistoryParams,
+  CodControllerListReceipts200,
+  CodControllerListReceiptsParams,
   CodControllerPlace200,
   CodControllerPlaceBody,
-  CodControllerResolveBody,
+  CodControllerRecordReceipt200,
+  CodControllerRecordReceiptBody,
+  CodControllerResolveReturned200,
+  CodControllerResolveReturnedBody,
 } from '../../models/index';
 import { orvalRequest } from '../../orval-request';
 
@@ -32,6 +39,52 @@ export const codControllerPlace = (
     options,
   );
 };
+export const codControllerListReceipts = (
+  params?: CodControllerListReceiptsParams,
+  options?: SecondParameter<typeof orvalRequest<CodControllerListReceipts200>>,
+) => {
+  return orvalRequest<CodControllerListReceipts200>(
+    { url: `/api/admin/orders/cod/receipts`, method: 'GET', params },
+    options,
+  );
+};
+export const codControllerListReceiptHistory = (
+  params?: CodControllerListReceiptHistoryParams,
+  options?: SecondParameter<
+    typeof orvalRequest<CodControllerListReceiptHistory200>
+  >,
+) => {
+  return orvalRequest<CodControllerListReceiptHistory200>(
+    { url: `/api/admin/orders/cod/receipts/history`, method: 'GET', params },
+    options,
+  );
+};
+export const codControllerDownloadReceiptEvidence = (
+  id: string,
+  options?: SecondParameter<
+    typeof orvalRequest<CodControllerDownloadReceiptEvidence200>
+  >,
+) => {
+  return orvalRequest<CodControllerDownloadReceiptEvidence200>(
+    { url: `/api/admin/orders/cod/receipts/${id}/evidence`, method: 'GET' },
+    options,
+  );
+};
+export const codControllerRecordReceipt = (
+  id: string,
+  codControllerRecordReceiptBody: CodControllerRecordReceiptBody,
+  options?: SecondParameter<typeof orvalRequest<CodControllerRecordReceipt200>>,
+) => {
+  return orvalRequest<CodControllerRecordReceipt200>(
+    {
+      url: `/api/admin/orders/${id}/cod/receipts`,
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      data: codControllerRecordReceiptBody,
+    },
+    options,
+  );
+};
 export const codControllerCancel = (
   id: string,
   codControllerCancelBody: CodControllerCancelBody,
@@ -47,25 +100,19 @@ export const codControllerCancel = (
     options,
   );
 };
-export const codControllerMine = (
-  options?: SecondParameter<typeof orvalRequest<CodControllerMine200>>,
-) => {
-  return orvalRequest<CodControllerMine200>(
-    { url: `/api/cod/restrictions/mine`, method: 'GET' },
-    options,
-  );
-};
-export const codControllerResolve = (
+export const codControllerResolveReturned = (
   id: string,
-  codControllerResolveBody: CodControllerResolveBody,
-  options?: SecondParameter<typeof orvalRequest<void>>,
+  codControllerResolveReturnedBody: CodControllerResolveReturnedBody,
+  options?: SecondParameter<
+    typeof orvalRequest<CodControllerResolveReturned200>
+  >,
 ) => {
-  return orvalRequest<void>(
+  return orvalRequest<CodControllerResolveReturned200>(
     {
-      url: `/api/admin/cod/restrictions/${id}/resolve`,
+      url: `/api/admin/orders/${id}/cod/return-resolution`,
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      data: codControllerResolveBody,
+      data: codControllerResolveReturnedBody,
     },
     options,
   );
@@ -73,12 +120,21 @@ export const codControllerResolve = (
 export type CodControllerPlaceResult = NonNullable<
   Awaited<ReturnType<typeof codControllerPlace>>
 >;
+export type CodControllerListReceiptsResult = NonNullable<
+  Awaited<ReturnType<typeof codControllerListReceipts>>
+>;
+export type CodControllerListReceiptHistoryResult = NonNullable<
+  Awaited<ReturnType<typeof codControllerListReceiptHistory>>
+>;
+export type CodControllerDownloadReceiptEvidenceResult = NonNullable<
+  Awaited<ReturnType<typeof codControllerDownloadReceiptEvidence>>
+>;
+export type CodControllerRecordReceiptResult = NonNullable<
+  Awaited<ReturnType<typeof codControllerRecordReceipt>>
+>;
 export type CodControllerCancelResult = NonNullable<
   Awaited<ReturnType<typeof codControllerCancel>>
 >;
-export type CodControllerMineResult = NonNullable<
-  Awaited<ReturnType<typeof codControllerMine>>
->;
-export type CodControllerResolveResult = NonNullable<
-  Awaited<ReturnType<typeof codControllerResolve>>
+export type CodControllerResolveReturnedResult = NonNullable<
+  Awaited<ReturnType<typeof codControllerResolveReturned>>
 >;

@@ -37,7 +37,7 @@ export function WishlistPage() {
 
   const handleMoveToCart = (productId: string) => {
     addToCart.mutate(
-      { productId, data: {} },
+      { productId },
       {
         onSuccess: () => {
           removeFromWishlist.mutate({ productId });

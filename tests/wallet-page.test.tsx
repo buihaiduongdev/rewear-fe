@@ -11,7 +11,13 @@ const { api } = vi.hoisted(() => ({
   },
 }));
 
-vi.mock('@/modules/wallet/wallet-api', () => ({ walletApi: api }));
+vi.mock('@/shared/api/generated/wallet/wallet', () => ({
+  walletControllerMine: api.getWallet,
+}));
+vi.mock('@/shared/api/generated/coins/coins', () => ({
+  coinControllerBalance: api.getCoinBalance,
+  coinControllerHistory: api.getCoinHistory,
+}));
 vi.mock('next-auth/react', () => ({
   useSession: () => ({
     status: 'authenticated',

@@ -81,7 +81,7 @@ export function AddToCartAction({
         disabled={add.isPending}
         onClick={() =>
           add.mutate(
-            { productId: product.id, data: {} },
+            { productId: product.id },
             {
               onSuccess: () => {
                 onAdded?.();

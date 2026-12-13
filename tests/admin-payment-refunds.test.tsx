@@ -11,9 +11,8 @@ vi.mock('next-auth/react', () => ({
   }),
   signOut: vi.fn(),
 }));
-vi.mock('@/modules/payment/admin-refunds-api', async (importOriginal) => ({
-  ...(await importOriginal<object>()),
-  adminPaymentRefundApi: { list: mocks.list },
+vi.mock('@/shared/api/generated/payments/payments', () => ({
+  paymentControllerListRefunds: mocks.list,
 }));
 
 const refund = {
@@ -72,8 +71,8 @@ describe('admin late-payment refunds', () => {
     });
     await waitFor(() =>
       expect(mocks.list).toHaveBeenLastCalledWith(
-        'REVIEW_REQUIRED',
-        expect.anything(),
+        { state: 'REVIEW_REQUIRED' },
+        expect.objectContaining({ signal: expect.any(AbortSignal) }),
       ),
     );
     expect(

@@ -1,16 +1,21 @@
-import { shopFinanceApi } from '@/modules/shop-finance/shop-finance-api';
+import { shopFinanceControllerRequestPayout } from '@/shared/api/generated/shop-finance/shop-finance';
 import { beforeEach, expect, it, vi } from 'vitest';
 
 const mocks = vi.hoisted(() => ({
-  post: vi.fn(),
-  get: vi.fn(),
   request: vi.fn(),
 }));
-vi.mock('@/shared/api/axios-client', () => ({ axiosClient: mocks }));
 vi.mock('@/shared/api/orval-request', () => ({ orvalRequest: mocks.request }));
 beforeEach(() => vi.clearAllMocks());
 it('sends payout request without removed mode', () => {
   const input = { requestId: 'r', amount: 100, bankAccountId: 'b' };
-  shopFinanceApi.requestPayout('s', input);
-  expect(mocks.post).toHaveBeenCalledWith('/shops/s/finance/payouts', input);
+  shopFinanceControllerRequestPayout('s', input);
+  expect(mocks.request).toHaveBeenCalledWith(
+    {
+      url: '/api/shops/s/finance/payouts',
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      data: input,
+    },
+    undefined,
+  );
 });

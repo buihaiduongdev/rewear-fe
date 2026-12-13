@@ -20,7 +20,8 @@ import type {
 
 import type {
   AdministrativeDivisionControllerFindAllProvinces200,
-  AdministrativeDivisionControllerFindWardsByProvinceCode200,
+  AdministrativeDivisionControllerFindDistrictsByProvinceId200,
+  AdministrativeDivisionControllerFindWardsByDistrictId200,
 } from '../../models/index';
 import { orvalRequest } from '../../orval-request';
 
@@ -227,14 +228,14 @@ export function useAdministrativeDivisionControllerFindAllProvinces<
   return withQueryKey(query, queryOptions.queryKey);
 }
 
-export const administrativeDivisionControllerFindWardsByProvinceCode = (
-  provinceCode: string,
+export const administrativeDivisionControllerFindDistrictsByProvinceId = (
+  provinceId: number,
   options?: SecondParameter<typeof orvalRequest>,
   signal?: AbortSignal,
 ) => {
-  return orvalRequest<AdministrativeDivisionControllerFindWardsByProvinceCode200>(
+  return orvalRequest<AdministrativeDivisionControllerFindDistrictsByProvinceId200>(
     {
-      url: `/api/administrative-divisions/provinces/${provinceCode}/wards`,
+      url: `/api/administrative-divisions/provinces/${provinceId}/districts`,
       method: 'GET',
       signal,
     },
@@ -242,27 +243,29 @@ export const administrativeDivisionControllerFindWardsByProvinceCode = (
   );
 };
 
-export const getAdministrativeDivisionControllerFindWardsByProvinceCodeQueryKey =
-  (provinceCode: string) => {
+export const getAdministrativeDivisionControllerFindDistrictsByProvinceIdQueryKey =
+  (provinceId: number) => {
     return [
-      `/api/administrative-divisions/provinces/${provinceCode}/wards`,
+      `/api/administrative-divisions/provinces/${provinceId}/districts`,
     ] as const;
   };
 
-export const getAdministrativeDivisionControllerFindWardsByProvinceCodeQueryOptions =
+export const getAdministrativeDivisionControllerFindDistrictsByProvinceIdQueryOptions =
   <
     TData = Awaited<
-      ReturnType<typeof administrativeDivisionControllerFindWardsByProvinceCode>
+      ReturnType<
+        typeof administrativeDivisionControllerFindDistrictsByProvinceId
+      >
     >,
     TError = unknown,
   >(
-    provinceCode: string,
+    provinceId: number,
     options?: {
       query?: Partial<
         UseQueryOptions<
           Awaited<
             ReturnType<
-              typeof administrativeDivisionControllerFindWardsByProvinceCode
+              typeof administrativeDivisionControllerFindDistrictsByProvinceId
             >
           >,
           TError,
@@ -276,19 +279,19 @@ export const getAdministrativeDivisionControllerFindWardsByProvinceCodeQueryOpti
 
     const queryKey =
       queryOptions?.queryKey ??
-      getAdministrativeDivisionControllerFindWardsByProvinceCodeQueryKey(
-        provinceCode,
+      getAdministrativeDivisionControllerFindDistrictsByProvinceIdQueryKey(
+        provinceId,
       );
 
     const queryFn: QueryFunction<
       Awaited<
         ReturnType<
-          typeof administrativeDivisionControllerFindWardsByProvinceCode
+          typeof administrativeDivisionControllerFindDistrictsByProvinceId
         >
       >
     > = ({ signal }) =>
-      administrativeDivisionControllerFindWardsByProvinceCode(
-        provinceCode,
+      administrativeDivisionControllerFindDistrictsByProvinceId(
+        provinceId,
         requestOptions,
         signal,
       );
@@ -296,12 +299,12 @@ export const getAdministrativeDivisionControllerFindWardsByProvinceCodeQueryOpti
     return {
       queryKey,
       queryFn,
-      enabled: provinceCode !== null && provinceCode !== undefined,
+      enabled: provinceId !== null && provinceId !== undefined,
       ...queryOptions,
     } as UseQueryOptions<
       Awaited<
         ReturnType<
-          typeof administrativeDivisionControllerFindWardsByProvinceCode
+          typeof administrativeDivisionControllerFindDistrictsByProvinceId
         >
       >,
       TError,
@@ -309,28 +312,30 @@ export const getAdministrativeDivisionControllerFindWardsByProvinceCodeQueryOpti
     > & { queryKey: DataTag<QueryKey, TData, TError> };
   };
 
-export type AdministrativeDivisionControllerFindWardsByProvinceCodeQueryResult =
+export type AdministrativeDivisionControllerFindDistrictsByProvinceIdQueryResult =
   NonNullable<
     Awaited<
-      ReturnType<typeof administrativeDivisionControllerFindWardsByProvinceCode>
+      ReturnType<
+        typeof administrativeDivisionControllerFindDistrictsByProvinceId
+      >
     >
   >;
-export type AdministrativeDivisionControllerFindWardsByProvinceCodeQueryError =
+export type AdministrativeDivisionControllerFindDistrictsByProvinceIdQueryError =
   unknown;
 
-export function useAdministrativeDivisionControllerFindWardsByProvinceCode<
+export function useAdministrativeDivisionControllerFindDistrictsByProvinceId<
   TData = Awaited<
-    ReturnType<typeof administrativeDivisionControllerFindWardsByProvinceCode>
+    ReturnType<typeof administrativeDivisionControllerFindDistrictsByProvinceId>
   >,
   TError = unknown,
 >(
-  provinceCode: string,
+  provinceId: number,
   options: {
     query: Partial<
       UseQueryOptions<
         Awaited<
           ReturnType<
-            typeof administrativeDivisionControllerFindWardsByProvinceCode
+            typeof administrativeDivisionControllerFindDistrictsByProvinceId
           >
         >,
         TError,
@@ -341,13 +346,13 @@ export function useAdministrativeDivisionControllerFindWardsByProvinceCode<
         DefinedInitialDataOptions<
           Awaited<
             ReturnType<
-              typeof administrativeDivisionControllerFindWardsByProvinceCode
+              typeof administrativeDivisionControllerFindDistrictsByProvinceId
             >
           >,
           TError,
           Awaited<
             ReturnType<
-              typeof administrativeDivisionControllerFindWardsByProvinceCode
+              typeof administrativeDivisionControllerFindDistrictsByProvinceId
             >
           >
         >,
@@ -359,19 +364,19 @@ export function useAdministrativeDivisionControllerFindWardsByProvinceCode<
 ): DefinedUseQueryResult<TData, TError> & {
   queryKey: DataTag<QueryKey, TData, TError>;
 };
-export function useAdministrativeDivisionControllerFindWardsByProvinceCode<
+export function useAdministrativeDivisionControllerFindDistrictsByProvinceId<
   TData = Awaited<
-    ReturnType<typeof administrativeDivisionControllerFindWardsByProvinceCode>
+    ReturnType<typeof administrativeDivisionControllerFindDistrictsByProvinceId>
   >,
   TError = unknown,
 >(
-  provinceCode: string,
+  provinceId: number,
   options?: {
     query?: Partial<
       UseQueryOptions<
         Awaited<
           ReturnType<
-            typeof administrativeDivisionControllerFindWardsByProvinceCode
+            typeof administrativeDivisionControllerFindDistrictsByProvinceId
           >
         >,
         TError,
@@ -382,13 +387,13 @@ export function useAdministrativeDivisionControllerFindWardsByProvinceCode<
         UndefinedInitialDataOptions<
           Awaited<
             ReturnType<
-              typeof administrativeDivisionControllerFindWardsByProvinceCode
+              typeof administrativeDivisionControllerFindDistrictsByProvinceId
             >
           >,
           TError,
           Awaited<
             ReturnType<
-              typeof administrativeDivisionControllerFindWardsByProvinceCode
+              typeof administrativeDivisionControllerFindDistrictsByProvinceId
             >
           >
         >,
@@ -400,19 +405,19 @@ export function useAdministrativeDivisionControllerFindWardsByProvinceCode<
 ): UseQueryResult<TData, TError> & {
   queryKey: DataTag<QueryKey, TData, TError>;
 };
-export function useAdministrativeDivisionControllerFindWardsByProvinceCode<
+export function useAdministrativeDivisionControllerFindDistrictsByProvinceId<
   TData = Awaited<
-    ReturnType<typeof administrativeDivisionControllerFindWardsByProvinceCode>
+    ReturnType<typeof administrativeDivisionControllerFindDistrictsByProvinceId>
   >,
   TError = unknown,
 >(
-  provinceCode: string,
+  provinceId: number,
   options?: {
     query?: Partial<
       UseQueryOptions<
         Awaited<
           ReturnType<
-            typeof administrativeDivisionControllerFindWardsByProvinceCode
+            typeof administrativeDivisionControllerFindDistrictsByProvinceId
           >
         >,
         TError,
@@ -426,19 +431,19 @@ export function useAdministrativeDivisionControllerFindWardsByProvinceCode<
   queryKey: DataTag<QueryKey, TData, TError>;
 };
 
-export function useAdministrativeDivisionControllerFindWardsByProvinceCode<
+export function useAdministrativeDivisionControllerFindDistrictsByProvinceId<
   TData = Awaited<
-    ReturnType<typeof administrativeDivisionControllerFindWardsByProvinceCode>
+    ReturnType<typeof administrativeDivisionControllerFindDistrictsByProvinceId>
   >,
   TError = unknown,
 >(
-  provinceCode: string,
+  provinceId: number,
   options?: {
     query?: Partial<
       UseQueryOptions<
         Awaited<
           ReturnType<
-            typeof administrativeDivisionControllerFindWardsByProvinceCode
+            typeof administrativeDivisionControllerFindDistrictsByProvinceId
           >
         >,
         TError,
@@ -452,8 +457,242 @@ export function useAdministrativeDivisionControllerFindWardsByProvinceCode<
   queryKey: DataTag<QueryKey, TData, TError>;
 } {
   const queryOptions =
-    getAdministrativeDivisionControllerFindWardsByProvinceCodeQueryOptions(
-      provinceCode,
+    getAdministrativeDivisionControllerFindDistrictsByProvinceIdQueryOptions(
+      provinceId,
+      options,
+    );
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export const administrativeDivisionControllerFindWardsByDistrictId = (
+  districtId: number,
+  options?: SecondParameter<typeof orvalRequest>,
+  signal?: AbortSignal,
+) => {
+  return orvalRequest<AdministrativeDivisionControllerFindWardsByDistrictId200>(
+    {
+      url: `/api/administrative-divisions/districts/${districtId}/wards`,
+      method: 'GET',
+      signal,
+    },
+    options,
+  );
+};
+
+export const getAdministrativeDivisionControllerFindWardsByDistrictIdQueryKey =
+  (districtId: number) => {
+    return [
+      `/api/administrative-divisions/districts/${districtId}/wards`,
+    ] as const;
+  };
+
+export const getAdministrativeDivisionControllerFindWardsByDistrictIdQueryOptions =
+  <
+    TData = Awaited<
+      ReturnType<typeof administrativeDivisionControllerFindWardsByDistrictId>
+    >,
+    TError = unknown,
+  >(
+    districtId: number,
+    options?: {
+      query?: Partial<
+        UseQueryOptions<
+          Awaited<
+            ReturnType<
+              typeof administrativeDivisionControllerFindWardsByDistrictId
+            >
+          >,
+          TError,
+          TData
+        >
+      >;
+      request?: SecondParameter<typeof orvalRequest>;
+    },
+  ) => {
+    const { query: queryOptions, request: requestOptions } = options ?? {};
+
+    const queryKey =
+      queryOptions?.queryKey ??
+      getAdministrativeDivisionControllerFindWardsByDistrictIdQueryKey(
+        districtId,
+      );
+
+    const queryFn: QueryFunction<
+      Awaited<
+        ReturnType<typeof administrativeDivisionControllerFindWardsByDistrictId>
+      >
+    > = ({ signal }) =>
+      administrativeDivisionControllerFindWardsByDistrictId(
+        districtId,
+        requestOptions,
+        signal,
+      );
+
+    return {
+      queryKey,
+      queryFn,
+      enabled: districtId !== null && districtId !== undefined,
+      ...queryOptions,
+    } as UseQueryOptions<
+      Awaited<
+        ReturnType<typeof administrativeDivisionControllerFindWardsByDistrictId>
+      >,
+      TError,
+      TData
+    > & { queryKey: DataTag<QueryKey, TData, TError> };
+  };
+
+export type AdministrativeDivisionControllerFindWardsByDistrictIdQueryResult =
+  NonNullable<
+    Awaited<
+      ReturnType<typeof administrativeDivisionControllerFindWardsByDistrictId>
+    >
+  >;
+export type AdministrativeDivisionControllerFindWardsByDistrictIdQueryError =
+  unknown;
+
+export function useAdministrativeDivisionControllerFindWardsByDistrictId<
+  TData = Awaited<
+    ReturnType<typeof administrativeDivisionControllerFindWardsByDistrictId>
+  >,
+  TError = unknown,
+>(
+  districtId: number,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<
+          ReturnType<
+            typeof administrativeDivisionControllerFindWardsByDistrictId
+          >
+        >,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<
+            ReturnType<
+              typeof administrativeDivisionControllerFindWardsByDistrictId
+            >
+          >,
+          TError,
+          Awaited<
+            ReturnType<
+              typeof administrativeDivisionControllerFindWardsByDistrictId
+            >
+          >
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof orvalRequest>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useAdministrativeDivisionControllerFindWardsByDistrictId<
+  TData = Awaited<
+    ReturnType<typeof administrativeDivisionControllerFindWardsByDistrictId>
+  >,
+  TError = unknown,
+>(
+  districtId: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<
+          ReturnType<
+            typeof administrativeDivisionControllerFindWardsByDistrictId
+          >
+        >,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<
+            ReturnType<
+              typeof administrativeDivisionControllerFindWardsByDistrictId
+            >
+          >,
+          TError,
+          Awaited<
+            ReturnType<
+              typeof administrativeDivisionControllerFindWardsByDistrictId
+            >
+          >
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof orvalRequest>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useAdministrativeDivisionControllerFindWardsByDistrictId<
+  TData = Awaited<
+    ReturnType<typeof administrativeDivisionControllerFindWardsByDistrictId>
+  >,
+  TError = unknown,
+>(
+  districtId: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<
+          ReturnType<
+            typeof administrativeDivisionControllerFindWardsByDistrictId
+          >
+        >,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof orvalRequest>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+
+export function useAdministrativeDivisionControllerFindWardsByDistrictId<
+  TData = Awaited<
+    ReturnType<typeof administrativeDivisionControllerFindWardsByDistrictId>
+  >,
+  TError = unknown,
+>(
+  districtId: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<
+          ReturnType<
+            typeof administrativeDivisionControllerFindWardsByDistrictId
+          >
+        >,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof orvalRequest>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+} {
+  const queryOptions =
+    getAdministrativeDivisionControllerFindWardsByDistrictIdQueryOptions(
+      districtId,
       options,
     );
 

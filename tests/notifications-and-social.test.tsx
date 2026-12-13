@@ -40,23 +40,25 @@ vi.mock('next-auth/react', () => ({
     data: { user: { id: 'buyer-1', fullName: 'Minh', role: 'USER' } },
   }),
 }));
-vi.mock('@/shared/api/notifications-api', () => ({
-  notificationsApi: notifApi,
+vi.mock('@/shared/api/generated/notifications/notifications', () => ({
+  notificationControllerGetUnreadCount: notifApi.getUnreadCount,
+  notificationControllerFindAll: notifApi.list,
+  notificationControllerMarkAsRead: notifApi.markAsRead,
+  notificationControllerMarkAllAsRead: notifApi.markAllAsRead,
 }));
-vi.mock('@/modules/ratings/ratings-api', () => ({
-  ratingsApi: ratingsApiMock,
+vi.mock('@/shared/api/generated/shop-ratings/shop-ratings', () => ({
+  ratingsControllerShop: ratingsApiMock.getShopRatings,
+  ratingsControllerMine: ratingsApiMock.getMyRatings,
+  ratingsControllerUpsert: ratingsApiMock.upsertRating,
 }));
-vi.mock('@/modules/shop-follows/shop-follow-api', () => ({
-  shopFollowApi: followApiMock,
+vi.mock('@/shared/api/generated/shops/shops', () => ({
+  shopControllerFollowState: followApiMock.getState,
+  shopControllerFollow: followApiMock.follow,
+  shopControllerUnfollow: followApiMock.unfollow,
 }));
-vi.mock('@/modules/reports/reports-api', async (importOriginal) => {
-  const actual =
-    await importOriginal<typeof import('@/modules/reports/reports-api')>();
-  return {
-    ...actual,
-    reportsApi: reportsApiMock,
-  };
-});
+vi.mock('@/shared/api/generated/violation-reports/violation-reports', () => ({
+  reportControllerCreate: reportsApiMock.create,
+}));
 
 function withQuery(ui: React.ReactNode) {
   const queryClient = new QueryClient({
@@ -187,6 +189,7 @@ describe('Notifications, Reviews, Follow & Report', () => {
         orderId: 'order-1',
         stars: 4,
         comment: 'Clean item and fast shipping',
+        mediaIds: [],
       }),
     );
   });
@@ -213,7 +216,7 @@ describe('Notifications, Reviews, Follow & Report', () => {
     fireEvent.click(btn);
 
     await waitFor(() =>
-      expect(followApiMock.follow).toHaveBeenCalledWith('shop-1'),
+      expect(followApiMock.follow).toHaveBeenCalledWith('shop-1', {}),
     );
     expect(
       await screen.findByRole('button', { name: 'Following' }),
@@ -244,8 +247,8 @@ describe('Notifications, Reviews, Follow & Report', () => {
           targetId: 'shop-1',
           reason: 'COUNTERFEIT',
           description: 'Photos appear to show counterfeit tags and stitching.',
-          requestId: expect.any(String),
         }),
+        { headers: { 'Idempotency-Key': expect.any(String) } },
       ),
     );
   });

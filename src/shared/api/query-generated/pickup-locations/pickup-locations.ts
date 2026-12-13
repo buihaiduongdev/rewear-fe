@@ -23,14 +23,17 @@ import type {
 
 import type {
   PickupLocationControllerConnect200,
-  PickupLocationControllerConnect409,
-  PickupLocationControllerConnect503,
   PickupLocationControllerConnectBody,
   PickupLocationControllerDisconnect200,
+  PickupLocationControllerDistricts200,
+  PickupLocationControllerDistrictsParams,
   PickupLocationControllerFindShop200,
   PickupLocationControllerGhnShop200,
+  PickupLocationControllerProvinces200,
   PickupLocationControllerSaveShop200,
   PickupLocationControllerSaveShopBody,
+  PickupLocationControllerWards200,
+  PickupLocationControllerWardsParams,
 } from '../../models/index';
 import { orvalRequest } from '../../orval-request';
 
@@ -318,194 +321,6 @@ export const usePickupLocationControllerSaveShop = <
     queryClient,
   );
 };
-export const pickupLocationControllerConnect = (
-  shopId: string,
-  pickupLocationControllerConnectBody?: PickupLocationControllerConnectBody,
-  options?: SecondParameter<typeof orvalRequest>,
-  signal?: AbortSignal,
-) => {
-  return orvalRequest<PickupLocationControllerConnect200>(
-    {
-      url: `/api/shipping/shops/${shopId}/pickup-location/ghn`,
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      data: pickupLocationControllerConnectBody,
-      signal,
-    },
-    options,
-  );
-};
-
-export const getPickupLocationControllerConnectMutationKey = () =>
-  ['pickupLocationControllerConnect'] as const;
-
-export const getPickupLocationControllerConnectMutationOptions = <
-  TError =
-    PickupLocationControllerConnect409 | PickupLocationControllerConnect503,
-  TContext = unknown,
->(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof pickupLocationControllerConnect>>,
-    TError,
-    PickupLocationControllerConnectMutationVariables,
-    TContext
-  >;
-  request?: SecondParameter<typeof orvalRequest>;
-}): UseMutationOptions<
-  Awaited<ReturnType<typeof pickupLocationControllerConnect>>,
-  TError,
-  PickupLocationControllerConnectMutationVariables,
-  TContext
-> => {
-  const mutationKey = getPickupLocationControllerConnectMutationKey();
-  const { mutation: mutationOptions, request: requestOptions } = options
-    ? options.mutation &&
-      'mutationKey' in options.mutation &&
-      options.mutation.mutationKey
-      ? options
-      : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, request: undefined };
-
-  const mutationFn: MutationFunction<
-    Awaited<ReturnType<typeof pickupLocationControllerConnect>>,
-    PickupLocationControllerConnectMutationVariables
-  > = (props) => {
-    const { shopId, data } = props ?? {};
-
-    return pickupLocationControllerConnect(shopId, data, requestOptions);
-  };
-
-  return { mutationFn, ...mutationOptions };
-};
-
-export type PickupLocationControllerConnectMutationResult = NonNullable<
-  Awaited<ReturnType<typeof pickupLocationControllerConnect>>
->;
-export type PickupLocationControllerConnectMutationBody =
-  PickupLocationControllerConnectBody | undefined;
-export type PickupLocationControllerConnectMutationError =
-  PickupLocationControllerConnect409 | PickupLocationControllerConnect503;
-export type PickupLocationControllerConnectMutationVariables = {
-  shopId: string;
-  data?: PickupLocationControllerConnectBody;
-};
-
-export const usePickupLocationControllerConnect = <
-  TError =
-    PickupLocationControllerConnect409 | PickupLocationControllerConnect503,
-  TContext = unknown,
->(
-  options?: {
-    mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof pickupLocationControllerConnect>>,
-      TError,
-      PickupLocationControllerConnectMutationVariables,
-      TContext
-    >;
-    request?: SecondParameter<typeof orvalRequest>;
-  },
-  queryClient?: QueryClient,
-): UseMutationResult<
-  Awaited<ReturnType<typeof pickupLocationControllerConnect>>,
-  TError,
-  PickupLocationControllerConnectMutationVariables,
-  TContext
-> => {
-  return useMutation(
-    getPickupLocationControllerConnectMutationOptions(options),
-    queryClient,
-  );
-};
-export const pickupLocationControllerDisconnect = (
-  shopId: string,
-  options?: SecondParameter<typeof orvalRequest>,
-  signal?: AbortSignal,
-) => {
-  return orvalRequest<PickupLocationControllerDisconnect200>(
-    {
-      url: `/api/shipping/shops/${shopId}/pickup-location/ghn/disconnect`,
-      method: 'POST',
-      signal,
-    },
-    options,
-  );
-};
-
-export const getPickupLocationControllerDisconnectMutationKey = () =>
-  ['pickupLocationControllerDisconnect'] as const;
-
-export const getPickupLocationControllerDisconnectMutationOptions = <
-  TError = unknown,
-  TContext = unknown,
->(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof pickupLocationControllerDisconnect>>,
-    TError,
-    PickupLocationControllerDisconnectMutationVariables,
-    TContext
-  >;
-  request?: SecondParameter<typeof orvalRequest>;
-}): UseMutationOptions<
-  Awaited<ReturnType<typeof pickupLocationControllerDisconnect>>,
-  TError,
-  PickupLocationControllerDisconnectMutationVariables,
-  TContext
-> => {
-  const mutationKey = getPickupLocationControllerDisconnectMutationKey();
-  const { mutation: mutationOptions, request: requestOptions } = options
-    ? options.mutation &&
-      'mutationKey' in options.mutation &&
-      options.mutation.mutationKey
-      ? options
-      : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, request: undefined };
-
-  const mutationFn: MutationFunction<
-    Awaited<ReturnType<typeof pickupLocationControllerDisconnect>>,
-    PickupLocationControllerDisconnectMutationVariables
-  > = (props) => {
-    const { shopId } = props ?? {};
-
-    return pickupLocationControllerDisconnect(shopId, requestOptions);
-  };
-
-  return { mutationFn, ...mutationOptions };
-};
-
-export type PickupLocationControllerDisconnectMutationResult = NonNullable<
-  Awaited<ReturnType<typeof pickupLocationControllerDisconnect>>
->;
-
-export type PickupLocationControllerDisconnectMutationError = unknown;
-export type PickupLocationControllerDisconnectMutationVariables = {
-  shopId: string;
-};
-
-export const usePickupLocationControllerDisconnect = <
-  TError = unknown,
-  TContext = unknown,
->(
-  options?: {
-    mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof pickupLocationControllerDisconnect>>,
-      TError,
-      PickupLocationControllerDisconnectMutationVariables,
-      TContext
-    >;
-    request?: SecondParameter<typeof orvalRequest>;
-  },
-  queryClient?: QueryClient,
-): UseMutationResult<
-  Awaited<ReturnType<typeof pickupLocationControllerDisconnect>>,
-  TError,
-  PickupLocationControllerDisconnectMutationVariables,
-  TContext
-> => {
-  return useMutation(
-    getPickupLocationControllerDisconnectMutationOptions(options),
-    queryClient,
-  );
-};
 export const pickupLocationControllerGhnShop = (
   shopId: string,
   options?: SecondParameter<typeof orvalRequest>,
@@ -674,3 +489,728 @@ export function usePickupLocationControllerGhnShop<
 
   return withQueryKey(query, queryOptions.queryKey);
 }
+
+export const pickupLocationControllerProvinces = (
+  shopId: string,
+  options?: SecondParameter<typeof orvalRequest>,
+  signal?: AbortSignal,
+) => {
+  return orvalRequest<PickupLocationControllerProvinces200>(
+    {
+      url: `/api/shipping/shops/${shopId}/pickup-location/ghn/provinces`,
+      method: 'GET',
+      signal,
+    },
+    options,
+  );
+};
+
+export const getPickupLocationControllerProvincesQueryKey = (
+  shopId: string,
+) => {
+  return [
+    `/api/shipping/shops/${shopId}/pickup-location/ghn/provinces`,
+  ] as const;
+};
+
+export const getPickupLocationControllerProvincesQueryOptions = <
+  TData = Awaited<ReturnType<typeof pickupLocationControllerProvinces>>,
+  TError = unknown,
+>(
+  shopId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof pickupLocationControllerProvinces>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof orvalRequest>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ??
+    getPickupLocationControllerProvincesQueryKey(shopId);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof pickupLocationControllerProvinces>>
+  > = ({ signal }) =>
+    pickupLocationControllerProvinces(shopId, requestOptions, signal);
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: shopId !== null && shopId !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof pickupLocationControllerProvinces>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type PickupLocationControllerProvincesQueryResult = NonNullable<
+  Awaited<ReturnType<typeof pickupLocationControllerProvinces>>
+>;
+export type PickupLocationControllerProvincesQueryError = unknown;
+
+export function usePickupLocationControllerProvinces<
+  TData = Awaited<ReturnType<typeof pickupLocationControllerProvinces>>,
+  TError = unknown,
+>(
+  shopId: string,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof pickupLocationControllerProvinces>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof pickupLocationControllerProvinces>>,
+          TError,
+          Awaited<ReturnType<typeof pickupLocationControllerProvinces>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof orvalRequest>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function usePickupLocationControllerProvinces<
+  TData = Awaited<ReturnType<typeof pickupLocationControllerProvinces>>,
+  TError = unknown,
+>(
+  shopId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof pickupLocationControllerProvinces>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof pickupLocationControllerProvinces>>,
+          TError,
+          Awaited<ReturnType<typeof pickupLocationControllerProvinces>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof orvalRequest>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function usePickupLocationControllerProvinces<
+  TData = Awaited<ReturnType<typeof pickupLocationControllerProvinces>>,
+  TError = unknown,
+>(
+  shopId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof pickupLocationControllerProvinces>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof orvalRequest>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+
+export function usePickupLocationControllerProvinces<
+  TData = Awaited<ReturnType<typeof pickupLocationControllerProvinces>>,
+  TError = unknown,
+>(
+  shopId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof pickupLocationControllerProvinces>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof orvalRequest>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+} {
+  const queryOptions = getPickupLocationControllerProvincesQueryOptions(
+    shopId,
+    options,
+  );
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export const pickupLocationControllerDistricts = (
+  shopId: string,
+  params: PickupLocationControllerDistrictsParams,
+  options?: SecondParameter<typeof orvalRequest>,
+  signal?: AbortSignal,
+) => {
+  return orvalRequest<PickupLocationControllerDistricts200>(
+    {
+      url: `/api/shipping/shops/${shopId}/pickup-location/ghn/districts`,
+      method: 'GET',
+      params,
+      signal,
+    },
+    options,
+  );
+};
+
+export const getPickupLocationControllerDistrictsQueryKey = (
+  shopId: string,
+  params?: PickupLocationControllerDistrictsParams,
+) => {
+  return [
+    `/api/shipping/shops/${shopId}/pickup-location/ghn/districts`,
+    ...(params ? [params] : []),
+  ] as const;
+};
+
+export const getPickupLocationControllerDistrictsQueryOptions = <
+  TData = Awaited<ReturnType<typeof pickupLocationControllerDistricts>>,
+  TError = unknown,
+>(
+  shopId: string,
+  params: PickupLocationControllerDistrictsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof pickupLocationControllerDistricts>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof orvalRequest>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ??
+    getPickupLocationControllerDistrictsQueryKey(shopId, params);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof pickupLocationControllerDistricts>>
+  > = ({ signal }) =>
+    pickupLocationControllerDistricts(shopId, params, requestOptions, signal);
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: shopId !== null && shopId !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof pickupLocationControllerDistricts>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type PickupLocationControllerDistrictsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof pickupLocationControllerDistricts>>
+>;
+export type PickupLocationControllerDistrictsQueryError = unknown;
+
+export function usePickupLocationControllerDistricts<
+  TData = Awaited<ReturnType<typeof pickupLocationControllerDistricts>>,
+  TError = unknown,
+>(
+  shopId: string,
+  params: PickupLocationControllerDistrictsParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof pickupLocationControllerDistricts>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof pickupLocationControllerDistricts>>,
+          TError,
+          Awaited<ReturnType<typeof pickupLocationControllerDistricts>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof orvalRequest>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function usePickupLocationControllerDistricts<
+  TData = Awaited<ReturnType<typeof pickupLocationControllerDistricts>>,
+  TError = unknown,
+>(
+  shopId: string,
+  params: PickupLocationControllerDistrictsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof pickupLocationControllerDistricts>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof pickupLocationControllerDistricts>>,
+          TError,
+          Awaited<ReturnType<typeof pickupLocationControllerDistricts>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof orvalRequest>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function usePickupLocationControllerDistricts<
+  TData = Awaited<ReturnType<typeof pickupLocationControllerDistricts>>,
+  TError = unknown,
+>(
+  shopId: string,
+  params: PickupLocationControllerDistrictsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof pickupLocationControllerDistricts>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof orvalRequest>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+
+export function usePickupLocationControllerDistricts<
+  TData = Awaited<ReturnType<typeof pickupLocationControllerDistricts>>,
+  TError = unknown,
+>(
+  shopId: string,
+  params: PickupLocationControllerDistrictsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof pickupLocationControllerDistricts>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof orvalRequest>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+} {
+  const queryOptions = getPickupLocationControllerDistrictsQueryOptions(
+    shopId,
+    params,
+    options,
+  );
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export const pickupLocationControllerWards = (
+  shopId: string,
+  params: PickupLocationControllerWardsParams,
+  options?: SecondParameter<typeof orvalRequest>,
+  signal?: AbortSignal,
+) => {
+  return orvalRequest<PickupLocationControllerWards200>(
+    {
+      url: `/api/shipping/shops/${shopId}/pickup-location/ghn/wards`,
+      method: 'GET',
+      params,
+      signal,
+    },
+    options,
+  );
+};
+
+export const getPickupLocationControllerWardsQueryKey = (
+  shopId: string,
+  params?: PickupLocationControllerWardsParams,
+) => {
+  return [
+    `/api/shipping/shops/${shopId}/pickup-location/ghn/wards`,
+    ...(params ? [params] : []),
+  ] as const;
+};
+
+export const getPickupLocationControllerWardsQueryOptions = <
+  TData = Awaited<ReturnType<typeof pickupLocationControllerWards>>,
+  TError = unknown,
+>(
+  shopId: string,
+  params: PickupLocationControllerWardsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof pickupLocationControllerWards>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof orvalRequest>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ??
+    getPickupLocationControllerWardsQueryKey(shopId, params);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof pickupLocationControllerWards>>
+  > = ({ signal }) =>
+    pickupLocationControllerWards(shopId, params, requestOptions, signal);
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: shopId !== null && shopId !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof pickupLocationControllerWards>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type PickupLocationControllerWardsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof pickupLocationControllerWards>>
+>;
+export type PickupLocationControllerWardsQueryError = unknown;
+
+export function usePickupLocationControllerWards<
+  TData = Awaited<ReturnType<typeof pickupLocationControllerWards>>,
+  TError = unknown,
+>(
+  shopId: string,
+  params: PickupLocationControllerWardsParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof pickupLocationControllerWards>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof pickupLocationControllerWards>>,
+          TError,
+          Awaited<ReturnType<typeof pickupLocationControllerWards>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof orvalRequest>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function usePickupLocationControllerWards<
+  TData = Awaited<ReturnType<typeof pickupLocationControllerWards>>,
+  TError = unknown,
+>(
+  shopId: string,
+  params: PickupLocationControllerWardsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof pickupLocationControllerWards>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof pickupLocationControllerWards>>,
+          TError,
+          Awaited<ReturnType<typeof pickupLocationControllerWards>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof orvalRequest>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function usePickupLocationControllerWards<
+  TData = Awaited<ReturnType<typeof pickupLocationControllerWards>>,
+  TError = unknown,
+>(
+  shopId: string,
+  params: PickupLocationControllerWardsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof pickupLocationControllerWards>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof orvalRequest>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+
+export function usePickupLocationControllerWards<
+  TData = Awaited<ReturnType<typeof pickupLocationControllerWards>>,
+  TError = unknown,
+>(
+  shopId: string,
+  params: PickupLocationControllerWardsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof pickupLocationControllerWards>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof orvalRequest>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+} {
+  const queryOptions = getPickupLocationControllerWardsQueryOptions(
+    shopId,
+    params,
+    options,
+  );
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export const pickupLocationControllerConnect = (
+  shopId: string,
+  pickupLocationControllerConnectBody: PickupLocationControllerConnectBody,
+  options?: SecondParameter<typeof orvalRequest>,
+  signal?: AbortSignal,
+) => {
+  return orvalRequest<PickupLocationControllerConnect200>(
+    {
+      url: `/api/shipping/shops/${shopId}/pickup-location/ghn`,
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      data: pickupLocationControllerConnectBody,
+      signal,
+    },
+    options,
+  );
+};
+
+export const getPickupLocationControllerConnectMutationKey = () =>
+  ['pickupLocationControllerConnect'] as const;
+
+export const getPickupLocationControllerConnectMutationOptions = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof pickupLocationControllerConnect>>,
+    TError,
+    PickupLocationControllerConnectMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof orvalRequest>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof pickupLocationControllerConnect>>,
+  TError,
+  PickupLocationControllerConnectMutationVariables,
+  TContext
+> => {
+  const mutationKey = getPickupLocationControllerConnectMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      'mutationKey' in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof pickupLocationControllerConnect>>,
+    PickupLocationControllerConnectMutationVariables
+  > = (props) => {
+    const { shopId, data } = props ?? {};
+
+    return pickupLocationControllerConnect(shopId, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type PickupLocationControllerConnectMutationResult = NonNullable<
+  Awaited<ReturnType<typeof pickupLocationControllerConnect>>
+>;
+export type PickupLocationControllerConnectMutationBody =
+  PickupLocationControllerConnectBody;
+export type PickupLocationControllerConnectMutationError = unknown;
+export type PickupLocationControllerConnectMutationVariables = {
+  shopId: string;
+  data: PickupLocationControllerConnectBody;
+};
+
+export const usePickupLocationControllerConnect = <
+  TError = unknown,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof pickupLocationControllerConnect>>,
+      TError,
+      PickupLocationControllerConnectMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof orvalRequest>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof pickupLocationControllerConnect>>,
+  TError,
+  PickupLocationControllerConnectMutationVariables,
+  TContext
+> => {
+  return useMutation(
+    getPickupLocationControllerConnectMutationOptions(options),
+    queryClient,
+  );
+};
+export const pickupLocationControllerDisconnect = (
+  shopId: string,
+  options?: SecondParameter<typeof orvalRequest>,
+  signal?: AbortSignal,
+) => {
+  return orvalRequest<PickupLocationControllerDisconnect200>(
+    {
+      url: `/api/shipping/shops/${shopId}/pickup-location/ghn/disconnect`,
+      method: 'POST',
+      signal,
+    },
+    options,
+  );
+};
+
+export const getPickupLocationControllerDisconnectMutationKey = () =>
+  ['pickupLocationControllerDisconnect'] as const;
+
+export const getPickupLocationControllerDisconnectMutationOptions = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof pickupLocationControllerDisconnect>>,
+    TError,
+    PickupLocationControllerDisconnectMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof orvalRequest>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof pickupLocationControllerDisconnect>>,
+  TError,
+  PickupLocationControllerDisconnectMutationVariables,
+  TContext
+> => {
+  const mutationKey = getPickupLocationControllerDisconnectMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      'mutationKey' in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof pickupLocationControllerDisconnect>>,
+    PickupLocationControllerDisconnectMutationVariables
+  > = (props) => {
+    const { shopId } = props ?? {};
+
+    return pickupLocationControllerDisconnect(shopId, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type PickupLocationControllerDisconnectMutationResult = NonNullable<
+  Awaited<ReturnType<typeof pickupLocationControllerDisconnect>>
+>;
+
+export type PickupLocationControllerDisconnectMutationError = unknown;
+export type PickupLocationControllerDisconnectMutationVariables = {
+  shopId: string;
+};
+
+export const usePickupLocationControllerDisconnect = <
+  TError = unknown,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof pickupLocationControllerDisconnect>>,
+      TError,
+      PickupLocationControllerDisconnectMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof orvalRequest>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof pickupLocationControllerDisconnect>>,
+  TError,
+  PickupLocationControllerDisconnectMutationVariables,
+  TContext
+> => {
+  return useMutation(
+    getPickupLocationControllerDisconnectMutationOptions(options),
+    queryClient,
+  );
+};

@@ -7,7 +7,6 @@
  */
 import type {
   CartControllerAdd200,
-  CartControllerAddBody,
   CartControllerFindMine200,
   CartControllerRemove200,
 } from '../../models/index';
@@ -25,16 +24,10 @@ export const cartControllerFindMine = (
 };
 export const cartControllerAdd = (
   productId: string,
-  cartControllerAddBody: CartControllerAddBody,
   options?: SecondParameter<typeof orvalRequest<CartControllerAdd200>>,
 ) => {
   return orvalRequest<CartControllerAdd200>(
-    {
-      url: `/api/cart/items/${productId}`,
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      data: cartControllerAddBody,
-    },
+    { url: `/api/cart/items/${productId}`, method: 'PUT' },
     options,
   );
 };

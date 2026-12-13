@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 
 import { getApiErrorMessage } from '@/shared/api/api-error';
+import { axiosClient } from '@/shared/api/axios-client';
 import {
   orderControllerAccept,
   orderControllerReject,
@@ -12,7 +13,6 @@ import {
   getShipmentControllerShopViewQueryKey,
   shipmentControllerCreate,
   shipmentControllerLabel,
-  shipmentControllerRespond,
 } from '@/shared/api/query-generated/shipments/shipments';
 import { useQueryClient } from '@tanstack/react-query';
 
@@ -123,11 +123,15 @@ export function useSellerOrders(
     setError('');
     setNotice('');
     try {
-      await shipmentControllerRespond(shopId, orderId, {
-        approve,
-        reason: reason.trim(),
-        evidence: evidence.trim(),
-      });
+      await axiosClient.post(
+        `/shops/${shopId}/orders/${orderId}/shipment/respond`,
+        {
+          approve,
+          reason: reason.trim(),
+          evidence: evidence.trim(),
+        },
+        { headers: { 'X-Shop-Id': shopId } },
+      );
       setNotice(
         approve
           ? 'Buyer COD cancellation request approved.'

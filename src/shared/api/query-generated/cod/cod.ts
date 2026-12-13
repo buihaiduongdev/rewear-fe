@@ -24,10 +24,17 @@ import type {
 import type {
   CodControllerCancel200,
   CodControllerCancelBody,
-  CodControllerMine200,
+  CodControllerDownloadReceiptEvidence200,
+  CodControllerListReceiptHistory200,
+  CodControllerListReceiptHistoryParams,
+  CodControllerListReceipts200,
+  CodControllerListReceiptsParams,
   CodControllerPlace200,
   CodControllerPlaceBody,
-  CodControllerResolveBody,
+  CodControllerRecordReceipt200,
+  CodControllerRecordReceiptBody,
+  CodControllerResolveReturned200,
+  CodControllerResolveReturnedBody,
 } from '../../models/index';
 import { orvalRequest } from '../../orval-request';
 
@@ -142,6 +149,603 @@ export const useCodControllerPlace = <TError = unknown, TContext = unknown>(
     queryClient,
   );
 };
+export const codControllerListReceipts = (
+  params?: CodControllerListReceiptsParams,
+  options?: SecondParameter<typeof orvalRequest>,
+  signal?: AbortSignal,
+) => {
+  return orvalRequest<CodControllerListReceipts200>(
+    { url: `/api/admin/orders/cod/receipts`, method: 'GET', params, signal },
+    options,
+  );
+};
+
+export const getCodControllerListReceiptsQueryKey = (
+  params?: CodControllerListReceiptsParams,
+) => {
+  return [
+    `/api/admin/orders/cod/receipts`,
+    ...(params ? [params] : []),
+  ] as const;
+};
+
+export const getCodControllerListReceiptsQueryOptions = <
+  TData = Awaited<ReturnType<typeof codControllerListReceipts>>,
+  TError = unknown,
+>(
+  params?: CodControllerListReceiptsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof codControllerListReceipts>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof orvalRequest>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getCodControllerListReceiptsQueryKey(params);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof codControllerListReceipts>>
+  > = ({ signal }) => codControllerListReceipts(params, requestOptions, signal);
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof codControllerListReceipts>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type CodControllerListReceiptsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof codControllerListReceipts>>
+>;
+export type CodControllerListReceiptsQueryError = unknown;
+
+export function useCodControllerListReceipts<
+  TData = Awaited<ReturnType<typeof codControllerListReceipts>>,
+  TError = unknown,
+>(
+  params: undefined | CodControllerListReceiptsParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof codControllerListReceipts>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof codControllerListReceipts>>,
+          TError,
+          Awaited<ReturnType<typeof codControllerListReceipts>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof orvalRequest>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useCodControllerListReceipts<
+  TData = Awaited<ReturnType<typeof codControllerListReceipts>>,
+  TError = unknown,
+>(
+  params?: CodControllerListReceiptsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof codControllerListReceipts>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof codControllerListReceipts>>,
+          TError,
+          Awaited<ReturnType<typeof codControllerListReceipts>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof orvalRequest>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useCodControllerListReceipts<
+  TData = Awaited<ReturnType<typeof codControllerListReceipts>>,
+  TError = unknown,
+>(
+  params?: CodControllerListReceiptsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof codControllerListReceipts>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof orvalRequest>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+
+export function useCodControllerListReceipts<
+  TData = Awaited<ReturnType<typeof codControllerListReceipts>>,
+  TError = unknown,
+>(
+  params?: CodControllerListReceiptsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof codControllerListReceipts>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof orvalRequest>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+} {
+  const queryOptions = getCodControllerListReceiptsQueryOptions(
+    params,
+    options,
+  );
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export const codControllerListReceiptHistory = (
+  params?: CodControllerListReceiptHistoryParams,
+  options?: SecondParameter<typeof orvalRequest>,
+  signal?: AbortSignal,
+) => {
+  return orvalRequest<CodControllerListReceiptHistory200>(
+    {
+      url: `/api/admin/orders/cod/receipts/history`,
+      method: 'GET',
+      params,
+      signal,
+    },
+    options,
+  );
+};
+
+export const getCodControllerListReceiptHistoryQueryKey = (
+  params?: CodControllerListReceiptHistoryParams,
+) => {
+  return [
+    `/api/admin/orders/cod/receipts/history`,
+    ...(params ? [params] : []),
+  ] as const;
+};
+
+export const getCodControllerListReceiptHistoryQueryOptions = <
+  TData = Awaited<ReturnType<typeof codControllerListReceiptHistory>>,
+  TError = unknown,
+>(
+  params?: CodControllerListReceiptHistoryParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof codControllerListReceiptHistory>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof orvalRequest>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ??
+    getCodControllerListReceiptHistoryQueryKey(params);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof codControllerListReceiptHistory>>
+  > = ({ signal }) =>
+    codControllerListReceiptHistory(params, requestOptions, signal);
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof codControllerListReceiptHistory>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type CodControllerListReceiptHistoryQueryResult = NonNullable<
+  Awaited<ReturnType<typeof codControllerListReceiptHistory>>
+>;
+export type CodControllerListReceiptHistoryQueryError = unknown;
+
+export function useCodControllerListReceiptHistory<
+  TData = Awaited<ReturnType<typeof codControllerListReceiptHistory>>,
+  TError = unknown,
+>(
+  params: undefined | CodControllerListReceiptHistoryParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof codControllerListReceiptHistory>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof codControllerListReceiptHistory>>,
+          TError,
+          Awaited<ReturnType<typeof codControllerListReceiptHistory>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof orvalRequest>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useCodControllerListReceiptHistory<
+  TData = Awaited<ReturnType<typeof codControllerListReceiptHistory>>,
+  TError = unknown,
+>(
+  params?: CodControllerListReceiptHistoryParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof codControllerListReceiptHistory>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof codControllerListReceiptHistory>>,
+          TError,
+          Awaited<ReturnType<typeof codControllerListReceiptHistory>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof orvalRequest>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useCodControllerListReceiptHistory<
+  TData = Awaited<ReturnType<typeof codControllerListReceiptHistory>>,
+  TError = unknown,
+>(
+  params?: CodControllerListReceiptHistoryParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof codControllerListReceiptHistory>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof orvalRequest>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+
+export function useCodControllerListReceiptHistory<
+  TData = Awaited<ReturnType<typeof codControllerListReceiptHistory>>,
+  TError = unknown,
+>(
+  params?: CodControllerListReceiptHistoryParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof codControllerListReceiptHistory>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof orvalRequest>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+} {
+  const queryOptions = getCodControllerListReceiptHistoryQueryOptions(
+    params,
+    options,
+  );
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export const codControllerDownloadReceiptEvidence = (
+  id: string,
+  options?: SecondParameter<typeof orvalRequest>,
+  signal?: AbortSignal,
+) => {
+  return orvalRequest<CodControllerDownloadReceiptEvidence200>(
+    {
+      url: `/api/admin/orders/cod/receipts/${id}/evidence`,
+      method: 'GET',
+      signal,
+    },
+    options,
+  );
+};
+
+export const getCodControllerDownloadReceiptEvidenceQueryKey = (id: string) => {
+  return [`/api/admin/orders/cod/receipts/${id}/evidence`] as const;
+};
+
+export const getCodControllerDownloadReceiptEvidenceQueryOptions = <
+  TData = Awaited<ReturnType<typeof codControllerDownloadReceiptEvidence>>,
+  TError = unknown,
+>(
+  id: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof codControllerDownloadReceiptEvidence>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof orvalRequest>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ??
+    getCodControllerDownloadReceiptEvidenceQueryKey(id);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof codControllerDownloadReceiptEvidence>>
+  > = ({ signal }) =>
+    codControllerDownloadReceiptEvidence(id, requestOptions, signal);
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: id !== null && id !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof codControllerDownloadReceiptEvidence>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type CodControllerDownloadReceiptEvidenceQueryResult = NonNullable<
+  Awaited<ReturnType<typeof codControllerDownloadReceiptEvidence>>
+>;
+export type CodControllerDownloadReceiptEvidenceQueryError = unknown;
+
+export function useCodControllerDownloadReceiptEvidence<
+  TData = Awaited<ReturnType<typeof codControllerDownloadReceiptEvidence>>,
+  TError = unknown,
+>(
+  id: string,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof codControllerDownloadReceiptEvidence>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof codControllerDownloadReceiptEvidence>>,
+          TError,
+          Awaited<ReturnType<typeof codControllerDownloadReceiptEvidence>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof orvalRequest>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useCodControllerDownloadReceiptEvidence<
+  TData = Awaited<ReturnType<typeof codControllerDownloadReceiptEvidence>>,
+  TError = unknown,
+>(
+  id: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof codControllerDownloadReceiptEvidence>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof codControllerDownloadReceiptEvidence>>,
+          TError,
+          Awaited<ReturnType<typeof codControllerDownloadReceiptEvidence>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof orvalRequest>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useCodControllerDownloadReceiptEvidence<
+  TData = Awaited<ReturnType<typeof codControllerDownloadReceiptEvidence>>,
+  TError = unknown,
+>(
+  id: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof codControllerDownloadReceiptEvidence>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof orvalRequest>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+
+export function useCodControllerDownloadReceiptEvidence<
+  TData = Awaited<ReturnType<typeof codControllerDownloadReceiptEvidence>>,
+  TError = unknown,
+>(
+  id: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof codControllerDownloadReceiptEvidence>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof orvalRequest>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+} {
+  const queryOptions = getCodControllerDownloadReceiptEvidenceQueryOptions(
+    id,
+    options,
+  );
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export const codControllerRecordReceipt = (
+  id: string,
+  codControllerRecordReceiptBody: CodControllerRecordReceiptBody,
+  options?: SecondParameter<typeof orvalRequest>,
+  signal?: AbortSignal,
+) => {
+  return orvalRequest<CodControllerRecordReceipt200>(
+    {
+      url: `/api/admin/orders/${id}/cod/receipts`,
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      data: codControllerRecordReceiptBody,
+      signal,
+    },
+    options,
+  );
+};
+
+export const getCodControllerRecordReceiptMutationKey = () =>
+  ['codControllerRecordReceipt'] as const;
+
+export const getCodControllerRecordReceiptMutationOptions = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof codControllerRecordReceipt>>,
+    TError,
+    CodControllerRecordReceiptMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof orvalRequest>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof codControllerRecordReceipt>>,
+  TError,
+  CodControllerRecordReceiptMutationVariables,
+  TContext
+> => {
+  const mutationKey = getCodControllerRecordReceiptMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      'mutationKey' in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof codControllerRecordReceipt>>,
+    CodControllerRecordReceiptMutationVariables
+  > = (props) => {
+    const { id, data } = props ?? {};
+
+    return codControllerRecordReceipt(id, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CodControllerRecordReceiptMutationResult = NonNullable<
+  Awaited<ReturnType<typeof codControllerRecordReceipt>>
+>;
+export type CodControllerRecordReceiptMutationBody =
+  CodControllerRecordReceiptBody;
+export type CodControllerRecordReceiptMutationError = unknown;
+export type CodControllerRecordReceiptMutationVariables = {
+  id: string;
+  data: CodControllerRecordReceiptBody;
+};
+
+export const useCodControllerRecordReceipt = <
+  TError = unknown,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof codControllerRecordReceipt>>,
+      TError,
+      CodControllerRecordReceiptMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof orvalRequest>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof codControllerRecordReceipt>>,
+  TError,
+  CodControllerRecordReceiptMutationVariables,
+  TContext
+> => {
+  return useMutation(
+    getCodControllerRecordReceiptMutationOptions(options),
+    queryClient,
+  );
+};
 export const codControllerCancel = (
   id: string,
   codControllerCancelBody: CodControllerCancelBody,
@@ -233,191 +837,45 @@ export const useCodControllerCancel = <TError = unknown, TContext = unknown>(
     queryClient,
   );
 };
-export const codControllerMine = (
-  options?: SecondParameter<typeof orvalRequest>,
-  signal?: AbortSignal,
-) => {
-  return orvalRequest<CodControllerMine200>(
-    { url: `/api/cod/restrictions/mine`, method: 'GET', signal },
-    options,
-  );
-};
-
-export const getCodControllerMineQueryKey = () => {
-  return [`/api/cod/restrictions/mine`] as const;
-};
-
-export const getCodControllerMineQueryOptions = <
-  TData = Awaited<ReturnType<typeof codControllerMine>>,
-  TError = unknown,
->(options?: {
-  query?: Partial<
-    UseQueryOptions<
-      Awaited<ReturnType<typeof codControllerMine>>,
-      TError,
-      TData
-    >
-  >;
-  request?: SecondParameter<typeof orvalRequest>;
-}) => {
-  const { query: queryOptions, request: requestOptions } = options ?? {};
-
-  const queryKey = queryOptions?.queryKey ?? getCodControllerMineQueryKey();
-
-  const queryFn: QueryFunction<
-    Awaited<ReturnType<typeof codControllerMine>>
-  > = ({ signal }) => codControllerMine(requestOptions, signal);
-
-  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
-    Awaited<ReturnType<typeof codControllerMine>>,
-    TError,
-    TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
-};
-
-export type CodControllerMineQueryResult = NonNullable<
-  Awaited<ReturnType<typeof codControllerMine>>
->;
-export type CodControllerMineQueryError = unknown;
-
-export function useCodControllerMine<
-  TData = Awaited<ReturnType<typeof codControllerMine>>,
-  TError = unknown,
->(
-  options: {
-    query: Partial<
-      UseQueryOptions<
-        Awaited<ReturnType<typeof codControllerMine>>,
-        TError,
-        TData
-      >
-    > &
-      Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof codControllerMine>>,
-          TError,
-          Awaited<ReturnType<typeof codControllerMine>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof orvalRequest>;
-  },
-  queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
-};
-export function useCodControllerMine<
-  TData = Awaited<ReturnType<typeof codControllerMine>>,
-  TError = unknown,
->(
-  options?: {
-    query?: Partial<
-      UseQueryOptions<
-        Awaited<ReturnType<typeof codControllerMine>>,
-        TError,
-        TData
-      >
-    > &
-      Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof codControllerMine>>,
-          TError,
-          Awaited<ReturnType<typeof codControllerMine>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof orvalRequest>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
-};
-export function useCodControllerMine<
-  TData = Awaited<ReturnType<typeof codControllerMine>>,
-  TError = unknown,
->(
-  options?: {
-    query?: Partial<
-      UseQueryOptions<
-        Awaited<ReturnType<typeof codControllerMine>>,
-        TError,
-        TData
-      >
-    >;
-    request?: SecondParameter<typeof orvalRequest>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
-};
-
-export function useCodControllerMine<
-  TData = Awaited<ReturnType<typeof codControllerMine>>,
-  TError = unknown,
->(
-  options?: {
-    query?: Partial<
-      UseQueryOptions<
-        Awaited<ReturnType<typeof codControllerMine>>,
-        TError,
-        TData
-      >
-    >;
-    request?: SecondParameter<typeof orvalRequest>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
-} {
-  const queryOptions = getCodControllerMineQueryOptions(options);
-
-  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
-    TData,
-    TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-export const codControllerResolve = (
+export const codControllerResolveReturned = (
   id: string,
-  codControllerResolveBody: CodControllerResolveBody,
+  codControllerResolveReturnedBody: CodControllerResolveReturnedBody,
   options?: SecondParameter<typeof orvalRequest>,
   signal?: AbortSignal,
 ) => {
-  return orvalRequest<void>(
+  return orvalRequest<CodControllerResolveReturned200>(
     {
-      url: `/api/admin/cod/restrictions/${id}/resolve`,
+      url: `/api/admin/orders/${id}/cod/return-resolution`,
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      data: codControllerResolveBody,
+      data: codControllerResolveReturnedBody,
       signal,
     },
     options,
   );
 };
 
-export const getCodControllerResolveMutationKey = () =>
-  ['codControllerResolve'] as const;
+export const getCodControllerResolveReturnedMutationKey = () =>
+  ['codControllerResolveReturned'] as const;
 
-export const getCodControllerResolveMutationOptions = <
+export const getCodControllerResolveReturnedMutationOptions = <
   TError = unknown,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof codControllerResolve>>,
+    Awaited<ReturnType<typeof codControllerResolveReturned>>,
     TError,
-    CodControllerResolveMutationVariables,
+    CodControllerResolveReturnedMutationVariables,
     TContext
   >;
   request?: SecondParameter<typeof orvalRequest>;
 }): UseMutationOptions<
-  Awaited<ReturnType<typeof codControllerResolve>>,
+  Awaited<ReturnType<typeof codControllerResolveReturned>>,
   TError,
-  CodControllerResolveMutationVariables,
+  CodControllerResolveReturnedMutationVariables,
   TContext
 > => {
-  const mutationKey = getCodControllerResolveMutationKey();
+  const mutationKey = getCodControllerResolveReturnedMutationKey();
   const { mutation: mutationOptions, request: requestOptions } = options
     ? options.mutation &&
       'mutationKey' in options.mutation &&
@@ -427,46 +885,50 @@ export const getCodControllerResolveMutationOptions = <
     : { mutation: { mutationKey }, request: undefined };
 
   const mutationFn: MutationFunction<
-    Awaited<ReturnType<typeof codControllerResolve>>,
-    CodControllerResolveMutationVariables
+    Awaited<ReturnType<typeof codControllerResolveReturned>>,
+    CodControllerResolveReturnedMutationVariables
   > = (props) => {
     const { id, data } = props ?? {};
 
-    return codControllerResolve(id, data, requestOptions);
+    return codControllerResolveReturned(id, data, requestOptions);
   };
 
   return { mutationFn, ...mutationOptions };
 };
 
-export type CodControllerResolveMutationResult = NonNullable<
-  Awaited<ReturnType<typeof codControllerResolve>>
+export type CodControllerResolveReturnedMutationResult = NonNullable<
+  Awaited<ReturnType<typeof codControllerResolveReturned>>
 >;
-export type CodControllerResolveMutationBody = CodControllerResolveBody;
-export type CodControllerResolveMutationError = unknown;
-export type CodControllerResolveMutationVariables = {
+export type CodControllerResolveReturnedMutationBody =
+  CodControllerResolveReturnedBody;
+export type CodControllerResolveReturnedMutationError = unknown;
+export type CodControllerResolveReturnedMutationVariables = {
   id: string;
-  data: CodControllerResolveBody;
+  data: CodControllerResolveReturnedBody;
 };
 
-export const useCodControllerResolve = <TError = unknown, TContext = unknown>(
+export const useCodControllerResolveReturned = <
+  TError = unknown,
+  TContext = unknown,
+>(
   options?: {
     mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof codControllerResolve>>,
+      Awaited<ReturnType<typeof codControllerResolveReturned>>,
       TError,
-      CodControllerResolveMutationVariables,
+      CodControllerResolveReturnedMutationVariables,
       TContext
     >;
     request?: SecondParameter<typeof orvalRequest>;
   },
   queryClient?: QueryClient,
 ): UseMutationResult<
-  Awaited<ReturnType<typeof codControllerResolve>>,
+  Awaited<ReturnType<typeof codControllerResolveReturned>>,
   TError,
-  CodControllerResolveMutationVariables,
+  CodControllerResolveReturnedMutationVariables,
   TContext
 > => {
   return useMutation(
-    getCodControllerResolveMutationOptions(options),
+    getCodControllerResolveReturnedMutationOptions(options),
     queryClient,
   );
 };

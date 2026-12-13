@@ -1,6 +1,14 @@
-import { codReceiptInputSchema } from '@/modules/cod/admin-cod-receipts-api';
 import { getApiErrorMessage } from '@/shared/api/api-error';
 import { isImageUploadFile } from '@/shared/api/media-upload';
+import z from 'zod';
+
+const codReceiptInputSchema = z.object({
+  cashAmount: z.int().positive(),
+  feeDeducted: z.int().nonnegative(),
+  bankReference: z.string().trim().min(1, 'Enter the bank reference.').max(200),
+  evidence: z.string().trim().min(1, 'Enter the receipt evidence.').max(2000),
+  evidenceMediaId: z.uuid().optional(),
+});
 
 export function parseCodReceiptForm(fields: FormData, remaining: number) {
   const cash = String(fields.get('cashAmount') ?? '').trim();

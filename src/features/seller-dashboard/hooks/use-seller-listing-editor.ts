@@ -5,7 +5,6 @@ import { useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 
 import { getApiErrorMessage } from '@/shared/api/api-error';
-import { axiosClient } from '@/shared/api/axios-client';
 import { uploadMedia } from '@/shared/api/media-upload';
 import type { ProductMediaControllerConfirmUploadBodyAngle } from '@/shared/api/models';
 import { categoryControllerFindAll } from '@/shared/api/query-generated/categories/categories';
@@ -23,6 +22,7 @@ import {
 import {
   productControllerCreate,
   productControllerFindManaged,
+  productControllerSuggestDescription,
   productControllerUpdate,
 } from '@/shared/api/query-generated/products/products';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -215,14 +215,10 @@ export function useSellerListingEditor(shopId: string) {
 
     setAiSuggesting(true);
     try {
-      const response = (await axiosClient.post(
-        '/products/suggest-description',
-        payload,
-        {
-          headers: { 'x-shop-id': shopId },
-          timeout: 20_000,
-        },
-      )) as SuggestDescriptionResponseEnvelope;
+      const response = (await productControllerSuggestDescription(payload, {
+        headers: { 'x-shop-id': shopId },
+        timeout: 20_000,
+      })) as SuggestDescriptionResponseEnvelope;
 
       const suggested = response?.data?.description?.trim();
       if (!suggested) {

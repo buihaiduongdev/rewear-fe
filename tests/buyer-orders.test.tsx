@@ -218,11 +218,14 @@ describe('buyer orders', () => {
         within(dialog).getByRole('button', { name: 'Cancel order' }),
       );
       await vi.waitFor(() => {
-        expect(mocks.request).toHaveBeenCalledWith({
-          method: 'POST',
-          url: `/api/orders/${order.id}/${paymentMethod.toLowerCase()}/cancel`,
-          data: {},
-        });
+        expect(mocks.request).toHaveBeenCalledWith(
+          expect.objectContaining({
+            method: 'POST',
+            url: `/api/orders/${order.id}/${paymentMethod.toLowerCase()}/cancel`,
+            data: {},
+          }),
+          undefined,
+        );
       });
     },
   );
@@ -253,7 +256,9 @@ describe('buyer orders', () => {
               messages: [],
               evidence: [],
             }
-          : {},
+          : url === '/api/ratings/mine'
+            ? []
+            : {},
     }));
     render(
       <QueryClientProvider client={new QueryClient()}>
@@ -353,6 +358,7 @@ describe('buyer orders', () => {
         url: evidencePath,
         data: { mediaId: 'media-1', tags: ['ISSUE'] },
       }),
+      undefined,
     );
     expect(mocks.request).toHaveBeenCalledWith(
       expect.objectContaining({

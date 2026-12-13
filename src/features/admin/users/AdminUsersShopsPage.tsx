@@ -53,8 +53,7 @@ export function AdminUsersShopsPage() {
 
   const kycQuery = useQuery({
     queryKey: ['admin-kyc-applications', kycPage],
-    queryFn: ({ signal }) =>
-      listAdminApplications({ page: kycPage, limit: 50 }, { signal }),
+    queryFn: ({ signal }) => listAdminApplications({ signal }),
     enabled: tab === 'kyc',
     retry: false,
   });

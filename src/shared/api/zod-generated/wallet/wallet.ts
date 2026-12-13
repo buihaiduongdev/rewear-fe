@@ -24,6 +24,34 @@ export const WalletControllerMineQueryParams = zod.object({
 export const walletControllerMineResponseDataBalanceMin = 0;
 export const walletControllerMineResponseDataBalanceMax = 9007199254740991;
 
+export const walletControllerMineResponseDataDisputeRefundsItemIdRegExp =
+  new RegExp(
+    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+  );
+export const walletControllerMineResponseDataDisputeRefundsItemDecisionIdRegExp =
+  new RegExp(
+    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+  );
+export const walletControllerMineResponseDataDisputeRefundsItemOrderIdRegExp =
+  new RegExp(
+    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+  );
+export const walletControllerMineResponseDataDisputeRefundsItemAmountMin = 0;
+export const walletControllerMineResponseDataDisputeRefundsItemAmountMax = 2147483647;
+
+export const walletControllerMineResponseDataDisputeRefundsItemCoinAmountMin = 0;
+export const walletControllerMineResponseDataDisputeRefundsItemCoinAmountMax = 2147483647;
+
+export const walletControllerMineResponseDataDisputeRefundsItemCommissionReversedMin = 0;
+export const walletControllerMineResponseDataDisputeRefundsItemCommissionReversedMax = 2147483647;
+
+export const walletControllerMineResponseDataDisputeRefundsItemSellerDebitMin = 0;
+export const walletControllerMineResponseDataDisputeRefundsItemSellerDebitMax = 2147483647;
+
+export const walletControllerMineResponseDataDisputeRefundsItemCreatedAtRegExp =
+  new RegExp(
+    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+  );
 export const walletControllerMineResponseDataCreditsItemIdRegExp = new RegExp(
   '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
 );
@@ -31,8 +59,15 @@ export const walletControllerMineResponseDataCreditsItemOrderIdRegExp =
   new RegExp(
     '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
   );
+export const walletControllerMineResponseDataCreditsItemPaymentIdRegExp =
+  new RegExp(
+    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+  );
 export const walletControllerMineResponseDataCreditsItemAmountExclusiveMin = 0;
 export const walletControllerMineResponseDataCreditsItemAmountMax = 2147483647;
+
+export const walletControllerMineResponseDataCreditsItemCoinAmountMin = 0;
+export const walletControllerMineResponseDataCreditsItemCoinAmountMax = 2147483647;
 
 export const walletControllerMineResponseDataCreditsItemCreatedAtRegExp =
   new RegExp(
@@ -47,6 +82,50 @@ export const WalletControllerMineResponse = zod.object({
       .int()
       .min(walletControllerMineResponseDataBalanceMin)
       .max(walletControllerMineResponseDataBalanceMax),
+    disputeRefunds: zod.array(
+      zod.object({
+        id: zod
+          .uuid()
+          .regex(walletControllerMineResponseDataDisputeRefundsItemIdRegExp),
+        decisionId: zod
+          .uuid()
+          .regex(
+            walletControllerMineResponseDataDisputeRefundsItemDecisionIdRegExp,
+          ),
+        orderId: zod
+          .uuid()
+          .regex(
+            walletControllerMineResponseDataDisputeRefundsItemOrderIdRegExp,
+          ),
+        amount: zod
+          .int()
+          .min(walletControllerMineResponseDataDisputeRefundsItemAmountMin)
+          .max(walletControllerMineResponseDataDisputeRefundsItemAmountMax),
+        coinAmount: zod
+          .int()
+          .min(walletControllerMineResponseDataDisputeRefundsItemCoinAmountMin)
+          .max(walletControllerMineResponseDataDisputeRefundsItemCoinAmountMax),
+        commissionReversed: zod
+          .int()
+          .min(
+            walletControllerMineResponseDataDisputeRefundsItemCommissionReversedMin,
+          )
+          .max(
+            walletControllerMineResponseDataDisputeRefundsItemCommissionReversedMax,
+          ),
+        sellerDebit: zod
+          .int()
+          .min(walletControllerMineResponseDataDisputeRefundsItemSellerDebitMin)
+          .max(
+            walletControllerMineResponseDataDisputeRefundsItemSellerDebitMax,
+          ),
+        createdAt: zod.iso
+          .datetime({ offset: true })
+          .regex(
+            walletControllerMineResponseDataDisputeRefundsItemCreatedAtRegExp,
+          ),
+      }),
+    ),
     currency: zod.enum(['VND']),
     credits: zod.array(
       zod.object({
@@ -55,16 +134,74 @@ export const WalletControllerMineResponse = zod.object({
           .regex(walletControllerMineResponseDataCreditsItemIdRegExp),
         orderId: zod
           .uuid()
-          .regex(walletControllerMineResponseDataCreditsItemOrderIdRegExp),
+          .regex(walletControllerMineResponseDataCreditsItemOrderIdRegExp)
+          .nullable(),
+        paymentId: zod
+          .uuid()
+          .regex(walletControllerMineResponseDataCreditsItemPaymentIdRegExp)
+          .nullish(),
         amount: zod
           .int()
           .gt(walletControllerMineResponseDataCreditsItemAmountExclusiveMin)
           .max(walletControllerMineResponseDataCreditsItemAmountMax),
-        reason: zod.enum(['ORDER_CANCELLED']),
+        coinAmount: zod
+          .int()
+          .min(walletControllerMineResponseDataCreditsItemCoinAmountMin)
+          .max(walletControllerMineResponseDataCreditsItemCoinAmountMax),
+        reason: zod.enum(['ORDER_CANCELLED', 'LATE_PAYMENT_REFUND']),
         createdAt: zod.iso
           .datetime({ offset: true })
           .regex(walletControllerMineResponseDataCreditsItemCreatedAtRegExp),
       }),
     ),
+  }),
+});
+
+export const walletControllerPayPathIdRegExp = new RegExp(
+  '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+);
+
+export const WalletControllerPayParams = zod.object({
+  id: zod.uuid().regex(walletControllerPayPathIdRegExp),
+});
+
+export const walletControllerPayBodyExpectedTotalExclusiveMin = 0;
+export const walletControllerPayBodyExpectedTotalMax = 2147483647;
+
+export const WalletControllerPayBody = zod.strictObject({
+  expectedTotal: zod
+    .int()
+    .gt(walletControllerPayBodyExpectedTotalExclusiveMin)
+    .max(walletControllerPayBodyExpectedTotalMax),
+});
+
+export const walletControllerPayResponseDataIdRegExp = new RegExp(
+  '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+);
+export const walletControllerPayResponseDataCheckoutIdRegExp = new RegExp(
+  '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+);
+export const walletControllerPayResponseDataAmountExclusiveMin = 0;
+export const walletControllerPayResponseDataAmountMax = 9007199254740991;
+
+export const walletControllerPayResponseDataPaidAtRegExp = new RegExp(
+  '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+);
+
+export const WalletControllerPayResponse = zod.object({
+  statusCode: zod.literal(200),
+  message: zod.string(),
+  data: zod.object({
+    id: zod.uuid().regex(walletControllerPayResponseDataIdRegExp),
+    checkoutId: zod
+      .uuid()
+      .regex(walletControllerPayResponseDataCheckoutIdRegExp),
+    amount: zod
+      .int()
+      .gt(walletControllerPayResponseDataAmountExclusiveMin)
+      .max(walletControllerPayResponseDataAmountMax),
+    paidAt: zod.iso
+      .datetime({ offset: true })
+      .regex(walletControllerPayResponseDataPaidAtRegExp),
   }),
 });

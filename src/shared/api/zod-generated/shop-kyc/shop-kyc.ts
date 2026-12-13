@@ -7,8 +7,12 @@
  */
 import * as zod from 'zod';
 
+export const shopKycControllerSubmitPathShopIdRegExp = new RegExp(
+  '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+);
+
 export const ShopKycControllerSubmitParams = zod.object({
-  shopId: zod.uuid(),
+  shopId: zod.uuid().regex(shopKycControllerSubmitPathShopIdRegExp),
 });
 
 export const ShopKycControllerSubmitHeader = zod.object({
@@ -16,7 +20,13 @@ export const ShopKycControllerSubmitHeader = zod.object({
 });
 
 export const shopKycControllerSubmitBodyIdentityDocumentNumberRegExp =
-  new RegExp('^[0-9]{12}$');
+  new RegExp('^\\d{12}$');
+export const shopKycControllerSubmitBodyFrontMediaIdRegExp = new RegExp(
+  '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+);
+export const shopKycControllerSubmitBodyBackMediaIdRegExp = new RegExp(
+  '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+);
 
 export const ShopKycControllerSubmitBody = zod.strictObject({
   identity: zod.strictObject({
@@ -24,24 +34,58 @@ export const ShopKycControllerSubmitBody = zod.strictObject({
       .string()
       .regex(shopKycControllerSubmitBodyIdentityDocumentNumberRegExp),
   }),
-  frontMediaId: zod.uuid(),
-  backMediaId: zod.uuid(),
+  frontMediaId: zod.uuid().regex(shopKycControllerSubmitBodyFrontMediaIdRegExp),
+  backMediaId: zod.uuid().regex(shopKycControllerSubmitBodyBackMediaIdRegExp),
 });
 
+export const shopKycControllerSubmitResponseDataIdRegExp = new RegExp(
+  '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+);
+export const shopKycControllerSubmitResponseDataShopIdRegExp = new RegExp(
+  '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+);
+export const shopKycControllerSubmitResponseDataSubmittedAtRegExp = new RegExp(
+  '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+);
+export const shopKycControllerSubmitResponseDataReviewedAtRegExp = new RegExp(
+  '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+);
+export const shopKycControllerSubmitResponseDataCreatedAtRegExp = new RegExp(
+  '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+);
+export const shopKycControllerSubmitResponseDataUpdatedAtRegExp = new RegExp(
+  '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+);
 export const shopKycControllerSubmitResponseDataIdentityDocumentNumberRegExp =
-  new RegExp('^[0-9]{12}$');
+  new RegExp('^\\d{12}$');
+export const shopKycControllerSubmitResponseDataDocumentsItemIdRegExp =
+  new RegExp(
+    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+  );
+export const shopKycControllerSubmitResponseDataDocumentsItemSizeBytesExclusiveMin = 0;
+export const shopKycControllerSubmitResponseDataDocumentsItemSizeBytesMax = 9007199254740991;
 
 export const ShopKycControllerSubmitResponse = zod.object({
   statusCode: zod.literal(200),
   message: zod.string(),
   data: zod.object({
-    id: zod.uuid(),
-    shopId: zod.uuid(),
-    submittedAt: zod.iso.datetime({ offset: true }).nullable(),
-    reviewedAt: zod.iso.datetime({ offset: true }).nullable(),
+    id: zod.uuid().regex(shopKycControllerSubmitResponseDataIdRegExp),
+    shopId: zod.uuid().regex(shopKycControllerSubmitResponseDataShopIdRegExp),
+    submittedAt: zod.iso
+      .datetime({ offset: true })
+      .regex(shopKycControllerSubmitResponseDataSubmittedAtRegExp)
+      .nullable(),
+    reviewedAt: zod.iso
+      .datetime({ offset: true })
+      .regex(shopKycControllerSubmitResponseDataReviewedAtRegExp)
+      .nullable(),
     reason: zod.string().nullable(),
-    createdAt: zod.iso.datetime({ offset: true }),
-    updatedAt: zod.iso.datetime({ offset: true }),
+    createdAt: zod.iso
+      .datetime({ offset: true })
+      .regex(shopKycControllerSubmitResponseDataCreatedAtRegExp),
+    updatedAt: zod.iso
+      .datetime({ offset: true })
+      .regex(shopKycControllerSubmitResponseDataUpdatedAtRegExp),
     identity: zod
       .object({
         documentNumber: zod
@@ -53,37 +97,82 @@ export const ShopKycControllerSubmitResponse = zod.object({
       .nullable(),
     documents: zod.array(
       zod.object({
-        id: zod.uuid(),
+        id: zod
+          .uuid()
+          .regex(shopKycControllerSubmitResponseDataDocumentsItemIdRegExp),
         slot: zod.enum(['FRONT', 'BACK']),
         mimeType: zod.string(),
-        sizeBytes: zod.int().min(1),
+        sizeBytes: zod
+          .int()
+          .gt(
+            shopKycControllerSubmitResponseDataDocumentsItemSizeBytesExclusiveMin,
+          )
+          .max(shopKycControllerSubmitResponseDataDocumentsItemSizeBytesMax),
       }),
     ),
   }),
 });
 
+export const shopKycControllerDetailPathShopIdRegExp = new RegExp(
+  '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+);
+
 export const ShopKycControllerDetailParams = zod.object({
-  shopId: zod.uuid(),
+  shopId: zod.uuid().regex(shopKycControllerDetailPathShopIdRegExp),
 });
 
 export const ShopKycControllerDetailHeader = zod.object({
   'X-Shop-Id': zod.uuid(),
 });
 
+export const shopKycControllerDetailResponseDataIdRegExp = new RegExp(
+  '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+);
+export const shopKycControllerDetailResponseDataShopIdRegExp = new RegExp(
+  '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+);
+export const shopKycControllerDetailResponseDataSubmittedAtRegExp = new RegExp(
+  '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+);
+export const shopKycControllerDetailResponseDataReviewedAtRegExp = new RegExp(
+  '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+);
+export const shopKycControllerDetailResponseDataCreatedAtRegExp = new RegExp(
+  '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+);
+export const shopKycControllerDetailResponseDataUpdatedAtRegExp = new RegExp(
+  '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+);
 export const shopKycControllerDetailResponseDataIdentityDocumentNumberRegExp =
-  new RegExp('^[0-9]{12}$');
+  new RegExp('^\\d{12}$');
+export const shopKycControllerDetailResponseDataDocumentsItemIdRegExp =
+  new RegExp(
+    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+  );
+export const shopKycControllerDetailResponseDataDocumentsItemSizeBytesExclusiveMin = 0;
+export const shopKycControllerDetailResponseDataDocumentsItemSizeBytesMax = 9007199254740991;
 
 export const ShopKycControllerDetailResponse = zod.object({
   statusCode: zod.literal(200),
   message: zod.string(),
   data: zod.object({
-    id: zod.uuid(),
-    shopId: zod.uuid(),
-    submittedAt: zod.iso.datetime({ offset: true }).nullable(),
-    reviewedAt: zod.iso.datetime({ offset: true }).nullable(),
+    id: zod.uuid().regex(shopKycControllerDetailResponseDataIdRegExp),
+    shopId: zod.uuid().regex(shopKycControllerDetailResponseDataShopIdRegExp),
+    submittedAt: zod.iso
+      .datetime({ offset: true })
+      .regex(shopKycControllerDetailResponseDataSubmittedAtRegExp)
+      .nullable(),
+    reviewedAt: zod.iso
+      .datetime({ offset: true })
+      .regex(shopKycControllerDetailResponseDataReviewedAtRegExp)
+      .nullable(),
     reason: zod.string().nullable(),
-    createdAt: zod.iso.datetime({ offset: true }),
-    updatedAt: zod.iso.datetime({ offset: true }),
+    createdAt: zod.iso
+      .datetime({ offset: true })
+      .regex(shopKycControllerDetailResponseDataCreatedAtRegExp),
+    updatedAt: zod.iso
+      .datetime({ offset: true })
+      .regex(shopKycControllerDetailResponseDataUpdatedAtRegExp),
     identity: zod
       .object({
         documentNumber: zod
@@ -95,41 +184,45 @@ export const ShopKycControllerDetailResponse = zod.object({
       .nullable(),
     documents: zod.array(
       zod.object({
-        id: zod.uuid(),
+        id: zod
+          .uuid()
+          .regex(shopKycControllerDetailResponseDataDocumentsItemIdRegExp),
         slot: zod.enum(['FRONT', 'BACK']),
         mimeType: zod.string(),
-        sizeBytes: zod.int().min(1),
+        sizeBytes: zod
+          .int()
+          .gt(
+            shopKycControllerDetailResponseDataDocumentsItemSizeBytesExclusiveMin,
+          )
+          .max(shopKycControllerDetailResponseDataDocumentsItemSizeBytesMax),
       }),
     ),
   }),
 });
 
-export const ShopKycControllerDownloadParams = zod.object({
-  shopId: zod.uuid(),
-  id: zod.uuid(),
-});
-
-export const ShopKycControllerDownloadHeader = zod.object({
-  'X-Shop-Id': zod.uuid(),
-});
-
-export const ShopKycControllerDownloadResponse = zod.object({
-  statusCode: zod.literal(200),
-  message: zod.string(),
-  data: zod.object({
-    url: zod.url(),
-    headers: zod.record(zod.string(), zod.string()),
-    expiresAt: zod.iso.datetime({ offset: true }),
-  }),
-});
-
-export const shopKycControllerQueueQueryLimitMax = 100;
-
-export const ShopKycControllerQueueQueryParams = zod.object({
-  page: zod.int().min(1).optional(),
-  limit: zod.int().min(1).max(shopKycControllerQueueQueryLimitMax).optional(),
-});
-
+export const shopKycControllerQueueResponseDataDataItemIdRegExp = new RegExp(
+  '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+);
+export const shopKycControllerQueueResponseDataDataItemShopIdRegExp =
+  new RegExp(
+    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+  );
+export const shopKycControllerQueueResponseDataDataItemSubmittedAtRegExp =
+  new RegExp(
+    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+  );
+export const shopKycControllerQueueResponseDataDataItemReviewedAtRegExp =
+  new RegExp(
+    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+  );
+export const shopKycControllerQueueResponseDataDataItemCreatedAtRegExp =
+  new RegExp(
+    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+  );
+export const shopKycControllerQueueResponseDataDataItemUpdatedAtRegExp =
+  new RegExp(
+    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+  );
 export const shopKycControllerQueueResponseDataMetaSortByItemMin = 2;
 export const shopKycControllerQueueResponseDataMetaSortByItemMax = 2;
 
@@ -139,13 +232,27 @@ export const ShopKycControllerQueueResponse = zod.object({
   data: zod.object({
     data: zod.array(
       zod.object({
-        id: zod.uuid(),
-        shopId: zod.uuid(),
-        submittedAt: zod.iso.datetime({ offset: true }).nullable(),
-        reviewedAt: zod.iso.datetime({ offset: true }).nullable(),
+        id: zod
+          .uuid()
+          .regex(shopKycControllerQueueResponseDataDataItemIdRegExp),
+        shopId: zod
+          .uuid()
+          .regex(shopKycControllerQueueResponseDataDataItemShopIdRegExp),
+        submittedAt: zod.iso
+          .datetime({ offset: true })
+          .regex(shopKycControllerQueueResponseDataDataItemSubmittedAtRegExp)
+          .nullable(),
+        reviewedAt: zod.iso
+          .datetime({ offset: true })
+          .regex(shopKycControllerQueueResponseDataDataItemReviewedAtRegExp)
+          .nullable(),
         reason: zod.string().nullable(),
-        createdAt: zod.iso.datetime({ offset: true }),
-        updatedAt: zod.iso.datetime({ offset: true }),
+        createdAt: zod.iso
+          .datetime({ offset: true })
+          .regex(shopKycControllerQueueResponseDataDataItemCreatedAtRegExp),
+        updatedAt: zod.iso
+          .datetime({ offset: true })
+          .regex(shopKycControllerQueueResponseDataDataItemUpdatedAtRegExp),
       }),
     ),
     meta: zod.object({
@@ -185,24 +292,77 @@ export const ShopKycControllerQueueResponse = zod.object({
   }),
 });
 
+export const shopKycControllerAdminDetailPathIdRegExp = new RegExp(
+  '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+);
+
 export const ShopKycControllerAdminDetailParams = zod.object({
-  id: zod.uuid(),
+  id: zod.uuid().regex(shopKycControllerAdminDetailPathIdRegExp),
 });
 
+export const shopKycControllerAdminDetailResponseDataIdRegExp = new RegExp(
+  '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+);
+export const shopKycControllerAdminDetailResponseDataShopIdRegExp = new RegExp(
+  '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+);
+export const shopKycControllerAdminDetailResponseDataSubmittedAtRegExp =
+  new RegExp(
+    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+  );
+export const shopKycControllerAdminDetailResponseDataReviewedAtRegExp =
+  new RegExp(
+    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+  );
+export const shopKycControllerAdminDetailResponseDataCreatedAtRegExp =
+  new RegExp(
+    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+  );
+export const shopKycControllerAdminDetailResponseDataUpdatedAtRegExp =
+  new RegExp(
+    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+  );
 export const shopKycControllerAdminDetailResponseDataIdentityDocumentNumberRegExp =
-  new RegExp('^[0-9]{12}$');
+  new RegExp('^\\d{12}$');
+export const shopKycControllerAdminDetailResponseDataDocumentsItemIdRegExp =
+  new RegExp(
+    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+  );
+export const shopKycControllerAdminDetailResponseDataDocumentsItemSizeBytesExclusiveMin = 0;
+export const shopKycControllerAdminDetailResponseDataDocumentsItemSizeBytesMax = 9007199254740991;
+
+export const shopKycControllerAdminDetailResponseDataApplicantIdRegExp =
+  new RegExp(
+    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+  );
+export const shopKycControllerAdminDetailResponseDataReviewedByIdRegExp =
+  new RegExp(
+    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+  );
 
 export const ShopKycControllerAdminDetailResponse = zod.object({
   statusCode: zod.literal(200),
   message: zod.string(),
   data: zod.object({
-    id: zod.uuid(),
-    shopId: zod.uuid(),
-    submittedAt: zod.iso.datetime({ offset: true }).nullable(),
-    reviewedAt: zod.iso.datetime({ offset: true }).nullable(),
+    id: zod.uuid().regex(shopKycControllerAdminDetailResponseDataIdRegExp),
+    shopId: zod
+      .uuid()
+      .regex(shopKycControllerAdminDetailResponseDataShopIdRegExp),
+    submittedAt: zod.iso
+      .datetime({ offset: true })
+      .regex(shopKycControllerAdminDetailResponseDataSubmittedAtRegExp)
+      .nullable(),
+    reviewedAt: zod.iso
+      .datetime({ offset: true })
+      .regex(shopKycControllerAdminDetailResponseDataReviewedAtRegExp)
+      .nullable(),
     reason: zod.string().nullable(),
-    createdAt: zod.iso.datetime({ offset: true }),
-    updatedAt: zod.iso.datetime({ offset: true }),
+    createdAt: zod.iso
+      .datetime({ offset: true })
+      .regex(shopKycControllerAdminDetailResponseDataCreatedAtRegExp),
+    updatedAt: zod.iso
+      .datetime({ offset: true })
+      .regex(shopKycControllerAdminDetailResponseDataUpdatedAtRegExp),
     identity: zod
       .object({
         documentNumber: zod
@@ -214,19 +374,37 @@ export const ShopKycControllerAdminDetailResponse = zod.object({
       .nullable(),
     documents: zod.array(
       zod.object({
-        id: zod.uuid(),
+        id: zod
+          .uuid()
+          .regex(shopKycControllerAdminDetailResponseDataDocumentsItemIdRegExp),
         slot: zod.enum(['FRONT', 'BACK']),
         mimeType: zod.string(),
-        sizeBytes: zod.int().min(1),
+        sizeBytes: zod
+          .int()
+          .gt(
+            shopKycControllerAdminDetailResponseDataDocumentsItemSizeBytesExclusiveMin,
+          )
+          .max(
+            shopKycControllerAdminDetailResponseDataDocumentsItemSizeBytesMax,
+          ),
       }),
     ),
-    applicantId: zod.uuid(),
-    reviewedById: zod.uuid().nullable(),
+    applicantId: zod
+      .uuid()
+      .regex(shopKycControllerAdminDetailResponseDataApplicantIdRegExp),
+    reviewedById: zod
+      .uuid()
+      .regex(shopKycControllerAdminDetailResponseDataReviewedByIdRegExp)
+      .nullable(),
   }),
 });
 
+export const shopKycControllerDecidePathIdRegExp = new RegExp(
+  '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+);
+
 export const ShopKycControllerDecideParams = zod.object({
-  id: zod.uuid(),
+  id: zod.uuid().regex(shopKycControllerDecidePathIdRegExp),
 });
 
 export const shopKycControllerDecideBodyReasonMin = 3;
@@ -240,20 +418,61 @@ export const ShopKycControllerDecideBody = zod.strictObject({
     .max(shopKycControllerDecideBodyReasonMax),
 });
 
+export const shopKycControllerDecideResponseDataIdRegExp = new RegExp(
+  '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+);
+export const shopKycControllerDecideResponseDataShopIdRegExp = new RegExp(
+  '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+);
+export const shopKycControllerDecideResponseDataSubmittedAtRegExp = new RegExp(
+  '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+);
+export const shopKycControllerDecideResponseDataReviewedAtRegExp = new RegExp(
+  '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+);
+export const shopKycControllerDecideResponseDataCreatedAtRegExp = new RegExp(
+  '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+);
+export const shopKycControllerDecideResponseDataUpdatedAtRegExp = new RegExp(
+  '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+);
 export const shopKycControllerDecideResponseDataIdentityDocumentNumberRegExp =
-  new RegExp('^[0-9]{12}$');
+  new RegExp('^\\d{12}$');
+export const shopKycControllerDecideResponseDataDocumentsItemIdRegExp =
+  new RegExp(
+    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+  );
+export const shopKycControllerDecideResponseDataDocumentsItemSizeBytesExclusiveMin = 0;
+export const shopKycControllerDecideResponseDataDocumentsItemSizeBytesMax = 9007199254740991;
+
+export const shopKycControllerDecideResponseDataApplicantIdRegExp = new RegExp(
+  '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+);
+export const shopKycControllerDecideResponseDataReviewedByIdRegExp = new RegExp(
+  '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+);
 
 export const ShopKycControllerDecideResponse = zod.object({
   statusCode: zod.literal(200),
   message: zod.string(),
   data: zod.object({
-    id: zod.uuid(),
-    shopId: zod.uuid(),
-    submittedAt: zod.iso.datetime({ offset: true }).nullable(),
-    reviewedAt: zod.iso.datetime({ offset: true }).nullable(),
+    id: zod.uuid().regex(shopKycControllerDecideResponseDataIdRegExp),
+    shopId: zod.uuid().regex(shopKycControllerDecideResponseDataShopIdRegExp),
+    submittedAt: zod.iso
+      .datetime({ offset: true })
+      .regex(shopKycControllerDecideResponseDataSubmittedAtRegExp)
+      .nullable(),
+    reviewedAt: zod.iso
+      .datetime({ offset: true })
+      .regex(shopKycControllerDecideResponseDataReviewedAtRegExp)
+      .nullable(),
     reason: zod.string().nullable(),
-    createdAt: zod.iso.datetime({ offset: true }),
-    updatedAt: zod.iso.datetime({ offset: true }),
+    createdAt: zod.iso
+      .datetime({ offset: true })
+      .regex(shopKycControllerDecideResponseDataCreatedAtRegExp),
+    updatedAt: zod.iso
+      .datetime({ offset: true })
+      .regex(shopKycControllerDecideResponseDataUpdatedAtRegExp),
     identity: zod
       .object({
         documentNumber: zod
@@ -265,20 +484,73 @@ export const ShopKycControllerDecideResponse = zod.object({
       .nullable(),
     documents: zod.array(
       zod.object({
-        id: zod.uuid(),
+        id: zod
+          .uuid()
+          .regex(shopKycControllerDecideResponseDataDocumentsItemIdRegExp),
         slot: zod.enum(['FRONT', 'BACK']),
         mimeType: zod.string(),
-        sizeBytes: zod.int().min(1),
+        sizeBytes: zod
+          .int()
+          .gt(
+            shopKycControllerDecideResponseDataDocumentsItemSizeBytesExclusiveMin,
+          )
+          .max(shopKycControllerDecideResponseDataDocumentsItemSizeBytesMax),
       }),
     ),
-    applicantId: zod.uuid(),
-    reviewedById: zod.uuid().nullable(),
+    applicantId: zod
+      .uuid()
+      .regex(shopKycControllerDecideResponseDataApplicantIdRegExp),
+    reviewedById: zod
+      .uuid()
+      .regex(shopKycControllerDecideResponseDataReviewedByIdRegExp)
+      .nullable(),
   }),
 });
 
-export const ShopKycControllerAdminDownloadParams = zod.object({
-  id: zod.uuid(),
+export const shopKycControllerDownloadPathShopIdRegExp = new RegExp(
+  '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+);
+export const shopKycControllerDownloadPathIdRegExp = new RegExp(
+  '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+);
+
+export const ShopKycControllerDownloadParams = zod.object({
+  shopId: zod.uuid().regex(shopKycControllerDownloadPathShopIdRegExp),
+  id: zod.uuid().regex(shopKycControllerDownloadPathIdRegExp),
 });
+
+export const ShopKycControllerDownloadHeader = zod.object({
+  'X-Shop-Id': zod.uuid(),
+});
+
+export const shopKycControllerDownloadResponseDataExpiresAtRegExp = new RegExp(
+  '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+);
+
+export const ShopKycControllerDownloadResponse = zod.object({
+  statusCode: zod.literal(200),
+  message: zod.string(),
+  data: zod.object({
+    url: zod.url(),
+    headers: zod.record(zod.string(), zod.string()),
+    expiresAt: zod.iso
+      .datetime({ offset: true })
+      .regex(shopKycControllerDownloadResponseDataExpiresAtRegExp),
+  }),
+});
+
+export const shopKycControllerAdminDownloadPathIdRegExp = new RegExp(
+  '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+);
+
+export const ShopKycControllerAdminDownloadParams = zod.object({
+  id: zod.uuid().regex(shopKycControllerAdminDownloadPathIdRegExp),
+});
+
+export const shopKycControllerAdminDownloadResponseDataExpiresAtRegExp =
+  new RegExp(
+    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+  );
 
 export const ShopKycControllerAdminDownloadResponse = zod.object({
   statusCode: zod.literal(200),
@@ -286,6 +558,8 @@ export const ShopKycControllerAdminDownloadResponse = zod.object({
   data: zod.object({
     url: zod.url(),
     headers: zod.record(zod.string(), zod.string()),
-    expiresAt: zod.iso.datetime({ offset: true }),
+    expiresAt: zod.iso
+      .datetime({ offset: true })
+      .regex(shopKycControllerAdminDownloadResponseDataExpiresAtRegExp),
   }),
 });

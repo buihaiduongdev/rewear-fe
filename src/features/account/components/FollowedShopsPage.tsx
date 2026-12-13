@@ -10,8 +10,11 @@ import {
   followedShopsQueryKey,
   shopFollowQueryKey,
 } from '@/modules/shop-follows/query-keys';
-import { shopFollowApi } from '@/modules/shop-follows/shop-follow-api';
 import { getApiErrorMessage } from '@/shared/api/api-error';
+import {
+  shopControllerFindFollowedShops,
+  shopControllerUnfollow,
+} from '@/shared/api/generated/shops/shops';
 import { MarketplaceFooter } from '@/shared/components/marketplace/MarketplaceFooter';
 import { MarketplaceHeader } from '@/shared/components/marketplace/MarketplaceHeader';
 import { MobileNavigation } from '@/shared/components/marketplace/MobileNavigation';
@@ -48,12 +51,13 @@ function FollowedShopsContent({
   const [pageNumber, setPageNumber] = useState(1);
   const query = useQuery({
     queryKey: [...followedShopsQueryKey(userId), pageNumber],
-    queryFn: () => shopFollowApi.list({ limit: PAGE_SIZE, page: pageNumber }),
+    queryFn: () =>
+      shopControllerFindFollowedShops({ limit: PAGE_SIZE, page: pageNumber }),
     enabled,
   });
   const unfollow = useMutation({
     meta: { skipSuccessToast: true, skipErrorToast: true },
-    mutationFn: (shopId: string) => shopFollowApi.unfollow(shopId),
+    mutationFn: (shopId: string) => shopControllerUnfollow(shopId),
     onSuccess: async (response, shopId) => {
       await client.cancelQueries({
         queryKey: shopFollowQueryKey(userId, shopId),

@@ -9,13 +9,29 @@ import type {
   PaymentControllerCreate200,
   PaymentControllerCreateBody,
   PaymentControllerFind200,
-  PaymentControllerIpnBody,
+  PaymentControllerListRefunds200,
+  PaymentControllerListRefundsParams,
   PaymentControllerReconcile200,
+  PaymentControllerWebhookBody,
 } from '../../models/index';
 import { orvalRequest } from '../../orval-request';
 
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
+export const paymentControllerListRefunds = (
+  params?: PaymentControllerListRefundsParams,
+  options?: SecondParameter<
+    typeof orvalRequest<PaymentControllerListRefunds200>
+  >,
+) => {
+  return orvalRequest<PaymentControllerListRefunds200>(
+    { url: `/api/admin/payments/refunds`, method: 'GET', params },
+    options,
+  );
+};
+/**
+ * @summary Create PayOS payment link for a held checkout
+ */
 export const paymentControllerCreate = (
   id: string,
   paymentControllerCreateBody: PaymentControllerCreateBody,
@@ -23,7 +39,7 @@ export const paymentControllerCreate = (
 ) => {
   return orvalRequest<PaymentControllerCreate200>(
     {
-      url: `/api/checkouts/${id}/payments/momo`,
+      url: `/api/checkouts/${id}/payments/payos`,
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       data: paymentControllerCreateBody,
@@ -49,20 +65,26 @@ export const paymentControllerReconcile = (
     options,
   );
 };
-export const paymentControllerIpn = (
-  paymentControllerIpnBody: PaymentControllerIpnBody,
+/**
+ * @summary Receive verified PayOS payment webhook
+ */
+export const paymentControllerWebhook = (
+  paymentControllerWebhookBody: PaymentControllerWebhookBody,
   options?: SecondParameter<typeof orvalRequest<void>>,
 ) => {
   return orvalRequest<void>(
     {
-      url: `/api/payments/momo/ipn`,
+      url: `/api/payments/payos/webhook`,
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      data: paymentControllerIpnBody,
+      data: paymentControllerWebhookBody,
     },
     options,
   );
 };
+export type PaymentControllerListRefundsResult = NonNullable<
+  Awaited<ReturnType<typeof paymentControllerListRefunds>>
+>;
 export type PaymentControllerCreateResult = NonNullable<
   Awaited<ReturnType<typeof paymentControllerCreate>>
 >;
@@ -72,6 +94,6 @@ export type PaymentControllerFindResult = NonNullable<
 export type PaymentControllerReconcileResult = NonNullable<
   Awaited<ReturnType<typeof paymentControllerReconcile>>
 >;
-export type PaymentControllerIpnResult = NonNullable<
-  Awaited<ReturnType<typeof paymentControllerIpn>>
+export type PaymentControllerWebhookResult = NonNullable<
+  Awaited<ReturnType<typeof paymentControllerWebhook>>
 >;

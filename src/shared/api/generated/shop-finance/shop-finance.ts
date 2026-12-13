@@ -6,8 +6,29 @@
  * OpenAPI spec version: 1.0
  */
 import type {
+  ShopFinanceControllerAddBank200,
+  ShopFinanceControllerAddBankBody,
+  ShopFinanceControllerAdminViewPayouts200,
+  ShopFinanceControllerCancelPayout200,
+  ShopFinanceControllerCreateReceiptUploadTicket201,
+  ShopFinanceControllerCreateReceiptUploadTicketBody,
+  ShopFinanceControllerEditBank200,
+  ShopFinanceControllerEditBankBody,
+  ShopFinanceControllerFailPayout200,
+  ShopFinanceControllerFailPayoutBody,
+  ShopFinanceControllerGetPayoutReceipt200,
+  ShopFinanceControllerOwnerPayoutReceipt200,
+  ShopFinanceControllerRejectPayout200,
+  ShopFinanceControllerRejectPayoutBody,
+  ShopFinanceControllerRequestPayout200,
+  ShopFinanceControllerRequestPayoutBody,
+  ShopFinanceControllerStartPayout200,
+  ShopFinanceControllerStartPayoutBody,
+  ShopFinanceControllerSucceedPayout200,
+  ShopFinanceControllerSucceedPayoutBody,
   ShopFinanceControllerViewFinance200,
   ShopFinanceControllerViewFinanceParams,
+  ShopFinanceControllerViewPayouts200,
 } from '../../models/index';
 import { orvalRequest } from '../../orval-request';
 
@@ -25,6 +46,268 @@ export const shopFinanceControllerViewFinance = (
     options,
   );
 };
+export const shopFinanceControllerViewPayouts = (
+  shopId: string,
+  options?: SecondParameter<
+    typeof orvalRequest<ShopFinanceControllerViewPayouts200>
+  >,
+) => {
+  return orvalRequest<ShopFinanceControllerViewPayouts200>(
+    { url: `/api/shops/${shopId}/finance/payouts`, method: 'GET' },
+    options,
+  );
+};
+export const shopFinanceControllerRequestPayout = (
+  shopId: string,
+  shopFinanceControllerRequestPayoutBody: ShopFinanceControllerRequestPayoutBody,
+  options?: SecondParameter<
+    typeof orvalRequest<ShopFinanceControllerRequestPayout200>
+  >,
+) => {
+  return orvalRequest<ShopFinanceControllerRequestPayout200>(
+    {
+      url: `/api/shops/${shopId}/finance/payouts`,
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      data: shopFinanceControllerRequestPayoutBody,
+    },
+    options,
+  );
+};
+export const shopFinanceControllerOwnerPayoutReceipt = (
+  shopId: string,
+  id: string,
+  options?: SecondParameter<
+    typeof orvalRequest<ShopFinanceControllerOwnerPayoutReceipt200>
+  >,
+) => {
+  return orvalRequest<ShopFinanceControllerOwnerPayoutReceipt200>(
+    {
+      url: `/api/shops/${shopId}/finance/payouts/${id}/receipt`,
+      method: 'GET',
+    },
+    options,
+  );
+};
+export const shopFinanceControllerAddBank = (
+  shopId: string,
+  shopFinanceControllerAddBankBody: ShopFinanceControllerAddBankBody,
+  options?: SecondParameter<
+    typeof orvalRequest<ShopFinanceControllerAddBank200>
+  >,
+) => {
+  return orvalRequest<ShopFinanceControllerAddBank200>(
+    {
+      url: `/api/shops/${shopId}/finance/bank-accounts`,
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      data: shopFinanceControllerAddBankBody,
+    },
+    options,
+  );
+};
+export const shopFinanceControllerEditBank = (
+  shopId: string,
+  id: string,
+  shopFinanceControllerEditBankBody: ShopFinanceControllerEditBankBody,
+  options?: SecondParameter<
+    typeof orvalRequest<ShopFinanceControllerEditBank200>
+  >,
+) => {
+  return orvalRequest<ShopFinanceControllerEditBank200>(
+    {
+      url: `/api/shops/${shopId}/finance/bank-accounts/${id}`,
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      data: shopFinanceControllerEditBankBody,
+    },
+    options,
+  );
+};
+export const shopFinanceControllerDeleteBank = (
+  shopId: string,
+  id: string,
+  options?: SecondParameter<typeof orvalRequest<void>>,
+) => {
+  return orvalRequest<void>(
+    {
+      url: `/api/shops/${shopId}/finance/bank-accounts/${id}`,
+      method: 'DELETE',
+    },
+    options,
+  );
+};
+export const shopFinanceControllerCancelPayout = (
+  shopId: string,
+  id: string,
+  options?: SecondParameter<
+    typeof orvalRequest<ShopFinanceControllerCancelPayout200>
+  >,
+) => {
+  return orvalRequest<ShopFinanceControllerCancelPayout200>(
+    {
+      url: `/api/shops/${shopId}/finance/payouts/${id}/cancel`,
+      method: 'POST',
+    },
+    options,
+  );
+};
+export const shopFinanceControllerAdminViewPayouts = (
+  options?: SecondParameter<
+    typeof orvalRequest<ShopFinanceControllerAdminViewPayouts200>
+  >,
+) => {
+  return orvalRequest<ShopFinanceControllerAdminViewPayouts200>(
+    { url: `/api/admin/shop-payouts`, method: 'GET' },
+    options,
+  );
+};
+export const shopFinanceControllerStartPayout = (
+  id: string,
+  shopFinanceControllerStartPayoutBody: ShopFinanceControllerStartPayoutBody,
+  options?: SecondParameter<
+    typeof orvalRequest<ShopFinanceControllerStartPayout200>
+  >,
+) => {
+  return orvalRequest<ShopFinanceControllerStartPayout200>(
+    {
+      url: `/api/admin/shop-payouts/${id}/start`,
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      data: shopFinanceControllerStartPayoutBody,
+    },
+    options,
+  );
+};
+export const shopFinanceControllerRejectPayout = (
+  id: string,
+  shopFinanceControllerRejectPayoutBody: ShopFinanceControllerRejectPayoutBody,
+  options?: SecondParameter<
+    typeof orvalRequest<ShopFinanceControllerRejectPayout200>
+  >,
+) => {
+  return orvalRequest<ShopFinanceControllerRejectPayout200>(
+    {
+      url: `/api/admin/shop-payouts/${id}/reject`,
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      data: shopFinanceControllerRejectPayoutBody,
+    },
+    options,
+  );
+};
+export const shopFinanceControllerFailPayout = (
+  id: string,
+  shopFinanceControllerFailPayoutBody: ShopFinanceControllerFailPayoutBody,
+  options?: SecondParameter<
+    typeof orvalRequest<ShopFinanceControllerFailPayout200>
+  >,
+) => {
+  return orvalRequest<ShopFinanceControllerFailPayout200>(
+    {
+      url: `/api/admin/shop-payouts/${id}/failure`,
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      data: shopFinanceControllerFailPayoutBody,
+    },
+    options,
+  );
+};
+/**
+ * @summary Create a private upload ticket for a payout UNC bank receipt
+ */
+export const shopFinanceControllerCreateReceiptUploadTicket = (
+  shopFinanceControllerCreateReceiptUploadTicketBody: ShopFinanceControllerCreateReceiptUploadTicketBody,
+  options?: SecondParameter<
+    typeof orvalRequest<ShopFinanceControllerCreateReceiptUploadTicket201>
+  >,
+) => {
+  return orvalRequest<ShopFinanceControllerCreateReceiptUploadTicket201>(
+    {
+      url: `/api/admin/shop-payouts/receipt-upload-ticket`,
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      data: shopFinanceControllerCreateReceiptUploadTicketBody,
+    },
+    options,
+  );
+};
+/**
+ * @summary Get a signed download URL for an attached payout UNC receipt
+ */
+export const shopFinanceControllerGetPayoutReceipt = (
+  id: string,
+  options?: SecondParameter<
+    typeof orvalRequest<ShopFinanceControllerGetPayoutReceipt200>
+  >,
+) => {
+  return orvalRequest<ShopFinanceControllerGetPayoutReceipt200>(
+    { url: `/api/admin/shop-payouts/${id}/receipt`, method: 'GET' },
+    options,
+  );
+};
+/**
+ * @summary Mark a seller payout as succeeded with bank reference and optional UNC receipt image
+ */
+export const shopFinanceControllerSucceedPayout = (
+  id: string,
+  shopFinanceControllerSucceedPayoutBody: ShopFinanceControllerSucceedPayoutBody,
+  options?: SecondParameter<
+    typeof orvalRequest<ShopFinanceControllerSucceedPayout200>
+  >,
+) => {
+  return orvalRequest<ShopFinanceControllerSucceedPayout200>(
+    {
+      url: `/api/admin/shop-payouts/${id}/success`,
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      data: shopFinanceControllerSucceedPayoutBody,
+    },
+    options,
+  );
+};
 export type ShopFinanceControllerViewFinanceResult = NonNullable<
   Awaited<ReturnType<typeof shopFinanceControllerViewFinance>>
+>;
+export type ShopFinanceControllerViewPayoutsResult = NonNullable<
+  Awaited<ReturnType<typeof shopFinanceControllerViewPayouts>>
+>;
+export type ShopFinanceControllerRequestPayoutResult = NonNullable<
+  Awaited<ReturnType<typeof shopFinanceControllerRequestPayout>>
+>;
+export type ShopFinanceControllerOwnerPayoutReceiptResult = NonNullable<
+  Awaited<ReturnType<typeof shopFinanceControllerOwnerPayoutReceipt>>
+>;
+export type ShopFinanceControllerAddBankResult = NonNullable<
+  Awaited<ReturnType<typeof shopFinanceControllerAddBank>>
+>;
+export type ShopFinanceControllerEditBankResult = NonNullable<
+  Awaited<ReturnType<typeof shopFinanceControllerEditBank>>
+>;
+export type ShopFinanceControllerDeleteBankResult = NonNullable<
+  Awaited<ReturnType<typeof shopFinanceControllerDeleteBank>>
+>;
+export type ShopFinanceControllerCancelPayoutResult = NonNullable<
+  Awaited<ReturnType<typeof shopFinanceControllerCancelPayout>>
+>;
+export type ShopFinanceControllerAdminViewPayoutsResult = NonNullable<
+  Awaited<ReturnType<typeof shopFinanceControllerAdminViewPayouts>>
+>;
+export type ShopFinanceControllerStartPayoutResult = NonNullable<
+  Awaited<ReturnType<typeof shopFinanceControllerStartPayout>>
+>;
+export type ShopFinanceControllerRejectPayoutResult = NonNullable<
+  Awaited<ReturnType<typeof shopFinanceControllerRejectPayout>>
+>;
+export type ShopFinanceControllerFailPayoutResult = NonNullable<
+  Awaited<ReturnType<typeof shopFinanceControllerFailPayout>>
+>;
+export type ShopFinanceControllerCreateReceiptUploadTicketResult = NonNullable<
+  Awaited<ReturnType<typeof shopFinanceControllerCreateReceiptUploadTicket>>
+>;
+export type ShopFinanceControllerGetPayoutReceiptResult = NonNullable<
+  Awaited<ReturnType<typeof shopFinanceControllerGetPayoutReceipt>>
+>;
+export type ShopFinanceControllerSucceedPayoutResult = NonNullable<
+  Awaited<ReturnType<typeof shopFinanceControllerSucceedPayout>>
 >;

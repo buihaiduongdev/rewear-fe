@@ -180,7 +180,15 @@ export function PaymentReturnPage({
                   </p>
                 )}
                 {(state === 'REFUND_REQUIRED' || state === 'REFUNDED') &&
-                  payment.refunds?.map((refund) => (
+                  (
+                    payment as {
+                      refunds?: Array<{
+                        id: string;
+                        state: string;
+                        amount: number;
+                      }>;
+                    }
+                  ).refunds?.map((refund) => (
                     <p key={refund.id} className="font-mono text-xs">
                       Refund status: {refund.state} ·{' '}
                       {formatPrice(refund.amount)}

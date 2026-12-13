@@ -9,43 +9,17 @@ import type {
   ShipmentControllerBuyerView200,
   ShipmentControllerCreate200,
   ShipmentControllerCreateBody,
-  ShipmentControllerDecide200,
-  ShipmentControllerDecideBody,
-  ShipmentControllerIncidents200,
-  ShipmentControllerInspect200,
-  ShipmentControllerInspectBody,
   ShipmentControllerLabel200,
   ShipmentControllerLabelBody,
   ShipmentControllerReconcile200,
   ShipmentControllerReconcileBody,
-  ShipmentControllerRequest200,
-  ShipmentControllerRequestBody,
-  ShipmentControllerRespond200,
-  ShipmentControllerRespondBody,
-  ShipmentControllerReview200,
-  ShipmentControllerReviewBody,
   ShipmentControllerShopView200,
+  ShipmentControllerWebhookBody,
 } from '../../models/index';
 import { orvalRequest } from '../../orval-request';
 
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
-export const shipmentControllerInspect = (
-  shopId: string,
-  id: string,
-  shipmentControllerInspectBody: ShipmentControllerInspectBody,
-  options?: SecondParameter<typeof orvalRequest<ShipmentControllerInspect200>>,
-) => {
-  return orvalRequest<ShipmentControllerInspect200>(
-    {
-      url: `/api/shops/${shopId}/orders/${id}/shipment/return-inspection`,
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      data: shipmentControllerInspectBody,
-    },
-    options,
-  );
-};
 export const shipmentControllerCreate = (
   shopId: string,
   id: string,
@@ -100,16 +74,6 @@ export const shipmentControllerReconcile = (
     options,
   );
 };
-export const shipmentControllerIncidents = (
-  options?: SecondParameter<
-    typeof orvalRequest<ShipmentControllerIncidents200>
-  >,
-) => {
-  return orvalRequest<ShipmentControllerIncidents200>(
-    { url: `/api/admin/fulfillment/incidents`, method: 'GET' },
-    options,
-  );
-};
 export const shipmentControllerLabel = (
   shopId: string,
   id: string,
@@ -126,70 +90,20 @@ export const shipmentControllerLabel = (
     options,
   );
 };
-export const shipmentControllerRequest = (
-  id: string,
-  shipmentControllerRequestBody: ShipmentControllerRequestBody,
-  options?: SecondParameter<typeof orvalRequest<ShipmentControllerRequest200>>,
+export const shipmentControllerWebhook = (
+  shipmentControllerWebhookBody: ShipmentControllerWebhookBody,
+  options?: SecondParameter<typeof orvalRequest<void>>,
 ) => {
-  return orvalRequest<ShipmentControllerRequest200>(
+  return orvalRequest<void>(
     {
-      url: `/api/orders/${id}/cod/cancellation-request`,
+      url: `/api/shipments/ghn/webhook`,
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      data: shipmentControllerRequestBody,
+      data: shipmentControllerWebhookBody,
     },
     options,
   );
 };
-export const shipmentControllerRespond = (
-  shopId: string,
-  id: string,
-  shipmentControllerRespondBody: ShipmentControllerRespondBody,
-  options?: SecondParameter<typeof orvalRequest<ShipmentControllerRespond200>>,
-) => {
-  return orvalRequest<ShipmentControllerRespond200>(
-    {
-      url: `/api/shops/${shopId}/orders/${id}/cod/cancellation-response`,
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      data: shipmentControllerRespondBody,
-    },
-    options,
-  );
-};
-export const shipmentControllerReview = (
-  id: string,
-  shipmentControllerReviewBody: ShipmentControllerReviewBody,
-  options?: SecondParameter<typeof orvalRequest<ShipmentControllerReview200>>,
-) => {
-  return orvalRequest<ShipmentControllerReview200>(
-    {
-      url: `/api/orders/${id}/cod/cancellation-review`,
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      data: shipmentControllerReviewBody,
-    },
-    options,
-  );
-};
-export const shipmentControllerDecide = (
-  id: string,
-  shipmentControllerDecideBody: ShipmentControllerDecideBody,
-  options?: SecondParameter<typeof orvalRequest<ShipmentControllerDecide200>>,
-) => {
-  return orvalRequest<ShipmentControllerDecide200>(
-    {
-      url: `/api/admin/orders/${id}/cod/cancellation-decision`,
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      data: shipmentControllerDecideBody,
-    },
-    options,
-  );
-};
-export type ShipmentControllerInspectResult = NonNullable<
-  Awaited<ReturnType<typeof shipmentControllerInspect>>
->;
 export type ShipmentControllerCreateResult = NonNullable<
   Awaited<ReturnType<typeof shipmentControllerCreate>>
 >;
@@ -202,21 +116,9 @@ export type ShipmentControllerBuyerViewResult = NonNullable<
 export type ShipmentControllerReconcileResult = NonNullable<
   Awaited<ReturnType<typeof shipmentControllerReconcile>>
 >;
-export type ShipmentControllerIncidentsResult = NonNullable<
-  Awaited<ReturnType<typeof shipmentControllerIncidents>>
->;
 export type ShipmentControllerLabelResult = NonNullable<
   Awaited<ReturnType<typeof shipmentControllerLabel>>
 >;
-export type ShipmentControllerRequestResult = NonNullable<
-  Awaited<ReturnType<typeof shipmentControllerRequest>>
->;
-export type ShipmentControllerRespondResult = NonNullable<
-  Awaited<ReturnType<typeof shipmentControllerRespond>>
->;
-export type ShipmentControllerReviewResult = NonNullable<
-  Awaited<ReturnType<typeof shipmentControllerReview>>
->;
-export type ShipmentControllerDecideResult = NonNullable<
-  Awaited<ReturnType<typeof shipmentControllerDecide>>
+export type ShipmentControllerWebhookResult = NonNullable<
+  Awaited<ReturnType<typeof shipmentControllerWebhook>>
 >;

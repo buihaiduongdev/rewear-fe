@@ -2,8 +2,11 @@
 
 import { useState } from 'react';
 
-import { ratingsApi } from '@/modules/ratings/ratings-api';
 import { getApiErrorMessage } from '@/shared/api/api-error';
+import {
+  ratingsControllerMine,
+  ratingsControllerUpsert,
+} from '@/shared/api/generated/shop-ratings/shop-ratings';
 import { Dialog, DialogContent } from '@/shared/components/ui/dialog';
 import { useToastStore } from '@/shared/stores/toast.store';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -28,7 +31,7 @@ export function RateShopDialog({
 
   const myRatingsQuery = useQuery({
     queryKey: ['ratings', 'mine'],
-    queryFn: () => ratingsApi.getMyRatings(0),
+    queryFn: () => ratingsControllerMine({ offset: 0 }),
     enabled,
   });
 
@@ -38,10 +41,11 @@ export function RateShopDialog({
 
   const submitMutation = useMutation({
     mutationFn: () =>
-      ratingsApi.upsertRating({
+      ratingsControllerUpsert({
         orderId,
         stars,
-        comment,
+        comment: comment.trim() ? comment.trim() : null,
+        mediaIds: [],
       }),
     onSuccess: () => {
       setOpen(false);

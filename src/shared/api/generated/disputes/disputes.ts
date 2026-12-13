@@ -11,23 +11,36 @@ import type {
   DisputeControllerAdminDownload200,
   DisputeControllerAdminList200,
   DisputeControllerAdminListParams,
-  DisputeControllerConfirm200,
-  DisputeControllerConfirmBody,
+  DisputeControllerCaseDetail200,
+  DisputeControllerCaseDetailParams,
+  DisputeControllerConcludeAppeal200,
+  DisputeControllerConcludeAppealBody,
+  DisputeControllerConfirmReturnReceipt200,
+  DisputeControllerCreateReturnLabel200,
+  DisputeControllerCreateReturnLabelBody,
+  DisputeControllerDecide200,
+  DisputeControllerDecideBody,
   DisputeControllerDetail200,
   DisputeControllerDetailParams,
   DisputeControllerDownload200,
+  DisputeControllerExecuteRefund200,
   DisputeControllerExtend200,
   DisputeControllerExtendBody,
+  DisputeControllerHandoverReturn200,
   DisputeControllerMine200,
   DisputeControllerMineParams,
   DisputeControllerOpen200,
   DisputeControllerOpenBody,
+  DisputeControllerReadReturn200,
+  DisputeControllerRefundView200,
   DisputeControllerReply200,
   DisputeControllerReplyBody,
   DisputeControllerShop200,
   DisputeControllerShopParams,
-  DisputeControllerSupplement200,
-  DisputeControllerSupplementBody,
+  DisputeControllerSubmitAppeal200,
+  DisputeControllerSubmitAppealBody,
+  DisputeControllerUpdateReturnStatus200,
+  DisputeControllerUpdateReturnStatusBody,
   DisputeControllerUpload200,
   DisputeControllerUploadBody,
 } from '../../models/index';
@@ -35,6 +48,41 @@ import { orvalRequest } from '../../orval-request';
 
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
+export const disputeControllerUpload = (
+  id: string,
+  disputeControllerUploadBody: DisputeControllerUploadBody,
+  options?: SecondParameter<typeof orvalRequest<DisputeControllerUpload200>>,
+) => {
+  return orvalRequest<DisputeControllerUpload200>(
+    {
+      url: `/api/orders/${id}/dispute-evidence`,
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      data: disputeControllerUploadBody,
+    },
+    options,
+  );
+};
+export const disputeControllerDownload = (
+  id: string,
+  options?: SecondParameter<typeof orvalRequest<DisputeControllerDownload200>>,
+) => {
+  return orvalRequest<DisputeControllerDownload200>(
+    { url: `/api/dispute-evidence/${id}/download`, method: 'GET' },
+    options,
+  );
+};
+export const disputeControllerAdminDownload = (
+  id: string,
+  options?: SecondParameter<
+    typeof orvalRequest<DisputeControllerAdminDownload200>
+  >,
+) => {
+  return orvalRequest<DisputeControllerAdminDownload200>(
+    { url: `/api/admin/dispute-evidence/${id}/download`, method: 'GET' },
+    options,
+  );
+};
 export const disputeControllerOpen = (
   id: string,
   disputeControllerOpenBody: DisputeControllerOpenBody,
@@ -46,23 +94,6 @@ export const disputeControllerOpen = (
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       data: disputeControllerOpenBody,
-    },
-    options,
-  );
-};
-export const disputeControllerSupplement = (
-  id: string,
-  disputeControllerSupplementBody: DisputeControllerSupplementBody,
-  options?: SecondParameter<
-    typeof orvalRequest<DisputeControllerSupplement200>
-  >,
-) => {
-  return orvalRequest<DisputeControllerSupplement200>(
-    {
-      url: `/api/dispute-issues/${id}/evidence`,
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      data: disputeControllerSupplementBody,
     },
     options,
   );
@@ -98,6 +129,18 @@ export const disputeControllerMine = (
 ) => {
   return orvalRequest<DisputeControllerMine200>(
     { url: `/api/disputes/mine`, method: 'GET', params },
+    options,
+  );
+};
+export const disputeControllerCaseDetail = (
+  id: string,
+  params?: DisputeControllerCaseDetailParams,
+  options?: SecondParameter<
+    typeof orvalRequest<DisputeControllerCaseDetail200>
+  >,
+) => {
+  return orvalRequest<DisputeControllerCaseDetail200>(
+    { url: `/api/disputes/${id}`, method: 'GET', params },
     options,
   );
 };
@@ -147,61 +190,155 @@ export const disputeControllerExtend = (
     options,
   );
 };
-export const disputeControllerUpload = (
+export const disputeControllerDecide = (
   id: string,
-  disputeControllerUploadBody: DisputeControllerUploadBody,
-  options?: SecondParameter<typeof orvalRequest<DisputeControllerUpload200>>,
+  disputeControllerDecideBody: DisputeControllerDecideBody,
+  options?: SecondParameter<typeof orvalRequest<DisputeControllerDecide200>>,
 ) => {
-  return orvalRequest<DisputeControllerUpload200>(
+  return orvalRequest<DisputeControllerDecide200>(
     {
-      url: `/api/orders/${id}/dispute-evidence/uploads`,
+      url: `/api/admin/dispute-issues/${id}/decision`,
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      data: disputeControllerUploadBody,
+      data: disputeControllerDecideBody,
     },
     options,
   );
 };
-export const disputeControllerConfirm = (
+export const disputeControllerSubmitAppeal = (
   id: string,
-  disputeControllerConfirmBody: DisputeControllerConfirmBody,
-  options?: SecondParameter<typeof orvalRequest<DisputeControllerConfirm200>>,
-) => {
-  return orvalRequest<DisputeControllerConfirm200>(
-    {
-      url: `/api/dispute-evidence/${id}/confirm`,
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      data: disputeControllerConfirmBody,
-    },
-    options,
-  );
-};
-export const disputeControllerDownload = (
-  id: string,
-  options?: SecondParameter<typeof orvalRequest<DisputeControllerDownload200>>,
-) => {
-  return orvalRequest<DisputeControllerDownload200>(
-    { url: `/api/dispute-evidence/${id}/download`, method: 'GET' },
-    options,
-  );
-};
-export const disputeControllerAdminDownload = (
-  id: string,
+  disputeControllerSubmitAppealBody: DisputeControllerSubmitAppealBody,
   options?: SecondParameter<
-    typeof orvalRequest<DisputeControllerAdminDownload200>
+    typeof orvalRequest<DisputeControllerSubmitAppeal200>
   >,
 ) => {
-  return orvalRequest<DisputeControllerAdminDownload200>(
-    { url: `/api/admin/dispute-evidence/${id}/download`, method: 'GET' },
+  return orvalRequest<DisputeControllerSubmitAppeal200>(
+    {
+      url: `/api/dispute-decisions/${id}/appeals`,
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      data: disputeControllerSubmitAppealBody,
+    },
     options,
   );
 };
+export const disputeControllerConcludeAppeal = (
+  id: string,
+  disputeControllerConcludeAppealBody: DisputeControllerConcludeAppealBody,
+  options?: SecondParameter<
+    typeof orvalRequest<DisputeControllerConcludeAppeal200>
+  >,
+) => {
+  return orvalRequest<DisputeControllerConcludeAppeal200>(
+    {
+      url: `/api/admin/dispute-decisions/${id}/appeal-decision`,
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      data: disputeControllerConcludeAppealBody,
+    },
+    options,
+  );
+};
+export const disputeControllerRefundView = (
+  id: string,
+  options?: SecondParameter<
+    typeof orvalRequest<DisputeControllerRefundView200>
+  >,
+) => {
+  return orvalRequest<DisputeControllerRefundView200>(
+    { url: `/api/dispute-decisions/${id}/refund`, method: 'GET' },
+    options,
+  );
+};
+export const disputeControllerExecuteRefund = (
+  id: string,
+  options?: SecondParameter<
+    typeof orvalRequest<DisputeControllerExecuteRefund200>
+  >,
+) => {
+  return orvalRequest<DisputeControllerExecuteRefund200>(
+    { url: `/api/admin/dispute-decisions/${id}/refund`, method: 'POST' },
+    options,
+  );
+};
+export const disputeControllerReadReturn = (
+  id: string,
+  options?: SecondParameter<
+    typeof orvalRequest<DisputeControllerReadReturn200>
+  >,
+) => {
+  return orvalRequest<DisputeControllerReadReturn200>(
+    { url: `/api/dispute-returns/${id}`, method: 'GET' },
+    options,
+  );
+};
+export const disputeControllerCreateReturnLabel = (
+  id: string,
+  disputeControllerCreateReturnLabelBody: DisputeControllerCreateReturnLabelBody,
+  options?: SecondParameter<
+    typeof orvalRequest<DisputeControllerCreateReturnLabel200>
+  >,
+) => {
+  return orvalRequest<DisputeControllerCreateReturnLabel200>(
+    {
+      url: `/api/admin/dispute-returns/${id}/label`,
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      data: disputeControllerCreateReturnLabelBody,
+    },
+    options,
+  );
+};
+export const disputeControllerHandoverReturn = (
+  id: string,
+  options?: SecondParameter<
+    typeof orvalRequest<DisputeControllerHandoverReturn200>
+  >,
+) => {
+  return orvalRequest<DisputeControllerHandoverReturn200>(
+    { url: `/api/dispute-returns/${id}/handover`, method: 'POST' },
+    options,
+  );
+};
+export const disputeControllerUpdateReturnStatus = (
+  id: string,
+  disputeControllerUpdateReturnStatusBody: DisputeControllerUpdateReturnStatusBody,
+  options?: SecondParameter<
+    typeof orvalRequest<DisputeControllerUpdateReturnStatus200>
+  >,
+) => {
+  return orvalRequest<DisputeControllerUpdateReturnStatus200>(
+    {
+      url: `/api/admin/dispute-returns/${id}/status`,
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      data: disputeControllerUpdateReturnStatusBody,
+    },
+    options,
+  );
+};
+export const disputeControllerConfirmReturnReceipt = (
+  id: string,
+  options?: SecondParameter<
+    typeof orvalRequest<DisputeControllerConfirmReturnReceipt200>
+  >,
+) => {
+  return orvalRequest<DisputeControllerConfirmReturnReceipt200>(
+    { url: `/api/dispute-returns/${id}/confirm-receipt`, method: 'POST' },
+    options,
+  );
+};
+export type DisputeControllerUploadResult = NonNullable<
+  Awaited<ReturnType<typeof disputeControllerUpload>>
+>;
+export type DisputeControllerDownloadResult = NonNullable<
+  Awaited<ReturnType<typeof disputeControllerDownload>>
+>;
+export type DisputeControllerAdminDownloadResult = NonNullable<
+  Awaited<ReturnType<typeof disputeControllerAdminDownload>>
+>;
 export type DisputeControllerOpenResult = NonNullable<
   Awaited<ReturnType<typeof disputeControllerOpen>>
->;
-export type DisputeControllerSupplementResult = NonNullable<
-  Awaited<ReturnType<typeof disputeControllerSupplement>>
 >;
 export type DisputeControllerReplyResult = NonNullable<
   Awaited<ReturnType<typeof disputeControllerReply>>
@@ -211,6 +348,9 @@ export type DisputeControllerDetailResult = NonNullable<
 >;
 export type DisputeControllerMineResult = NonNullable<
   Awaited<ReturnType<typeof disputeControllerMine>>
+>;
+export type DisputeControllerCaseDetailResult = NonNullable<
+  Awaited<ReturnType<typeof disputeControllerCaseDetail>>
 >;
 export type DisputeControllerShopResult = NonNullable<
   Awaited<ReturnType<typeof disputeControllerShop>>
@@ -224,15 +364,33 @@ export type DisputeControllerAdminDetailResult = NonNullable<
 export type DisputeControllerExtendResult = NonNullable<
   Awaited<ReturnType<typeof disputeControllerExtend>>
 >;
-export type DisputeControllerUploadResult = NonNullable<
-  Awaited<ReturnType<typeof disputeControllerUpload>>
+export type DisputeControllerDecideResult = NonNullable<
+  Awaited<ReturnType<typeof disputeControllerDecide>>
 >;
-export type DisputeControllerConfirmResult = NonNullable<
-  Awaited<ReturnType<typeof disputeControllerConfirm>>
+export type DisputeControllerSubmitAppealResult = NonNullable<
+  Awaited<ReturnType<typeof disputeControllerSubmitAppeal>>
 >;
-export type DisputeControllerDownloadResult = NonNullable<
-  Awaited<ReturnType<typeof disputeControllerDownload>>
+export type DisputeControllerConcludeAppealResult = NonNullable<
+  Awaited<ReturnType<typeof disputeControllerConcludeAppeal>>
 >;
-export type DisputeControllerAdminDownloadResult = NonNullable<
-  Awaited<ReturnType<typeof disputeControllerAdminDownload>>
+export type DisputeControllerRefundViewResult = NonNullable<
+  Awaited<ReturnType<typeof disputeControllerRefundView>>
+>;
+export type DisputeControllerExecuteRefundResult = NonNullable<
+  Awaited<ReturnType<typeof disputeControllerExecuteRefund>>
+>;
+export type DisputeControllerReadReturnResult = NonNullable<
+  Awaited<ReturnType<typeof disputeControllerReadReturn>>
+>;
+export type DisputeControllerCreateReturnLabelResult = NonNullable<
+  Awaited<ReturnType<typeof disputeControllerCreateReturnLabel>>
+>;
+export type DisputeControllerHandoverReturnResult = NonNullable<
+  Awaited<ReturnType<typeof disputeControllerHandoverReturn>>
+>;
+export type DisputeControllerUpdateReturnStatusResult = NonNullable<
+  Awaited<ReturnType<typeof disputeControllerUpdateReturnStatus>>
+>;
+export type DisputeControllerConfirmReturnReceiptResult = NonNullable<
+  Awaited<ReturnType<typeof disputeControllerConfirmReturnReceipt>>
 >;

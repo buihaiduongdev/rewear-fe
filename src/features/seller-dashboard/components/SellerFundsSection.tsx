@@ -3,11 +3,15 @@
 import { useState } from 'react';
 
 import {
-  type PendingCodHold,
-  type ShopBankAccount,
-  shopFinanceApi,
-  type ShopFinanceSummary,
-} from '@/modules/shop-finance/shop-finance-api';
+  shopFinanceControllerCancelPayout,
+  shopFinanceControllerDeleteBank,
+  shopFinanceControllerViewPayouts,
+} from '@/shared/api/generated/shop-finance/shop-finance';
+import type {
+  ShopFinanceControllerViewFinance200Data as ShopFinanceSummary,
+  ShopFinanceControllerViewFinance200DataPendingCodItem as PendingCodHold,
+  ShopFinanceControllerViewPayouts200DataAccountsItem as ShopBankAccount,
+} from '@/shared/api/models';
 import { getApiErrorMessage } from '@/shared/api/api-error';
 import { useShopFinanceControllerViewFinance } from '@/shared/api/query-generated/shop-finance/shop-finance';
 import { useToastStore } from '@/shared/stores/toast.store';
@@ -64,7 +68,7 @@ export function SellerFundsSection({
 
   const payoutsQuery = useQuery({
     queryKey: ['seller-payouts', shopId],
-    queryFn: () => shopFinanceApi.getOwnerPayouts(shopId),
+    queryFn: () => shopFinanceControllerViewPayouts(shopId),
     enabled: Boolean(enabled && shopId),
   });
 
@@ -79,7 +83,7 @@ export function SellerFundsSection({
 
   const cancelPayoutMutation = useMutation({
     mutationFn: (payoutId: string) =>
-      shopFinanceApi.cancelPayout(shopId, payoutId),
+      shopFinanceControllerCancelPayout(shopId, payoutId),
     onSuccess: () => {
       addToast({
         type: 'info',
@@ -102,7 +106,7 @@ export function SellerFundsSection({
 
   const deleteBankMutation = useMutation({
     mutationFn: (accountId: string) =>
-      shopFinanceApi.deleteBankAccount(shopId, accountId),
+      shopFinanceControllerDeleteBank(shopId, accountId),
     onSuccess: () => {
       setConfirmRemoveId(null);
       addToast({

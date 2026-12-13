@@ -6,7 +6,11 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 
 import { CartLink } from '@/modules/cart/components/CartLink';
-import { walletApi } from '@/modules/wallet/wallet-api';
+import {
+  coinControllerBalance,
+  coinControllerHistory,
+} from '@/shared/api/generated/coins/coins';
+import { walletControllerMine } from '@/shared/api/generated/wallet/wallet';
 import { MarketplaceFooter } from '@/shared/components/marketplace/MarketplaceFooter';
 import { MarketplaceHeader } from '@/shared/components/marketplace/MarketplaceHeader';
 import { MobileNavigation } from '@/shared/components/marketplace/MobileNavigation';
@@ -46,19 +50,19 @@ export function WalletPage() {
 
   const walletQuery = useQuery({
     queryKey: ['wallet', 'mine', session?.user.id],
-    queryFn: () => walletApi.getWallet({ limit: 50, offset: 0 }),
+    queryFn: () => walletControllerMine({ limit: 50, offset: 0 }),
     enabled,
   });
 
   const coinBalanceQuery = useQuery({
     queryKey: ['coins', 'balance', session?.user.id],
-    queryFn: () => walletApi.getCoinBalance(),
+    queryFn: () => coinControllerBalance(),
     enabled,
   });
 
   const coinHistoryQuery = useQuery({
     queryKey: ['coins', 'history', session?.user.id],
-    queryFn: () => walletApi.getCoinHistory({ limit: 50, offset: 0 }),
+    queryFn: () => coinControllerHistory({ limit: 50, offset: 0 }),
     enabled,
   });
 
@@ -76,7 +80,7 @@ export function WalletPage() {
           ? 'Cancelled order refund'
           : entry.reason === 'LATE_PAYMENT_REFUND'
             ? 'Late payment refund credit'
-            : entry.reason.replaceAll('_', ' ').toLowerCase(),
+            : String(entry.reason).replaceAll('_', ' ').toLowerCase(),
       amount: entry.amount,
       coinAmount: entry.coinAmount ?? 0,
       createdAt: entry.createdAt,
@@ -220,7 +224,7 @@ export function WalletPage() {
                     <p className="text-rewear-muted text-xs">
                       Held for checkout:{' '}
                       <span className="font-mono tabular-nums">
-                        {formatPrice(wallet?.heldBalance ?? 0)}
+                        {formatPrice((wallet as { heldBalance?: number } | undefined)?.heldBalance ?? 0)}
                       </span>
                     </p>
                   </div>

@@ -54,16 +54,13 @@ it('shows a ready quote returned by the checkout API', () => {
   const quotedAt = new Date().toISOString();
   rerender({
     quote: {
-      status: 'READY',
-      environment: 'SANDBOX',
+      status: 'AVAILABLE',
       carrier: 'GHN',
-      parcelMethod: 'BOUNDING_STACK_V1',
       quotedAt,
       orders: [],
       totalShippingFee: 20900,
       grandTotal: 120900,
       currency: 'VND',
-      paymentReady: false,
     },
   });
   expect(result.current.complete).toBe(true);

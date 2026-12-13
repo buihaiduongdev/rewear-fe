@@ -1,4 +1,23 @@
-import { orvalRequest } from '@/shared/api/orval-request';
+import {
+  disputeControllerAdminDetail,
+  disputeControllerAdminDownload,
+  disputeControllerAdminList,
+  disputeControllerConcludeAppeal,
+  disputeControllerConfirmReturnReceipt,
+  disputeControllerCreateReturnLabel,
+  disputeControllerDecide,
+  disputeControllerDetail,
+  disputeControllerDownload,
+  disputeControllerExecuteRefund,
+  disputeControllerExtend,
+  disputeControllerHandoverReturn,
+  disputeControllerReply,
+  disputeControllerShop,
+  disputeControllerSubmitAppeal,
+  disputeControllerUpdateReturnStatus,
+  disputeControllerUpload,
+  disputeControllerCaseDetail,
+} from '@/shared/api/generated/disputes/disputes';
 import { uploadPrivateMedia } from '@/shared/api/private-media';
 
 export type DisputeCaseState = 'OPEN' | 'CLOSED';
@@ -222,29 +241,20 @@ export async function attachDisputeEvidence(
   tags: DisputeEvidenceTag[],
 ): Promise<DisputeEvidenceView> {
   const mediaId = await uploadPrivateMedia(file);
-  const res = await orvalRequest<ApiEnvelope<DisputeEvidenceView>>({
-    url: `/api/orders/${orderId}/dispute-evidence`,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    data: { mediaId, tags },
-  });
-  return res.data;
+  const res = await disputeControllerUpload(orderId, { mediaId, tags });
+  return res.data as unknown as DisputeEvidenceView;
 }
 
 export function getDisputeByOrder(orderId: string, offset = 0) {
-  return orvalRequest<ApiEnvelope<DisputeCaseDetail>>({
-    url: `/api/orders/${orderId}/dispute`,
-    method: 'GET',
-    params: { offset },
-  });
+  return disputeControllerDetail(orderId, { offset }) as unknown as Promise<
+    ApiEnvelope<DisputeCaseDetail>
+  >;
 }
 
 export function getDisputeByCase(caseId: string, offset = 0) {
-  return orvalRequest<ApiEnvelope<DisputeCaseDetail>>({
-    url: `/api/disputes/${caseId}`,
-    method: 'GET',
-    params: { offset },
-  });
+  return disputeControllerCaseDetail(caseId, { offset }) as unknown as Promise<
+    ApiEnvelope<DisputeCaseDetail>
+  >;
 }
 
 export function canRequestDisputeAppeal(
@@ -265,141 +275,106 @@ export function canRequestDisputeAppeal(
 }
 
 export function getShopDisputes(shopId: string, offset = 0) {
-  return orvalRequest<ApiEnvelope<DisputeCaseView[]>>({
-    url: `/api/shops/${shopId}/disputes`,
-    method: 'GET',
-    params: { offset },
-  });
+  return disputeControllerShop(shopId, { offset }) as unknown as Promise<
+    ApiEnvelope<DisputeCaseView[]>
+  >;
 }
 
 export function getAdminDisputes(offset = 0) {
-  return orvalRequest<ApiEnvelope<DisputeCaseView[]>>({
-    url: '/api/admin/disputes',
-    method: 'GET',
-    params: { offset },
-  });
+  return disputeControllerAdminList({ offset }) as unknown as Promise<
+    ApiEnvelope<DisputeCaseView[]>
+  >;
 }
 
 export function getAdminDisputeDetail(caseId: string, offset = 0) {
-  return orvalRequest<ApiEnvelope<DisputeCaseDetail>>({
-    url: `/api/admin/disputes/${caseId}`,
-    method: 'GET',
-    params: { offset },
-  });
+  return disputeControllerAdminDetail(caseId, { offset }) as unknown as Promise<
+    ApiEnvelope<DisputeCaseDetail>
+  >;
 }
 
 export function replyToDisputeIssue(
   issueId: string,
   data: { text: string; evidenceIds: string[] },
 ) {
-  return orvalRequest<ApiEnvelope<DisputeMessageView>>({
-    url: `/api/dispute-issues/${issueId}/replies`,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    data,
-  });
+  return disputeControllerReply(issueId, data) as unknown as Promise<
+    ApiEnvelope<DisputeMessageView>
+  >;
 }
 
 export function submitDisputeAppeal(
   decisionId: string,
   data: { reason: string; evidenceIds: string[] },
 ) {
-  return orvalRequest<ApiEnvelope<DisputeAppealView>>({
-    url: `/api/dispute-decisions/${decisionId}/appeals`,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    data,
-  });
+  return disputeControllerSubmitAppeal(decisionId, data) as unknown as Promise<
+    ApiEnvelope<DisputeAppealView>
+  >;
 }
 
 export function extendDisputeSla(issueId: string, reason: string) {
-  return orvalRequest<ApiEnvelope<DisputeIssueView>>({
-    url: `/api/admin/dispute-issues/${issueId}/extend`,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    data: { reason },
-  });
+  return disputeControllerExtend(issueId, { reason }) as unknown as Promise<
+    ApiEnvelope<DisputeIssueView>
+  >;
 }
 
 export function decideDisputeIssue(
   issueId: string,
   data: DisputeDecisionInput,
 ) {
-  return orvalRequest<ApiEnvelope<DisputeDecisionView>>({
-    url: `/api/admin/dispute-issues/${issueId}/decision`,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    data,
-  });
+  return disputeControllerDecide(issueId, data) as unknown as Promise<
+    ApiEnvelope<DisputeDecisionView>
+  >;
 }
 
 export function concludeDisputeAppeal(
   decisionId: string,
   data: DisputeDecisionInput,
 ) {
-  return orvalRequest<ApiEnvelope<DisputeDecisionView>>({
-    url: `/api/admin/dispute-decisions/${decisionId}/appeal-decision`,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+  return disputeControllerConcludeAppeal(
+    decisionId,
     data,
-  });
+  ) as unknown as Promise<ApiEnvelope<DisputeDecisionView>>;
 }
 
 export function executeDisputeRefund(decisionId: string) {
-  return orvalRequest<ApiEnvelope<RefundCreditView | null>>({
-    url: `/api/admin/dispute-decisions/${decisionId}/refund`,
-    method: 'POST',
-  });
+  return disputeControllerExecuteRefund(decisionId) as unknown as Promise<
+    ApiEnvelope<RefundCreditView | null>
+  >;
 }
 
 export function createReturnLabel(returnId: string, data: ReturnLabelInput) {
-  return orvalRequest<ApiEnvelope<ReturnView>>({
-    url: `/api/admin/dispute-returns/${returnId}/label`,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+  return disputeControllerCreateReturnLabel(
+    returnId,
     data,
-  });
+  ) as unknown as Promise<ApiEnvelope<ReturnView>>;
 }
 
 export function handoverReturn(returnId: string) {
-  return orvalRequest<ApiEnvelope<ReturnView>>({
-    url: `/api/dispute-returns/${returnId}/handover`,
-    method: 'POST',
-  });
+  return disputeControllerHandoverReturn(returnId) as unknown as Promise<
+    ApiEnvelope<ReturnView>
+  >;
 }
 
 export function updateReturnCarrierStatus(
   returnId: string,
   status: 'IN_TRANSIT' | 'DELIVERED',
 ) {
-  return orvalRequest<ApiEnvelope<ReturnView>>({
-    url: `/api/admin/dispute-returns/${returnId}/status`,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    data: { status },
-  });
+  return disputeControllerUpdateReturnStatus(returnId, {
+    status,
+  }) as unknown as Promise<ApiEnvelope<ReturnView>>;
 }
 
 export function confirmReturnReceipt(returnId: string) {
-  return orvalRequest<ApiEnvelope<ReturnView>>({
-    url: `/api/dispute-returns/${returnId}/confirm-receipt`,
-    method: 'POST',
-  });
+  return disputeControllerConfirmReturnReceipt(returnId) as unknown as Promise<
+    ApiEnvelope<ReturnView>
+  >;
 }
 
 export async function openDisputeEvidenceDownload(
   evidenceId: string,
   isAdmin = false,
 ) {
-  const url = isAdmin
-    ? `/api/admin/dispute-evidence/${evidenceId}/download`
-    : `/api/dispute-evidence/${evidenceId}/download`;
-  const res = await orvalRequest<
-    ApiEnvelope<{
-      url: string;
-      headers: Record<string, string>;
-      expiresAt: string;
-    }>
-  >({ url, method: 'GET' });
+  const res = isAdmin
+    ? await disputeControllerAdminDownload(evidenceId)
+    : await disputeControllerDownload(evidenceId);
   window.open(res.data.url, '_blank', 'noopener,noreferrer');
 }

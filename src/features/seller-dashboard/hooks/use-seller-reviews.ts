@@ -2,8 +2,11 @@
 
 import { useState } from 'react';
 
-import { ratingsApi } from '@/modules/ratings/ratings-api';
 import { getApiErrorMessage } from '@/shared/api/api-error';
+import {
+  ratingsControllerReply,
+  ratingsControllerShop,
+} from '@/shared/api/generated/shop-ratings/shop-ratings';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 export function useSellerReviews(shopId: string | undefined, enabled: boolean) {
@@ -14,7 +17,7 @@ export function useSellerReviews(shopId: string | undefined, enabled: boolean) {
 
   const query = useQuery({
     queryKey: ['ratings', 'shop', shopId],
-    queryFn: () => ratingsApi.getShopRatings(shopId!, 0),
+    queryFn: () => ratingsControllerShop(shopId!, { offset: 0 }),
     enabled: Boolean(enabled && shopId),
     meta: { skipErrorToast: true },
   });
@@ -22,7 +25,11 @@ export function useSellerReviews(shopId: string | undefined, enabled: boolean) {
   const replyMutation = useMutation({
     meta: { skipSuccessToast: true, skipErrorToast: true },
     mutationFn: ({ ratingId, text }: { ratingId: string; text: string }) =>
-      ratingsApi.replyToRating(ratingId, shopId!, text),
+      ratingsControllerReply(
+        ratingId,
+        { text: text.trim() },
+        { headers: { 'X-Shop-Id': shopId! } },
+      ),
     onSuccess: (_, { ratingId }) => {
       setEditingId(null);
       setError(null);

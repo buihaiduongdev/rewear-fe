@@ -1,5 +1,5 @@
 import { ProductDetailsSection } from '@/features/product-detail/components/ProductDetailsSection';
-import { fetchPublicShopRatings } from '@/features/shop-storefront/api/shop-storefront';
+import { ratingsControllerShop } from '@/shared/api/generated/shop-ratings/shop-ratings';
 import { ShopStorefrontPage } from '@/features/shop-storefront/components/ShopStorefrontPage';
 import type { ProductControllerFindOne200Data } from '@/shared/api/models';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -83,17 +83,15 @@ vi.mock('@/shared/api/query-generated/products/products', () => ({
   }),
 }));
 
-vi.mock('@/modules/shop-follows/shop-follow-api', () => ({
-  shopFollowApi: {
-    getState: vi.fn().mockResolvedValue({
-      data: { shopId: 'shop-1', following: false, followedAt: null },
-    }),
-    follow: followShopMock,
-    unfollow: vi.fn(),
-  },
+vi.mock('@/shared/api/generated/shops/shops', () => ({
+  shopControllerFollowState: vi.fn().mockResolvedValue({
+    data: { shopId: 'shop-1', following: false, followedAt: null },
+  }),
+  shopControllerFollow: followShopMock,
+  shopControllerUnfollow: vi.fn(),
 }));
-vi.mock('@/features/shop-storefront/api/shop-storefront', () => ({
-  fetchPublicShopRatings: vi.fn().mockResolvedValue({
+vi.mock('@/shared/api/generated/shop-ratings/shop-ratings', () => ({
+  ratingsControllerShop: vi.fn().mockResolvedValue({
     statusCode: 200,
     message: 'OK',
     data: {
@@ -155,12 +153,12 @@ describe('ShopStorefrontPage & ProductDetailsSection shop link', () => {
     await waitFor(() => expect(followButton).not.toBeDisabled());
     fireEvent.click(followButton);
     await waitFor(() => {
-      expect(followShopMock).toHaveBeenCalledWith('shop-1');
+      expect(followShopMock).toHaveBeenCalledWith('shop-1', {});
     });
   });
 
   it('shows zero reviews when the public summary is empty', async () => {
-    vi.mocked(fetchPublicShopRatings).mockResolvedValueOnce({
+    vi.mocked(ratingsControllerShop).mockResolvedValueOnce({
       data: { summary: { count: 0, average: null }, ratings: [] },
     } as never);
     renderWithQuery(<ShopStorefrontPage shopId="shop-1" />);
@@ -181,7 +179,7 @@ describe('ShopStorefrontPage & ProductDetailsSection shop link', () => {
   });
 
   it('does not show zero reviews when the summary request fails', async () => {
-    vi.mocked(fetchPublicShopRatings).mockRejectedValueOnce(
+    vi.mocked(ratingsControllerShop).mockRejectedValueOnce(
       new Error('Unavailable'),
     );
     renderWithQuery(<ShopStorefrontPage shopId="shop-1" />);

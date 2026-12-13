@@ -8,6 +8,8 @@
 import type {
   WalletControllerMine200,
   WalletControllerMineParams,
+  WalletControllerPay200,
+  WalletControllerPayBody,
 } from '../../models/index';
 import { orvalRequest } from '../../orval-request';
 
@@ -22,6 +24,24 @@ export const walletControllerMine = (
     options,
   );
 };
+export const walletControllerPay = (
+  id: string,
+  walletControllerPayBody: WalletControllerPayBody,
+  options?: SecondParameter<typeof orvalRequest<WalletControllerPay200>>,
+) => {
+  return orvalRequest<WalletControllerPay200>(
+    {
+      url: `/api/checkouts/${id}/payments/wallet`,
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      data: walletControllerPayBody,
+    },
+    options,
+  );
+};
 export type WalletControllerMineResult = NonNullable<
   Awaited<ReturnType<typeof walletControllerMine>>
+>;
+export type WalletControllerPayResult = NonNullable<
+  Awaited<ReturnType<typeof walletControllerPay>>
 >;

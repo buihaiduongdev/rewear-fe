@@ -22,13 +22,11 @@ vi.mock('next/navigation', () => ({
   useRouter: () => ({ push: vi.fn() }),
   usePathname: () => '/account/followed-shops',
 }));
-vi.mock('@/modules/shop-follows/shop-follow-api', () => ({
-  shopFollowApi: {
-    list: mocks.list,
-    unfollow: mocks.unfollow,
-    getState: mocks.getState,
-    follow: mocks.follow,
-  },
+vi.mock('@/shared/api/generated/shops/shops', () => ({
+  shopControllerFindFollowedShops: mocks.list,
+  shopControllerUnfollow: mocks.unfollow,
+  shopControllerFollowState: mocks.getState,
+  shopControllerFollow: mocks.follow,
 }));
 vi.mock('@/shared/components/marketplace/MarketplaceHeader', () => ({
   MarketplaceHeader: () => null,
