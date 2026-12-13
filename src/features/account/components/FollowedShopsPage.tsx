@@ -230,7 +230,7 @@ function FollowedShopsContent({
         )}
       </main>
       <MarketplaceFooter showOnMobile />
-      <MobileNavigation cartAction={<CartLink />} />
+      <MobileNavigation cartAction={<CartLink variant="tile" />} />
     </div>
   );
 }

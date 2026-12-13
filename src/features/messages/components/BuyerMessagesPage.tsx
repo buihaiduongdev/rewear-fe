@@ -32,7 +32,7 @@ export function BuyerMessagesPage() {
           initialOrderId={params.get('orderId') ?? undefined}
         />
       </main>
-      <MobileNavigation cartAction={<CartLink />} />
+      <MobileNavigation cartAction={<CartLink variant="tile" />} />
       <MarketplaceFooter />
     </div>
   );
