@@ -23,17 +23,10 @@ import {
   getOrderDisplayCode,
   getSellerOrderStatusClass,
   getSellerOrderStatusLabel,
-  hasPendingCodCancelRequest,
   SELLER_ORDER_FILTER_TABS,
   type SellerOrderFilter,
 } from '../utils/seller-order-display';
 import { SellerOrderRowDetail } from './SellerOrderRowDetail';
-
-type CodCancelDialogState = {
-  orderId: string;
-  orderCode: string;
-  approve: boolean;
-} | null;
 
 export function SellerOrdersSection({
   shopId,
@@ -62,7 +55,6 @@ export function SellerOrdersSection({
     items,
     acceptOrder,
     rejectOrder,
-    respondCodCancel,
     createShipment,
     printShippingLabel,
   } = useSellerOrders(shopId, enabled, initialFilter);
@@ -71,11 +63,6 @@ export function SellerOrdersSection({
     useState<OrderControllerShopList200DataItem | null>(null);
   const [rejectReason, setRejectReason] = useState('');
 
-  const [codCancelDialog, setCodCancelDialog] =
-    useState<CodCancelDialogState>(null);
-  const [codReason, setCodReason] = useState('');
-  const [codEvidence, setCodEvidence] = useState('');
-
   const handleConfirmReject = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!rejectTarget || !rejectReason.trim()) return;
@@ -83,22 +70,6 @@ export function SellerOrdersSection({
     if (ok) {
       setRejectTarget(null);
       setRejectReason('');
-    }
-  };
-
-  const handleConfirmCodCancel = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!codCancelDialog || !codReason.trim() || !codEvidence.trim()) return;
-    const ok = await respondCodCancel(
-      codCancelDialog.orderId,
-      codCancelDialog.approve,
-      codReason,
-      codEvidence,
-    );
-    if (ok) {
-      setCodCancelDialog(null);
-      setCodReason('');
-      setCodEvidence('');
     }
   };
 
@@ -217,7 +188,6 @@ export function SellerOrdersSection({
                       ? formatDeadlineCountdown(order.sellerConfirmBy, nowMs)
                       : null;
                   const escrow = getEscrowSummary(order, nowMs);
-                  const codCancelPending = hasPendingCodCancelRequest(order);
 
                   return (
                     <Fragment key={order.id}>
@@ -231,11 +201,6 @@ export function SellerOrdersSection({
                               {order.items.length}{' '}
                               {order.items.length === 1 ? 'item' : 'items'}
                             </p>
-                            {codCancelPending && (
-                              <span className="inline-block border border-amber-300 bg-amber-50 px-1.5 py-0.5 text-[11px] font-semibold text-amber-900">
-                                COD cancel requested
-                              </span>
-                            )}
                           </div>
                         </td>
                         <td className="px-4 py-4 align-top">
@@ -328,25 +293,6 @@ export function SellerOrdersSection({
                               </button>
                             )}
 
-                            {codCancelPending && (
-                              <button
-                                type="button"
-                                disabled={Boolean(busyId)}
-                                onClick={() => {
-                                  setCodCancelDialog({
-                                    orderId: order.id,
-                                    orderCode: displayCode,
-                                    approve: true,
-                                  });
-                                  setCodReason('');
-                                  setCodEvidence('');
-                                }}
-                                className="border border-amber-400 bg-amber-50 px-3 py-2 font-semibold text-amber-950"
-                              >
-                                Review cancel
-                              </button>
-                            )}
-
                             <button
                               type="button"
                               onClick={() =>
@@ -376,15 +322,6 @@ export function SellerOrdersSection({
                               onPrintLabel={() =>
                                 void printShippingLabel(order.id)
                               }
-                              onOpenCodCancelModal={(approve) => {
-                                setCodCancelDialog({
-                                  orderId: order.id,
-                                  orderCode: displayCode,
-                                  approve,
-                                });
-                                setCodReason('');
-                                setCodEvidence('');
-                              }}
                             />
                           </td>
                         </tr>
@@ -486,129 +423,6 @@ export function SellerOrdersSection({
               className="border-rewear-text bg-rewear-text text-rewear-surface flex h-12 w-full cursor-pointer items-center justify-center border text-sm font-semibold disabled:opacity-50"
             >
               {busyId ? 'Rejecting…' : 'Confirm rejection'}
-            </button>
-          </form>
-        </DialogContent>
-      </Dialog>
-
-      {/* Buyer COD Cancellation Response Modal */}
-      <Dialog
-        open={Boolean(codCancelDialog)}
-        onOpenChange={(open) => {
-          if (!open && !busyId) {
-            setCodCancelDialog(null);
-          }
-        }}
-      >
-        <DialogContent
-          showCloseButton={false}
-          className="border-rewear-border bg-rewear-surface max-w-[520px] space-y-5 rounded-none border p-8"
-        >
-          <button
-            type="button"
-            disabled={Boolean(busyId)}
-            onClick={() => setCodCancelDialog(null)}
-            className="text-rewear-muted hover:text-rewear-text min-h-11 cursor-pointer text-left text-sm font-semibold"
-          >
-            Close ×
-          </button>
-          <DialogHeader className="gap-1">
-            <DialogTitle className="text-[28px] leading-[34px] font-semibold tracking-[-0.02em]">
-              {codCancelDialog?.approve
-                ? 'Approve COD cancellation?'
-                : 'Reject COD cancellation?'}
-            </DialogTitle>
-            <DialogDescription className="text-rewear-muted text-sm">
-              Order {codCancelDialog?.orderCode}. Choose whether to approve or
-              reject the buyer&apos;s request.
-            </DialogDescription>
-          </DialogHeader>
-
-          <div className="grid grid-cols-2 gap-2">
-            <button
-              type="button"
-              onClick={() =>
-                setCodCancelDialog((prev) =>
-                  prev ? { ...prev, approve: true } : prev,
-                )
-              }
-              className={`min-h-11 cursor-pointer border text-sm font-semibold ${
-                codCancelDialog?.approve
-                  ? 'border-rewear-text bg-rewear-text text-rewear-surface'
-                  : 'border-rewear-border bg-rewear-soft text-rewear-text'
-              }`}
-            >
-              Approve cancel
-            </button>
-            <button
-              type="button"
-              onClick={() =>
-                setCodCancelDialog((prev) =>
-                  prev ? { ...prev, approve: false } : prev,
-                )
-              }
-              className={`min-h-11 cursor-pointer border text-sm font-semibold ${
-                codCancelDialog && !codCancelDialog.approve
-                  ? 'border-rewear-text bg-rewear-text text-rewear-surface'
-                  : 'border-rewear-border bg-rewear-soft text-rewear-text'
-              }`}
-            >
-              Reject cancel
-            </button>
-          </div>
-
-          <form onSubmit={handleConfirmCodCancel} className="space-y-4">
-            <div className="space-y-1.5">
-              <label
-                htmlFor="cod-cancel-reason"
-                className="block text-sm font-semibold"
-              >
-                Reason
-              </label>
-              <input
-                id="cod-cancel-reason"
-                required
-                maxLength={1000}
-                value={codReason}
-                onChange={(e) => setCodReason(e.target.value)}
-                placeholder={
-                  codCancelDialog?.approve
-                    ? 'Parcel has not been handed over yet'
-                    : 'Parcel already handed over to GHN carrier'
-                }
-                className="border-rewear-border bg-rewear-surface h-11 w-full border px-3 text-sm outline-none focus:border-[#1A1C1D]"
-              />
-            </div>
-            <div className="space-y-1.5">
-              <label
-                htmlFor="cod-cancel-evidence"
-                className="block text-sm font-semibold"
-              >
-                Handover note / evidence
-              </label>
-              <textarea
-                id="cod-cancel-evidence"
-                required
-                maxLength={2000}
-                rows={3}
-                value={codEvidence}
-                onChange={(e) => setCodEvidence(e.target.value)}
-                placeholder="Provide handover receipt reference or cancellation note"
-                className="border-rewear-border bg-rewear-surface w-full border p-3 text-sm outline-none focus:border-[#1A1C1D]"
-              />
-            </div>
-            <button
-              type="submit"
-              disabled={
-                Boolean(busyId) || !codReason.trim() || !codEvidence.trim()
-              }
-              className="bg-rewear-accent text-rewear-text flex h-12 w-full cursor-pointer items-center justify-center text-sm font-semibold disabled:opacity-50"
-            >
-              {busyId
-                ? 'Submitting…'
-                : codCancelDialog?.approve
-                  ? 'Confirm approval'
-                  : 'Confirm rejection'}
             </button>
           </form>
         </DialogContent>
