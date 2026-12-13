@@ -19,21 +19,6 @@ export type ShopBankAccount = {
   updatedAt: string;
 };
 
-export type ShopPayoutOverviewResponse = {
-  statusCode: number;
-  message: string;
-  data: {
-    accounts: ShopBankAccount[];
-    payouts: unknown[];
-  };
-};
-
-export type ShopBankAccountResponse = {
-  statusCode: number;
-  message: string;
-  data: ShopBankAccount;
-};
-
 export type ShopBankAccountInput = {
   bankCode: string;
   accountNumber: string;
@@ -42,8 +27,8 @@ export type ShopBankAccountInput = {
   isDefault: boolean;
 };
 
-export const BANK_CODE_REGEX = /^[A-Z0-9_-]{2,40}$/;
-export const ACCOUNT_NUMBER_REGEX = /^[0-9]{4,40}$/;
+const BANK_CODE_REGEX = /^[A-Z0-9_-]{2,40}$/;
+const ACCOUNT_NUMBER_REGEX = /^[0-9]{4,40}$/;
 
 export const COMMON_VN_BANKS = [
   { code: 'VCB', name: 'Vietcombank' },

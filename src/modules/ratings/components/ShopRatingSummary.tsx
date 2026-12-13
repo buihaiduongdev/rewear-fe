@@ -13,23 +13,7 @@ import {
 import { useQuery } from '@tanstack/react-query';
 import { Star } from 'lucide-react';
 
-function StarRow({ count, size = 13 }: { count: number; size?: number }) {
-  return (
-    <span className="inline-flex items-center gap-0.5" aria-hidden="true">
-      {Array.from({ length: 5 }, (_, index) => {
-        const filled = index < count;
-        return (
-          <Star
-            key={index}
-            size={size}
-            fill={filled ? '#c3f832' : 'none'}
-            className={filled ? 'text-[#4d7c0f]' : 'text-rewear-border'}
-          />
-        );
-      })}
-    </span>
-  );
-}
+import { ReviewEntryBody, StarRow } from './ReviewEntryBody';
 
 export function ShopRatingSummary({
   shopId,
@@ -118,33 +102,12 @@ export function ShopRatingSummary({
           <ul className="divide-rewear-border flex-1 divide-y overflow-y-auto px-6 py-2 sm:px-8">
             {ratings.map((item) => (
               <li key={item.id} className="space-y-2.5 py-5">
-                <div className="flex items-center justify-between gap-4">
-                  <div className="flex items-center gap-2">
-                    <span
-                      className="inline-flex items-center gap-2"
-                      aria-label={`${item.stars} out of 5 stars`}
-                    >
-                      <StarRow count={item.stars} />
-                    </span>
-                    {item.buyerName && (
-                      <span className="text-rewear-text text-xs font-semibold">
-                        {item.buyerName}
-                      </span>
-                    )}
-                  </div>
-                  <time className="text-rewear-muted text-xs">
-                    {new Date(item.updatedAt).toLocaleDateString('en-US', {
-                      month: 'short',
-                      day: 'numeric',
-                      year: 'numeric',
-                    })}
-                  </time>
-                </div>
-                {item.comment && (
-                  <p className="text-rewear-text text-sm leading-6">
-                    {item.comment}
-                  </p>
-                )}
+                <ReviewEntryBody
+                  stars={item.stars}
+                  buyerName={item.buyerName}
+                  updatedAt={item.updatedAt}
+                  comment={item.comment}
+                />
                 {item.reply && (
                   <p className="border-rewear-text bg-rewear-soft/70 text-rewear-muted border-l-2 py-2.5 pr-3 pl-3.5 text-xs leading-5">
                     {item.reply}

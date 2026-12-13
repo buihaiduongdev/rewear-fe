@@ -9,7 +9,7 @@ import {
 import { useQueryClient } from '@tanstack/react-query';
 import { useSession } from 'next-auth/react';
 
-export const wishlistQueryKey = (userId?: string) => [
+const wishlistQueryKey = (userId?: string) => [
   ...getWishlistControllerFindMineQueryKey(),
   userId ?? 'guest',
 ];

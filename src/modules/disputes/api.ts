@@ -20,7 +20,7 @@ import {
 } from '@/shared/api/generated/disputes/disputes';
 import { uploadPrivateMedia } from '@/shared/api/private-media';
 
-export type DisputeCaseState = 'OPEN' | 'CLOSED';
+type DisputeCaseState = 'OPEN' | 'CLOSED';
 export type DisputeIssueState =
   | 'ACTIVE'
   | 'AWAITING_APPEAL'
@@ -138,7 +138,7 @@ export interface DisputeCaseView {
   issues: DisputeIssueView[];
 }
 
-export interface DisputeCaseDetail extends DisputeCaseView {
+interface DisputeCaseDetail extends DisputeCaseView {
   messages: DisputeMessageView[];
   evidence: DisputeEvidenceView[];
   decisions: DisputeDecisionView[];
@@ -146,7 +146,7 @@ export interface DisputeCaseDetail extends DisputeCaseView {
   returns: ReturnView[];
 }
 
-export interface RefundCreditView {
+interface RefundCreditView {
   id: string;
   decisionId: string;
   orderId: string;

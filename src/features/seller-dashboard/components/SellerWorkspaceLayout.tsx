@@ -14,8 +14,6 @@ import { Menu, X } from 'lucide-react';
 
 import type { SellerNavKey } from '../types';
 
-export type { SellerNavKey } from '../types';
-
 interface SellerWorkspaceLayoutProps {
   children: React.ReactNode;
   activeNav?: SellerNavKey;
