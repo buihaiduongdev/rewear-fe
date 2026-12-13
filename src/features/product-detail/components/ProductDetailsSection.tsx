@@ -6,6 +6,7 @@ import { ShopRatingSummary } from '@/modules/ratings/components/ShopRatingSummar
 import { ReportViolationDialog } from '@/modules/reports/components/ReportViolationDialog';
 import { FollowShopButton } from '@/modules/shop-follows/components/FollowShopButton';
 import type { ProductControllerFindOne200Data } from '@/shared/api/models';
+import { ShopAvatar } from '@/shared/components/marketplace/ShopAvatar';
 import { MessageSquare } from 'lucide-react';
 
 import { ProductConditionDetails } from './ProductConditionDetails';
@@ -26,77 +27,74 @@ export function ProductDetailsSection({
   const defects = product.defects || [];
   const shopLogo = (product.shop as { logoUrl?: string | null } | undefined)
     ?.logoUrl;
-  const shopInitials = (product.shop?.name || 'S')
-    .split(' ')
-    .map((word) => word[0])
-    .filter(Boolean)
-    .slice(0, 2)
-    .join('')
-    .toUpperCase();
   return (
     <>
       {/* Product description and measurements */}
       <div className="bg-rewear-soft grid gap-10 p-6 sm:p-10 md:grid-cols-2 md:gap-16">
-        <section aria-label="Seller" className="md:col-span-2">
+        <section
+          aria-label="Seller"
+          className="border-rewear-border border-b pb-6 md:col-span-2"
+        >
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div className="flex items-center gap-4">
-              <div className="text-rewear-text flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white text-base font-semibold">
-                {shopLogo ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={shopLogo}
-                    alt=""
-                    className="size-full object-cover"
-                  />
-                ) : (
-                  shopInitials
-                )}
-              </div>
-              <div className="min-w-0 space-y-1">
+              <ShopAvatar
+                name={product.shop?.name || 'Seller'}
+                logoUrl={shopLogo}
+                size="xl"
+                variant="light"
+                alt=""
+                className="border-rewear-border border"
+              />
+              <div className="min-w-0 space-y-0.5">
                 <h3 className="text-rewear-text text-xl leading-snug font-semibold break-words">
                   {product.shopId ? (
                     <Link
                       href={`/shops/${encodeURIComponent(product.shopId)}`}
-                      className="decoration-rewear-muted hover:decoration-rewear-text underline underline-offset-4"
+                      className="underline-offset-4 hover:underline"
                     >
-                      {product.shop?.name || 'Seller'}{' '}
-                      <span aria-hidden="true">→</span>
+                      {product.shop?.name || 'Seller'}
                     </Link>
                   ) : (
                     product.shop?.name || 'Seller'
                   )}
                 </h3>
                 {product.shopId && (
-                  <ShopRatingSummary
-                    shopId={product.shopId}
-                    shopName={product.shop?.name || 'Seller'}
-                  />
+                  <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+                    <ShopRatingSummary
+                      shopId={product.shopId}
+                      shopName={product.shop?.name || 'Seller'}
+                    />
+                    <span
+                      aria-hidden="true"
+                      className="text-rewear-muted/60 text-xs"
+                    >
+                      ·
+                    </span>
+                    <ReportViolationDialog
+                      productId={product.id}
+                      shopId={product.shopId}
+                    />
+                  </div>
                 )}
               </div>
             </div>
 
-            <div className="grid w-full grid-cols-2 items-center gap-2 sm:flex sm:w-auto sm:flex-wrap sm:gap-3">
-              {product.shopId && (
-                <>
-                  <FollowShopButton
-                    shopId={product.shopId}
-                    shopName={product.shop?.name || 'Seller'}
-                    className="min-h-11 justify-center"
-                  />
-                  <Link
-                    href={`/messages?shopId=${encodeURIComponent(product.shopId)}&productId=${encodeURIComponent(product.id)}`}
-                    className="border-rewear-border bg-rewear-surface hover:bg-rewear-soft inline-flex min-h-11 items-center justify-center gap-1.5 border px-3.5 text-xs font-semibold transition"
-                  >
-                    <MessageSquare size={14} aria-hidden="true" />
-                    Message seller
-                  </Link>
-                </>
-              )}
-              <ReportViolationDialog
-                productId={product.id}
-                shopId={product.shopId}
-              />
-            </div>
+            {product.shopId && (
+              <div className="grid w-full grid-cols-2 items-center gap-2 sm:flex sm:w-auto sm:gap-3">
+                <FollowShopButton
+                  shopId={product.shopId}
+                  shopName={product.shop?.name || 'Seller'}
+                  className="min-h-11 justify-center"
+                />
+                <Link
+                  href={`/messages?shopId=${encodeURIComponent(product.shopId)}&productId=${encodeURIComponent(product.id)}`}
+                  className="border-rewear-border bg-rewear-surface hover:bg-rewear-soft inline-flex min-h-11 items-center justify-center gap-1.5 border px-3.5 text-xs font-semibold transition"
+                >
+                  <MessageSquare size={14} aria-hidden="true" />
+                  Message seller
+                </Link>
+              </div>
+            )}
           </div>
         </section>
         <section className="space-y-5">

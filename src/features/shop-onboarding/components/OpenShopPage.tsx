@@ -4,6 +4,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 
 import { IMAGE_UPLOAD_MIME_TYPES } from '@/shared/api/media-upload';
+import { ShopAvatar } from '@/shared/components/marketplace/ShopAvatar';
 import { Check, Copy, Store } from 'lucide-react';
 
 import { useOpenShop } from '../hooks/use-open-shop';
@@ -26,7 +27,6 @@ export function OpenShopPage() {
     submitting,
     existingShop,
     slug,
-    initials,
     handleCopyUrl,
     handleSubmit,
   } = useOpenShop();
@@ -282,18 +282,12 @@ export function OpenShopPage() {
             <div className="bg-rewear-soft border-rewear-border space-y-6 border p-6">
               {/* Shop Identity Card */}
               <div className="flex items-center gap-4">
-                <div className="bg-rewear-text text-rewear-accent flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-full text-xl font-bold">
-                  {logoPreview ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={logoPreview}
-                      alt="Shop logo preview"
-                      className="size-full object-cover"
-                    />
-                  ) : (
-                    <span>{initials}</span>
-                  )}
-                </div>
+                <ShopAvatar
+                  name={name.trim() || 'RW'}
+                  logoUrl={logoPreview}
+                  alt="Shop logo preview"
+                  className="size-16 text-xl font-bold"
+                />
                 <div className="min-w-0 space-y-1">
                   <p className="text-rewear-text truncate text-lg font-semibold">
                     {name.trim() || 'Your shop'}

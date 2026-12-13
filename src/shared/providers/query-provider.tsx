@@ -30,16 +30,6 @@ export function QueryProvider({ children }: { children: React.ReactNode }) {
   const [queryClient] = useState(() => {
     return createQueryClient(
       new MutationCache({
-        onSuccess: (_, __, ___, mutation) => {
-          if (mutation.options.meta?.skipSuccessToast) return;
-
-          useToastStore.getState().addToast({
-            type: 'success',
-            durationMs: TOAST_DURATION_MS.DEFAULT,
-            title: 'Request completed',
-            description: 'Your request was completed successfully.',
-          });
-        },
         onError: (error, _, __, mutation) => {
           if (mutation.options.meta?.skipErrorToast) return;
 

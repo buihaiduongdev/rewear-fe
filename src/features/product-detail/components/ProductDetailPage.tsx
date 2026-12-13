@@ -176,14 +176,14 @@ export function ProductDetailPage({ id }: { id: string }) {
           <div className="space-y-3 pt-2 md:mt-auto">
             <Button
               className="bg-rewear-accent text-rewear-text hover:bg-rewear-accent/90 h-[52px] w-full cursor-pointer rounded-none border-0 text-sm font-normal shadow-none transition-colors disabled:opacity-50"
-              disabled={isSoldOut || isPending}
+              disabled={isSoldOut || alreadyInCart || isPending}
               loading={isPending && !isBuyingNow}
               onClick={handleAddToCart}
             >
               {isSoldOut
                 ? 'Sold out / Reserved'
                 : alreadyInCart
-                  ? 'Already in cart (Add another)'
+                  ? 'In cart'
                   : 'Add to cart'}
             </Button>
 

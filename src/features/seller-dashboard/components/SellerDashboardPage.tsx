@@ -16,6 +16,7 @@ import { SellerOrdersSection } from './SellerOrdersSection';
 import { SellerOverviewSection } from './SellerOverviewSection';
 import { SellerProductsPage } from './SellerProductsPage';
 import { SellerReturnsSection } from './SellerReturnsSection';
+import { SellerReviewsSection } from './SellerReviewsSection';
 import { SellerSettingsSection } from './SellerSettingsSection';
 import { SellerWorkspaceLayout } from './SellerWorkspaceLayout';
 
@@ -190,6 +191,8 @@ export function SellerDashboardPage() {
         <SellerReturnsSection shopId={shopId} enabled={enabled} />
       ) : activeTab === 'funds' ? (
         <SellerFundsSection key={shopId} shopId={shopId} enabled={enabled} />
+      ) : activeTab === 'reviews' ? (
+        <SellerReviewsSection shopId={shopId} enabled={enabled} />
       ) : activeTab === 'messages' ? (
         <MessageWorkspace side="SHOP" shopId={shopId} />
       ) : activeTab === 'settings' ? (

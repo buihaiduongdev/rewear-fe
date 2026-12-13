@@ -16,6 +16,7 @@ import {
   getShopControllerFindOneQueryKey,
   useShopControllerUpdate,
 } from '@/shared/api/query-generated/shops/shops';
+import { ShopAvatar } from '@/shared/components/marketplace/ShopAvatar';
 import { useToastStore } from '@/shared/stores/toast.store';
 import { useQueryClient } from '@tanstack/react-query';
 import { ExternalLink, MapPin, Package } from 'lucide-react';
@@ -151,18 +152,7 @@ export function SellerSettingsSection({
         </h2>
 
         <div className="flex flex-wrap items-center gap-4">
-          <div className="bg-rewear-text text-rewear-accent flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-full text-base font-bold">
-            {shopLogo ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={shopLogo}
-                alt={initialName}
-                className="size-full object-cover"
-              />
-            ) : (
-              <span>{initialName.slice(0, 2).toUpperCase()}</span>
-            )}
-          </div>
+          <ShopAvatar name={initialName} logoUrl={shopLogo} size="lg" />
           <div className="space-y-1">
             <input
               id="settings-shop-logo"

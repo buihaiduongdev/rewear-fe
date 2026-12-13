@@ -14,18 +14,13 @@ import { MarketplaceFooter } from '@/shared/components/marketplace/MarketplaceFo
 import { MarketplaceHeader } from '@/shared/components/marketplace/MarketplaceHeader';
 import { MobileNavigation } from '@/shared/components/marketplace/MobileNavigation';
 import { ProductCard } from '@/shared/components/marketplace/ProductCard';
+import { ShopAvatar } from '@/shared/components/marketplace/ShopAvatar';
 import { useQuery } from '@tanstack/react-query';
 import { Star, Store } from 'lucide-react';
 
 import { fetchPublicShopRatings } from '../api/shop-storefront';
 
 const PAGE_LIMIT = 12;
-
-function getShopInitials(name: string) {
-  const words = name.trim().split(/\s+/).filter(Boolean);
-  if (words.length >= 2) return (words[0][0] + words[1][0]).toUpperCase();
-  return (name.trim().slice(0, 2) || 'RW').toUpperCase();
-}
 
 function formatJoinedDate(iso: string) {
   const date = new Date(iso);
@@ -36,7 +31,6 @@ function formatJoinedDate(iso: string) {
 export function ShopStorefrontPage({ shopId }: { shopId: string }) {
   const router = useRouter();
   const [page, setPage] = useState(1);
-  const [failedLogoUrl, setFailedLogoUrl] = useState<string>();
 
   const shopQuery = useShopControllerFindOne(shopId, {
     query: { retry: false, meta: { skipErrorToast: true } },
@@ -122,19 +116,7 @@ export function ShopStorefrontPage({ shopId }: { shopId: string }) {
               className="border-rewear-border flex flex-col justify-between gap-8 border-b pb-10 md:flex-row md:items-end"
             >
               <div className="flex items-start gap-5">
-                <div className="bg-rewear-text text-rewear-accent flex size-20 shrink-0 items-center justify-center overflow-hidden rounded-full text-2xl font-semibold">
-                  {shopLogo && shopLogo !== failedLogoUrl ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={shopLogo}
-                      alt={shop.name}
-                      className="size-full object-cover"
-                      onError={() => setFailedLogoUrl(shopLogo)}
-                    />
-                  ) : (
-                    <span>{getShopInitials(shop.name)}</span>
-                  )}
-                </div>
+                <ShopAvatar name={shop.name} logoUrl={shopLogo} size="xl" />
 
                 <div className="min-w-0 space-y-2.5">
                   <div className="flex flex-wrap items-center gap-3">

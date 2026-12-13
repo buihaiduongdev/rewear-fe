@@ -5,6 +5,7 @@ type Envelope<T> = { data: T };
 export type PublicShopRating = {
   id: string;
   shopId: string;
+  buyerName?: string;
   stars: number;
   comment: string | null;
   mediaIds: string[];
@@ -55,4 +56,10 @@ export const ratingsApi = {
       comment: input.comment?.trim() ? input.comment.trim() : null,
       mediaIds: [],
     }),
+  replyToRating: (ratingId: string, shopId: string, text: string) =>
+    axiosClient.post<never, Envelope<PublicShopRating>>(
+      `/ratings/${ratingId}/reply`,
+      { text: text.trim() },
+      { headers: { 'X-Shop-Id': shopId } },
+    ),
 };

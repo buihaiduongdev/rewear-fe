@@ -104,15 +104,16 @@ export function ReportViolationDialog({
     <Dialog open={open} onOpenChange={setOpen}>
       <button
         type="button"
+        aria-label={reportLabel}
         onClick={() => {
           setError(null);
           setRequestId(null);
           setOpen(true);
         }}
-        className="text-rewear-muted hover:text-rewear-text inline-flex min-h-11 items-center justify-center gap-1.5 text-xs font-semibold"
+        className="text-rewear-muted hover:text-rewear-text inline-flex min-h-11 cursor-pointer items-center justify-center gap-1.5 text-xs font-semibold whitespace-nowrap"
       >
         <Flag size={14} aria-hidden="true" />
-        {reportLabel}
+        {productId ? 'Report' : reportLabel}
       </button>
 
       <DialogContent

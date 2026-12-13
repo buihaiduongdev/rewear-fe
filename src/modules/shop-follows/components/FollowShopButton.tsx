@@ -30,7 +30,6 @@ export function FollowShopButton(props: FollowShopButtonProps) {
 
 function AccountFollowShopButton({
   shopId,
-  shopName,
   variant = 'default',
   className = '',
 }: FollowShopButtonProps) {
@@ -61,13 +60,6 @@ function AccountFollowShopButton({
       );
       void queryClient.invalidateQueries({
         queryKey: followedShopsQueryKey(session?.user.id),
-      });
-      addToast({
-        type: 'info',
-        title: res.data.following
-          ? `Following ${shopName}`
-          : `Unfollowed ${shopName}`,
-        durationMs: 3000,
       });
     },
     onError: (err) => {

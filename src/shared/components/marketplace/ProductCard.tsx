@@ -1,10 +1,9 @@
 'use client';
 
-import { useState } from 'react';
-
 import Link from 'next/link';
 
 import { ProductPhoto } from '@/shared/components/marketplace/ProductPhoto';
+import { ShopAvatar } from '@/shared/components/marketplace/ShopAvatar';
 import {
   formatCondition,
   formatPrice,
@@ -18,11 +17,8 @@ export function ProductCard({
   product: Product;
   onSelectShop?: (shopId: string) => void;
 }) {
-  const rawLogoUrl =
-    (product.shop as { logoUrl?: string | null } | undefined)?.logoUrl ?? null;
-  const [failedLogoUrl, setFailedLogoUrl] = useState<string | null>(null);
   const logoUrl =
-    rawLogoUrl && failedLogoUrl !== rawLogoUrl ? rawLogoUrl : null;
+    (product.shop as { logoUrl?: string | null } | undefined)?.logoUrl ?? null;
 
   const itemMeta = [product.size, formatCondition(product.condition)]
     .filter(Boolean)
@@ -30,29 +26,39 @@ export function ProductCard({
 
   const shopAndMeta = (
     <div className="text-rewear-muted space-y-0.5 text-sm leading-5 font-semibold">
-      {product.shop?.name && onSelectShop && (
-        <button
-          type="button"
-          onClick={() => onSelectShop(product.shop.id)}
-          className="hover:text-rewear-text flex max-w-full cursor-pointer items-center gap-1.5 hover:underline"
-          title={`Filter by @${product.shop.name}`}
-        >
-          <span className="border-rewear-border bg-rewear-text text-rewear-accent relative inline-flex size-4 shrink-0 items-center justify-center overflow-hidden rounded-full text-[9px] font-bold">
-            {logoUrl ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={logoUrl}
-                alt={product.shop.name}
-                className="size-full object-cover"
-                onError={() => setFailedLogoUrl(logoUrl)}
-              />
-            ) : (
-              product.shop.name.charAt(0).toUpperCase()
-            )}
-          </span>
-          <span className="truncate">@{product.shop.name}</span>
-        </button>
-      )}
+      {product.shop?.name &&
+        (onSelectShop ? (
+          <button
+            type="button"
+            onClick={() => onSelectShop(product.shop.id)}
+            className="hover:text-rewear-text flex max-w-full cursor-pointer items-center gap-1.5 hover:underline"
+            title={`Filter by @${product.shop.name}`}
+          >
+            <ShopAvatar
+              name={product.shop.name}
+              logoUrl={logoUrl}
+              size="xs"
+              variant="light"
+              className="border-rewear-border border"
+            />
+            <span className="truncate">@{product.shop.name}</span>
+          </button>
+        ) : (
+          <Link
+            href={`/products?shopId=${encodeURIComponent(product.shop.id)}`}
+            className="hover:text-rewear-text flex max-w-full items-center gap-1.5 hover:underline"
+            title={`View @${product.shop.name}`}
+          >
+            <ShopAvatar
+              name={product.shop.name}
+              logoUrl={logoUrl}
+              size="xs"
+              variant="light"
+              className="border-rewear-border border"
+            />
+            <span className="truncate">@{product.shop.name}</span>
+          </Link>
+        ))}
       {itemMeta && <p className="truncate">{itemMeta}</p>}
     </div>
   );

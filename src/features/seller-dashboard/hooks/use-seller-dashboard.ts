@@ -17,6 +17,7 @@ const VALID_SELLER_TABS: readonly SellerNavKey[] = [
   'orders',
   'returns',
   'funds',
+  'reviews',
   'settings',
   'messages',
 ];
