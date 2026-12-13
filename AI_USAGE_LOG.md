@@ -865,4 +865,4 @@ Ghi một mục cho mỗi task có dùng AI. Cập nhật liên kết PR/commit 
 - **Phần tự làm hoặc đã chỉnh sửa:** Yêu cầu rà soát lại toàn bộ các module và feature bằng quét cú pháp để không bỏ sót lời gọi thủ công, quyết định bỏ theo dõi tệp JSON và ẩn diff mã sinh tự động khi mở PR, kiểm tra kết quả kiểm thử.
 - **Cách kiểm chứng:** `pnpm check` pass 100%, `pnpm test` pass 48/48 files (244/244 tests).
 - **Lỗi hoặc đề xuất sai của AI đã phát hiện:** Phát hiện và cập nhật lại các mock kiểm thử bị lệch chữ ký hàm khi chuyển từ lớp bọc viết tay sang client Orval.
-- **Minh chứng:** PR #TBD, branch `refactor/orval-api-sync`, commit `41766c8`.
+- **Minh chứng:** PR #71, branch `refactor/orval-api-sync`, commit `41766c8`.
