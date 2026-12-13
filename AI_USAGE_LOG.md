@@ -877,4 +877,4 @@ Ghi một mục cho mỗi task có dùng AI. Cập nhật liên kết PR/commit 
 - **Phần tự làm hoặc đã chỉnh sửa:** Đối chiếu nghiệp vụ huỷ đơn trước khi lấy hàng ở backend và quyết định bỏ luồng duyệt thủ công trên giao diện người bán.
 - **Cách kiểm chứng:** `pnpm check` pass 100%, `pnpm test` pass kiểm thử bảng điều khiển đơn hàng người bán (4/4 tests) và xác nhận không còn lời gọi `axiosClient`/`orvalRequest` thủ công trong toàn bộ module và feature.
 - **Lỗi hoặc đề xuất sai của AI đã phát hiện:** Không phát hiện.
-- **Minh chứng:** PR #TBD, branch `refactor/remove-unused-cod-cancel-ui`, commit `5c035e4`.
+- **Minh chứng:** PR #72, branch `refactor/remove-unused-cod-cancel-ui`, commit `5c035e4`.
