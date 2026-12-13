@@ -10,7 +10,6 @@ import {
   getEscrowSummary,
   getSellerAddressLines,
   getSellerItemText,
-  hasPendingCodCancelRequest,
 } from '../utils/seller-order-display';
 
 const SHIPMENT_RELEVANT_STATUSES = new Set([
@@ -30,7 +29,6 @@ export function SellerOrderRowDetail({
   labelUrl,
   onCreateShipment,
   onPrintLabel,
-  onOpenCodCancelModal,
 }: {
   shopId: string;
   order: OrderControllerShopList200DataItem;
@@ -39,7 +37,6 @@ export function SellerOrderRowDetail({
   labelUrl?: string;
   onCreateShipment: () => void;
   onPrintLabel: () => void;
-  onOpenCodCancelModal: (approve: boolean) => void;
 }) {
   const canQueryShipment = SHIPMENT_RELEVANT_STATUSES.has(order.status);
   const shipmentQuery = useShipmentControllerShopView(shopId, order.id, {
@@ -62,42 +59,9 @@ export function SellerOrderRowDetail({
     order.status === 'preparing';
   const addressLines = getSellerAddressLines(order.address);
   const escrow = getEscrowSummary(order, nowMs);
-  const hasCodCancelRequest = hasPendingCodCancelRequest(order);
 
   return (
     <div className="bg-rewear-soft/60 border-rewear-border space-y-5 border-t px-5 py-5 text-sm">
-      {hasCodCancelRequest && (
-        <div className="flex flex-wrap items-center justify-between gap-4 border border-amber-300 bg-amber-50 p-4">
-          <div className="space-y-0.5">
-            <p className="font-semibold text-amber-950">
-              Buyer requested COD cancellation
-            </p>
-            <p className="text-xs text-amber-900">
-              Approve to cancel before dispatch, or reject with handover
-              evidence.
-            </p>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            <button
-              type="button"
-              disabled={busy}
-              onClick={() => onOpenCodCancelModal(true)}
-              className="bg-rewear-text text-rewear-surface min-h-10 cursor-pointer px-4 text-xs font-semibold disabled:opacity-50"
-            >
-              Approve cancel
-            </button>
-            <button
-              type="button"
-              disabled={busy}
-              onClick={() => onOpenCodCancelModal(false)}
-              className="border-rewear-border bg-rewear-surface text-rewear-text min-h-10 cursor-pointer border px-4 text-xs font-semibold disabled:opacity-50"
-            >
-              Reject cancel
-            </button>
-          </div>
-        </div>
-      )}
-
       <div className="grid gap-6 md:grid-cols-2">
         {/* Order Items & Delivery Address */}
         <div className="space-y-4">

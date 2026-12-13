@@ -105,12 +105,6 @@ export function getOrderDisplayCode(
   return code && code.trim() ? code : order.id;
 }
 
-export function hasPendingCodCancelRequest(
-  order: OrderControllerShopList200DataItem,
-): boolean {
-  return Boolean(order.cancelRequestedAt && !order.cancelState);
-}
-
 export function formatDeadlineCountdown(
   deadlineIso: string | null | undefined,
   nowMs: number,
