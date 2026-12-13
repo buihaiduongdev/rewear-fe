@@ -4,6 +4,7 @@ import { CartLink } from '@/modules/cart/components/CartLink';
 import { MarketplaceFooter } from '@/shared/components/marketplace/MarketplaceFooter';
 import { MarketplaceHeader } from '@/shared/components/marketplace/MarketplaceHeader';
 import { MobileNavigation } from '@/shared/components/marketplace/MobileNavigation';
+import { Badge } from '@/shared/components/ui/badge';
 import {
   Pagination,
   PaginationContent,
@@ -14,7 +15,6 @@ import {
   PaginationPageSize,
   PaginationPrevious,
 } from '@/shared/components/ui/pagination';
-import { PRODUCT_CONDITION_LABELS } from '@/shared/utils/product';
 import { Search } from 'lucide-react';
 
 import { SORT_OPTIONS, useProductsPage } from '../hooks/use-products-page';
@@ -48,9 +48,7 @@ export function ProductsPage() {
     sortRef,
     items,
     meta,
-    activeShop,
-    activeCategory,
-    activeProvince,
+    activeChips,
     hasFilters,
     activeFilterCount,
     sortLabel,
@@ -186,113 +184,23 @@ export function ProductsPage() {
               <span className="text-rewear-muted mr-1 text-[11px] font-semibold tracking-wider uppercase">
                 Filtered by:
               </span>
-              {search && (
-                <span className="bg-rewear-soft text-rewear-text inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-medium">
-                  Search: “{search}”
+              {activeChips.map((chip) => (
+                <Badge
+                  key={chip.key}
+                  variant="secondary"
+                  className="bg-rewear-soft text-rewear-text h-auto gap-1.5 px-3 py-1 font-medium"
+                >
+                  {chip.label}
                   <button
                     type="button"
-                    onClick={() => {
-                      setLocalSearch('');
-                      updateFilters({ search: undefined });
-                    }}
+                    onClick={chip.onRemove}
                     className="text-rewear-muted hover:text-rewear-text ml-0.5 cursor-pointer"
-                    aria-label="Remove search filter"
+                    aria-label={chip.ariaLabel}
                   >
                     ×
                   </button>
-                </span>
-              )}
-              {activeCategory && (
-                <span className="bg-rewear-soft text-rewear-text inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-medium">
-                  Category: {activeCategory.name}
-                  <button
-                    type="button"
-                    onClick={() => updateFilters({ categoryId: undefined })}
-                    className="text-rewear-muted hover:text-rewear-text ml-0.5 cursor-pointer"
-                    aria-label="Remove category filter"
-                  >
-                    ×
-                  </button>
-                </span>
-              )}
-              {size && (
-                <span className="bg-rewear-soft text-rewear-text inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-medium">
-                  Size: {size}
-                  <button
-                    type="button"
-                    onClick={() => updateFilters({ size: undefined })}
-                    className="text-rewear-muted hover:text-rewear-text ml-0.5 cursor-pointer"
-                    aria-label="Remove size filter"
-                  >
-                    ×
-                  </button>
-                </span>
-              )}
-              {condition && (
-                <span className="bg-rewear-soft text-rewear-text inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-medium">
-                  Condition:{' '}
-                  {PRODUCT_CONDITION_LABELS[
-                    condition as keyof typeof PRODUCT_CONDITION_LABELS
-                  ] ?? condition}
-                  <button
-                    type="button"
-                    onClick={() => updateFilters({ condition: undefined })}
-                    className="text-rewear-muted hover:text-rewear-text ml-0.5 cursor-pointer"
-                    aria-label="Remove condition filter"
-                  >
-                    ×
-                  </button>
-                </span>
-              )}
-              {(minPrice || maxPrice) && (
-                <span className="bg-rewear-soft text-rewear-text inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-medium">
-                  Price:{' '}
-                  {minPrice && maxPrice
-                    ? `${Number(minPrice).toLocaleString('vi-VN')}₫ – ${Number(maxPrice).toLocaleString('vi-VN')}₫`
-                    : minPrice
-                      ? `From ${Number(minPrice).toLocaleString('vi-VN')}₫`
-                      : `Up to ${Number(maxPrice).toLocaleString('vi-VN')}₫`}
-                  <button
-                    type="button"
-                    onClick={() =>
-                      updateFilters({
-                        minPrice: undefined,
-                        maxPrice: undefined,
-                      })
-                    }
-                    className="text-rewear-muted hover:text-rewear-text ml-0.5 cursor-pointer"
-                    aria-label="Remove price filter"
-                  >
-                    ×
-                  </button>
-                </span>
-              )}
-              {activeShop && (
-                <span className="bg-rewear-soft text-rewear-text inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-medium">
-                  Shop: {activeShop.name}
-                  <button
-                    type="button"
-                    onClick={() => updateFilters({ shopId: undefined })}
-                    className="text-rewear-muted hover:text-rewear-text ml-0.5 cursor-pointer"
-                    aria-label="Remove shop filter"
-                  >
-                    ×
-                  </button>
-                </span>
-              )}
-              {provinceId && (
-                <span className="bg-rewear-soft text-rewear-text inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-medium">
-                  Region: {activeProvince?.name ?? `#${provinceId}`}
-                  <button
-                    type="button"
-                    onClick={() => updateFilters({ provinceId: undefined })}
-                    className="text-rewear-muted hover:text-rewear-text ml-0.5 cursor-pointer"
-                    aria-label="Remove region filter"
-                  >
-                    ×
-                  </button>
-                </span>
-              )}
+                </Badge>
+              ))}
               <button
                 type="button"
                 className="text-rewear-muted hover:text-rewear-text ml-2 cursor-pointer font-semibold underline underline-offset-4"

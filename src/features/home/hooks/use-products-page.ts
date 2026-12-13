@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useProvinces } from '@/modules/address/hooks/use-administrative-divisions';
 import { getPublicShopListItems } from '@/modules/shop/api/public-shop-list';
 import { useDebounce } from '@/shared/hooks';
+import { PRODUCT_CONDITION_LABELS } from '@/shared/utils/product';
 
 import { useHomeCatalog } from './use-home-catalog';
 
@@ -13,6 +14,21 @@ export const SORT_OPTIONS = [
   { label: 'Price: Low to high', value: 'price:ASC' },
   { label: 'Price: High to low', value: 'price:DESC' },
 ];
+
+type ActiveFilterChip = {
+  key: string;
+  label: string;
+  ariaLabel: string;
+  onRemove: () => void;
+};
+
+function formatPriceFilterLabel(minPrice?: string, maxPrice?: string) {
+  if (minPrice && maxPrice) {
+    return `${Number(minPrice).toLocaleString('vi-VN')}₫ – ${Number(maxPrice).toLocaleString('vi-VN')}₫`;
+  }
+  if (minPrice) return `From ${Number(minPrice).toLocaleString('vi-VN')}₫`;
+  return `Up to ${Number(maxPrice).toLocaleString('vi-VN')}₫`;
+}
 
 export function useProductsPage() {
   const {
@@ -82,25 +98,64 @@ export function useProductsPage() {
     ({ id }) => String(id) === provinceId,
   );
 
-  const hasFilters = Boolean(
-    search ||
-    categoryId ||
-    shopId ||
-    provinceId ||
-    size ||
-    condition ||
-    minPrice ||
-    maxPrice ||
-    sortBy,
-  );
+  const activeFilterCount = [
+    categoryId,
+    shopId,
+    provinceId,
+    size,
+    condition,
+    minPrice || maxPrice,
+  ].filter(Boolean).length;
+  const hasFilters = Boolean(search || sortBy || activeFilterCount > 0);
 
-  const activeFilterCount =
-    (categoryId ? 1 : 0) +
-    (shopId ? 1 : 0) +
-    (provinceId ? 1 : 0) +
-    (size ? 1 : 0) +
-    (condition ? 1 : 0) +
-    (minPrice || maxPrice ? 1 : 0);
+  const activeChips: ActiveFilterChip[] = [
+    search && {
+      key: 'search',
+      label: `Search: “${search}”`,
+      ariaLabel: 'Remove search filter',
+      onRemove: () => {
+        setLocalSearch('');
+        updateFilters({ search: undefined });
+      },
+    },
+    activeCategory && {
+      key: 'category',
+      label: `Category: ${activeCategory.name}`,
+      ariaLabel: 'Remove category filter',
+      onRemove: () => updateFilters({ categoryId: undefined }),
+    },
+    size && {
+      key: 'size',
+      label: `Size: ${size}`,
+      ariaLabel: 'Remove size filter',
+      onRemove: () => updateFilters({ size: undefined }),
+    },
+    condition && {
+      key: 'condition',
+      label: `Condition: ${PRODUCT_CONDITION_LABELS[condition as keyof typeof PRODUCT_CONDITION_LABELS] ?? condition}`,
+      ariaLabel: 'Remove condition filter',
+      onRemove: () => updateFilters({ condition: undefined }),
+    },
+    (minPrice || maxPrice) && {
+      key: 'price',
+      label: `Price: ${formatPriceFilterLabel(minPrice, maxPrice)}`,
+      ariaLabel: 'Remove price filter',
+      onRemove: () =>
+        updateFilters({ minPrice: undefined, maxPrice: undefined }),
+    },
+    activeShop && {
+      key: 'shop',
+      label: `Shop: ${activeShop.name}`,
+      ariaLabel: 'Remove shop filter',
+      onRemove: () => updateFilters({ shopId: undefined }),
+    },
+    provinceId && {
+      key: 'region',
+      label: `Region: ${activeProvince?.name ?? `#${provinceId}`}`,
+      ariaLabel: 'Remove region filter',
+      onRemove: () => updateFilters({ provinceId: undefined }),
+    },
+  ].filter(Boolean) as ActiveFilterChip[];
 
   const sortLabel =
     SORT_OPTIONS.find((opt) => opt.value === (sortBy || ''))?.label ?? 'Newest';
@@ -131,9 +186,7 @@ export function useProductsPage() {
     sortRef,
     items,
     meta,
-    activeShop,
-    activeCategory,
-    activeProvince,
+    activeChips,
     hasFilters,
     activeFilterCount,
     sortLabel,

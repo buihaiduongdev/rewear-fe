@@ -831,14 +831,14 @@ Ghi một mục cho mỗi task có dùng AI. Cập nhật liên kết PR/commit 
 - **Kiểm chứng:** Vitest 42 tệp và 234 bài kiểm thử, TypeScript và ESLint đạt. Đổi địa chỉ qua backend local với GHN Sandbox cho kết quả phí 20.900 đ và 53.900 đ trên cùng checkout.
 - **Giới hạn:** Chưa tạo giao dịch PayOS hoặc vận đơn trong lượt kiểm chứng cho PR này.
 
-### 2026-12-13 — Tinh gọn giao diện trang chủ, đăng nhập và chính sách marketplace
+### 2026-12-13 — Tinh gọn giao diện trang chủ, đăng nhập và danh mục sản phẩm
 
 - **Người thực hiện:** Bùi Hải Dương
 - **Công cụ:** Antigravity
-- **Mục đích và phạm vi:** Cải thiện trải nghiệm hình ảnh và khả năng nhận diện thao tác trên trang đăng nhập, trang chủ, danh mục sản phẩm, hộp thoại chính sách và màn hình khởi tạo shop của người bán; đồng thời loại bỏ tài nguyên ảnh mẫu không còn dùng và tách gọn phần mã lặp giữa các trang danh mục.
-- **Prompt chính:** Rà soát và chỉnh sửa giao diện trang đăng nhập, trang chủ và màn hình bắt đầu bán hàng để thay ảnh thoáng rõ hơn, đồng bộ footer và nút điều hướng có icon, tách gọn thông tin thẻ sản phẩm kèm fallback khi logo shop lỗi, phân biệt nội dung các hộp thoại chính sách và dọn mã trùng lặp trước khi mở PR.
-- **Đầu ra AI được sử dụng:** Cập nhật ảnh và layout trang đăng nhập, trang chủ và thanh điều hướng dùng chung; tách khối lọc danh mục và lưới sản phẩm dùng chung giữa trang chủ và trang danh mục; chuyển logic thông báo ra custom hook riêng; phân tách nội dung cho từng hộp thoại chính sách; xóa thư mục ảnh mẫu dư thừa và cập nhật test kiểm chứng.
-- **Phần tự làm hoặc đã chỉnh sửa:** Đối chiếu trực tiếp từng phản hồi giao diện trên trình duyệt local, quyết định giữ thanh điều hướng đáy trên mobile đồng bộ dạng ô phẳng, rà soát bằng `slop-lint` và kiểm tra lại toàn bộ bộ test trước khi tạo PR.
-- **Cách kiểm chứng:** `pnpm check` pass 100%; `pnpm test` pass 48/48 test files (245/245 tests); kiểm tra thực tế trên trình duyệt tại `/`, `/login`, `/products` (desktop & mobile) đạt 0 lỗi console và tải ảnh sạch.
-- **Lỗi hoặc đề xuất sai của AI đã phát hiện:** Đã phát hiện và khắc phục việc thay đổi nút giỏ hàng mặc định làm lệch ô điều hướng trên mobile, đồng thời cập nhật lại một assertion kiểm thử cũ cho hộp thoại trợ giúp.
-- **Minh chứng:** PR #68, branch `refactor/marketplace-ui-polish`, commit `589c766`.
+- **Mục đích và phạm vi:** Cải thiện giao diện và dọn mã lặp trên các trang đăng nhập, trang chủ, danh mục sản phẩm, hộp thoại chính sách và màn hình khởi tạo shop.
+- **Prompt chính:** Chỉnh sửa giao diện trang đăng nhập, trang chủ, danh mục sản phẩm và hộp thoại chính sách theo phản hồi thiết kế; dọn mã trùng lặp, kiểm thử trên trình duyệt và cập nhật PR.
+- **Đầu ra AI được sử dụng:** Thay ảnh minh họa mới, đồng bộ footer/header/navigation, tách khối lọc và lưới sản phẩm dùng chung, gom thẻ lọc và tách form lọc thành phần riêng, xóa ảnh mẫu dư thừa.
+- **Phần tự làm hoặc đã chỉnh sửa:** Kiểm tra trực quan từng màn hình trên trình duyệt, chỉnh ngưỡng kiểm tra độ phức tạp cho Next.js và rà soát toàn bộ test trước khi đẩy PR.
+- **Cách kiểm chứng:** `pnpm check`, `pnpm test` (48/48 files, 245/245 tests) và kiểm tra trình duyệt tại `/`, `/login`, `/products` đều đạt.
+- **Lỗi hoặc đề xuất sai của AI đã phát hiện:** Khắc phục lỗi lệch ô điều hướng mobile của nút giỏ hàng và cập nhật test hộp thoại trợ giúp.
+- **Minh chứng:** PR #68, branch `refactor/marketplace-ui-polish`.
