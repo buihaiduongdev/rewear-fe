@@ -841,4 +841,4 @@ Ghi một mục cho mỗi task có dùng AI. Cập nhật liên kết PR/commit 
 - **Phần tự làm hoặc đã chỉnh sửa:** Kiểm tra trực quan từng màn hình trên trình duyệt, chỉnh ngưỡng kiểm tra độ phức tạp cho Next.js và rà soát toàn bộ test trước khi đẩy PR.
 - **Cách kiểm chứng:** `pnpm check`, `pnpm test` (48/48 files, 245/245 tests) và kiểm tra trình duyệt tại `/`, `/login`, `/products` đều đạt.
 - **Lỗi hoặc đề xuất sai của AI đã phát hiện:** Khắc phục lỗi lệch ô điều hướng mobile của nút giỏ hàng và cập nhật test hộp thoại trợ giúp.
-- **Minh chứng:** PR #68, branch `refactor/marketplace-ui-polish`.
+- **Minh chứng:** PR #69, branch `refactor/catalog-filter-cleanup`, commit `850cc70`.
