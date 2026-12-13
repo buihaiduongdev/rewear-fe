@@ -853,4 +853,4 @@ Ghi một mục cho mỗi task có dùng AI. Cập nhật liên kết PR/commit 
 - **Phần tự làm hoặc đã chỉnh sửa:** Kiểm tra trực quan từng màn hình, đề xuất bố cục drawer, rà soát toast và chạy toàn bộ bộ kiểm thử trước khi mở PR.
 - **Cách kiểm chứng:** `pnpm check` pass 100%, `pnpm test` pass 48/48 files (245/245 tests).
 - **Lỗi hoặc đề xuất sai của AI đã phát hiện:** Đã bổ sung header `X-Shop-Id` cho API trả lời đánh giá để qua guard phân quyền ở backend.
-- **Minh chứng:** Branch `feat/shop-avatar-reviews-and-detail-polish`.
+- **Minh chứng:** PR #70, branch `feat/shop-avatar-reviews-and-detail-polish`, commit `046bb5a`.
