@@ -1,6 +1,5 @@
 import { SellerOrdersSection } from '@/features/seller-dashboard/components/SellerOrdersSection';
 import { SellerOverviewSection } from '@/features/seller-dashboard/components/SellerOverviewSection';
-import { axiosClient } from '@/shared/api/axios-client';
 import {
   orderControllerAccept,
   orderControllerReject,
@@ -20,12 +19,6 @@ vi.mock('@/shared/api/query-generated/orders/orders', () => ({
   useOrderControllerShopList: useShopOrders,
   orderControllerAccept: vi.fn(),
   orderControllerReject: vi.fn(),
-}));
-
-vi.mock('@/shared/api/axios-client', () => ({
-  axiosClient: {
-    post: vi.fn(),
-  },
 }));
 
 vi.mock('@/shared/api/query-generated/shipments/shipments', () => ({
@@ -151,9 +144,6 @@ describe('SellerOverviewSection', () => {
       '/selling/new',
     );
     expect(screen.getByText('RW-AAA1111111')).toBeInTheDocument();
-    expect(
-      screen.getByText(/Buyer COD cancel requests \(1\)/i),
-    ).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: /Pending orders/i }));
     expect(onNavigate).toHaveBeenCalledWith('orders', 'pending');
@@ -266,7 +256,7 @@ describe('SellerOrdersSection', () => {
     );
   });
 
-  it('books GHN shipment, prints A5 label, and responds to buyer COD cancel request', async () => {
+  it('books GHN shipment and prints A5 label', async () => {
     const refetch = vi.fn().mockResolvedValue({});
     const openSpy = vi.spyOn(window, 'open').mockImplementation(() => null);
     useShopOrders.mockReturnValue({
@@ -286,7 +276,6 @@ describe('SellerOrdersSection', () => {
       message: 'ok',
       data: { url: 'https://dev-online-gateway.ghn.vn/a5/label-1.pdf' },
     } as never);
-    vi.mocked(axiosClient.post).mockResolvedValue({} as never);
 
     wrap(<SellerOrdersSection shopId="shop-1" enabled />);
 
@@ -331,28 +320,6 @@ describe('SellerOrdersSection', () => {
       'https://dev-online-gateway.ghn.vn/a5/label-1.pdf',
       '_blank',
       'noopener,noreferrer',
-    );
-
-    // Respond to buyer COD cancellation request
-    fireEvent.click(screen.getByRole('button', { name: 'Review cancel' }));
-    fireEvent.change(screen.getByLabelText('Reason'), {
-      target: { value: 'Not yet handed over' },
-    });
-    fireEvent.change(screen.getByLabelText('Handover note / evidence'), {
-      target: { value: 'Parcel still at shop' },
-    });
-    fireEvent.click(screen.getByRole('button', { name: 'Confirm approval' }));
-
-    await waitFor(() =>
-      expect(axiosClient.post).toHaveBeenCalledWith(
-        '/shops/shop-1/orders/ord-prep-2/shipment/respond',
-        {
-          approve: true,
-          reason: 'Not yet handed over',
-          evidence: 'Parcel still at shop',
-        },
-        { headers: { 'X-Shop-Id': 'shop-1' } },
-      ),
     );
 
     openSpy.mockRestore();

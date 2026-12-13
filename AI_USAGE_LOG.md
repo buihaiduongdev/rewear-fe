@@ -878,3 +878,14 @@ Ghi một mục cho mỗi task có dùng AI. Cập nhật liên kết PR/commit 
 - **Cách kiểm chứng:** Quét lại `slop-lint` đạt 0 lỗi `knip` và 0 lỗi `jscpd`, `pnpm check` pass 100%, `pnpm test` pass 48/48 files (244/244 tests).
 - **Lỗi hoặc đề xuất sai của AI đã phát hiện:** Khôi phục lại import icon ngôi sao bị gỡ nhầm trong quá trình tách thành phần đánh giá dùng chung.
 - **Minh chứng:** PR #73, branch `refactor/dead-code-and-duplication-cleanup`, commit `858bf19`.
+### 2026-12-14 — Gỡ bỏ giao diện và lời gọi duyệt huỷ đơn COD không tồn tại ở backend
+
+- **Người thực hiện:** Bùi Hải Dương
+- **Công cụ:** Antigravity
+- **Mục đích và phạm vi:** Dọn bỏ phần giao diện duyệt/từ chối yêu cầu huỷ đơn COD ở bảng điều khiển người bán vốn lệch với thiết kế huỷ tự động của backend và xoá lời gọi API thủ công cuối cùng.
+- **Prompt chính:** Kiểm tra lại luồng huỷ đơn COD và đơn đã thanh toán ở backend, sau đó xoá phần giao diện duyệt huỷ COD không còn phù hợp ở trang quản lý đơn hàng của người bán và cập nhật kiểm thử.
+- **Đầu ra AI được sử dụng:** Gỡ bỏ nút, hộp thoại, banner và hàm xử lý duyệt/từ chối yêu cầu huỷ COD ở trang tổng quan và danh sách đơn của người bán; cập nhật bộ kiểm thử tương ứng.
+- **Phần tự làm hoặc đã chỉnh sửa:** Đối chiếu nghiệp vụ huỷ đơn trước khi lấy hàng ở backend và quyết định bỏ luồng duyệt thủ công trên giao diện người bán.
+- **Cách kiểm chứng:** `pnpm check` pass 100%, `pnpm test` pass kiểm thử bảng điều khiển đơn hàng người bán (4/4 tests) và xác nhận không còn lời gọi `axiosClient`/`orvalRequest` thủ công trong toàn bộ module và feature.
+- **Lỗi hoặc đề xuất sai của AI đã phát hiện:** Không phát hiện.
+- **Minh chứng:** PR #72, branch `refactor/remove-unused-cod-cancel-ui`, commit `5c035e4`.
