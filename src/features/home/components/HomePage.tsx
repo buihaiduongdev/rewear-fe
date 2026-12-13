@@ -9,36 +9,16 @@ import { getPublicShopListItems } from '@/modules/shop/api/public-shop-list';
 import { MarketplaceFooter } from '@/shared/components/marketplace/MarketplaceFooter';
 import { MarketplaceHeader } from '@/shared/components/marketplace/MarketplaceHeader';
 import { Button } from '@/shared/components/ui/button';
-import { ArrowUpRight } from 'lucide-react';
+import { Compass, Store, Tag } from 'lucide-react';
 import { useSession } from 'next-auth/react';
 
 import { useHomeCatalog } from '../hooks/use-home-catalog';
-import { ProductCard } from './ProductCard';
+import { CategoryFilterBar } from './CategoryFilterBar';
+import { ProductGridSection } from './ProductGridSection';
 import { SectionState } from './SectionState';
 
 const primaryButtonClass =
-  'h-[52px] w-full rounded-none border-0 bg-rewear-accent px-5 py-3 text-sm leading-5 font-normal text-rewear-text shadow-none hover:bg-rewear-accent/90 md:w-52';
-
-function SellAction() {
-  const { status } = useSession();
-  return status === 'authenticated' ? (
-    <Button
-      render={<Link href="/selling" />}
-      nativeButton={false}
-      className={primaryButtonClass}
-    >
-      Start selling
-    </Button>
-  ) : (
-    <Button
-      render={<Link href="/register" />}
-      nativeButton={false}
-      className={primaryButtonClass}
-    >
-      Start selling
-    </Button>
-  );
-}
+  'h-[52px] w-full gap-2 rounded-none border-0 bg-rewear-accent px-5 py-3 text-sm leading-5 font-normal text-rewear-text shadow-none hover:bg-rewear-accent/90 md:w-52';
 
 export function HomePage() {
   const {
@@ -82,55 +62,38 @@ export function HomePage() {
               <br />
               Next chapter.
             </h1>
-            <p className="hidden text-base leading-6 md:block">
-              Discover pre-owned clothing from
-              <br />
-              independent sellers.
-            </p>
-            <p className="text-base leading-6 md:hidden">
-              Pre-owned clothing. Ready to wear.
-            </p>
             <div className="flex w-full items-center gap-7">
               <Button
                 render={<Link href="/products" />}
                 nativeButton={false}
                 className={primaryButtonClass}
               >
-                Explore clothing
+                <Compass size={16} strokeWidth={1.75} aria-hidden="true" />
+                <span>Explore clothing</span>
               </Button>
               {!isAuthenticated ? (
                 <Link
                   href="/register"
-                  className="hidden shrink-0 items-center gap-1 text-sm leading-5 font-semibold hover:underline md:inline-flex"
+                  className="hidden shrink-0 items-center gap-1.5 text-sm leading-5 font-semibold hover:underline md:inline-flex"
                 >
-                  Start selling
-                  <ArrowUpRight
-                    size={16}
-                    strokeWidth={2.5}
-                    aria-hidden="true"
-                    className="shrink-0"
-                  />
+                  <Tag size={16} strokeWidth={1.75} aria-hidden="true" />
+                  <span>Start selling</span>
                 </Link>
               ) : (
                 <Link
                   href="/selling"
-                  className="hidden shrink-0 items-center gap-1 text-sm leading-5 font-semibold hover:underline md:inline-flex"
+                  className="hidden shrink-0 items-center gap-1.5 text-sm leading-5 font-semibold hover:underline md:inline-flex"
                 >
-                  Seller workspace
-                  <ArrowUpRight
-                    size={16}
-                    strokeWidth={2.5}
-                    aria-hidden="true"
-                    className="shrink-0"
-                  />
+                  <Store size={16} strokeWidth={1.75} aria-hidden="true" />
+                  <span>Seller workspace</span>
                 </Link>
               )}
             </div>
           </div>
           <div className="relative aspect-[358/448] w-full md:aspect-[528/660] md:min-w-0 md:flex-[528]">
             <Image
-              src="/images/home/editorial.jpg"
-              alt="A rail of light-coloured clothing in a boutique"
+              src="/images/home/hero.jpg"
+              alt="Three pre-owned garments—a trench coat, denim jacket, and knit sweater—spaced on an oak rail"
               fill
               preload
               sizes="(min-width: 1536px) 656px, (min-width: 768px) 44vw, 100vw"
@@ -152,75 +115,31 @@ export function HomePage() {
               Just landed.
             </h2>
           </div>
-          <div
-            className="flex min-h-11 flex-wrap items-center gap-x-8 gap-y-2 text-sm leading-5 font-semibold"
-            aria-label="Filter by category"
-          >
-            <button
-              type="button"
-              aria-pressed={!categoryId}
-              onClick={() => updateFilters({ categoryId: undefined })}
-              className="min-h-11 cursor-pointer underline-offset-4 aria-pressed:underline"
-            >
-              All clothing
-            </button>
-            {categories.data?.data.map((category) => (
-              <button
-                type="button"
-                key={category.id}
-                aria-pressed={categoryId === category.id}
-                onClick={() => updateFilters({ categoryId: category.id })}
-                className="min-h-11 cursor-pointer underline-offset-4 aria-pressed:underline"
-              >
-                {category.name}
-              </button>
-            ))}
-            {categories.isError && (
-              <button
-                type="button"
-                onClick={() => void categories.refetch()}
-                className="text-rewear-muted min-h-11 cursor-pointer underline underline-offset-4"
-              >
-                Retry categories
-              </button>
-            )}
-          </div>
-          <div aria-busy={products.isFetching}>
-            {products.isError || products.isPending || items.length === 0 ? (
-              <SectionState
-                isPending={products.isPending}
-                isError={products.isError}
-                onRetry={() => void products.refetch()}
-                emptyTitle={
-                  hasFilters
-                    ? 'No pieces found'
-                    : 'Good pieces are on their way'
-                }
-                emptyDescription={
-                  hasFilters
-                    ? 'Try another search or clear your filters.'
-                    : 'Check back soon for clothing from independent sellers.'
-                }
-              />
-            ) : (
-              <div className="grid grid-cols-2 gap-x-4 gap-y-6 md:grid-cols-4 md:gap-x-6 md:gap-y-8">
-                {items.map((product) => (
-                  <ProductCard
-                    key={product.id}
-                    product={product}
-                    onSelectShop={(selectedShopId) =>
-                      updateFilters({ shopId: selectedShopId })
-                    }
-                  />
-                ))}
-              </div>
-            )}
-          </div>
+          <CategoryFilterBar
+            categories={categories.data?.data}
+            selectedCategoryId={categoryId}
+            isError={categories.isError}
+            onRetry={() => void categories.refetch()}
+            onSelect={(nextCategoryId) =>
+              updateFilters({ categoryId: nextCategoryId })
+            }
+          />
+          <ProductGridSection
+            items={items}
+            isPending={products.isPending}
+            isFetching={products.isFetching}
+            isError={products.isError}
+            hasFilters={hasFilters}
+            onRetry={() => void products.refetch()}
+            onSelectShop={(selectedShopId) =>
+              updateFilters({ shopId: selectedShopId })
+            }
+          />
           <Link
             href="/products"
             className="min-h-11 w-fit text-sm font-semibold hover:underline"
           >
-            Browse all clothing →
+            Browse all clothing
           </Link>
         </section>
 
@@ -289,12 +208,16 @@ export function HomePage() {
               <br />
               Pass it on.
             </h2>
-            <p className="text-base leading-6">
-              Give the pieces you no longer wear
-              <br className="hidden lg:block" /> a place in someone else’s
-              wardrobe.
-            </p>
-            <SellAction />
+            <Button
+              render={
+                <Link href={isAuthenticated ? '/selling' : '/register'} />
+              }
+              nativeButton={false}
+              className={primaryButtonClass}
+            >
+              <Tag size={16} strokeWidth={1.75} aria-hidden="true" />
+              <span>Start selling</span>
+            </Button>
           </div>
         </section>
       </main>

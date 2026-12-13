@@ -46,7 +46,7 @@ next-env.d.ts
 /tests/cypress/downloads/
 
 # Local Figma design baselines
-/.figwright/snapshots/
+/.figwright/
 
 # graphify
 graphify-out/

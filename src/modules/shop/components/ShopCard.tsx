@@ -60,7 +60,7 @@ export function ShopCard({ shop, onExplore }: ShopCardProps) {
           onClick={() => onExplore(shop.id)}
           className="w-fit shrink-0 cursor-pointer text-left text-sm leading-5 font-semibold underline-offset-4 hover:underline max-md:min-h-11"
         >
-          Explore shop <span aria-hidden="true">→</span>
+          Explore shop
         </button>
       </div>
     </article>

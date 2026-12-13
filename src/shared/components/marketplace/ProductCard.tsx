@@ -1,5 +1,7 @@
 'use client';
 
+import { useState } from 'react';
+
 import Link from 'next/link';
 
 import { ProductPhoto } from '@/shared/components/marketplace/ProductPhoto';
@@ -16,16 +18,23 @@ export function ProductCard({
   product: Product;
   onSelectShop?: (shopId: string) => void;
 }) {
-  const logoUrl =
+  const rawLogoUrl =
     (product.shop as { logoUrl?: string | null } | undefined)?.logoUrl ?? null;
+  const [failedLogoUrl, setFailedLogoUrl] = useState<string | null>(null);
+  const logoUrl =
+    rawLogoUrl && failedLogoUrl !== rawLogoUrl ? rawLogoUrl : null;
 
-  const shopElement =
-    product.shop?.name && onSelectShop ? (
-      <>
+  const itemMeta = [product.size, formatCondition(product.condition)]
+    .filter(Boolean)
+    .join(' · ');
+
+  const shopAndMeta = (
+    <div className="text-rewear-muted space-y-0.5 text-sm leading-5 font-semibold">
+      {product.shop?.name && onSelectShop && (
         <button
           type="button"
           onClick={() => onSelectShop(product.shop.id)}
-          className="hover:text-rewear-text inline-flex cursor-pointer items-center gap-1.5 align-middle hover:underline"
+          className="hover:text-rewear-text flex max-w-full cursor-pointer items-center gap-1.5 hover:underline"
           title={`Filter by @${product.shop.name}`}
         >
           <span className="border-rewear-border bg-rewear-text text-rewear-accent relative inline-flex size-4 shrink-0 items-center justify-center overflow-hidden rounded-full text-[9px] font-bold">
@@ -35,16 +44,18 @@ export function ProductCard({
                 src={logoUrl}
                 alt={product.shop.name}
                 className="size-full object-cover"
+                onError={() => setFailedLogoUrl(logoUrl)}
               />
             ) : (
               product.shop.name.charAt(0).toUpperCase()
             )}
           </span>
-          <span>@{product.shop.name}</span>
+          <span className="truncate">@{product.shop.name}</span>
         </button>
-        {' · '}
-      </>
-    ) : null;
+      )}
+      {itemMeta && <p className="truncate">{itemMeta}</p>}
+    </div>
+  );
 
   return (
     <article className="min-w-0">
@@ -64,22 +75,12 @@ export function ProductCard({
               {product.title ?? 'Untitled piece'}
             </Link>
           </h3>
-          <p className="text-rewear-muted hidden text-sm leading-5 font-semibold md:block">
-            {shopElement}
-            {[product.size, formatCondition(product.condition)]
-              .filter(Boolean)
-              .join(' · ')}
-          </p>
+          <div className="hidden md:block">{shopAndMeta}</div>
         </div>
         <p className="shrink-0 text-base leading-6 md:text-sm md:leading-5 md:font-semibold">
           {formatPrice(product.price)}
         </p>
-        <p className="text-rewear-muted text-sm leading-5 font-semibold md:hidden">
-          {shopElement}
-          {[product.size, formatCondition(product.condition)]
-            .filter(Boolean)
-            .join(' · ')}
-        </p>
+        <div className="md:hidden">{shopAndMeta}</div>
       </div>
     </article>
   );

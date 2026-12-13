@@ -441,7 +441,7 @@ describe('CheckoutPage payments', () => {
     });
     fireEvent.click(helpBtn);
 
-    expect(await screen.findByText('Buying secondhand')).toBeInTheDocument();
+    expect(await screen.findByText('How RE.WEAR works')).toBeInTheDocument();
   });
 
   it('never redirects to an untrusted gateway URL', async () => {

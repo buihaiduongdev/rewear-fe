@@ -100,16 +100,9 @@ export function SellerDashboardPage() {
               <Store size={28} />
             </div>
 
-            <div className="space-y-2">
-              <h1 className="text-[28px] leading-[34px] font-semibold tracking-[-0.02em]">
-                Start selling on RE.WEAR
-              </h1>
-              <p className="text-rewear-muted text-sm leading-6">
-                You haven&apos;t set up a shop yet. Create your boutique to
-                unlock listing management, real-time inventory tracking, and
-                seller payouts.
-              </p>
-            </div>
+            <h1 className="text-[28px] leading-[34px] font-semibold tracking-[-0.02em]">
+              Start selling on RE.WEAR
+            </h1>
 
             <div className="pt-2">
               <Link

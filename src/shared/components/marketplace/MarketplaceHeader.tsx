@@ -6,9 +6,26 @@ import type { ReactNode } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 
+import {
+  ChevronDown,
+  Compass,
+  Heart,
+  LogOut,
+  MessageSquare,
+  Package,
+  Search,
+  Shield,
+  Store,
+  User,
+  Wallet,
+} from 'lucide-react';
 import { signOut, useSession } from 'next-auth/react';
 
+import { headerActionClass } from './HeaderAction';
 import { NotificationBell } from './NotificationBell';
+
+const dropdownItemClass =
+  'hover:bg-rewear-soft flex min-h-10 w-full items-center gap-2.5 rounded-md px-2.5 text-sm font-medium transition-colors';
 
 export function MarketplaceHeader({
   search,
@@ -35,10 +52,16 @@ export function MarketplaceHeader({
       }}
       className={
         mobile
-          ? 'bg-rewear-soft flex h-[46px] w-full items-center px-3.5'
-          : 'bg-rewear-soft hidden h-[46px] w-[360px] shrink items-center px-3.5 lg:flex'
+          ? 'bg-rewear-soft flex h-[46px] w-full items-center gap-2.5 px-3.5'
+          : 'bg-rewear-soft hidden h-[46px] w-[360px] shrink items-center gap-2.5 px-3.5 lg:flex'
       }
     >
+      <Search
+        size={16}
+        strokeWidth={1.75}
+        className="text-rewear-muted shrink-0"
+        aria-hidden="true"
+      />
       <input
         key={search}
         ref={mobile ? mobileInput : undefined}
@@ -81,9 +104,10 @@ export function MarketplaceHeader({
         </Link>
         <Link
           href="/products"
-          className="hidden min-h-11 items-center hover:underline md:inline-flex"
+          className={headerActionClass({ className: 'hidden md:inline-flex' })}
         >
-          Explore
+          <Compass size={16} strokeWidth={1.75} aria-hidden="true" />
+          <span>Explore</span>
         </Link>
         {searchForm(false)}
         <button
@@ -100,90 +124,96 @@ export function MarketplaceHeader({
         </button>
         <nav
           aria-label="Account navigation"
-          className="hidden items-center gap-6 whitespace-nowrap md:flex"
+          className="hidden items-center gap-1.5 whitespace-nowrap md:flex"
         >
-          <Link
-            href="/wishlist"
-            className="inline-flex min-h-11 items-center hover:underline"
-          >
-            Wishlist
+          <Link href="/wishlist" className={headerActionClass()}>
+            <Heart size={16} strokeWidth={1.75} aria-hidden="true" />
+            <span>Wishlist</span>
           </Link>
-          <Link
-            href="/messages"
-            className="inline-flex min-h-11 items-center hover:underline"
-          >
-            Messages
+          <Link href="/messages" className={headerActionClass()}>
+            <MessageSquare size={16} strokeWidth={1.75} aria-hidden="true" />
+            <span>Messages</span>
           </Link>
           {cartAction}
           {session?.user && !session?.error && <NotificationBell />}
           {session?.user && !session?.error ? (
-            <details className="relative">
-              <summary className="flex min-h-11 cursor-pointer list-none items-center">
-                Account
+            <details className="relative ml-1">
+              <summary
+                className={headerActionClass({
+                  variant: 'pill',
+                  className: 'list-none',
+                })}
+              >
+                <User size={15} strokeWidth={1.75} aria-hidden="true" />
+                <span>Account</span>
+                <ChevronDown
+                  size={14}
+                  strokeWidth={2}
+                  className="text-rewear-muted"
+                  aria-hidden="true"
+                />
               </summary>
-              <div className="bg-rewear-surface border-rewear-border absolute top-full right-0 z-20 min-w-48 border p-4 shadow-sm">
-                <p className="mb-3 max-w-48 truncate">
-                  {session.user.fullName}
-                </p>
-                <Link
-                  href="/account"
-                  className="flex min-h-11 items-center underline underline-offset-4"
-                >
-                  Profile &amp; addresses
+              <div className="bg-rewear-surface border-rewear-border absolute top-full right-0 z-20 mt-2 min-w-56 rounded-lg border p-2 shadow-md">
+                <div className="border-rewear-border mb-1 border-b px-2.5 py-2">
+                  <p className="max-w-48 truncate text-sm font-semibold">
+                    {session.user.fullName}
+                  </p>
+                </div>
+                <Link href="/account" className={dropdownItemClass}>
+                  <User size={16} strokeWidth={1.75} aria-hidden="true" />
+                  <span>Profile &amp; addresses</span>
                 </Link>
-                <Link
-                  href="/wishlist"
-                  className="flex min-h-11 items-center underline underline-offset-4"
-                >
-                  Wishlist
+                <Link href="/wishlist" className={dropdownItemClass}>
+                  <Heart size={16} strokeWidth={1.75} aria-hidden="true" />
+                  <span>Wishlist</span>
                 </Link>
-                <Link
-                  href="/orders"
-                  className="flex min-h-11 items-center underline underline-offset-4"
-                >
-                  Orders
+                <Link href="/orders" className={dropdownItemClass}>
+                  <Package size={16} strokeWidth={1.75} aria-hidden="true" />
+                  <span>Orders</span>
                 </Link>
-                <Link
-                  href="/wallet"
-                  className="flex min-h-11 items-center underline underline-offset-4"
-                >
-                  Wallet &amp; Coins
+                <Link href="/wallet" className={dropdownItemClass}>
+                  <Wallet size={16} strokeWidth={1.75} aria-hidden="true" />
+                  <span>Wallet &amp; Coins</span>
                 </Link>
-                <Link
-                  href="/messages"
-                  className="flex min-h-11 items-center underline underline-offset-4"
-                >
-                  Messages
+                <Link href="/messages" className={dropdownItemClass}>
+                  <MessageSquare
+                    size={16}
+                    strokeWidth={1.75}
+                    aria-hidden="true"
+                  />
+                  <span>Messages</span>
                 </Link>
-                <Link
-                  href="/selling"
-                  className="flex min-h-11 items-center underline underline-offset-4"
-                >
-                  Seller workspace
+                <Link href="/selling" className={dropdownItemClass}>
+                  <Store size={16} strokeWidth={1.75} aria-hidden="true" />
+                  <span>Seller workspace</span>
                 </Link>
                 {session.user.role === 'ADMIN' && (
-                  <Link
-                    href="/admin/products"
-                    className="flex min-h-11 items-center underline underline-offset-4"
-                  >
-                    Admin workspace
+                  <Link href="/admin/products" className={dropdownItemClass}>
+                    <Shield size={16} strokeWidth={1.75} aria-hidden="true" />
+                    <span>Admin workspace</span>
                   </Link>
                 )}
+                <div className="border-rewear-border my-1 border-t" />
                 <button
                   type="button"
-                  className="min-h-11 cursor-pointer underline underline-offset-4"
+                  className={`${dropdownItemClass} text-rewear-muted hover:bg-destructive/10 hover:text-destructive cursor-pointer`}
                   onClick={() => void signOut({ redirectTo: '/' })}
                 >
-                  Sign out
+                  <LogOut size={16} strokeWidth={1.75} aria-hidden="true" />
+                  <span>Sign out</span>
                 </button>
               </div>
             </details>
           ) : (
             <Link
               href="/login"
-              className="inline-flex min-h-11 items-center hover:underline"
+              className={headerActionClass({
+                variant: 'pill',
+                className: 'ml-1',
+              })}
             >
-              Account
+              <User size={15} strokeWidth={1.75} aria-hidden="true" />
+              <span>Account</span>
             </Link>
           )}
         </nav>

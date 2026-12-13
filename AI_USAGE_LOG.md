@@ -690,6 +690,7 @@ Ghi một mục cho mỗi task có dùng AI. Cập nhật liên kết PR/commit 
 - **Cách kiểm chứng:** `pnpm check` (`tsc --noEmit` + ESLint) pass 100% (0 lỗi, 0 cảnh báo); `pnpm test` pass 18/18 files (47/47 tests); `pnpm build` pass (24/24 routes bao gồm `/account`, `/help`, `/shops/[id]`); `git diff --check` pass 0 lỗi.
 - **Lỗi hoặc đề xuất sai của AI đã phát hiện:** Lần đầu AI để `EditProfileDialog` giữ trạng thái cũ khi mở lại bằng controlled state, gộp `AccountPage` (700 dòng) và `SellerTeamSection` (876 dòng) quá dài khó đọc và cho xóa ngay tài khoản ngân hàng không xác nhận; toàn bộ đã được khắc phục ở commit `e99c163`.
 - **Minh chứng:** PR #20; branch `feat/account-shop-rbac-and-storefront`, commits `5b3c038`, `e99c163`.
+
 ### 2026-11-26 — Gợi ý mô tả Gemini AI cùng bộ lọc khu vực và quản trị danh mục
 
 - **Người thực hiện:** Bùi Hải Dương
@@ -701,6 +702,7 @@ Ghi một mục cho mỗi task có dùng AI. Cập nhật liên kết PR/commit 
 - **Cách kiểm chứng:** `pnpm check` (`tsc --noEmit` + ESLint) pass 100% (0 lỗi, 0 cảnh báo); `pnpm test` pass 17/17 files (51/51 tests, gồm 13 tests mới cho Gemini AI, bộ lọc khu vực và quản trị sản phẩm/danh mục); `pnpm build` pass (23/23 routes); `git diff --check` pass 0 lỗi.
 - **Lỗi hoặc đề xuất sai của AI đã phát hiện:** Không phát hiện.
 - **Minh chứng:** PR #19; branch `feat/gemini-ai-region-filter-and-admin-catalog`, commit `aad5e88`.
+
 ### 2026-11-26 — Màn hình khiếu nại hoàn trả cùng KYC và bảng điều khiển quản trị
 
 - **Người thực hiện:** Bùi Thành Tâm
@@ -712,6 +714,7 @@ Ghi một mục cho mỗi task có dùng AI. Cập nhật liên kết PR/commit 
 - **Cách kiểm chứng:** `pnpm check` (`tsc --noEmit` + ESLint) pass 100% (0 lỗi, 0 cảnh báo); `pnpm test` pass 16/16 files (48/48 tests, trong đó 7/7 tests cho tranh chấp/KYC/quản trị); `pnpm build` pass (26/26 routes); `git diff --check` pass 0 lỗi.
 - **Lỗi hoặc đề xuất sai của AI đã phát hiện:** Lần đầu AI dùng biểu thức fallback `||` trong `SellerKycPage` làm lệch slot tải ảnh khi chọn `PASSPORT`/`NEEDS_INFO` và không xóa trắng được trường nhập, giữ lại textarea lý do không gửi lên API ở `UserAccountModal`, và viết `BuyerDisputePanel` hơi dài (741 dòng); toàn bộ đã được khắc phục ở commit `373aba9`. Đồng thời phát hiện snapshot `openapi/rewear.json` và các hook Orval sinh sẵn bị cũ so với `rewear-be` và đã mở Issue #21 theo dõi riêng.
 - **Minh chứng:** PR #22, Issue #21; branch `feat/disputes-kyc-and-admin-console`, commits `1c49fd2`, `373aba9`.
+
 ### 2026-11-26 — Thanh toán đa phương thức cùng vận hành đơn hàng người bán
 
 - **Người thực hiện:** Bùi Thành Tâm
@@ -723,6 +726,7 @@ Ghi một mục cho mỗi task có dùng AI. Cập nhật liên kết PR/commit 
 - **Cách kiểm chứng:** `pnpm check` (`tsc --noEmit` + ESLint) pass 100% (0 lỗi, 0 cảnh báo); `pnpm test` pass 18/18 files (54/54 tests); `pnpm build` pass (23/23 routes bao gồm `/payment-result` và `/payment-cancel`); `git diff --check` pass 0 lỗi.
 - **Lỗi hoặc đề xuất sai của AI đã phát hiện:** Không phát hiện (đã né các hook Orval cũ ở Issue #21 bằng cách gọi trực tiếp endpoint thực tế qua `orvalRequest`).
 - **Minh chứng:** PR #23; branch `feat/checkout-payments-and-seller-fulfillment`, commit `d235311`.
+
 ### 2026-11-26 — Ví hoàn tiền cùng rút tiền cửa hàng và trò chuyện tương tác
 
 - **Người thực hiện:** Bùi Thành Tâm
@@ -746,6 +750,7 @@ Ghi một mục cho mỗi task có dùng AI. Cập nhật liên kết PR/commit 
 - **Kiểm chứng:** 33 Vitest files / 159 tests đạt; TypeScript noEmit, ESLint toàn dự án và production build đạt. Kiểm tra trình duyệt với URL cancel có status=PAID vẫn yêu cầu đăng nhập xác minh. Review độc lập không còn finding Important trong phạm vi sửa.
 - **Giới hạn:** Test giao dịch dùng mock; chưa tạo/chuyển tiền thật và chưa nghiệm thu PayOS/MoMo/GHN end-to-end. Storage cũ không gắn tài khoản không được dùng để suy đoán giao dịch; thiết bị/phiên mới có hướng dẫn tra cứu đơn hàng.
 - **Minh chứng:** Nhánh local feat/payment-flow-hardening; docs/payment-flow-hardening-plan.md. Chưa commit/push/merge trong lần triển khai này.
+
 ### 2026-11-29 — Sửa nhầm payment-link ID PayOS với UUID nội bộ
 
 - **Người thực hiện:** Bùi Thành Tâm; Codex hỗ trợ chẩn đoán và sửa lỗi.
@@ -754,6 +759,7 @@ Ghi một mục cho mỗi task có dùng AI. Cập nhật liên kết PR/commit 
 - **Sửa:** Bỏ generic id khỏi chọn ID nội bộ. Chỉ dùng paymentId có UUID hợp lệ hoặc UUID trong phiên gắn tài khoản; khi không có context thì hướng dẫn tra cứu Orders. Hook chặn request ID sai định dạng. Backend tiếp tục xác minh quyền sở hữu và trạng thái, không tin status trên URL.
 - **Kiểm chứng:** Regression tests tái hiện lỗi trước sửa rồi đạt sau sửa. 33 files / 162 Vitest tests đạt; TypeScript và ESLint đạt. Tra API local bằng tài khoản seed tái hiện 400/UUID với provider ID và 200/PAID với ID nội bộ. DB xác nhận capture khớp số tiền và có đơn liên kết; không tạo thanh toán hoặc chuyển tiền mới trong quá trình sửa.
 - **Minh chứng:** Nhánh local feat/payment-flow-hardening; tests/payment-return.test.tsx, tests/payment-return-hook.test.tsx. Chưa commit/push/merge.
+
 ### 2026-11-29 — Giao diện Admin xử lý hoàn tiền thanh toán trễ
 
 - **Người thực hiện:** Bùi Thành Tâm; Codex hỗ trợ triển khai và kiểm chứng.
@@ -763,6 +769,7 @@ Ghi một mục cho mỗi task có dùng AI. Cập nhật liên kết PR/commit 
 - **Kiểm chứng:** 36 files / 201 Vitest tests đạt; TypeScript noEmit, ESLint toàn frontend và Next production build đạt. Kiểm tra trình duyệt bằng Admin seed với hàng đợi trống từ backend và mobile 390x844. Review độc lập không phát hiện Important/Critical trong phạm vi.
 - **Giới hạn:** Chi tiết và các thao tác xử lý được kiểm thử bằng mock; không tạo hay xử lý hoàn tiền thật khi kiểm tra. Danh sách BE giới hạn 100 bản ghi mới nhất theo trạng thái; UI thông báo giới hạn này.
 - **Minh chứng:** src/features/admin/refunds, src/modules/payment/admin-refunds-api.ts, tests/admin-payment-refunds.test.tsx, tests/admin-refunds-api.test.ts, tests/admin-navigation.test.tsx; docs/admin-payment-refunds-testing.md. Nhánh local feat/payment-flow-hardening; chưa commit/push/merge.
+
 ### 2026-11-29 — Xử lý frontend issues #30 và #31
 
 - **Người thực hiện:** Bùi Thành Tâm; Codex hỗ trợ triển khai và kiểm chứng.
@@ -823,3 +830,15 @@ Ghi một mục cho mỗi task có dùng AI. Cập nhật liên kết PR/commit 
 - **Thay đổi:** Lưu địa chỉ mới cho checkout, làm mới báo phí GHN, hiển thị ngày giao theo giờ Việt Nam và cho phép thử lại khi GHN từ chối. Điều chỉnh thanh toán theo sản phẩm đã chọn, Buy now, Save for later, và xử lý phiên khi người mua hủy trên PayOS.
 - **Kiểm chứng:** Vitest 42 tệp và 234 bài kiểm thử, TypeScript và ESLint đạt. Đổi địa chỉ qua backend local với GHN Sandbox cho kết quả phí 20.900 đ và 53.900 đ trên cùng checkout.
 - **Giới hạn:** Chưa tạo giao dịch PayOS hoặc vận đơn trong lượt kiểm chứng cho PR này.
+
+### 2026-12-13 — Tinh gọn giao diện trang chủ, đăng nhập và chính sách marketplace
+
+- **Người thực hiện:** Bùi Hải Dương
+- **Công cụ:** Antigravity
+- **Mục đích và phạm vi:** Cải thiện trải nghiệm hình ảnh và khả năng nhận diện thao tác trên trang đăng nhập, trang chủ, danh mục sản phẩm, hộp thoại chính sách và màn hình khởi tạo shop của người bán; đồng thời loại bỏ tài nguyên ảnh mẫu không còn dùng và tách gọn phần mã lặp giữa các trang danh mục.
+- **Prompt chính:** Rà soát và chỉnh sửa giao diện trang đăng nhập, trang chủ và màn hình bắt đầu bán hàng để thay ảnh thoáng rõ hơn, đồng bộ footer và nút điều hướng có icon, tách gọn thông tin thẻ sản phẩm kèm fallback khi logo shop lỗi, phân biệt nội dung các hộp thoại chính sách và dọn mã trùng lặp trước khi mở PR.
+- **Đầu ra AI được sử dụng:** Cập nhật ảnh và layout trang đăng nhập, trang chủ và thanh điều hướng dùng chung; tách khối lọc danh mục và lưới sản phẩm dùng chung giữa trang chủ và trang danh mục; chuyển logic thông báo ra custom hook riêng; phân tách nội dung cho từng hộp thoại chính sách; xóa thư mục ảnh mẫu dư thừa và cập nhật test kiểm chứng.
+- **Phần tự làm hoặc đã chỉnh sửa:** Đối chiếu trực tiếp từng phản hồi giao diện trên trình duyệt local, quyết định giữ thanh điều hướng đáy trên mobile đồng bộ dạng ô phẳng, rà soát bằng `slop-lint` và kiểm tra lại toàn bộ bộ test trước khi tạo PR.
+- **Cách kiểm chứng:** `pnpm check` pass 100%; `pnpm test` pass 48/48 test files (245/245 tests); kiểm tra thực tế trên trình duyệt tại `/`, `/login`, `/products` (desktop & mobile) đạt 0 lỗi console và tải ảnh sạch.
+- **Lỗi hoặc đề xuất sai của AI đã phát hiện:** Đã phát hiện và khắc phục việc thay đổi nút giỏ hàng mặc định làm lệch ô điều hướng trên mobile, đồng thời cập nhật lại một assertion kiểm thử cũ cho hộp thoại trợ giúp.
+- **Minh chứng:** Branch `refactor/marketplace-ui-polish`.

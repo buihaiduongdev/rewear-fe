@@ -64,7 +64,7 @@ export function BuyerOrderDetailPage({ id }: { id: string }) {
         )}
       </main>
       <MarketplaceFooter />
-      <MobileNavigation cartAction={<CartLink />} />
+      <MobileNavigation cartAction={<CartLink variant="tile" />} />
     </div>
   );
 }

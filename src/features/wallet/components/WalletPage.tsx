@@ -455,7 +455,7 @@ export function WalletPage() {
         )}
       </main>
 
-      <MobileNavigation cartAction={<CartLink />} />
+      <MobileNavigation cartAction={<CartLink variant="tile" />} />
       <MarketplaceFooter />
     </div>
   );

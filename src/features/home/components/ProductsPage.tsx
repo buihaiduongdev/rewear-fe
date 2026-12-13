@@ -19,9 +19,9 @@ import { Search } from 'lucide-react';
 
 import { SORT_OPTIONS, useProductsPage } from '../hooks/use-products-page';
 import { getPageNumbers } from '../utils/catalog-pagination';
-import { ProductCard } from './ProductCard';
+import { CategoryFilterBar } from './CategoryFilterBar';
 import { ProductFilterModal } from './ProductFilterModal';
-import { SectionState } from './SectionState';
+import { ProductGridSection } from './ProductGridSection';
 
 export function ProductsPage() {
   const {
@@ -86,39 +86,15 @@ export function ProductsPage() {
           </div>
 
           {/* Categories bar - Figma 53:1054 */}
-          <div
-            className="flex min-h-11 flex-wrap items-center gap-x-8 gap-y-2 text-sm leading-5 font-semibold"
-            aria-label="Filter by category"
-          >
-            <button
-              type="button"
-              aria-pressed={!categoryId}
-              onClick={() => updateFilters({ categoryId: undefined })}
-              className="min-h-11 cursor-pointer underline-offset-4 aria-pressed:underline"
-            >
-              All clothing
-            </button>
-            {categories.data?.data.map((category) => (
-              <button
-                type="button"
-                key={category.id}
-                aria-pressed={categoryId === category.id}
-                onClick={() => updateFilters({ categoryId: category.id })}
-                className="min-h-11 cursor-pointer underline-offset-4 aria-pressed:underline"
-              >
-                {category.name}
-              </button>
-            ))}
-            {categories.isError && (
-              <button
-                type="button"
-                onClick={() => void categories.refetch()}
-                className="text-rewear-muted min-h-11 cursor-pointer underline underline-offset-4"
-              >
-                Retry categories
-              </button>
-            )}
-          </div>
+          <CategoryFilterBar
+            categories={categories.data?.data}
+            selectedCategoryId={categoryId}
+            isError={categories.isError}
+            onRetry={() => void categories.refetch()}
+            onSelect={(nextCategoryId) =>
+              updateFilters({ categoryId: nextCategoryId })
+            }
+          />
 
           {/* Search and filters bar - Figma 53:1061 */}
           <div className="flex flex-col items-stretch justify-between gap-6 py-2 md:flex-row md:items-center">
@@ -346,37 +322,17 @@ export function ProductsPage() {
           )}
 
           {/* Product grid / Empty / Error state */}
-          <div aria-busy={products.isFetching}>
-            {products.isError || products.isPending || items.length === 0 ? (
-              <SectionState
-                isPending={products.isPending}
-                isError={products.isError}
-                onRetry={() => void products.refetch()}
-                emptyTitle={
-                  hasFilters
-                    ? 'No pieces found'
-                    : 'Good pieces are on their way'
-                }
-                emptyDescription={
-                  hasFilters
-                    ? 'Try another search or clear your filters.'
-                    : 'Check back soon for clothing from independent sellers.'
-                }
-              />
-            ) : (
-              <div className="grid grid-cols-2 gap-x-4 gap-y-6 md:grid-cols-4 md:gap-x-6 md:gap-y-8">
-                {items.map((product) => (
-                  <ProductCard
-                    key={product.id}
-                    product={product}
-                    onSelectShop={(selectedShopId) =>
-                      updateFilters({ shopId: selectedShopId })
-                    }
-                  />
-                ))}
-              </div>
-            )}
-          </div>
+          <ProductGridSection
+            items={items}
+            isPending={products.isPending}
+            isFetching={products.isFetching}
+            isError={products.isError}
+            hasFilters={hasFilters}
+            onRetry={() => void products.refetch()}
+            onSelectShop={(selectedShopId) =>
+              updateFilters({ shopId: selectedShopId })
+            }
+          />
 
           {/* Pagination - Figma 86:1606 */}
           {meta && (meta.totalItems ?? 0) > 0 && (
@@ -427,7 +383,7 @@ export function ProductsPage() {
       </main>
 
       <MarketplaceFooter />
-      <MobileNavigation cartAction={<CartLink />} />
+      <MobileNavigation cartAction={<CartLink variant="tile" />} />
 
       {/* Filter Modal - Figma 48:143 / 48:2559 */}
       <ProductFilterModal

@@ -52,11 +52,11 @@ export function LoginForm({ authError, callbackUrl = '/' }: TLoginFormProps) {
       >
         Sign in
       </Button>
-      <p className="text-sm leading-5 font-semibold">
+      <p className="text-sm leading-5 font-normal text-[#5f5e5e]">
         New here?{' '}
         <Link
           href={AUTH_ROUTES.REGISTER}
-          className="underline-offset-4 hover:underline"
+          className="font-semibold text-[#4d7c0f] underline-offset-4 hover:text-[#3f6212] hover:underline"
         >
           Create account
         </Link>
