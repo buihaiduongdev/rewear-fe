@@ -61,6 +61,23 @@ export const shopFinanceControllerViewFinanceResponseDataReviewHeldMax = 9007199
 export const shopFinanceControllerViewFinanceResponseDataShippingDebitMin = 0;
 export const shopFinanceControllerViewFinanceResponseDataShippingDebitMax = 9007199254740991;
 
+export const shopFinanceControllerViewFinanceResponseDataPendingCodItemOrderIdRegExp =
+  new RegExp(
+    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+  );
+export const shopFinanceControllerViewFinanceResponseDataPendingCodItemExpectedCodMin = 0;
+export const shopFinanceControllerViewFinanceResponseDataPendingCodItemExpectedCodMax = 2147483647;
+
+export const shopFinanceControllerViewFinanceResponseDataPendingCodItemCashReceivedMin = 0;
+export const shopFinanceControllerViewFinanceResponseDataPendingCodItemCashReceivedMax = 2147483647;
+
+export const shopFinanceControllerViewFinanceResponseDataPendingCodItemFeeDeductedMin = 0;
+export const shopFinanceControllerViewFinanceResponseDataPendingCodItemFeeDeductedMax = 2147483647;
+
+export const shopFinanceControllerViewFinanceResponseDataPendingCodItemDisputeDeadlineAtRegExp =
+  new RegExp(
+    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+  );
 export const shopFinanceControllerViewFinanceResponseDataRefundsItemIdRegExp =
   new RegExp(
     '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
@@ -75,6 +92,9 @@ export const shopFinanceControllerViewFinanceResponseDataRefundsItemOrderIdRegEx
   );
 export const shopFinanceControllerViewFinanceResponseDataRefundsItemAmountMin = 0;
 export const shopFinanceControllerViewFinanceResponseDataRefundsItemAmountMax = 2147483647;
+
+export const shopFinanceControllerViewFinanceResponseDataRefundsItemCoinAmountMin = 0;
+export const shopFinanceControllerViewFinanceResponseDataRefundsItemCoinAmountMax = 2147483647;
 
 export const shopFinanceControllerViewFinanceResponseDataRefundsItemCommissionReversedMin = 0;
 export const shopFinanceControllerViewFinanceResponseDataRefundsItemCommissionReversedMax = 2147483647;
@@ -160,6 +180,53 @@ export const ShopFinanceControllerViewFinanceResponse = zod.object({
       .int()
       .min(shopFinanceControllerViewFinanceResponseDataShippingDebitMin)
       .max(shopFinanceControllerViewFinanceResponseDataShippingDebitMax),
+    pendingCod: zod.array(
+      zod.object({
+        orderId: zod
+          .uuid()
+          .regex(
+            shopFinanceControllerViewFinanceResponseDataPendingCodItemOrderIdRegExp,
+          ),
+        orderCode: zod.string(),
+        reason: zod.enum([
+          'DISPUTE_OPEN',
+          'DELIVERY_REVIEW',
+          'WAITING_DISPUTE_WINDOW',
+          'WAITING_COD_RECEIPT',
+          'WAITING_SETTLEMENT',
+        ]),
+        expectedCod: zod
+          .int()
+          .min(
+            shopFinanceControllerViewFinanceResponseDataPendingCodItemExpectedCodMin,
+          )
+          .max(
+            shopFinanceControllerViewFinanceResponseDataPendingCodItemExpectedCodMax,
+          ),
+        cashReceived: zod
+          .int()
+          .min(
+            shopFinanceControllerViewFinanceResponseDataPendingCodItemCashReceivedMin,
+          )
+          .max(
+            shopFinanceControllerViewFinanceResponseDataPendingCodItemCashReceivedMax,
+          ),
+        feeDeducted: zod
+          .int()
+          .min(
+            shopFinanceControllerViewFinanceResponseDataPendingCodItemFeeDeductedMin,
+          )
+          .max(
+            shopFinanceControllerViewFinanceResponseDataPendingCodItemFeeDeductedMax,
+          ),
+        disputeDeadlineAt: zod.iso
+          .datetime({ offset: true })
+          .regex(
+            shopFinanceControllerViewFinanceResponseDataPendingCodItemDisputeDeadlineAtRegExp,
+          )
+          .nullable(),
+      }),
+    ),
     refunds: zod.array(
       zod.object({
         id: zod
@@ -183,6 +250,14 @@ export const ShopFinanceControllerViewFinanceResponse = zod.object({
           .max(
             shopFinanceControllerViewFinanceResponseDataRefundsItemAmountMax,
           ),
+        coinAmount: zod
+          .int()
+          .min(
+            shopFinanceControllerViewFinanceResponseDataRefundsItemCoinAmountMin,
+          )
+          .max(
+            shopFinanceControllerViewFinanceResponseDataRefundsItemCoinAmountMax,
+          ),
         commissionReversed: zod
           .int()
           .min(
@@ -204,6 +279,7 @@ export const ShopFinanceControllerViewFinanceResponse = zod.object({
           .regex(
             shopFinanceControllerViewFinanceResponseDataRefundsItemCreatedAtRegExp,
           ),
+        orderCode: zod.string().nullable(),
       }),
     ),
     settlements: zod.array(
@@ -218,6 +294,7 @@ export const ShopFinanceControllerViewFinanceResponse = zod.object({
           .regex(
             shopFinanceControllerViewFinanceResponseDataSettlementsItemOrderIdRegExp,
           ),
+        orderCode: zod.string().nullable(),
         amount: zod
           .int()
           .min(
@@ -245,6 +322,7 @@ export const ShopFinanceControllerViewFinanceResponse = zod.object({
           .regex(
             shopFinanceControllerViewFinanceResponseDataEntriesItemOrderIdRegExp,
           ),
+        orderCode: zod.string().nullable(),
         type: zod.enum([
           'COD_FUNDED_HELD',
           'PAYOS_FUNDED_HELD',
@@ -265,5 +343,2000 @@ export const ShopFinanceControllerViewFinanceResponse = zod.object({
       }),
     ),
     collections: zod.array(zod.unknown()),
+  }),
+});
+
+export const shopFinanceControllerViewPayoutsPathShopIdRegExp = new RegExp(
+  '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+);
+
+export const ShopFinanceControllerViewPayoutsParams = zod.object({
+  shopId: zod.uuid().regex(shopFinanceControllerViewPayoutsPathShopIdRegExp),
+});
+
+export const ShopFinanceControllerViewPayoutsHeader = zod.object({
+  'X-Shop-Id': zod.uuid(),
+});
+
+export const shopFinanceControllerViewPayoutsResponseDataAccountsItemBankCodeRegExp =
+  new RegExp('^[A-Z0-9_-]{2,40}$');
+export const shopFinanceControllerViewPayoutsResponseDataAccountsItemAccountNumberRegExp =
+  new RegExp('^[0-9]{4,40}$');
+export const shopFinanceControllerViewPayoutsResponseDataAccountsItemAccountNameMin = 2;
+export const shopFinanceControllerViewPayoutsResponseDataAccountsItemAccountNameMax = 150;
+
+export const shopFinanceControllerViewPayoutsResponseDataAccountsItemIdRegExp =
+  new RegExp(
+    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+  );
+export const shopFinanceControllerViewPayoutsResponseDataAccountsItemShopIdRegExp =
+  new RegExp(
+    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+  );
+export const shopFinanceControllerViewPayoutsResponseDataAccountsItemConfirmedByRegExp =
+  new RegExp(
+    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+  );
+export const shopFinanceControllerViewPayoutsResponseDataAccountsItemConfirmedAtRegExp =
+  new RegExp(
+    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+  );
+export const shopFinanceControllerViewPayoutsResponseDataAccountsItemDeletedAtDefault =
+  null;
+export const shopFinanceControllerViewPayoutsResponseDataAccountsItemDeletedAtRegExp =
+  new RegExp(
+    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+  );
+export const shopFinanceControllerViewPayoutsResponseDataAccountsItemCreatedAtRegExp =
+  new RegExp(
+    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+  );
+export const shopFinanceControllerViewPayoutsResponseDataAccountsItemUpdatedAtRegExp =
+  new RegExp(
+    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+  );
+export const shopFinanceControllerViewPayoutsResponseDataPayoutsItemIdRegExp =
+  new RegExp(
+    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+  );
+export const shopFinanceControllerViewPayoutsResponseDataPayoutsItemShopIdRegExp =
+  new RegExp(
+    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+  );
+export const shopFinanceControllerViewPayoutsResponseDataPayoutsItemOwnerIdRegExp =
+  new RegExp(
+    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+  );
+export const shopFinanceControllerViewPayoutsResponseDataPayoutsItemAmountMin = 0;
+export const shopFinanceControllerViewPayoutsResponseDataPayoutsItemAmountMax = 2147483647;
+
+export const shopFinanceControllerViewPayoutsResponseDataPayoutsItemBankAccountIdRegExp =
+  new RegExp(
+    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+  );
+export const shopFinanceControllerViewPayoutsResponseDataPayoutsItemRecipientSnapshotBankCodeRegExp =
+  new RegExp('^[A-Z0-9_-]{2,40}$');
+export const shopFinanceControllerViewPayoutsResponseDataPayoutsItemRecipientSnapshotAccountNumberRegExp =
+  new RegExp('^[0-9]{4,40}$');
+export const shopFinanceControllerViewPayoutsResponseDataPayoutsItemRecipientSnapshotAccountNameMin = 2;
+export const shopFinanceControllerViewPayoutsResponseDataPayoutsItemRecipientSnapshotAccountNameMax = 150;
+
+export const shopFinanceControllerViewPayoutsResponseDataPayoutsItemCreatedAtRegExp =
+  new RegExp(
+    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+  );
+export const shopFinanceControllerViewPayoutsResponseDataPayoutsItemUpdatedAtRegExp =
+  new RegExp(
+    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+  );
+export const shopFinanceControllerViewPayoutsResponseDataPayoutsItemDueAtDefault =
+  null;
+export const shopFinanceControllerViewPayoutsResponseDataPayoutsItemDueAtRegExp =
+  new RegExp(
+    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+  );
+export const shopFinanceControllerViewPayoutsResponseDataPayoutsItemProcessedAtDefault =
+  null;
+export const shopFinanceControllerViewPayoutsResponseDataPayoutsItemProcessedAtRegExp =
+  new RegExp(
+    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+  );
+export const shopFinanceControllerViewPayoutsResponseDataPayoutsItemCompletedAtDefault =
+  null;
+export const shopFinanceControllerViewPayoutsResponseDataPayoutsItemCompletedAtRegExp =
+  new RegExp(
+    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+  );
+export const shopFinanceControllerViewPayoutsResponseDataPayoutsItemBankReferenceDefault =
+  null;
+export const shopFinanceControllerViewPayoutsResponseDataPayoutsItemBankTransferredAtDefault =
+  null;
+export const shopFinanceControllerViewPayoutsResponseDataPayoutsItemBankTransferredAtRegExp =
+  new RegExp(
+    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+  );
+export const shopFinanceControllerViewPayoutsResponseDataPayoutsItemReasonDefault =
+  null;
+
+export const ShopFinanceControllerViewPayoutsResponse = zod.object({
+  statusCode: zod.literal(200),
+  message: zod.string(),
+  data: zod.object({
+    accounts: zod.array(
+      zod.object({
+        bankCode: zod
+          .string()
+          .regex(
+            shopFinanceControllerViewPayoutsResponseDataAccountsItemBankCodeRegExp,
+          ),
+        accountNumber: zod
+          .string()
+          .regex(
+            shopFinanceControllerViewPayoutsResponseDataAccountsItemAccountNumberRegExp,
+          ),
+        accountName: zod
+          .string()
+          .min(
+            shopFinanceControllerViewPayoutsResponseDataAccountsItemAccountNameMin,
+          )
+          .max(
+            shopFinanceControllerViewPayoutsResponseDataAccountsItemAccountNameMax,
+          ),
+        id: zod
+          .uuid()
+          .regex(
+            shopFinanceControllerViewPayoutsResponseDataAccountsItemIdRegExp,
+          ),
+        shopId: zod
+          .uuid()
+          .regex(
+            shopFinanceControllerViewPayoutsResponseDataAccountsItemShopIdRegExp,
+          ),
+        confirmedBy: zod
+          .uuid()
+          .regex(
+            shopFinanceControllerViewPayoutsResponseDataAccountsItemConfirmedByRegExp,
+          ),
+        confirmedAt: zod.iso
+          .datetime({ offset: true })
+          .regex(
+            shopFinanceControllerViewPayoutsResponseDataAccountsItemConfirmedAtRegExp,
+          ),
+        isDefault: zod.boolean(),
+        deletedAt: zod.iso
+          .datetime({ offset: true })
+          .regex(
+            shopFinanceControllerViewPayoutsResponseDataAccountsItemDeletedAtRegExp,
+          )
+          .nullable()
+          .default(
+            shopFinanceControllerViewPayoutsResponseDataAccountsItemDeletedAtDefault,
+          ),
+        createdAt: zod.iso
+          .datetime({ offset: true })
+          .regex(
+            shopFinanceControllerViewPayoutsResponseDataAccountsItemCreatedAtRegExp,
+          ),
+        updatedAt: zod.iso
+          .datetime({ offset: true })
+          .regex(
+            shopFinanceControllerViewPayoutsResponseDataAccountsItemUpdatedAtRegExp,
+          ),
+      }),
+    ),
+    payouts: zod.array(
+      zod.object({
+        id: zod
+          .uuid()
+          .regex(
+            shopFinanceControllerViewPayoutsResponseDataPayoutsItemIdRegExp,
+          ),
+        shopId: zod
+          .uuid()
+          .regex(
+            shopFinanceControllerViewPayoutsResponseDataPayoutsItemShopIdRegExp,
+          ),
+        ownerId: zod
+          .uuid()
+          .regex(
+            shopFinanceControllerViewPayoutsResponseDataPayoutsItemOwnerIdRegExp,
+          ),
+        requestId: zod.string(),
+        status: zod.enum([
+          'PENDING',
+          'PROCESSING',
+          'SUCCEEDED',
+          'CANCELLED',
+          'REJECTED',
+          'FAILED',
+        ]),
+        amount: zod
+          .int()
+          .min(shopFinanceControllerViewPayoutsResponseDataPayoutsItemAmountMin)
+          .max(
+            shopFinanceControllerViewPayoutsResponseDataPayoutsItemAmountMax,
+          ),
+        bankAccountId: zod
+          .uuid()
+          .regex(
+            shopFinanceControllerViewPayoutsResponseDataPayoutsItemBankAccountIdRegExp,
+          ),
+        recipientSnapshot: zod.object({
+          bankCode: zod
+            .string()
+            .regex(
+              shopFinanceControllerViewPayoutsResponseDataPayoutsItemRecipientSnapshotBankCodeRegExp,
+            ),
+          accountNumber: zod
+            .string()
+            .regex(
+              shopFinanceControllerViewPayoutsResponseDataPayoutsItemRecipientSnapshotAccountNumberRegExp,
+            ),
+          accountName: zod
+            .string()
+            .min(
+              shopFinanceControllerViewPayoutsResponseDataPayoutsItemRecipientSnapshotAccountNameMin,
+            )
+            .max(
+              shopFinanceControllerViewPayoutsResponseDataPayoutsItemRecipientSnapshotAccountNameMax,
+            ),
+        }),
+        createdAt: zod.iso
+          .datetime({ offset: true })
+          .regex(
+            shopFinanceControllerViewPayoutsResponseDataPayoutsItemCreatedAtRegExp,
+          ),
+        updatedAt: zod.iso
+          .datetime({ offset: true })
+          .regex(
+            shopFinanceControllerViewPayoutsResponseDataPayoutsItemUpdatedAtRegExp,
+          ),
+        dueAt: zod.iso
+          .datetime({ offset: true })
+          .regex(
+            shopFinanceControllerViewPayoutsResponseDataPayoutsItemDueAtRegExp,
+          )
+          .nullable()
+          .default(
+            shopFinanceControllerViewPayoutsResponseDataPayoutsItemDueAtDefault,
+          ),
+        processedAt: zod.iso
+          .datetime({ offset: true })
+          .regex(
+            shopFinanceControllerViewPayoutsResponseDataPayoutsItemProcessedAtRegExp,
+          )
+          .nullable()
+          .default(
+            shopFinanceControllerViewPayoutsResponseDataPayoutsItemProcessedAtDefault,
+          ),
+        completedAt: zod.iso
+          .datetime({ offset: true })
+          .regex(
+            shopFinanceControllerViewPayoutsResponseDataPayoutsItemCompletedAtRegExp,
+          )
+          .nullable()
+          .default(
+            shopFinanceControllerViewPayoutsResponseDataPayoutsItemCompletedAtDefault,
+          ),
+        bankReference: zod
+          .string()
+          .nullable()
+          .default(
+            shopFinanceControllerViewPayoutsResponseDataPayoutsItemBankReferenceDefault,
+          ),
+        bankTransferredAt: zod.iso
+          .datetime({ offset: true })
+          .regex(
+            shopFinanceControllerViewPayoutsResponseDataPayoutsItemBankTransferredAtRegExp,
+          )
+          .nullable()
+          .default(
+            shopFinanceControllerViewPayoutsResponseDataPayoutsItemBankTransferredAtDefault,
+          ),
+        reason: zod
+          .string()
+          .nullable()
+          .default(
+            shopFinanceControllerViewPayoutsResponseDataPayoutsItemReasonDefault,
+          ),
+        hasTransferReceipt: zod.boolean(),
+      }),
+    ),
+  }),
+});
+
+export const shopFinanceControllerRequestPayoutPathShopIdRegExp = new RegExp(
+  '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+);
+
+export const ShopFinanceControllerRequestPayoutParams = zod.object({
+  shopId: zod.uuid().regex(shopFinanceControllerRequestPayoutPathShopIdRegExp),
+});
+
+export const ShopFinanceControllerRequestPayoutHeader = zod.object({
+  'X-Shop-Id': zod.uuid(),
+});
+
+export const shopFinanceControllerRequestPayoutBodyRequestIdMax = 100;
+
+export const shopFinanceControllerRequestPayoutBodyAmountExclusiveMin = 0;
+export const shopFinanceControllerRequestPayoutBodyAmountMax = 2147483647;
+
+export const shopFinanceControllerRequestPayoutBodyBankAccountIdRegExp =
+  new RegExp(
+    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+  );
+
+export const ShopFinanceControllerRequestPayoutBody = zod.strictObject({
+  requestId: zod
+    .string()
+    .min(1)
+    .max(shopFinanceControllerRequestPayoutBodyRequestIdMax),
+  amount: zod
+    .int()
+    .gt(shopFinanceControllerRequestPayoutBodyAmountExclusiveMin)
+    .max(shopFinanceControllerRequestPayoutBodyAmountMax),
+  bankAccountId: zod
+    .uuid()
+    .regex(shopFinanceControllerRequestPayoutBodyBankAccountIdRegExp),
+});
+
+export const shopFinanceControllerRequestPayoutResponseDataIdRegExp =
+  new RegExp(
+    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+  );
+export const shopFinanceControllerRequestPayoutResponseDataShopIdRegExp =
+  new RegExp(
+    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+  );
+export const shopFinanceControllerRequestPayoutResponseDataOwnerIdRegExp =
+  new RegExp(
+    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+  );
+export const shopFinanceControllerRequestPayoutResponseDataAmountMin = 0;
+export const shopFinanceControllerRequestPayoutResponseDataAmountMax = 2147483647;
+
+export const shopFinanceControllerRequestPayoutResponseDataBankAccountIdRegExp =
+  new RegExp(
+    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+  );
+export const shopFinanceControllerRequestPayoutResponseDataRecipientSnapshotBankCodeRegExp =
+  new RegExp('^[A-Z0-9_-]{2,40}$');
+export const shopFinanceControllerRequestPayoutResponseDataRecipientSnapshotAccountNumberRegExp =
+  new RegExp('^[0-9]{4,40}$');
+export const shopFinanceControllerRequestPayoutResponseDataRecipientSnapshotAccountNameMin = 2;
+export const shopFinanceControllerRequestPayoutResponseDataRecipientSnapshotAccountNameMax = 150;
+
+export const shopFinanceControllerRequestPayoutResponseDataCreatedAtRegExp =
+  new RegExp(
+    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+  );
+export const shopFinanceControllerRequestPayoutResponseDataUpdatedAtRegExp =
+  new RegExp(
+    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+  );
+export const shopFinanceControllerRequestPayoutResponseDataDueAtDefault = null;
+export const shopFinanceControllerRequestPayoutResponseDataDueAtRegExp =
+  new RegExp(
+    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+  );
+export const shopFinanceControllerRequestPayoutResponseDataProcessedAtDefault =
+  null;
+export const shopFinanceControllerRequestPayoutResponseDataProcessedAtRegExp =
+  new RegExp(
+    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+  );
+export const shopFinanceControllerRequestPayoutResponseDataCompletedAtDefault =
+  null;
+export const shopFinanceControllerRequestPayoutResponseDataCompletedAtRegExp =
+  new RegExp(
+    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+  );
+export const shopFinanceControllerRequestPayoutResponseDataBankReferenceDefault =
+  null;
+export const shopFinanceControllerRequestPayoutResponseDataBankTransferredAtDefault =
+  null;
+export const shopFinanceControllerRequestPayoutResponseDataBankTransferredAtRegExp =
+  new RegExp(
+    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+  );
+export const shopFinanceControllerRequestPayoutResponseDataReasonDefault = null;
+
+export const ShopFinanceControllerRequestPayoutResponse = zod.object({
+  statusCode: zod.literal(200),
+  message: zod.string(),
+  data: zod.object({
+    id: zod
+      .uuid()
+      .regex(shopFinanceControllerRequestPayoutResponseDataIdRegExp),
+    shopId: zod
+      .uuid()
+      .regex(shopFinanceControllerRequestPayoutResponseDataShopIdRegExp),
+    ownerId: zod
+      .uuid()
+      .regex(shopFinanceControllerRequestPayoutResponseDataOwnerIdRegExp),
+    requestId: zod.string(),
+    status: zod.enum([
+      'PENDING',
+      'PROCESSING',
+      'SUCCEEDED',
+      'CANCELLED',
+      'REJECTED',
+      'FAILED',
+    ]),
+    amount: zod
+      .int()
+      .min(shopFinanceControllerRequestPayoutResponseDataAmountMin)
+      .max(shopFinanceControllerRequestPayoutResponseDataAmountMax),
+    bankAccountId: zod
+      .uuid()
+      .regex(shopFinanceControllerRequestPayoutResponseDataBankAccountIdRegExp),
+    recipientSnapshot: zod.object({
+      bankCode: zod
+        .string()
+        .regex(
+          shopFinanceControllerRequestPayoutResponseDataRecipientSnapshotBankCodeRegExp,
+        ),
+      accountNumber: zod
+        .string()
+        .regex(
+          shopFinanceControllerRequestPayoutResponseDataRecipientSnapshotAccountNumberRegExp,
+        ),
+      accountName: zod
+        .string()
+        .min(
+          shopFinanceControllerRequestPayoutResponseDataRecipientSnapshotAccountNameMin,
+        )
+        .max(
+          shopFinanceControllerRequestPayoutResponseDataRecipientSnapshotAccountNameMax,
+        ),
+    }),
+    createdAt: zod.iso
+      .datetime({ offset: true })
+      .regex(shopFinanceControllerRequestPayoutResponseDataCreatedAtRegExp),
+    updatedAt: zod.iso
+      .datetime({ offset: true })
+      .regex(shopFinanceControllerRequestPayoutResponseDataUpdatedAtRegExp),
+    dueAt: zod.iso
+      .datetime({ offset: true })
+      .regex(shopFinanceControllerRequestPayoutResponseDataDueAtRegExp)
+      .nullable()
+      .default(shopFinanceControllerRequestPayoutResponseDataDueAtDefault),
+    processedAt: zod.iso
+      .datetime({ offset: true })
+      .regex(shopFinanceControllerRequestPayoutResponseDataProcessedAtRegExp)
+      .nullable()
+      .default(
+        shopFinanceControllerRequestPayoutResponseDataProcessedAtDefault,
+      ),
+    completedAt: zod.iso
+      .datetime({ offset: true })
+      .regex(shopFinanceControllerRequestPayoutResponseDataCompletedAtRegExp)
+      .nullable()
+      .default(
+        shopFinanceControllerRequestPayoutResponseDataCompletedAtDefault,
+      ),
+    bankReference: zod
+      .string()
+      .nullable()
+      .default(
+        shopFinanceControllerRequestPayoutResponseDataBankReferenceDefault,
+      ),
+    bankTransferredAt: zod.iso
+      .datetime({ offset: true })
+      .regex(
+        shopFinanceControllerRequestPayoutResponseDataBankTransferredAtRegExp,
+      )
+      .nullable()
+      .default(
+        shopFinanceControllerRequestPayoutResponseDataBankTransferredAtDefault,
+      ),
+    reason: zod
+      .string()
+      .nullable()
+      .default(shopFinanceControllerRequestPayoutResponseDataReasonDefault),
+  }),
+});
+
+export const shopFinanceControllerOwnerPayoutReceiptPathShopIdRegExp =
+  new RegExp(
+    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+  );
+export const shopFinanceControllerOwnerPayoutReceiptPathIdRegExp = new RegExp(
+  '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+);
+
+export const ShopFinanceControllerOwnerPayoutReceiptParams = zod.object({
+  shopId: zod
+    .uuid()
+    .regex(shopFinanceControllerOwnerPayoutReceiptPathShopIdRegExp),
+  id: zod.uuid().regex(shopFinanceControllerOwnerPayoutReceiptPathIdRegExp),
+});
+
+export const ShopFinanceControllerOwnerPayoutReceiptHeader = zod.object({
+  'X-Shop-Id': zod.uuid(),
+});
+
+export const shopFinanceControllerOwnerPayoutReceiptResponseDataMediaIdRegExp =
+  new RegExp(
+    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+  );
+export const shopFinanceControllerOwnerPayoutReceiptResponseDataExpiresAtDefault =
+  null;
+export const shopFinanceControllerOwnerPayoutReceiptResponseDataExpiresAtRegExp =
+  new RegExp(
+    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+  );
+
+export const ShopFinanceControllerOwnerPayoutReceiptResponse = zod.object({
+  statusCode: zod.literal(200),
+  message: zod.string(),
+  data: zod.object({
+    mediaId: zod
+      .uuid()
+      .regex(shopFinanceControllerOwnerPayoutReceiptResponseDataMediaIdRegExp),
+    url: zod.url(),
+    expiresAt: zod.iso
+      .datetime({ offset: true })
+      .regex(shopFinanceControllerOwnerPayoutReceiptResponseDataExpiresAtRegExp)
+      .nullable()
+      .default(
+        shopFinanceControllerOwnerPayoutReceiptResponseDataExpiresAtDefault,
+      ),
+  }),
+});
+
+export const shopFinanceControllerAddBankPathShopIdRegExp = new RegExp(
+  '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+);
+
+export const ShopFinanceControllerAddBankParams = zod.object({
+  shopId: zod.uuid().regex(shopFinanceControllerAddBankPathShopIdRegExp),
+});
+
+export const ShopFinanceControllerAddBankHeader = zod.object({
+  'X-Shop-Id': zod.uuid(),
+});
+
+export const shopFinanceControllerAddBankBodyBankCodeRegExp = new RegExp(
+  '^[A-Z0-9_-]{2,40}$',
+);
+export const shopFinanceControllerAddBankBodyAccountNumberRegExp = new RegExp(
+  '^[0-9]{4,40}$',
+);
+export const shopFinanceControllerAddBankBodyAccountNameMin = 2;
+export const shopFinanceControllerAddBankBodyAccountNameMax = 150;
+
+export const shopFinanceControllerAddBankBodyIsDefaultDefault = false;
+
+export const ShopFinanceControllerAddBankBody = zod.strictObject({
+  bankCode: zod.string().regex(shopFinanceControllerAddBankBodyBankCodeRegExp),
+  accountNumber: zod
+    .string()
+    .regex(shopFinanceControllerAddBankBodyAccountNumberRegExp),
+  accountName: zod
+    .string()
+    .min(shopFinanceControllerAddBankBodyAccountNameMin)
+    .max(shopFinanceControllerAddBankBodyAccountNameMax),
+  ownerConfirmed: zod.literal(true),
+  isDefault: zod
+    .boolean()
+    .default(shopFinanceControllerAddBankBodyIsDefaultDefault),
+});
+
+export const shopFinanceControllerAddBankResponseDataBankCodeRegExp =
+  new RegExp('^[A-Z0-9_-]{2,40}$');
+export const shopFinanceControllerAddBankResponseDataAccountNumberRegExp =
+  new RegExp('^[0-9]{4,40}$');
+export const shopFinanceControllerAddBankResponseDataAccountNameMin = 2;
+export const shopFinanceControllerAddBankResponseDataAccountNameMax = 150;
+
+export const shopFinanceControllerAddBankResponseDataIdRegExp = new RegExp(
+  '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+);
+export const shopFinanceControllerAddBankResponseDataShopIdRegExp = new RegExp(
+  '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+);
+export const shopFinanceControllerAddBankResponseDataConfirmedByRegExp =
+  new RegExp(
+    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+  );
+export const shopFinanceControllerAddBankResponseDataConfirmedAtRegExp =
+  new RegExp(
+    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+  );
+export const shopFinanceControllerAddBankResponseDataDeletedAtDefault = null;
+export const shopFinanceControllerAddBankResponseDataDeletedAtRegExp =
+  new RegExp(
+    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+  );
+export const shopFinanceControllerAddBankResponseDataCreatedAtRegExp =
+  new RegExp(
+    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+  );
+export const shopFinanceControllerAddBankResponseDataUpdatedAtRegExp =
+  new RegExp(
+    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+  );
+
+export const ShopFinanceControllerAddBankResponse = zod.object({
+  statusCode: zod.literal(200),
+  message: zod.string(),
+  data: zod.object({
+    bankCode: zod
+      .string()
+      .regex(shopFinanceControllerAddBankResponseDataBankCodeRegExp),
+    accountNumber: zod
+      .string()
+      .regex(shopFinanceControllerAddBankResponseDataAccountNumberRegExp),
+    accountName: zod
+      .string()
+      .min(shopFinanceControllerAddBankResponseDataAccountNameMin)
+      .max(shopFinanceControllerAddBankResponseDataAccountNameMax),
+    id: zod.uuid().regex(shopFinanceControllerAddBankResponseDataIdRegExp),
+    shopId: zod
+      .uuid()
+      .regex(shopFinanceControllerAddBankResponseDataShopIdRegExp),
+    confirmedBy: zod
+      .uuid()
+      .regex(shopFinanceControllerAddBankResponseDataConfirmedByRegExp),
+    confirmedAt: zod.iso
+      .datetime({ offset: true })
+      .regex(shopFinanceControllerAddBankResponseDataConfirmedAtRegExp),
+    isDefault: zod.boolean(),
+    deletedAt: zod.iso
+      .datetime({ offset: true })
+      .regex(shopFinanceControllerAddBankResponseDataDeletedAtRegExp)
+      .nullable()
+      .default(shopFinanceControllerAddBankResponseDataDeletedAtDefault),
+    createdAt: zod.iso
+      .datetime({ offset: true })
+      .regex(shopFinanceControllerAddBankResponseDataCreatedAtRegExp),
+    updatedAt: zod.iso
+      .datetime({ offset: true })
+      .regex(shopFinanceControllerAddBankResponseDataUpdatedAtRegExp),
+  }),
+});
+
+export const shopFinanceControllerEditBankPathShopIdRegExp = new RegExp(
+  '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+);
+export const shopFinanceControllerEditBankPathIdRegExp = new RegExp(
+  '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+);
+
+export const ShopFinanceControllerEditBankParams = zod.object({
+  shopId: zod.uuid().regex(shopFinanceControllerEditBankPathShopIdRegExp),
+  id: zod.uuid().regex(shopFinanceControllerEditBankPathIdRegExp),
+});
+
+export const ShopFinanceControllerEditBankHeader = zod.object({
+  'X-Shop-Id': zod.uuid(),
+});
+
+export const shopFinanceControllerEditBankBodyBankCodeRegExp = new RegExp(
+  '^[A-Z0-9_-]{2,40}$',
+);
+export const shopFinanceControllerEditBankBodyAccountNumberRegExp = new RegExp(
+  '^[0-9]{4,40}$',
+);
+export const shopFinanceControllerEditBankBodyAccountNameMin = 2;
+export const shopFinanceControllerEditBankBodyAccountNameMax = 150;
+
+export const shopFinanceControllerEditBankBodyIsDefaultDefault = false;
+
+export const ShopFinanceControllerEditBankBody = zod.strictObject({
+  bankCode: zod.string().regex(shopFinanceControllerEditBankBodyBankCodeRegExp),
+  accountNumber: zod
+    .string()
+    .regex(shopFinanceControllerEditBankBodyAccountNumberRegExp),
+  accountName: zod
+    .string()
+    .min(shopFinanceControllerEditBankBodyAccountNameMin)
+    .max(shopFinanceControllerEditBankBodyAccountNameMax),
+  ownerConfirmed: zod.literal(true),
+  isDefault: zod
+    .boolean()
+    .default(shopFinanceControllerEditBankBodyIsDefaultDefault),
+});
+
+export const shopFinanceControllerEditBankResponseDataBankCodeRegExp =
+  new RegExp('^[A-Z0-9_-]{2,40}$');
+export const shopFinanceControllerEditBankResponseDataAccountNumberRegExp =
+  new RegExp('^[0-9]{4,40}$');
+export const shopFinanceControllerEditBankResponseDataAccountNameMin = 2;
+export const shopFinanceControllerEditBankResponseDataAccountNameMax = 150;
+
+export const shopFinanceControllerEditBankResponseDataIdRegExp = new RegExp(
+  '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+);
+export const shopFinanceControllerEditBankResponseDataShopIdRegExp = new RegExp(
+  '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+);
+export const shopFinanceControllerEditBankResponseDataConfirmedByRegExp =
+  new RegExp(
+    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+  );
+export const shopFinanceControllerEditBankResponseDataConfirmedAtRegExp =
+  new RegExp(
+    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+  );
+export const shopFinanceControllerEditBankResponseDataDeletedAtDefault = null;
+export const shopFinanceControllerEditBankResponseDataDeletedAtRegExp =
+  new RegExp(
+    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+  );
+export const shopFinanceControllerEditBankResponseDataCreatedAtRegExp =
+  new RegExp(
+    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+  );
+export const shopFinanceControllerEditBankResponseDataUpdatedAtRegExp =
+  new RegExp(
+    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+  );
+
+export const ShopFinanceControllerEditBankResponse = zod.object({
+  statusCode: zod.literal(200),
+  message: zod.string(),
+  data: zod.object({
+    bankCode: zod
+      .string()
+      .regex(shopFinanceControllerEditBankResponseDataBankCodeRegExp),
+    accountNumber: zod
+      .string()
+      .regex(shopFinanceControllerEditBankResponseDataAccountNumberRegExp),
+    accountName: zod
+      .string()
+      .min(shopFinanceControllerEditBankResponseDataAccountNameMin)
+      .max(shopFinanceControllerEditBankResponseDataAccountNameMax),
+    id: zod.uuid().regex(shopFinanceControllerEditBankResponseDataIdRegExp),
+    shopId: zod
+      .uuid()
+      .regex(shopFinanceControllerEditBankResponseDataShopIdRegExp),
+    confirmedBy: zod
+      .uuid()
+      .regex(shopFinanceControllerEditBankResponseDataConfirmedByRegExp),
+    confirmedAt: zod.iso
+      .datetime({ offset: true })
+      .regex(shopFinanceControllerEditBankResponseDataConfirmedAtRegExp),
+    isDefault: zod.boolean(),
+    deletedAt: zod.iso
+      .datetime({ offset: true })
+      .regex(shopFinanceControllerEditBankResponseDataDeletedAtRegExp)
+      .nullable()
+      .default(shopFinanceControllerEditBankResponseDataDeletedAtDefault),
+    createdAt: zod.iso
+      .datetime({ offset: true })
+      .regex(shopFinanceControllerEditBankResponseDataCreatedAtRegExp),
+    updatedAt: zod.iso
+      .datetime({ offset: true })
+      .regex(shopFinanceControllerEditBankResponseDataUpdatedAtRegExp),
+  }),
+});
+
+export const shopFinanceControllerDeleteBankPathShopIdRegExp = new RegExp(
+  '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+);
+export const shopFinanceControllerDeleteBankPathIdRegExp = new RegExp(
+  '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+);
+
+export const ShopFinanceControllerDeleteBankParams = zod.object({
+  shopId: zod.uuid().regex(shopFinanceControllerDeleteBankPathShopIdRegExp),
+  id: zod.uuid().regex(shopFinanceControllerDeleteBankPathIdRegExp),
+});
+
+export const ShopFinanceControllerDeleteBankHeader = zod.object({
+  'X-Shop-Id': zod.uuid(),
+});
+
+export const ShopFinanceControllerDeleteBankResponse = zod.unknown();
+
+export const shopFinanceControllerCancelPayoutPathShopIdRegExp = new RegExp(
+  '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+);
+export const shopFinanceControllerCancelPayoutPathIdRegExp = new RegExp(
+  '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+);
+
+export const ShopFinanceControllerCancelPayoutParams = zod.object({
+  shopId: zod.uuid().regex(shopFinanceControllerCancelPayoutPathShopIdRegExp),
+  id: zod.uuid().regex(shopFinanceControllerCancelPayoutPathIdRegExp),
+});
+
+export const ShopFinanceControllerCancelPayoutHeader = zod.object({
+  'X-Shop-Id': zod.uuid(),
+});
+
+export const shopFinanceControllerCancelPayoutResponseDataIdRegExp = new RegExp(
+  '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+);
+export const shopFinanceControllerCancelPayoutResponseDataShopIdRegExp =
+  new RegExp(
+    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+  );
+export const shopFinanceControllerCancelPayoutResponseDataOwnerIdRegExp =
+  new RegExp(
+    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+  );
+export const shopFinanceControllerCancelPayoutResponseDataAmountMin = 0;
+export const shopFinanceControllerCancelPayoutResponseDataAmountMax = 2147483647;
+
+export const shopFinanceControllerCancelPayoutResponseDataBankAccountIdRegExp =
+  new RegExp(
+    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+  );
+export const shopFinanceControllerCancelPayoutResponseDataRecipientSnapshotBankCodeRegExp =
+  new RegExp('^[A-Z0-9_-]{2,40}$');
+export const shopFinanceControllerCancelPayoutResponseDataRecipientSnapshotAccountNumberRegExp =
+  new RegExp('^[0-9]{4,40}$');
+export const shopFinanceControllerCancelPayoutResponseDataRecipientSnapshotAccountNameMin = 2;
+export const shopFinanceControllerCancelPayoutResponseDataRecipientSnapshotAccountNameMax = 150;
+
+export const shopFinanceControllerCancelPayoutResponseDataCreatedAtRegExp =
+  new RegExp(
+    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+  );
+export const shopFinanceControllerCancelPayoutResponseDataUpdatedAtRegExp =
+  new RegExp(
+    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+  );
+export const shopFinanceControllerCancelPayoutResponseDataDueAtDefault = null;
+export const shopFinanceControllerCancelPayoutResponseDataDueAtRegExp =
+  new RegExp(
+    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+  );
+export const shopFinanceControllerCancelPayoutResponseDataProcessedAtDefault =
+  null;
+export const shopFinanceControllerCancelPayoutResponseDataProcessedAtRegExp =
+  new RegExp(
+    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+  );
+export const shopFinanceControllerCancelPayoutResponseDataCompletedAtDefault =
+  null;
+export const shopFinanceControllerCancelPayoutResponseDataCompletedAtRegExp =
+  new RegExp(
+    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+  );
+export const shopFinanceControllerCancelPayoutResponseDataBankReferenceDefault =
+  null;
+export const shopFinanceControllerCancelPayoutResponseDataBankTransferredAtDefault =
+  null;
+export const shopFinanceControllerCancelPayoutResponseDataBankTransferredAtRegExp =
+  new RegExp(
+    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+  );
+export const shopFinanceControllerCancelPayoutResponseDataReasonDefault = null;
+
+export const ShopFinanceControllerCancelPayoutResponse = zod.object({
+  statusCode: zod.literal(200),
+  message: zod.string(),
+  data: zod.object({
+    id: zod.uuid().regex(shopFinanceControllerCancelPayoutResponseDataIdRegExp),
+    shopId: zod
+      .uuid()
+      .regex(shopFinanceControllerCancelPayoutResponseDataShopIdRegExp),
+    ownerId: zod
+      .uuid()
+      .regex(shopFinanceControllerCancelPayoutResponseDataOwnerIdRegExp),
+    requestId: zod.string(),
+    status: zod.enum([
+      'PENDING',
+      'PROCESSING',
+      'SUCCEEDED',
+      'CANCELLED',
+      'REJECTED',
+      'FAILED',
+    ]),
+    amount: zod
+      .int()
+      .min(shopFinanceControllerCancelPayoutResponseDataAmountMin)
+      .max(shopFinanceControllerCancelPayoutResponseDataAmountMax),
+    bankAccountId: zod
+      .uuid()
+      .regex(shopFinanceControllerCancelPayoutResponseDataBankAccountIdRegExp),
+    recipientSnapshot: zod.object({
+      bankCode: zod
+        .string()
+        .regex(
+          shopFinanceControllerCancelPayoutResponseDataRecipientSnapshotBankCodeRegExp,
+        ),
+      accountNumber: zod
+        .string()
+        .regex(
+          shopFinanceControllerCancelPayoutResponseDataRecipientSnapshotAccountNumberRegExp,
+        ),
+      accountName: zod
+        .string()
+        .min(
+          shopFinanceControllerCancelPayoutResponseDataRecipientSnapshotAccountNameMin,
+        )
+        .max(
+          shopFinanceControllerCancelPayoutResponseDataRecipientSnapshotAccountNameMax,
+        ),
+    }),
+    createdAt: zod.iso
+      .datetime({ offset: true })
+      .regex(shopFinanceControllerCancelPayoutResponseDataCreatedAtRegExp),
+    updatedAt: zod.iso
+      .datetime({ offset: true })
+      .regex(shopFinanceControllerCancelPayoutResponseDataUpdatedAtRegExp),
+    dueAt: zod.iso
+      .datetime({ offset: true })
+      .regex(shopFinanceControllerCancelPayoutResponseDataDueAtRegExp)
+      .nullable()
+      .default(shopFinanceControllerCancelPayoutResponseDataDueAtDefault),
+    processedAt: zod.iso
+      .datetime({ offset: true })
+      .regex(shopFinanceControllerCancelPayoutResponseDataProcessedAtRegExp)
+      .nullable()
+      .default(shopFinanceControllerCancelPayoutResponseDataProcessedAtDefault),
+    completedAt: zod.iso
+      .datetime({ offset: true })
+      .regex(shopFinanceControllerCancelPayoutResponseDataCompletedAtRegExp)
+      .nullable()
+      .default(shopFinanceControllerCancelPayoutResponseDataCompletedAtDefault),
+    bankReference: zod
+      .string()
+      .nullable()
+      .default(
+        shopFinanceControllerCancelPayoutResponseDataBankReferenceDefault,
+      ),
+    bankTransferredAt: zod.iso
+      .datetime({ offset: true })
+      .regex(
+        shopFinanceControllerCancelPayoutResponseDataBankTransferredAtRegExp,
+      )
+      .nullable()
+      .default(
+        shopFinanceControllerCancelPayoutResponseDataBankTransferredAtDefault,
+      ),
+    reason: zod
+      .string()
+      .nullable()
+      .default(shopFinanceControllerCancelPayoutResponseDataReasonDefault),
+  }),
+});
+
+export const shopFinanceControllerAdminViewPayoutsResponseDataPayoutsItemIdRegExp =
+  new RegExp(
+    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+  );
+export const shopFinanceControllerAdminViewPayoutsResponseDataPayoutsItemShopIdRegExp =
+  new RegExp(
+    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+  );
+export const shopFinanceControllerAdminViewPayoutsResponseDataPayoutsItemOwnerIdRegExp =
+  new RegExp(
+    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+  );
+export const shopFinanceControllerAdminViewPayoutsResponseDataPayoutsItemAmountMin = 0;
+export const shopFinanceControllerAdminViewPayoutsResponseDataPayoutsItemAmountMax = 2147483647;
+
+export const shopFinanceControllerAdminViewPayoutsResponseDataPayoutsItemBankAccountIdRegExp =
+  new RegExp(
+    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+  );
+export const shopFinanceControllerAdminViewPayoutsResponseDataPayoutsItemRecipientSnapshotBankCodeRegExp =
+  new RegExp('^[A-Z0-9_-]{2,40}$');
+export const shopFinanceControllerAdminViewPayoutsResponseDataPayoutsItemRecipientSnapshotAccountNumberRegExp =
+  new RegExp('^[0-9]{4,40}$');
+export const shopFinanceControllerAdminViewPayoutsResponseDataPayoutsItemRecipientSnapshotAccountNameMin = 2;
+export const shopFinanceControllerAdminViewPayoutsResponseDataPayoutsItemRecipientSnapshotAccountNameMax = 150;
+
+export const shopFinanceControllerAdminViewPayoutsResponseDataPayoutsItemCreatedAtRegExp =
+  new RegExp(
+    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+  );
+export const shopFinanceControllerAdminViewPayoutsResponseDataPayoutsItemUpdatedAtRegExp =
+  new RegExp(
+    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+  );
+export const shopFinanceControllerAdminViewPayoutsResponseDataPayoutsItemDueAtDefault =
+  null;
+export const shopFinanceControllerAdminViewPayoutsResponseDataPayoutsItemDueAtRegExp =
+  new RegExp(
+    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+  );
+export const shopFinanceControllerAdminViewPayoutsResponseDataPayoutsItemProcessedAtDefault =
+  null;
+export const shopFinanceControllerAdminViewPayoutsResponseDataPayoutsItemProcessedAtRegExp =
+  new RegExp(
+    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+  );
+export const shopFinanceControllerAdminViewPayoutsResponseDataPayoutsItemCompletedAtDefault =
+  null;
+export const shopFinanceControllerAdminViewPayoutsResponseDataPayoutsItemCompletedAtRegExp =
+  new RegExp(
+    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+  );
+export const shopFinanceControllerAdminViewPayoutsResponseDataPayoutsItemBankReferenceDefault =
+  null;
+export const shopFinanceControllerAdminViewPayoutsResponseDataPayoutsItemBankTransferredAtDefault =
+  null;
+export const shopFinanceControllerAdminViewPayoutsResponseDataPayoutsItemBankTransferredAtRegExp =
+  new RegExp(
+    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+  );
+export const shopFinanceControllerAdminViewPayoutsResponseDataPayoutsItemReasonDefault =
+  null;
+export const shopFinanceControllerAdminViewPayoutsResponseDataPayoutsItemTransferEvidenceDefault =
+  null;
+export const shopFinanceControllerAdminViewPayoutsResponseDataPayoutsItemTransferEvidenceMediaIdDefault =
+  null;
+export const shopFinanceControllerAdminViewPayoutsResponseDataPayoutsItemTransferEvidenceMediaIdRegExp =
+  new RegExp(
+    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+  );
+export const shopFinanceControllerAdminViewPayoutsResponseDataPayoutsItemTransferEvidenceUrlDefault =
+  null;
+
+export const ShopFinanceControllerAdminViewPayoutsResponse = zod.object({
+  statusCode: zod.literal(200),
+  message: zod.string(),
+  data: zod.object({
+    payouts: zod.array(
+      zod.object({
+        id: zod
+          .uuid()
+          .regex(
+            shopFinanceControllerAdminViewPayoutsResponseDataPayoutsItemIdRegExp,
+          ),
+        shopId: zod
+          .uuid()
+          .regex(
+            shopFinanceControllerAdminViewPayoutsResponseDataPayoutsItemShopIdRegExp,
+          ),
+        ownerId: zod
+          .uuid()
+          .regex(
+            shopFinanceControllerAdminViewPayoutsResponseDataPayoutsItemOwnerIdRegExp,
+          ),
+        requestId: zod.string(),
+        status: zod.enum([
+          'PENDING',
+          'PROCESSING',
+          'SUCCEEDED',
+          'CANCELLED',
+          'REJECTED',
+          'FAILED',
+        ]),
+        amount: zod
+          .int()
+          .min(
+            shopFinanceControllerAdminViewPayoutsResponseDataPayoutsItemAmountMin,
+          )
+          .max(
+            shopFinanceControllerAdminViewPayoutsResponseDataPayoutsItemAmountMax,
+          ),
+        bankAccountId: zod
+          .uuid()
+          .regex(
+            shopFinanceControllerAdminViewPayoutsResponseDataPayoutsItemBankAccountIdRegExp,
+          ),
+        recipientSnapshot: zod.object({
+          bankCode: zod
+            .string()
+            .regex(
+              shopFinanceControllerAdminViewPayoutsResponseDataPayoutsItemRecipientSnapshotBankCodeRegExp,
+            ),
+          accountNumber: zod
+            .string()
+            .regex(
+              shopFinanceControllerAdminViewPayoutsResponseDataPayoutsItemRecipientSnapshotAccountNumberRegExp,
+            ),
+          accountName: zod
+            .string()
+            .min(
+              shopFinanceControllerAdminViewPayoutsResponseDataPayoutsItemRecipientSnapshotAccountNameMin,
+            )
+            .max(
+              shopFinanceControllerAdminViewPayoutsResponseDataPayoutsItemRecipientSnapshotAccountNameMax,
+            ),
+        }),
+        createdAt: zod.iso
+          .datetime({ offset: true })
+          .regex(
+            shopFinanceControllerAdminViewPayoutsResponseDataPayoutsItemCreatedAtRegExp,
+          ),
+        updatedAt: zod.iso
+          .datetime({ offset: true })
+          .regex(
+            shopFinanceControllerAdminViewPayoutsResponseDataPayoutsItemUpdatedAtRegExp,
+          ),
+        dueAt: zod.iso
+          .datetime({ offset: true })
+          .regex(
+            shopFinanceControllerAdminViewPayoutsResponseDataPayoutsItemDueAtRegExp,
+          )
+          .nullable()
+          .default(
+            shopFinanceControllerAdminViewPayoutsResponseDataPayoutsItemDueAtDefault,
+          ),
+        processedAt: zod.iso
+          .datetime({ offset: true })
+          .regex(
+            shopFinanceControllerAdminViewPayoutsResponseDataPayoutsItemProcessedAtRegExp,
+          )
+          .nullable()
+          .default(
+            shopFinanceControllerAdminViewPayoutsResponseDataPayoutsItemProcessedAtDefault,
+          ),
+        completedAt: zod.iso
+          .datetime({ offset: true })
+          .regex(
+            shopFinanceControllerAdminViewPayoutsResponseDataPayoutsItemCompletedAtRegExp,
+          )
+          .nullable()
+          .default(
+            shopFinanceControllerAdminViewPayoutsResponseDataPayoutsItemCompletedAtDefault,
+          ),
+        bankReference: zod
+          .string()
+          .nullable()
+          .default(
+            shopFinanceControllerAdminViewPayoutsResponseDataPayoutsItemBankReferenceDefault,
+          ),
+        bankTransferredAt: zod.iso
+          .datetime({ offset: true })
+          .regex(
+            shopFinanceControllerAdminViewPayoutsResponseDataPayoutsItemBankTransferredAtRegExp,
+          )
+          .nullable()
+          .default(
+            shopFinanceControllerAdminViewPayoutsResponseDataPayoutsItemBankTransferredAtDefault,
+          ),
+        reason: zod
+          .string()
+          .nullable()
+          .default(
+            shopFinanceControllerAdminViewPayoutsResponseDataPayoutsItemReasonDefault,
+          ),
+        transferEvidence: zod
+          .string()
+          .nullable()
+          .default(
+            shopFinanceControllerAdminViewPayoutsResponseDataPayoutsItemTransferEvidenceDefault,
+          ),
+        transferEvidenceMediaId: zod
+          .uuid()
+          .regex(
+            shopFinanceControllerAdminViewPayoutsResponseDataPayoutsItemTransferEvidenceMediaIdRegExp,
+          )
+          .nullable()
+          .default(
+            shopFinanceControllerAdminViewPayoutsResponseDataPayoutsItemTransferEvidenceMediaIdDefault,
+          ),
+        transferEvidenceUrl: zod
+          .url()
+          .nullable()
+          .default(
+            shopFinanceControllerAdminViewPayoutsResponseDataPayoutsItemTransferEvidenceUrlDefault,
+          ),
+      }),
+    ),
+  }),
+});
+
+export const shopFinanceControllerStartPayoutPathIdRegExp = new RegExp(
+  '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+);
+
+export const ShopFinanceControllerStartPayoutParams = zod.object({
+  id: zod.uuid().regex(shopFinanceControllerStartPayoutPathIdRegExp),
+});
+
+export const ShopFinanceControllerStartPayoutBody = zod.strictObject({});
+
+export const shopFinanceControllerStartPayoutResponseDataIdRegExp = new RegExp(
+  '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+);
+export const shopFinanceControllerStartPayoutResponseDataShopIdRegExp =
+  new RegExp(
+    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+  );
+export const shopFinanceControllerStartPayoutResponseDataOwnerIdRegExp =
+  new RegExp(
+    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+  );
+export const shopFinanceControllerStartPayoutResponseDataAmountMin = 0;
+export const shopFinanceControllerStartPayoutResponseDataAmountMax = 2147483647;
+
+export const shopFinanceControllerStartPayoutResponseDataBankAccountIdRegExp =
+  new RegExp(
+    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+  );
+export const shopFinanceControllerStartPayoutResponseDataRecipientSnapshotBankCodeRegExp =
+  new RegExp('^[A-Z0-9_-]{2,40}$');
+export const shopFinanceControllerStartPayoutResponseDataRecipientSnapshotAccountNumberRegExp =
+  new RegExp('^[0-9]{4,40}$');
+export const shopFinanceControllerStartPayoutResponseDataRecipientSnapshotAccountNameMin = 2;
+export const shopFinanceControllerStartPayoutResponseDataRecipientSnapshotAccountNameMax = 150;
+
+export const shopFinanceControllerStartPayoutResponseDataCreatedAtRegExp =
+  new RegExp(
+    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+  );
+export const shopFinanceControllerStartPayoutResponseDataUpdatedAtRegExp =
+  new RegExp(
+    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+  );
+export const shopFinanceControllerStartPayoutResponseDataDueAtDefault = null;
+export const shopFinanceControllerStartPayoutResponseDataDueAtRegExp =
+  new RegExp(
+    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+  );
+export const shopFinanceControllerStartPayoutResponseDataProcessedAtDefault =
+  null;
+export const shopFinanceControllerStartPayoutResponseDataProcessedAtRegExp =
+  new RegExp(
+    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+  );
+export const shopFinanceControllerStartPayoutResponseDataCompletedAtDefault =
+  null;
+export const shopFinanceControllerStartPayoutResponseDataCompletedAtRegExp =
+  new RegExp(
+    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+  );
+export const shopFinanceControllerStartPayoutResponseDataBankReferenceDefault =
+  null;
+export const shopFinanceControllerStartPayoutResponseDataBankTransferredAtDefault =
+  null;
+export const shopFinanceControllerStartPayoutResponseDataBankTransferredAtRegExp =
+  new RegExp(
+    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+  );
+export const shopFinanceControllerStartPayoutResponseDataReasonDefault = null;
+
+export const ShopFinanceControllerStartPayoutResponse = zod.object({
+  statusCode: zod.literal(200),
+  message: zod.string(),
+  data: zod.object({
+    id: zod.uuid().regex(shopFinanceControllerStartPayoutResponseDataIdRegExp),
+    shopId: zod
+      .uuid()
+      .regex(shopFinanceControllerStartPayoutResponseDataShopIdRegExp),
+    ownerId: zod
+      .uuid()
+      .regex(shopFinanceControllerStartPayoutResponseDataOwnerIdRegExp),
+    requestId: zod.string(),
+    status: zod.enum([
+      'PENDING',
+      'PROCESSING',
+      'SUCCEEDED',
+      'CANCELLED',
+      'REJECTED',
+      'FAILED',
+    ]),
+    amount: zod
+      .int()
+      .min(shopFinanceControllerStartPayoutResponseDataAmountMin)
+      .max(shopFinanceControllerStartPayoutResponseDataAmountMax),
+    bankAccountId: zod
+      .uuid()
+      .regex(shopFinanceControllerStartPayoutResponseDataBankAccountIdRegExp),
+    recipientSnapshot: zod.object({
+      bankCode: zod
+        .string()
+        .regex(
+          shopFinanceControllerStartPayoutResponseDataRecipientSnapshotBankCodeRegExp,
+        ),
+      accountNumber: zod
+        .string()
+        .regex(
+          shopFinanceControllerStartPayoutResponseDataRecipientSnapshotAccountNumberRegExp,
+        ),
+      accountName: zod
+        .string()
+        .min(
+          shopFinanceControllerStartPayoutResponseDataRecipientSnapshotAccountNameMin,
+        )
+        .max(
+          shopFinanceControllerStartPayoutResponseDataRecipientSnapshotAccountNameMax,
+        ),
+    }),
+    createdAt: zod.iso
+      .datetime({ offset: true })
+      .regex(shopFinanceControllerStartPayoutResponseDataCreatedAtRegExp),
+    updatedAt: zod.iso
+      .datetime({ offset: true })
+      .regex(shopFinanceControllerStartPayoutResponseDataUpdatedAtRegExp),
+    dueAt: zod.iso
+      .datetime({ offset: true })
+      .regex(shopFinanceControllerStartPayoutResponseDataDueAtRegExp)
+      .nullable()
+      .default(shopFinanceControllerStartPayoutResponseDataDueAtDefault),
+    processedAt: zod.iso
+      .datetime({ offset: true })
+      .regex(shopFinanceControllerStartPayoutResponseDataProcessedAtRegExp)
+      .nullable()
+      .default(shopFinanceControllerStartPayoutResponseDataProcessedAtDefault),
+    completedAt: zod.iso
+      .datetime({ offset: true })
+      .regex(shopFinanceControllerStartPayoutResponseDataCompletedAtRegExp)
+      .nullable()
+      .default(shopFinanceControllerStartPayoutResponseDataCompletedAtDefault),
+    bankReference: zod
+      .string()
+      .nullable()
+      .default(
+        shopFinanceControllerStartPayoutResponseDataBankReferenceDefault,
+      ),
+    bankTransferredAt: zod.iso
+      .datetime({ offset: true })
+      .regex(
+        shopFinanceControllerStartPayoutResponseDataBankTransferredAtRegExp,
+      )
+      .nullable()
+      .default(
+        shopFinanceControllerStartPayoutResponseDataBankTransferredAtDefault,
+      ),
+    reason: zod
+      .string()
+      .nullable()
+      .default(shopFinanceControllerStartPayoutResponseDataReasonDefault),
+  }),
+});
+
+export const shopFinanceControllerRejectPayoutPathIdRegExp = new RegExp(
+  '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+);
+
+export const ShopFinanceControllerRejectPayoutParams = zod.object({
+  id: zod.uuid().regex(shopFinanceControllerRejectPayoutPathIdRegExp),
+});
+
+export const shopFinanceControllerRejectPayoutBodyReasonMax = 2000;
+
+export const ShopFinanceControllerRejectPayoutBody = zod.strictObject({
+  reason: zod
+    .string()
+    .min(1)
+    .max(shopFinanceControllerRejectPayoutBodyReasonMax),
+});
+
+export const shopFinanceControllerRejectPayoutResponseDataIdRegExp = new RegExp(
+  '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+);
+export const shopFinanceControllerRejectPayoutResponseDataShopIdRegExp =
+  new RegExp(
+    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+  );
+export const shopFinanceControllerRejectPayoutResponseDataOwnerIdRegExp =
+  new RegExp(
+    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+  );
+export const shopFinanceControllerRejectPayoutResponseDataAmountMin = 0;
+export const shopFinanceControllerRejectPayoutResponseDataAmountMax = 2147483647;
+
+export const shopFinanceControllerRejectPayoutResponseDataBankAccountIdRegExp =
+  new RegExp(
+    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+  );
+export const shopFinanceControllerRejectPayoutResponseDataRecipientSnapshotBankCodeRegExp =
+  new RegExp('^[A-Z0-9_-]{2,40}$');
+export const shopFinanceControllerRejectPayoutResponseDataRecipientSnapshotAccountNumberRegExp =
+  new RegExp('^[0-9]{4,40}$');
+export const shopFinanceControllerRejectPayoutResponseDataRecipientSnapshotAccountNameMin = 2;
+export const shopFinanceControllerRejectPayoutResponseDataRecipientSnapshotAccountNameMax = 150;
+
+export const shopFinanceControllerRejectPayoutResponseDataCreatedAtRegExp =
+  new RegExp(
+    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+  );
+export const shopFinanceControllerRejectPayoutResponseDataUpdatedAtRegExp =
+  new RegExp(
+    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+  );
+export const shopFinanceControllerRejectPayoutResponseDataDueAtDefault = null;
+export const shopFinanceControllerRejectPayoutResponseDataDueAtRegExp =
+  new RegExp(
+    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+  );
+export const shopFinanceControllerRejectPayoutResponseDataProcessedAtDefault =
+  null;
+export const shopFinanceControllerRejectPayoutResponseDataProcessedAtRegExp =
+  new RegExp(
+    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+  );
+export const shopFinanceControllerRejectPayoutResponseDataCompletedAtDefault =
+  null;
+export const shopFinanceControllerRejectPayoutResponseDataCompletedAtRegExp =
+  new RegExp(
+    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+  );
+export const shopFinanceControllerRejectPayoutResponseDataBankReferenceDefault =
+  null;
+export const shopFinanceControllerRejectPayoutResponseDataBankTransferredAtDefault =
+  null;
+export const shopFinanceControllerRejectPayoutResponseDataBankTransferredAtRegExp =
+  new RegExp(
+    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+  );
+export const shopFinanceControllerRejectPayoutResponseDataReasonDefault = null;
+
+export const ShopFinanceControllerRejectPayoutResponse = zod.object({
+  statusCode: zod.literal(200),
+  message: zod.string(),
+  data: zod.object({
+    id: zod.uuid().regex(shopFinanceControllerRejectPayoutResponseDataIdRegExp),
+    shopId: zod
+      .uuid()
+      .regex(shopFinanceControllerRejectPayoutResponseDataShopIdRegExp),
+    ownerId: zod
+      .uuid()
+      .regex(shopFinanceControllerRejectPayoutResponseDataOwnerIdRegExp),
+    requestId: zod.string(),
+    status: zod.enum([
+      'PENDING',
+      'PROCESSING',
+      'SUCCEEDED',
+      'CANCELLED',
+      'REJECTED',
+      'FAILED',
+    ]),
+    amount: zod
+      .int()
+      .min(shopFinanceControllerRejectPayoutResponseDataAmountMin)
+      .max(shopFinanceControllerRejectPayoutResponseDataAmountMax),
+    bankAccountId: zod
+      .uuid()
+      .regex(shopFinanceControllerRejectPayoutResponseDataBankAccountIdRegExp),
+    recipientSnapshot: zod.object({
+      bankCode: zod
+        .string()
+        .regex(
+          shopFinanceControllerRejectPayoutResponseDataRecipientSnapshotBankCodeRegExp,
+        ),
+      accountNumber: zod
+        .string()
+        .regex(
+          shopFinanceControllerRejectPayoutResponseDataRecipientSnapshotAccountNumberRegExp,
+        ),
+      accountName: zod
+        .string()
+        .min(
+          shopFinanceControllerRejectPayoutResponseDataRecipientSnapshotAccountNameMin,
+        )
+        .max(
+          shopFinanceControllerRejectPayoutResponseDataRecipientSnapshotAccountNameMax,
+        ),
+    }),
+    createdAt: zod.iso
+      .datetime({ offset: true })
+      .regex(shopFinanceControllerRejectPayoutResponseDataCreatedAtRegExp),
+    updatedAt: zod.iso
+      .datetime({ offset: true })
+      .regex(shopFinanceControllerRejectPayoutResponseDataUpdatedAtRegExp),
+    dueAt: zod.iso
+      .datetime({ offset: true })
+      .regex(shopFinanceControllerRejectPayoutResponseDataDueAtRegExp)
+      .nullable()
+      .default(shopFinanceControllerRejectPayoutResponseDataDueAtDefault),
+    processedAt: zod.iso
+      .datetime({ offset: true })
+      .regex(shopFinanceControllerRejectPayoutResponseDataProcessedAtRegExp)
+      .nullable()
+      .default(shopFinanceControllerRejectPayoutResponseDataProcessedAtDefault),
+    completedAt: zod.iso
+      .datetime({ offset: true })
+      .regex(shopFinanceControllerRejectPayoutResponseDataCompletedAtRegExp)
+      .nullable()
+      .default(shopFinanceControllerRejectPayoutResponseDataCompletedAtDefault),
+    bankReference: zod
+      .string()
+      .nullable()
+      .default(
+        shopFinanceControllerRejectPayoutResponseDataBankReferenceDefault,
+      ),
+    bankTransferredAt: zod.iso
+      .datetime({ offset: true })
+      .regex(
+        shopFinanceControllerRejectPayoutResponseDataBankTransferredAtRegExp,
+      )
+      .nullable()
+      .default(
+        shopFinanceControllerRejectPayoutResponseDataBankTransferredAtDefault,
+      ),
+    reason: zod
+      .string()
+      .nullable()
+      .default(shopFinanceControllerRejectPayoutResponseDataReasonDefault),
+  }),
+});
+
+export const shopFinanceControllerFailPayoutPathIdRegExp = new RegExp(
+  '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+);
+
+export const ShopFinanceControllerFailPayoutParams = zod.object({
+  id: zod.uuid().regex(shopFinanceControllerFailPayoutPathIdRegExp),
+});
+
+export const shopFinanceControllerFailPayoutBodyReasonMax = 2000;
+
+export const shopFinanceControllerFailPayoutBodyEvidenceMax = 2000;
+
+export const ShopFinanceControllerFailPayoutBody = zod.strictObject({
+  reason: zod.string().min(1).max(shopFinanceControllerFailPayoutBodyReasonMax),
+  evidence: zod
+    .string()
+    .min(1)
+    .max(shopFinanceControllerFailPayoutBodyEvidenceMax),
+});
+
+export const shopFinanceControllerFailPayoutResponseDataIdRegExp = new RegExp(
+  '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+);
+export const shopFinanceControllerFailPayoutResponseDataShopIdRegExp =
+  new RegExp(
+    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+  );
+export const shopFinanceControllerFailPayoutResponseDataOwnerIdRegExp =
+  new RegExp(
+    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+  );
+export const shopFinanceControllerFailPayoutResponseDataAmountMin = 0;
+export const shopFinanceControllerFailPayoutResponseDataAmountMax = 2147483647;
+
+export const shopFinanceControllerFailPayoutResponseDataBankAccountIdRegExp =
+  new RegExp(
+    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+  );
+export const shopFinanceControllerFailPayoutResponseDataRecipientSnapshotBankCodeRegExp =
+  new RegExp('^[A-Z0-9_-]{2,40}$');
+export const shopFinanceControllerFailPayoutResponseDataRecipientSnapshotAccountNumberRegExp =
+  new RegExp('^[0-9]{4,40}$');
+export const shopFinanceControllerFailPayoutResponseDataRecipientSnapshotAccountNameMin = 2;
+export const shopFinanceControllerFailPayoutResponseDataRecipientSnapshotAccountNameMax = 150;
+
+export const shopFinanceControllerFailPayoutResponseDataCreatedAtRegExp =
+  new RegExp(
+    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+  );
+export const shopFinanceControllerFailPayoutResponseDataUpdatedAtRegExp =
+  new RegExp(
+    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+  );
+export const shopFinanceControllerFailPayoutResponseDataDueAtDefault = null;
+export const shopFinanceControllerFailPayoutResponseDataDueAtRegExp =
+  new RegExp(
+    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+  );
+export const shopFinanceControllerFailPayoutResponseDataProcessedAtDefault =
+  null;
+export const shopFinanceControllerFailPayoutResponseDataProcessedAtRegExp =
+  new RegExp(
+    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+  );
+export const shopFinanceControllerFailPayoutResponseDataCompletedAtDefault =
+  null;
+export const shopFinanceControllerFailPayoutResponseDataCompletedAtRegExp =
+  new RegExp(
+    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+  );
+export const shopFinanceControllerFailPayoutResponseDataBankReferenceDefault =
+  null;
+export const shopFinanceControllerFailPayoutResponseDataBankTransferredAtDefault =
+  null;
+export const shopFinanceControllerFailPayoutResponseDataBankTransferredAtRegExp =
+  new RegExp(
+    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+  );
+export const shopFinanceControllerFailPayoutResponseDataReasonDefault = null;
+
+export const ShopFinanceControllerFailPayoutResponse = zod.object({
+  statusCode: zod.literal(200),
+  message: zod.string(),
+  data: zod.object({
+    id: zod.uuid().regex(shopFinanceControllerFailPayoutResponseDataIdRegExp),
+    shopId: zod
+      .uuid()
+      .regex(shopFinanceControllerFailPayoutResponseDataShopIdRegExp),
+    ownerId: zod
+      .uuid()
+      .regex(shopFinanceControllerFailPayoutResponseDataOwnerIdRegExp),
+    requestId: zod.string(),
+    status: zod.enum([
+      'PENDING',
+      'PROCESSING',
+      'SUCCEEDED',
+      'CANCELLED',
+      'REJECTED',
+      'FAILED',
+    ]),
+    amount: zod
+      .int()
+      .min(shopFinanceControllerFailPayoutResponseDataAmountMin)
+      .max(shopFinanceControllerFailPayoutResponseDataAmountMax),
+    bankAccountId: zod
+      .uuid()
+      .regex(shopFinanceControllerFailPayoutResponseDataBankAccountIdRegExp),
+    recipientSnapshot: zod.object({
+      bankCode: zod
+        .string()
+        .regex(
+          shopFinanceControllerFailPayoutResponseDataRecipientSnapshotBankCodeRegExp,
+        ),
+      accountNumber: zod
+        .string()
+        .regex(
+          shopFinanceControllerFailPayoutResponseDataRecipientSnapshotAccountNumberRegExp,
+        ),
+      accountName: zod
+        .string()
+        .min(
+          shopFinanceControllerFailPayoutResponseDataRecipientSnapshotAccountNameMin,
+        )
+        .max(
+          shopFinanceControllerFailPayoutResponseDataRecipientSnapshotAccountNameMax,
+        ),
+    }),
+    createdAt: zod.iso
+      .datetime({ offset: true })
+      .regex(shopFinanceControllerFailPayoutResponseDataCreatedAtRegExp),
+    updatedAt: zod.iso
+      .datetime({ offset: true })
+      .regex(shopFinanceControllerFailPayoutResponseDataUpdatedAtRegExp),
+    dueAt: zod.iso
+      .datetime({ offset: true })
+      .regex(shopFinanceControllerFailPayoutResponseDataDueAtRegExp)
+      .nullable()
+      .default(shopFinanceControllerFailPayoutResponseDataDueAtDefault),
+    processedAt: zod.iso
+      .datetime({ offset: true })
+      .regex(shopFinanceControllerFailPayoutResponseDataProcessedAtRegExp)
+      .nullable()
+      .default(shopFinanceControllerFailPayoutResponseDataProcessedAtDefault),
+    completedAt: zod.iso
+      .datetime({ offset: true })
+      .regex(shopFinanceControllerFailPayoutResponseDataCompletedAtRegExp)
+      .nullable()
+      .default(shopFinanceControllerFailPayoutResponseDataCompletedAtDefault),
+    bankReference: zod
+      .string()
+      .nullable()
+      .default(shopFinanceControllerFailPayoutResponseDataBankReferenceDefault),
+    bankTransferredAt: zod.iso
+      .datetime({ offset: true })
+      .regex(shopFinanceControllerFailPayoutResponseDataBankTransferredAtRegExp)
+      .nullable()
+      .default(
+        shopFinanceControllerFailPayoutResponseDataBankTransferredAtDefault,
+      ),
+    reason: zod
+      .string()
+      .nullable()
+      .default(shopFinanceControllerFailPayoutResponseDataReasonDefault),
+  }),
+});
+
+/**
+ * @summary Create a private upload ticket for a payout UNC bank receipt
+ */
+export const shopFinanceControllerCreateReceiptUploadTicketBodySizeBytesMax = 9007199254740991;
+
+export const ShopFinanceControllerCreateReceiptUploadTicketBody =
+  zod.strictObject({
+    mimeType: zod.enum(['image/jpeg', 'image/png', 'image/webp', 'image/avif']),
+    sizeBytes: zod
+      .int()
+      .min(1)
+      .max(shopFinanceControllerCreateReceiptUploadTicketBodySizeBytesMax),
+  });
+
+export const shopFinanceControllerCreateReceiptUploadTicketResponseDataIdRegExp =
+  new RegExp(
+    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+  );
+
+export const ShopFinanceControllerCreateReceiptUploadTicketResponse =
+  zod.object({
+    statusCode: zod.literal(201),
+    message: zod.string(),
+    data: zod.object({
+      id: zod
+        .uuid()
+        .regex(
+          shopFinanceControllerCreateReceiptUploadTicketResponseDataIdRegExp,
+        ),
+      uploadUrl: zod.url(),
+      method: zod.enum(['PUT']),
+      headers: zod.record(zod.string(), zod.string()),
+    }),
+  });
+
+/**
+ * @summary Get a signed download URL for an attached payout UNC receipt
+ */
+export const shopFinanceControllerGetPayoutReceiptPathIdRegExp = new RegExp(
+  '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+);
+
+export const ShopFinanceControllerGetPayoutReceiptParams = zod.object({
+  id: zod.uuid().regex(shopFinanceControllerGetPayoutReceiptPathIdRegExp),
+});
+
+export const shopFinanceControllerGetPayoutReceiptResponseDataMediaIdRegExp =
+  new RegExp(
+    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+  );
+export const shopFinanceControllerGetPayoutReceiptResponseDataExpiresAtDefault =
+  null;
+export const shopFinanceControllerGetPayoutReceiptResponseDataExpiresAtRegExp =
+  new RegExp(
+    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+  );
+
+export const ShopFinanceControllerGetPayoutReceiptResponse = zod.object({
+  statusCode: zod.literal(200),
+  message: zod.string(),
+  data: zod.object({
+    mediaId: zod
+      .uuid()
+      .regex(shopFinanceControllerGetPayoutReceiptResponseDataMediaIdRegExp),
+    url: zod.url(),
+    expiresAt: zod.iso
+      .datetime({ offset: true })
+      .regex(shopFinanceControllerGetPayoutReceiptResponseDataExpiresAtRegExp)
+      .nullable()
+      .default(
+        shopFinanceControllerGetPayoutReceiptResponseDataExpiresAtDefault,
+      ),
+  }),
+});
+
+/**
+ * @summary Mark a seller payout as succeeded with bank reference and optional UNC receipt image
+ */
+export const shopFinanceControllerSucceedPayoutPathIdRegExp = new RegExp(
+  '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+);
+
+export const ShopFinanceControllerSucceedPayoutParams = zod.object({
+  id: zod.uuid().regex(shopFinanceControllerSucceedPayoutPathIdRegExp),
+});
+
+export const shopFinanceControllerSucceedPayoutBodyBankCodeRegExp = new RegExp(
+  '^[A-Z0-9_-]{2,40}$',
+);
+export const shopFinanceControllerSucceedPayoutBodyAccountNumberRegExp =
+  new RegExp('^[0-9]{4,40}$');
+export const shopFinanceControllerSucceedPayoutBodyAccountNameMin = 2;
+export const shopFinanceControllerSucceedPayoutBodyAccountNameMax = 150;
+
+export const shopFinanceControllerSucceedPayoutBodyAmountExclusiveMin = 0;
+export const shopFinanceControllerSucceedPayoutBodyAmountMax = 2147483647;
+
+export const shopFinanceControllerSucceedPayoutBodyBankReferenceMax = 200;
+
+export const shopFinanceControllerSucceedPayoutBodyTransferredAtRegExp =
+  new RegExp(
+    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$',
+  );
+export const shopFinanceControllerSucceedPayoutBodyEvidenceMax = 2000;
+
+export const shopFinanceControllerSucceedPayoutBodyTransferEvidenceMediaIdRegExp =
+  new RegExp(
+    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+  );
+
+export const ShopFinanceControllerSucceedPayoutBody = zod.strictObject({
+  bankCode: zod
+    .string()
+    .regex(shopFinanceControllerSucceedPayoutBodyBankCodeRegExp),
+  accountNumber: zod
+    .string()
+    .regex(shopFinanceControllerSucceedPayoutBodyAccountNumberRegExp),
+  accountName: zod
+    .string()
+    .min(shopFinanceControllerSucceedPayoutBodyAccountNameMin)
+    .max(shopFinanceControllerSucceedPayoutBodyAccountNameMax),
+  amount: zod
+    .int()
+    .gt(shopFinanceControllerSucceedPayoutBodyAmountExclusiveMin)
+    .max(shopFinanceControllerSucceedPayoutBodyAmountMax),
+  bankReference: zod
+    .string()
+    .min(1)
+    .max(shopFinanceControllerSucceedPayoutBodyBankReferenceMax),
+  transferredAt: zod.iso
+    .datetime({ offset: true })
+    .regex(shopFinanceControllerSucceedPayoutBodyTransferredAtRegExp),
+  evidence: zod
+    .string()
+    .min(1)
+    .max(shopFinanceControllerSucceedPayoutBodyEvidenceMax),
+  transferEvidenceMediaId: zod
+    .uuid()
+    .regex(shopFinanceControllerSucceedPayoutBodyTransferEvidenceMediaIdRegExp)
+    .optional(),
+});
+
+export const shopFinanceControllerSucceedPayoutResponseDataIdRegExp =
+  new RegExp(
+    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+  );
+export const shopFinanceControllerSucceedPayoutResponseDataShopIdRegExp =
+  new RegExp(
+    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+  );
+export const shopFinanceControllerSucceedPayoutResponseDataOwnerIdRegExp =
+  new RegExp(
+    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+  );
+export const shopFinanceControllerSucceedPayoutResponseDataAmountMin = 0;
+export const shopFinanceControllerSucceedPayoutResponseDataAmountMax = 2147483647;
+
+export const shopFinanceControllerSucceedPayoutResponseDataBankAccountIdRegExp =
+  new RegExp(
+    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+  );
+export const shopFinanceControllerSucceedPayoutResponseDataRecipientSnapshotBankCodeRegExp =
+  new RegExp('^[A-Z0-9_-]{2,40}$');
+export const shopFinanceControllerSucceedPayoutResponseDataRecipientSnapshotAccountNumberRegExp =
+  new RegExp('^[0-9]{4,40}$');
+export const shopFinanceControllerSucceedPayoutResponseDataRecipientSnapshotAccountNameMin = 2;
+export const shopFinanceControllerSucceedPayoutResponseDataRecipientSnapshotAccountNameMax = 150;
+
+export const shopFinanceControllerSucceedPayoutResponseDataCreatedAtRegExp =
+  new RegExp(
+    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+  );
+export const shopFinanceControllerSucceedPayoutResponseDataUpdatedAtRegExp =
+  new RegExp(
+    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+  );
+export const shopFinanceControllerSucceedPayoutResponseDataDueAtDefault = null;
+export const shopFinanceControllerSucceedPayoutResponseDataDueAtRegExp =
+  new RegExp(
+    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+  );
+export const shopFinanceControllerSucceedPayoutResponseDataProcessedAtDefault =
+  null;
+export const shopFinanceControllerSucceedPayoutResponseDataProcessedAtRegExp =
+  new RegExp(
+    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+  );
+export const shopFinanceControllerSucceedPayoutResponseDataCompletedAtDefault =
+  null;
+export const shopFinanceControllerSucceedPayoutResponseDataCompletedAtRegExp =
+  new RegExp(
+    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+  );
+export const shopFinanceControllerSucceedPayoutResponseDataBankReferenceDefault =
+  null;
+export const shopFinanceControllerSucceedPayoutResponseDataBankTransferredAtDefault =
+  null;
+export const shopFinanceControllerSucceedPayoutResponseDataBankTransferredAtRegExp =
+  new RegExp(
+    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+  );
+export const shopFinanceControllerSucceedPayoutResponseDataReasonDefault = null;
+export const shopFinanceControllerSucceedPayoutResponseDataTransferEvidenceDefault =
+  null;
+export const shopFinanceControllerSucceedPayoutResponseDataTransferEvidenceMediaIdDefault =
+  null;
+export const shopFinanceControllerSucceedPayoutResponseDataTransferEvidenceMediaIdRegExp =
+  new RegExp(
+    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+  );
+export const shopFinanceControllerSucceedPayoutResponseDataTransferEvidenceUrlDefault =
+  null;
+
+export const ShopFinanceControllerSucceedPayoutResponse = zod.object({
+  statusCode: zod.literal(200),
+  message: zod.string(),
+  data: zod.object({
+    id: zod
+      .uuid()
+      .regex(shopFinanceControllerSucceedPayoutResponseDataIdRegExp),
+    shopId: zod
+      .uuid()
+      .regex(shopFinanceControllerSucceedPayoutResponseDataShopIdRegExp),
+    ownerId: zod
+      .uuid()
+      .regex(shopFinanceControllerSucceedPayoutResponseDataOwnerIdRegExp),
+    requestId: zod.string(),
+    status: zod.enum([
+      'PENDING',
+      'PROCESSING',
+      'SUCCEEDED',
+      'CANCELLED',
+      'REJECTED',
+      'FAILED',
+    ]),
+    amount: zod
+      .int()
+      .min(shopFinanceControllerSucceedPayoutResponseDataAmountMin)
+      .max(shopFinanceControllerSucceedPayoutResponseDataAmountMax),
+    bankAccountId: zod
+      .uuid()
+      .regex(shopFinanceControllerSucceedPayoutResponseDataBankAccountIdRegExp),
+    recipientSnapshot: zod.object({
+      bankCode: zod
+        .string()
+        .regex(
+          shopFinanceControllerSucceedPayoutResponseDataRecipientSnapshotBankCodeRegExp,
+        ),
+      accountNumber: zod
+        .string()
+        .regex(
+          shopFinanceControllerSucceedPayoutResponseDataRecipientSnapshotAccountNumberRegExp,
+        ),
+      accountName: zod
+        .string()
+        .min(
+          shopFinanceControllerSucceedPayoutResponseDataRecipientSnapshotAccountNameMin,
+        )
+        .max(
+          shopFinanceControllerSucceedPayoutResponseDataRecipientSnapshotAccountNameMax,
+        ),
+    }),
+    createdAt: zod.iso
+      .datetime({ offset: true })
+      .regex(shopFinanceControllerSucceedPayoutResponseDataCreatedAtRegExp),
+    updatedAt: zod.iso
+      .datetime({ offset: true })
+      .regex(shopFinanceControllerSucceedPayoutResponseDataUpdatedAtRegExp),
+    dueAt: zod.iso
+      .datetime({ offset: true })
+      .regex(shopFinanceControllerSucceedPayoutResponseDataDueAtRegExp)
+      .nullable()
+      .default(shopFinanceControllerSucceedPayoutResponseDataDueAtDefault),
+    processedAt: zod.iso
+      .datetime({ offset: true })
+      .regex(shopFinanceControllerSucceedPayoutResponseDataProcessedAtRegExp)
+      .nullable()
+      .default(
+        shopFinanceControllerSucceedPayoutResponseDataProcessedAtDefault,
+      ),
+    completedAt: zod.iso
+      .datetime({ offset: true })
+      .regex(shopFinanceControllerSucceedPayoutResponseDataCompletedAtRegExp)
+      .nullable()
+      .default(
+        shopFinanceControllerSucceedPayoutResponseDataCompletedAtDefault,
+      ),
+    bankReference: zod
+      .string()
+      .nullable()
+      .default(
+        shopFinanceControllerSucceedPayoutResponseDataBankReferenceDefault,
+      ),
+    bankTransferredAt: zod.iso
+      .datetime({ offset: true })
+      .regex(
+        shopFinanceControllerSucceedPayoutResponseDataBankTransferredAtRegExp,
+      )
+      .nullable()
+      .default(
+        shopFinanceControllerSucceedPayoutResponseDataBankTransferredAtDefault,
+      ),
+    reason: zod
+      .string()
+      .nullable()
+      .default(shopFinanceControllerSucceedPayoutResponseDataReasonDefault),
+    transferEvidence: zod
+      .string()
+      .nullable()
+      .default(
+        shopFinanceControllerSucceedPayoutResponseDataTransferEvidenceDefault,
+      ),
+    transferEvidenceMediaId: zod
+      .uuid()
+      .regex(
+        shopFinanceControllerSucceedPayoutResponseDataTransferEvidenceMediaIdRegExp,
+      )
+      .nullable()
+      .default(
+        shopFinanceControllerSucceedPayoutResponseDataTransferEvidenceMediaIdDefault,
+      ),
+    transferEvidenceUrl: zod
+      .url()
+      .nullable()
+      .default(
+        shopFinanceControllerSucceedPayoutResponseDataTransferEvidenceUrlDefault,
+      ),
   }),
 });

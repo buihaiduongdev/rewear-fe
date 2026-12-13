@@ -3,9 +3,12 @@
 import { useState } from 'react';
 
 import {
-  type AdminShopPayout,
-  shopFinanceApi,
-} from '@/modules/shop-finance/shop-finance-api';
+  shopFinanceControllerCreateReceiptUploadTicket,
+  shopFinanceControllerFailPayout,
+  shopFinanceControllerRejectPayout,
+  shopFinanceControllerSucceedPayout,
+} from '@/shared/api/generated/shop-finance/shop-finance';
+import type { ShopFinanceControllerAdminViewPayouts200DataPayoutsItem as AdminShopPayout } from '@/shared/api/models';
 import { getApiErrorMessage } from '@/shared/api/api-error';
 import { Dialog, DialogContent } from '@/shared/components/ui/dialog';
 import { formatPrice } from '@/shared/utils/product';
@@ -59,12 +62,11 @@ export function RecordTransferModal({
         }
         setUploadingReceipt(true);
         try {
-          const ticketRes = await shopFinanceApi.adminCreateReceiptUploadTicket(
-            {
+          const ticketRes =
+            await shopFinanceControllerCreateReceiptUploadTicket({
               mimeType: receiptFile.type as ReceiptMimeType,
               sizeBytes: receiptFile.size,
-            },
-          );
+            });
           const ticket = ticketRes.data;
           const uploadRes = await fetch(ticket.uploadUrl, {
             method: ticket.method,
@@ -84,7 +86,7 @@ export function RecordTransferModal({
         }
       }
 
-      return shopFinanceApi.adminSucceedPayout(payout.id, {
+      return shopFinanceControllerSucceedPayout(payout.id, {
         bankCode: payout.recipientSnapshot.bankCode,
         accountNumber: payout.recipientSnapshot.accountNumber,
         accountName: payout.recipientSnapshot.accountName,
@@ -257,7 +259,7 @@ export function RejectPayoutModal({
 
   const mutation = useMutation({
     mutationFn: () =>
-      shopFinanceApi.adminRejectPayout(payout.id, reason.trim()),
+      shopFinanceControllerRejectPayout(payout.id, { reason: reason.trim() }),
     onSuccess: () => onSuccess(),
     onError: (err) => setError(getApiErrorMessage(err)),
   });
@@ -339,7 +341,7 @@ export function FailPayoutModal({
 
   const mutation = useMutation({
     mutationFn: () =>
-      shopFinanceApi.adminFailPayout(payout.id, {
+      shopFinanceControllerFailPayout(payout.id, {
         reason: reason.trim(),
         evidence: evidence.trim(),
       }),

@@ -5,9 +5,12 @@ import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 
 import {
-  type NotificationItem,
-  notificationsApi,
-} from '@/shared/api/notifications-api';
+  notificationControllerFindAll,
+  notificationControllerGetUnreadCount,
+  notificationControllerMarkAllAsRead,
+  notificationControllerMarkAsRead,
+} from '@/shared/api/generated/notifications/notifications';
+import type { NotificationControllerFindAll200DataDataItem as NotificationItem } from '@/shared/api/models';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useSession } from 'next-auth/react';
 
@@ -57,14 +60,14 @@ export function useNotificationBell() {
 
   const unreadQuery = useQuery({
     queryKey: ['notifications', 'unread-count', session?.user.id],
-    queryFn: () => notificationsApi.getUnreadCount(),
+    queryFn: () => notificationControllerGetUnreadCount(),
     enabled,
     refetchInterval: 30_000,
   });
 
   const listQuery = useQuery({
     queryKey: ['notifications', 'list', session?.user.id],
-    queryFn: () => notificationsApi.list(1, 10),
+    queryFn: () => notificationControllerFindAll({ page: 1, limit: 10 }),
     enabled: enabled && open,
   });
 
@@ -72,12 +75,12 @@ export function useNotificationBell() {
     void queryClient.invalidateQueries({ queryKey: ['notifications'] });
 
   const markReadMutation = useMutation({
-    mutationFn: (id: string) => notificationsApi.markAsRead(id),
+    mutationFn: (id: string) => notificationControllerMarkAsRead(id),
     onSuccess: invalidateNotifications,
   });
 
   const markAllMutation = useMutation({
-    mutationFn: () => notificationsApi.markAllAsRead(),
+    mutationFn: () => notificationControllerMarkAllAsRead(),
     onSuccess: invalidateNotifications,
   });
 

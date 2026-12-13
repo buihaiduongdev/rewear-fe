@@ -16,7 +16,19 @@ const { api, auth } = vi.hoisted(() => ({
   },
 }));
 
-vi.mock('@/modules/chat/chat-api', () => ({ chatApi: api }));
+vi.mock('@/shared/api/generated/buyer–shop-chat/buyer–shop-chat', () => ({
+  chatControllerList: api.listConversations,
+  chatControllerOpen: api.openConversation,
+  chatControllerMessages: api.listMessages,
+  chatControllerSend: api.sendMessage,
+  chatControllerRead: api.markRead,
+}));
+vi.mock('@/shared/api/generated/products/products', () => ({
+  productControllerFindOne: api.getProductContext,
+}));
+vi.mock('@/shared/api/generated/orders/orders', () => ({
+  orderControllerBuyerDetail: api.getOrderContext,
+}));
 vi.mock('next-auth/react', () => ({
   useSession: () => ({
     status: 'authenticated',

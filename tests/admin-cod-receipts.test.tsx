@@ -12,9 +12,27 @@ vi.mock('next-auth/react', () => ({
   }),
 }));
 
-vi.mock('@/shared/api/axios-client', () => ({
-  axiosClient: { get: vi.fn(), post: vi.fn() },
-}));
+vi.mock('@/shared/api/axios-client', () => {
+  const get = vi.fn();
+  const post = vi.fn();
+  return {
+    axiosClient: {
+      get,
+      post,
+      request: vi.fn((config: {
+        url?: string;
+        method?: string;
+        params?: unknown;
+        signal?: AbortSignal;
+        data?: unknown;
+      }) =>
+        config.method === 'POST'
+          ? post(config.url, config.data)
+          : get(config.url, { params: config.params, signal: config.signal }),
+      ),
+    },
+  };
+});
 
 it('records partial cash and fees before completing the remaining COD balance', async () => {
   const order = {

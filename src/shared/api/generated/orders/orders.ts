@@ -11,6 +11,10 @@ import type {
   OrderControllerBuyerDetail200,
   OrderControllerBuyerList200,
   OrderControllerBuyerListParams,
+  OrderControllerCancelPayosOrder200,
+  OrderControllerCancelPayosOrderBody,
+  OrderControllerCancelWalletOrder200,
+  OrderControllerCancelWalletOrderBody,
   OrderControllerReject200,
   OrderControllerRejectBody,
   OrderControllerShopDetail200,
@@ -36,6 +40,40 @@ export const orderControllerBuyerDetail = (
 ) => {
   return orvalRequest<OrderControllerBuyerDetail200>(
     { url: `/api/orders/${id}`, method: 'GET' },
+    options,
+  );
+};
+export const orderControllerCancelWalletOrder = (
+  id: string,
+  orderControllerCancelWalletOrderBody: OrderControllerCancelWalletOrderBody,
+  options?: SecondParameter<
+    typeof orvalRequest<OrderControllerCancelWalletOrder200>
+  >,
+) => {
+  return orvalRequest<OrderControllerCancelWalletOrder200>(
+    {
+      url: `/api/orders/${id}/wallet/cancel`,
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      data: orderControllerCancelWalletOrderBody,
+    },
+    options,
+  );
+};
+export const orderControllerCancelPayosOrder = (
+  id: string,
+  orderControllerCancelPayosOrderBody: OrderControllerCancelPayosOrderBody,
+  options?: SecondParameter<
+    typeof orvalRequest<OrderControllerCancelPayosOrder200>
+  >,
+) => {
+  return orvalRequest<OrderControllerCancelPayosOrder200>(
+    {
+      url: `/api/orders/${id}/payos/cancel`,
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      data: orderControllerCancelPayosOrderBody,
+    },
     options,
   );
 };
@@ -96,6 +134,12 @@ export type OrderControllerBuyerListResult = NonNullable<
 >;
 export type OrderControllerBuyerDetailResult = NonNullable<
   Awaited<ReturnType<typeof orderControllerBuyerDetail>>
+>;
+export type OrderControllerCancelWalletOrderResult = NonNullable<
+  Awaited<ReturnType<typeof orderControllerCancelWalletOrder>>
+>;
+export type OrderControllerCancelPayosOrderResult = NonNullable<
+  Awaited<ReturnType<typeof orderControllerCancelPayosOrder>>
 >;
 export type OrderControllerShopListResult = NonNullable<
   Awaited<ReturnType<typeof orderControllerShopList>>

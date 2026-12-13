@@ -77,7 +77,7 @@ export function ShippingEstimateForOrder({
   const order = quote?.orders.find((row) => row.orderId === orderId);
   const quoted =
     state.fresh &&
-    (order?.status === 'QUOTED' || order?.status === 'AVAILABLE') &&
+    order?.status === 'AVAILABLE' &&
     order.fee !== null;
   const estimatedDate = quoted
     ? formatEstimatedDelivery(order.estimatedDeliveryAt)
@@ -172,7 +172,7 @@ export function ShippingEstimateSummary({
       !refresh.isSuccess &&
       !refresh.isError
     ) {
-      refresh.mutate({ id: checkout.id, data: {} });
+      refresh.mutate({ id: checkout.id });
     }
   }, [checkout.id, checkout.status, addressPending, quote, refresh]);
 
@@ -283,7 +283,7 @@ export function ShippingEstimateSummary({
               type="button"
               disabled={refresh.isPending}
               className="cursor-pointer font-semibold underline disabled:opacity-50"
-              onClick={() => refresh.mutate({ id: checkout.id, data: {} })}
+              onClick={() => refresh.mutate({ id: checkout.id })}
             >
               Retry shipping estimate
             </button>

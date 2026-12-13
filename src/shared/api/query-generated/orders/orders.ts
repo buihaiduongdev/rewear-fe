@@ -27,6 +27,10 @@ import type {
   OrderControllerBuyerDetail200,
   OrderControllerBuyerList200,
   OrderControllerBuyerListParams,
+  OrderControllerCancelPayosOrder200,
+  OrderControllerCancelPayosOrderBody,
+  OrderControllerCancelWalletOrder200,
+  OrderControllerCancelWalletOrderBody,
   OrderControllerReject200,
   OrderControllerRejectBody,
   OrderControllerShopDetail200,
@@ -372,6 +376,196 @@ export function useOrderControllerBuyerDetail<
   return withQueryKey(query, queryOptions.queryKey);
 }
 
+export const orderControllerCancelWalletOrder = (
+  id: string,
+  orderControllerCancelWalletOrderBody: OrderControllerCancelWalletOrderBody,
+  options?: SecondParameter<typeof orvalRequest>,
+  signal?: AbortSignal,
+) => {
+  return orvalRequest<OrderControllerCancelWalletOrder200>(
+    {
+      url: `/api/orders/${id}/wallet/cancel`,
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      data: orderControllerCancelWalletOrderBody,
+      signal,
+    },
+    options,
+  );
+};
+
+export const getOrderControllerCancelWalletOrderMutationKey = () =>
+  ['orderControllerCancelWalletOrder'] as const;
+
+export const getOrderControllerCancelWalletOrderMutationOptions = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof orderControllerCancelWalletOrder>>,
+    TError,
+    OrderControllerCancelWalletOrderMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof orvalRequest>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof orderControllerCancelWalletOrder>>,
+  TError,
+  OrderControllerCancelWalletOrderMutationVariables,
+  TContext
+> => {
+  const mutationKey = getOrderControllerCancelWalletOrderMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      'mutationKey' in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof orderControllerCancelWalletOrder>>,
+    OrderControllerCancelWalletOrderMutationVariables
+  > = (props) => {
+    const { id, data } = props ?? {};
+
+    return orderControllerCancelWalletOrder(id, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type OrderControllerCancelWalletOrderMutationResult = NonNullable<
+  Awaited<ReturnType<typeof orderControllerCancelWalletOrder>>
+>;
+export type OrderControllerCancelWalletOrderMutationBody =
+  OrderControllerCancelWalletOrderBody;
+export type OrderControllerCancelWalletOrderMutationError = unknown;
+export type OrderControllerCancelWalletOrderMutationVariables = {
+  id: string;
+  data: OrderControllerCancelWalletOrderBody;
+};
+
+export const useOrderControllerCancelWalletOrder = <
+  TError = unknown,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof orderControllerCancelWalletOrder>>,
+      TError,
+      OrderControllerCancelWalletOrderMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof orvalRequest>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof orderControllerCancelWalletOrder>>,
+  TError,
+  OrderControllerCancelWalletOrderMutationVariables,
+  TContext
+> => {
+  return useMutation(
+    getOrderControllerCancelWalletOrderMutationOptions(options),
+    queryClient,
+  );
+};
+export const orderControllerCancelPayosOrder = (
+  id: string,
+  orderControllerCancelPayosOrderBody: OrderControllerCancelPayosOrderBody,
+  options?: SecondParameter<typeof orvalRequest>,
+  signal?: AbortSignal,
+) => {
+  return orvalRequest<OrderControllerCancelPayosOrder200>(
+    {
+      url: `/api/orders/${id}/payos/cancel`,
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      data: orderControllerCancelPayosOrderBody,
+      signal,
+    },
+    options,
+  );
+};
+
+export const getOrderControllerCancelPayosOrderMutationKey = () =>
+  ['orderControllerCancelPayosOrder'] as const;
+
+export const getOrderControllerCancelPayosOrderMutationOptions = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof orderControllerCancelPayosOrder>>,
+    TError,
+    OrderControllerCancelPayosOrderMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof orvalRequest>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof orderControllerCancelPayosOrder>>,
+  TError,
+  OrderControllerCancelPayosOrderMutationVariables,
+  TContext
+> => {
+  const mutationKey = getOrderControllerCancelPayosOrderMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      'mutationKey' in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof orderControllerCancelPayosOrder>>,
+    OrderControllerCancelPayosOrderMutationVariables
+  > = (props) => {
+    const { id, data } = props ?? {};
+
+    return orderControllerCancelPayosOrder(id, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type OrderControllerCancelPayosOrderMutationResult = NonNullable<
+  Awaited<ReturnType<typeof orderControllerCancelPayosOrder>>
+>;
+export type OrderControllerCancelPayosOrderMutationBody =
+  OrderControllerCancelPayosOrderBody;
+export type OrderControllerCancelPayosOrderMutationError = unknown;
+export type OrderControllerCancelPayosOrderMutationVariables = {
+  id: string;
+  data: OrderControllerCancelPayosOrderBody;
+};
+
+export const useOrderControllerCancelPayosOrder = <
+  TError = unknown,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof orderControllerCancelPayosOrder>>,
+      TError,
+      OrderControllerCancelPayosOrderMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof orvalRequest>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof orderControllerCancelPayosOrder>>,
+  TError,
+  OrderControllerCancelPayosOrderMutationVariables,
+  TContext
+> => {
+  return useMutation(
+    getOrderControllerCancelPayosOrderMutationOptions(options),
+    queryClient,
+  );
+};
 export const orderControllerShopList = (
   shopId: string,
   params?: OrderControllerShopListParams,

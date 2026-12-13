@@ -1,4 +1,9 @@
-import { orvalRequest } from '@/shared/api/orval-request';
+import {
+  shopFinanceControllerAddBank,
+  shopFinanceControllerDeleteBank,
+  shopFinanceControllerEditBank,
+  shopFinanceControllerViewPayouts,
+} from '@/shared/api/generated/shop-finance/shop-finance';
 
 export type ShopBankAccount = {
   id: string;
@@ -91,23 +96,14 @@ export const shopBankAccountsQueryKey = (shopId: string) =>
   [`/api/shops/${shopId}/finance/payouts`] as const;
 
 export function fetchShopPayoutOverview(shopId: string, signal?: AbortSignal) {
-  return orvalRequest<ShopPayoutOverviewResponse>({
-    url: `/api/shops/${shopId}/finance/payouts`,
-    method: 'GET',
-    signal,
-  });
+  return shopFinanceControllerViewPayouts(shopId, { signal });
 }
 
 export function createShopBankAccount(
   shopId: string,
   data: ShopBankAccountInput,
 ) {
-  return orvalRequest<ShopBankAccountResponse>({
-    url: `/api/shops/${shopId}/finance/bank-accounts`,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    data,
-  });
+  return shopFinanceControllerAddBank(shopId, data);
 }
 
 export function updateShopBankAccount(
@@ -115,17 +111,9 @@ export function updateShopBankAccount(
   accountId: string,
   data: ShopBankAccountInput,
 ) {
-  return orvalRequest<ShopBankAccountResponse>({
-    url: `/api/shops/${shopId}/finance/bank-accounts/${accountId}`,
-    method: 'PATCH',
-    headers: { 'Content-Type': 'application/json' },
-    data,
-  });
+  return shopFinanceControllerEditBank(shopId, accountId, data);
 }
 
 export function deleteShopBankAccount(shopId: string, accountId: string) {
-  return orvalRequest<void>({
-    url: `/api/shops/${shopId}/finance/bank-accounts/${accountId}`,
-    method: 'DELETE',
-  });
+  return shopFinanceControllerDeleteBank(shopId, accountId);
 }

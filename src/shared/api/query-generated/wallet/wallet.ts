@@ -5,15 +5,18 @@
  * API documentation for Rewear
  * OpenAPI spec version: 1.0
  */
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import type {
   DataTag,
   DefinedInitialDataOptions,
   DefinedUseQueryResult,
+  MutationFunction,
   QueryClient,
   QueryFunction,
   QueryKey,
   UndefinedInitialDataOptions,
+  UseMutationOptions,
+  UseMutationResult,
   UseQueryOptions,
   UseQueryResult,
 } from '@tanstack/react-query';
@@ -21,6 +24,8 @@ import type {
 import type {
   WalletControllerMine200,
   WalletControllerMineParams,
+  WalletControllerPay200,
+  WalletControllerPayBody,
 } from '../../models/index';
 import { orvalRequest } from '../../orval-request';
 
@@ -200,3 +205,95 @@ export function useWalletControllerMine<
 
   return withQueryKey(query, queryOptions.queryKey);
 }
+
+export const walletControllerPay = (
+  id: string,
+  walletControllerPayBody: WalletControllerPayBody,
+  options?: SecondParameter<typeof orvalRequest>,
+  signal?: AbortSignal,
+) => {
+  return orvalRequest<WalletControllerPay200>(
+    {
+      url: `/api/checkouts/${id}/payments/wallet`,
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      data: walletControllerPayBody,
+      signal,
+    },
+    options,
+  );
+};
+
+export const getWalletControllerPayMutationKey = () =>
+  ['walletControllerPay'] as const;
+
+export const getWalletControllerPayMutationOptions = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof walletControllerPay>>,
+    TError,
+    WalletControllerPayMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof orvalRequest>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof walletControllerPay>>,
+  TError,
+  WalletControllerPayMutationVariables,
+  TContext
+> => {
+  const mutationKey = getWalletControllerPayMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      'mutationKey' in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof walletControllerPay>>,
+    WalletControllerPayMutationVariables
+  > = (props) => {
+    const { id, data } = props ?? {};
+
+    return walletControllerPay(id, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type WalletControllerPayMutationResult = NonNullable<
+  Awaited<ReturnType<typeof walletControllerPay>>
+>;
+export type WalletControllerPayMutationBody = WalletControllerPayBody;
+export type WalletControllerPayMutationError = unknown;
+export type WalletControllerPayMutationVariables = {
+  id: string;
+  data: WalletControllerPayBody;
+};
+
+export const useWalletControllerPay = <TError = unknown, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof walletControllerPay>>,
+      TError,
+      WalletControllerPayMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof orvalRequest>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof walletControllerPay>>,
+  TError,
+  WalletControllerPayMutationVariables,
+  TContext
+> => {
+  return useMutation(
+    getWalletControllerPayMutationOptions(options),
+    queryClient,
+  );
+};

@@ -2,7 +2,7 @@
 
 import { type FormEvent, useState } from 'react';
 
-import type { CodReceiptInput } from '@/modules/cod/admin-cod-receipts-api';
+import type { CodControllerRecordReceiptBody as CodReceiptInput } from '@/shared/api/models';
 import { getApiErrorMessage } from '@/shared/api/api-error';
 import { Button } from '@/shared/components/ui/button';
 import { Input } from '@/shared/components/ui/input';

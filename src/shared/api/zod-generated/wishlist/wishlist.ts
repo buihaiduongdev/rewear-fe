@@ -50,13 +50,7 @@ export const WishlistControllerFindMineResponse = zod.object({
         addedAt: zod.iso
           .datetime({ offset: true })
           .regex(wishlistControllerFindMineResponseDataItemsItemAddedAtRegExp),
-        availability: zod.enum([
-          'AVAILABLE',
-          'HELD',
-          'SOLD',
-          'UNAVAILABLE',
-          'OWN_PRODUCT',
-        ]),
+        availability: zod.enum(['AVAILABLE', 'HELD', 'SOLD', 'UNAVAILABLE']),
         product: zod
           .object({
             id: zod

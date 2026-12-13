@@ -7,34 +7,110 @@
  */
 import * as zod from 'zod';
 
+export const administrativeDivisionControllerFindAllProvincesResponseDataItemIdExclusiveMin = 0;
+export const administrativeDivisionControllerFindAllProvincesResponseDataItemIdMax = 9007199254740991;
+
 export const AdministrativeDivisionControllerFindAllProvincesResponse =
   zod.object({
     statusCode: zod.literal(200),
     message: zod.string(),
     data: zod.array(
       zod.object({
-        code: zod.string(),
-        name: zod.string(),
-        type: zod.string(),
+        id: zod
+          .int()
+          .gt(
+            administrativeDivisionControllerFindAllProvincesResponseDataItemIdExclusiveMin,
+          )
+          .max(
+            administrativeDivisionControllerFindAllProvincesResponseDataItemIdMax,
+          ),
+        name: zod.string().min(1),
       }),
     ),
   });
 
-export const AdministrativeDivisionControllerFindWardsByProvinceCodeParams =
+export const administrativeDivisionControllerFindDistrictsByProvinceIdPathProvinceIdExclusiveMin = 0;
+export const administrativeDivisionControllerFindDistrictsByProvinceIdPathProvinceIdMax = 9007199254740991;
+
+export const AdministrativeDivisionControllerFindDistrictsByProvinceIdParams =
   zod.object({
-    provinceCode: zod.string(),
+    provinceId: zod
+      .int()
+      .gt(
+        administrativeDivisionControllerFindDistrictsByProvinceIdPathProvinceIdExclusiveMin,
+      )
+      .max(
+        administrativeDivisionControllerFindDistrictsByProvinceIdPathProvinceIdMax,
+      ),
   });
 
-export const AdministrativeDivisionControllerFindWardsByProvinceCodeResponse =
+export const administrativeDivisionControllerFindDistrictsByProvinceIdResponseDataItemIdExclusiveMin = 0;
+export const administrativeDivisionControllerFindDistrictsByProvinceIdResponseDataItemIdMax = 9007199254740991;
+
+export const administrativeDivisionControllerFindDistrictsByProvinceIdResponseDataItemProvinceIdExclusiveMin = 0;
+export const administrativeDivisionControllerFindDistrictsByProvinceIdResponseDataItemProvinceIdMax = 9007199254740991;
+
+export const AdministrativeDivisionControllerFindDistrictsByProvinceIdResponse =
   zod.object({
     statusCode: zod.literal(200),
     message: zod.string(),
     data: zod.array(
       zod.object({
-        code: zod.string(),
-        name: zod.string(),
-        type: zod.string(),
-        provinceCode: zod.string(),
+        id: zod
+          .int()
+          .gt(
+            administrativeDivisionControllerFindDistrictsByProvinceIdResponseDataItemIdExclusiveMin,
+          )
+          .max(
+            administrativeDivisionControllerFindDistrictsByProvinceIdResponseDataItemIdMax,
+          ),
+        name: zod.string().min(1),
+        provinceId: zod
+          .int()
+          .gt(
+            administrativeDivisionControllerFindDistrictsByProvinceIdResponseDataItemProvinceIdExclusiveMin,
+          )
+          .max(
+            administrativeDivisionControllerFindDistrictsByProvinceIdResponseDataItemProvinceIdMax,
+          ),
+      }),
+    ),
+  });
+
+export const administrativeDivisionControllerFindWardsByDistrictIdPathDistrictIdExclusiveMin = 0;
+export const administrativeDivisionControllerFindWardsByDistrictIdPathDistrictIdMax = 9007199254740991;
+
+export const AdministrativeDivisionControllerFindWardsByDistrictIdParams =
+  zod.object({
+    districtId: zod
+      .int()
+      .gt(
+        administrativeDivisionControllerFindWardsByDistrictIdPathDistrictIdExclusiveMin,
+      )
+      .max(
+        administrativeDivisionControllerFindWardsByDistrictIdPathDistrictIdMax,
+      ),
+  });
+
+export const administrativeDivisionControllerFindWardsByDistrictIdResponseDataItemDistrictIdExclusiveMin = 0;
+export const administrativeDivisionControllerFindWardsByDistrictIdResponseDataItemDistrictIdMax = 9007199254740991;
+
+export const AdministrativeDivisionControllerFindWardsByDistrictIdResponse =
+  zod.object({
+    statusCode: zod.literal(200),
+    message: zod.string(),
+    data: zod.array(
+      zod.object({
+        code: zod.string().min(1),
+        name: zod.string().min(1),
+        districtId: zod
+          .int()
+          .gt(
+            administrativeDivisionControllerFindWardsByDistrictIdResponseDataItemDistrictIdExclusiveMin,
+          )
+          .max(
+            administrativeDivisionControllerFindWardsByDistrictIdResponseDataItemDistrictIdMax,
+          ),
       }),
     ),
   });

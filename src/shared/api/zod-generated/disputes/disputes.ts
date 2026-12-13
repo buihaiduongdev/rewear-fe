@@ -7,6 +7,109 @@
  */
 import * as zod from 'zod';
 
+export const disputeControllerUploadPathIdRegExp = new RegExp(
+  '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+);
+
+export const DisputeControllerUploadParams = zod.object({
+  id: zod.uuid().regex(disputeControllerUploadPathIdRegExp),
+});
+
+export const disputeControllerUploadBodyMediaIdRegExp = new RegExp(
+  '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+);
+export const disputeControllerUploadBodyTagsMax = 7;
+
+export const DisputeControllerUploadBody = zod.strictObject({
+  mediaId: zod.uuid().regex(disputeControllerUploadBodyMediaIdRegExp),
+  tags: zod
+    .array(
+      zod.enum([
+        'ISSUE',
+        'UNBOX',
+        'PARCEL',
+        'LABEL',
+        'RECEIVED_ITEMS',
+        'DAMAGE',
+        'PACKING',
+        'RETURN_ITEM',
+        'RETURN_PARCEL',
+        'RETURN_LABEL',
+      ]),
+    )
+    .min(1)
+    .max(disputeControllerUploadBodyTagsMax),
+});
+
+export const disputeControllerUploadResponseDataIdRegExp = new RegExp(
+  '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+);
+export const disputeControllerUploadResponseDataSizeBytesExclusiveMin = 0;
+export const disputeControllerUploadResponseDataSizeBytesMax = 9007199254740991;
+
+export const DisputeControllerUploadResponse = zod.object({
+  statusCode: zod.literal(200),
+  message: zod.string(),
+  data: zod.object({
+    id: zod.uuid().regex(disputeControllerUploadResponseDataIdRegExp),
+    mimeType: zod.string(),
+    sizeBytes: zod
+      .int()
+      .gt(disputeControllerUploadResponseDataSizeBytesExclusiveMin)
+      .max(disputeControllerUploadResponseDataSizeBytesMax),
+    tags: zod.array(zod.string()),
+  }),
+});
+
+export const disputeControllerDownloadPathIdRegExp = new RegExp(
+  '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+);
+
+export const DisputeControllerDownloadParams = zod.object({
+  id: zod.uuid().regex(disputeControllerDownloadPathIdRegExp),
+});
+
+export const disputeControllerDownloadResponseDataExpiresAtRegExp = new RegExp(
+  '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+);
+
+export const DisputeControllerDownloadResponse = zod.object({
+  statusCode: zod.literal(200),
+  message: zod.string(),
+  data: zod.object({
+    url: zod.url(),
+    headers: zod.record(zod.string(), zod.string()),
+    expiresAt: zod.iso
+      .datetime({ offset: true })
+      .regex(disputeControllerDownloadResponseDataExpiresAtRegExp),
+  }),
+});
+
+export const disputeControllerAdminDownloadPathIdRegExp = new RegExp(
+  '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+);
+
+export const DisputeControllerAdminDownloadParams = zod.object({
+  id: zod.uuid().regex(disputeControllerAdminDownloadPathIdRegExp),
+});
+
+export const disputeControllerAdminDownloadResponseDataExpiresAtRegExp =
+  new RegExp(
+    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+  );
+
+export const DisputeControllerAdminDownloadResponse = zod.object({
+  statusCode: zod.literal(200),
+  message: zod.string(),
+  data: zod.object({
+    url: zod.url(),
+    headers: zod.record(zod.string(), zod.string()),
+    expiresAt: zod.iso
+      .datetime({ offset: true })
+      .regex(disputeControllerAdminDownloadResponseDataExpiresAtRegExp),
+  }),
+});
+
 export const disputeControllerOpenPathIdRegExp = new RegExp(
   '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
 );
@@ -23,7 +126,6 @@ export const disputeControllerOpenBodyDescriptionMax = 2000;
 export const disputeControllerOpenBodyEvidenceIdsItemRegExp = new RegExp(
   '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
 );
-export const disputeControllerOpenBodyEvidenceIdsDefault = [];
 export const disputeControllerOpenBodyEvidenceIdsMax = 10;
 
 export const DisputeControllerOpenBody = zod.strictObject({
@@ -37,8 +139,8 @@ export const DisputeControllerOpenBody = zod.strictObject({
   description: zod.string().min(1).max(disputeControllerOpenBodyDescriptionMax),
   evidenceIds: zod
     .array(zod.uuid().regex(disputeControllerOpenBodyEvidenceIdsItemRegExp))
-    .max(disputeControllerOpenBodyEvidenceIdsMax)
-    .default(disputeControllerOpenBodyEvidenceIdsDefault),
+    .min(1)
+    .max(disputeControllerOpenBodyEvidenceIdsMax),
 });
 
 export const disputeControllerOpenResponseDataIdRegExp = new RegExp(
@@ -50,15 +152,9 @@ export const disputeControllerOpenResponseDataCaseIdRegExp = new RegExp(
 export const disputeControllerOpenResponseDataProductIdRegExp = new RegExp(
   '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
 );
-export const disputeControllerOpenResponseDataSupplementByRegExp = new RegExp(
-  '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
-);
-export const disputeControllerOpenResponseDataValidAtRegExp = new RegExp(
-  '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
-);
-export const disputeControllerOpenResponseDataSellerNotifiedAtRegExp =
+export const disputeControllerOpenResponseDataEvidenceIdsItemRegExp =
   new RegExp(
-    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
   );
 export const disputeControllerOpenResponseDataSellerRespondByRegExp =
   new RegExp(
@@ -73,13 +169,6 @@ export const disputeControllerOpenResponseDataMaxReviewDueAtRegExp = new RegExp(
 export const disputeControllerOpenResponseDataExtendedAtRegExp = new RegExp(
   '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
 );
-export const disputeControllerOpenResponseDataEscalatedAtRegExp = new RegExp(
-  '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
-);
-export const disputeControllerOpenResponseDataEscalationDueAtRegExp =
-  new RegExp(
-    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
-  );
 export const disputeControllerOpenResponseDataCreatedAtRegExp = new RegExp(
   '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
 );
@@ -93,6 +182,7 @@ export const DisputeControllerOpenResponse = zod.object({
     productId: zod
       .uuid()
       .regex(disputeControllerOpenResponseDataProductIdRegExp),
+    productTitle: zod.string().optional(),
     kind: zod.enum([
       'WRONG_ITEM',
       'NOT_AS_DESCRIBED',
@@ -100,195 +190,35 @@ export const DisputeControllerOpenResponse = zod.object({
       'TRANSIT_DAMAGE',
     ]),
     description: zod.string(),
+    evidenceIds: zod.array(
+      zod.uuid().regex(disputeControllerOpenResponseDataEvidenceIdsItemRegExp),
+    ),
     status: zod.enum([
-      'NEEDS_EVIDENCE',
       'ACTIVE',
       'AWAITING_APPEAL',
-      'CLOSED_INCOMPLETE',
+      'APPEAL_REVIEW',
+      'AWAITING_EXECUTION',
+      'RESOLVED_NO_REFUND',
+      'RESOLVED_REFUND',
     ]),
-    supplementBy: zod.iso
-      .datetime({ offset: true })
-      .regex(disputeControllerOpenResponseDataSupplementByRegExp),
-    validAt: zod.iso
-      .datetime({ offset: true })
-      .regex(disputeControllerOpenResponseDataValidAtRegExp)
-      .nullable(),
-    sellerNotifiedAt: zod.iso
-      .datetime({ offset: true })
-      .regex(disputeControllerOpenResponseDataSellerNotifiedAtRegExp)
-      .nullable(),
     sellerRespondBy: zod.iso
       .datetime({ offset: true })
-      .regex(disputeControllerOpenResponseDataSellerRespondByRegExp)
-      .nullable(),
+      .regex(disputeControllerOpenResponseDataSellerRespondByRegExp),
     reviewDueAt: zod.iso
       .datetime({ offset: true })
-      .regex(disputeControllerOpenResponseDataReviewDueAtRegExp)
-      .nullable(),
+      .regex(disputeControllerOpenResponseDataReviewDueAtRegExp),
     maxReviewDueAt: zod.iso
       .datetime({ offset: true })
-      .regex(disputeControllerOpenResponseDataMaxReviewDueAtRegExp)
-      .nullable(),
+      .regex(disputeControllerOpenResponseDataMaxReviewDueAtRegExp),
     extendedAt: zod.iso
       .datetime({ offset: true })
       .regex(disputeControllerOpenResponseDataExtendedAtRegExp)
       .nullable(),
     extensionReason: zod.string().nullable(),
-    calendarMissing: zod.boolean(),
     reviewOverdue: zod.boolean(),
-    sellerResponseOverdue: zod.boolean(),
-    escalatedAt: zod.iso
-      .datetime({ offset: true })
-      .regex(disputeControllerOpenResponseDataEscalatedAtRegExp)
-      .nullable(),
-    escalationDueAt: zod.iso
-      .datetime({ offset: true })
-      .regex(disputeControllerOpenResponseDataEscalationDueAtRegExp)
-      .nullable(),
     createdAt: zod.iso
       .datetime({ offset: true })
       .regex(disputeControllerOpenResponseDataCreatedAtRegExp),
-  }),
-});
-
-export const disputeControllerSupplementPathIdRegExp = new RegExp(
-  '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
-);
-
-export const DisputeControllerSupplementParams = zod.object({
-  id: zod.uuid().regex(disputeControllerSupplementPathIdRegExp),
-});
-
-export const disputeControllerSupplementBodyEvidenceIdsItemRegExp = new RegExp(
-  '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
-);
-export const disputeControllerSupplementBodyEvidenceIdsMax = 10;
-
-export const DisputeControllerSupplementBody = zod.strictObject({
-  evidenceIds: zod
-    .array(
-      zod.uuid().regex(disputeControllerSupplementBodyEvidenceIdsItemRegExp),
-    )
-    .min(1)
-    .max(disputeControllerSupplementBodyEvidenceIdsMax),
-});
-
-export const disputeControllerSupplementResponseDataIdRegExp = new RegExp(
-  '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
-);
-export const disputeControllerSupplementResponseDataCaseIdRegExp = new RegExp(
-  '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
-);
-export const disputeControllerSupplementResponseDataProductIdRegExp =
-  new RegExp(
-    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
-  );
-export const disputeControllerSupplementResponseDataSupplementByRegExp =
-  new RegExp(
-    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
-  );
-export const disputeControllerSupplementResponseDataValidAtRegExp = new RegExp(
-  '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
-);
-export const disputeControllerSupplementResponseDataSellerNotifiedAtRegExp =
-  new RegExp(
-    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
-  );
-export const disputeControllerSupplementResponseDataSellerRespondByRegExp =
-  new RegExp(
-    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
-  );
-export const disputeControllerSupplementResponseDataReviewDueAtRegExp =
-  new RegExp(
-    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
-  );
-export const disputeControllerSupplementResponseDataMaxReviewDueAtRegExp =
-  new RegExp(
-    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
-  );
-export const disputeControllerSupplementResponseDataExtendedAtRegExp =
-  new RegExp(
-    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
-  );
-export const disputeControllerSupplementResponseDataEscalatedAtRegExp =
-  new RegExp(
-    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
-  );
-export const disputeControllerSupplementResponseDataEscalationDueAtRegExp =
-  new RegExp(
-    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
-  );
-export const disputeControllerSupplementResponseDataCreatedAtRegExp =
-  new RegExp(
-    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
-  );
-
-export const DisputeControllerSupplementResponse = zod.object({
-  statusCode: zod.literal(200),
-  message: zod.string(),
-  data: zod.object({
-    id: zod.uuid().regex(disputeControllerSupplementResponseDataIdRegExp),
-    caseId: zod
-      .uuid()
-      .regex(disputeControllerSupplementResponseDataCaseIdRegExp),
-    productId: zod
-      .uuid()
-      .regex(disputeControllerSupplementResponseDataProductIdRegExp),
-    kind: zod.enum([
-      'WRONG_ITEM',
-      'NOT_AS_DESCRIBED',
-      'MISSING_ITEM',
-      'TRANSIT_DAMAGE',
-    ]),
-    description: zod.string(),
-    status: zod.enum([
-      'NEEDS_EVIDENCE',
-      'ACTIVE',
-      'AWAITING_APPEAL',
-      'CLOSED_INCOMPLETE',
-    ]),
-    supplementBy: zod.iso
-      .datetime({ offset: true })
-      .regex(disputeControllerSupplementResponseDataSupplementByRegExp),
-    validAt: zod.iso
-      .datetime({ offset: true })
-      .regex(disputeControllerSupplementResponseDataValidAtRegExp)
-      .nullable(),
-    sellerNotifiedAt: zod.iso
-      .datetime({ offset: true })
-      .regex(disputeControllerSupplementResponseDataSellerNotifiedAtRegExp)
-      .nullable(),
-    sellerRespondBy: zod.iso
-      .datetime({ offset: true })
-      .regex(disputeControllerSupplementResponseDataSellerRespondByRegExp)
-      .nullable(),
-    reviewDueAt: zod.iso
-      .datetime({ offset: true })
-      .regex(disputeControllerSupplementResponseDataReviewDueAtRegExp)
-      .nullable(),
-    maxReviewDueAt: zod.iso
-      .datetime({ offset: true })
-      .regex(disputeControllerSupplementResponseDataMaxReviewDueAtRegExp)
-      .nullable(),
-    extendedAt: zod.iso
-      .datetime({ offset: true })
-      .regex(disputeControllerSupplementResponseDataExtendedAtRegExp)
-      .nullable(),
-    extensionReason: zod.string().nullable(),
-    calendarMissing: zod.boolean(),
-    reviewOverdue: zod.boolean(),
-    sellerResponseOverdue: zod.boolean(),
-    escalatedAt: zod.iso
-      .datetime({ offset: true })
-      .regex(disputeControllerSupplementResponseDataEscalatedAtRegExp)
-      .nullable(),
-    escalationDueAt: zod.iso
-      .datetime({ offset: true })
-      .regex(disputeControllerSupplementResponseDataEscalationDueAtRegExp)
-      .nullable(),
-    createdAt: zod.iso
-      .datetime({ offset: true })
-      .regex(disputeControllerSupplementResponseDataCreatedAtRegExp),
   }),
 });
 
@@ -300,9 +230,6 @@ export const DisputeControllerReplyParams = zod.object({
   id: zod.uuid().regex(disputeControllerReplyPathIdRegExp),
 });
 
-export const disputeControllerReplyBodyRequestIdRegExp = new RegExp(
-  '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
-);
 export const disputeControllerReplyBodyTextMax = 2000;
 
 export const disputeControllerReplyBodyEvidenceIdsItemRegExp = new RegExp(
@@ -312,7 +239,6 @@ export const disputeControllerReplyBodyEvidenceIdsDefault = [];
 export const disputeControllerReplyBodyEvidenceIdsMax = 10;
 
 export const DisputeControllerReplyBody = zod.strictObject({
-  requestId: zod.uuid().regex(disputeControllerReplyBodyRequestIdRegExp),
   text: zod.string().min(1).max(disputeControllerReplyBodyTextMax),
   evidenceIds: zod
     .array(zod.uuid().regex(disputeControllerReplyBodyEvidenceIdsItemRegExp))
@@ -349,7 +275,6 @@ export const DisputeControllerReplyResponse = zod.object({
     evidenceIds: zod.array(
       zod.uuid().regex(disputeControllerReplyResponseDataEvidenceIdsItemRegExp),
     ),
-    late: zod.boolean().nullable(),
     createdAt: zod.iso
       .datetime({ offset: true })
       .regex(disputeControllerReplyResponseDataCreatedAtRegExp),
@@ -402,17 +327,9 @@ export const disputeControllerDetailResponseDataIssuesItemProductIdRegExp =
   new RegExp(
     '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
   );
-export const disputeControllerDetailResponseDataIssuesItemSupplementByRegExp =
+export const disputeControllerDetailResponseDataIssuesItemEvidenceIdsItemRegExp =
   new RegExp(
-    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
-  );
-export const disputeControllerDetailResponseDataIssuesItemValidAtRegExp =
-  new RegExp(
-    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
-  );
-export const disputeControllerDetailResponseDataIssuesItemSellerNotifiedAtRegExp =
-  new RegExp(
-    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
   );
 export const disputeControllerDetailResponseDataIssuesItemSellerRespondByRegExp =
   new RegExp(
@@ -430,42 +347,7 @@ export const disputeControllerDetailResponseDataIssuesItemExtendedAtRegExp =
   new RegExp(
     '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
   );
-export const disputeControllerDetailResponseDataIssuesItemEscalatedAtRegExp =
-  new RegExp(
-    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
-  );
-export const disputeControllerDetailResponseDataIssuesItemEscalationDueAtRegExp =
-  new RegExp(
-    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
-  );
 export const disputeControllerDetailResponseDataIssuesItemCreatedAtRegExp =
-  new RegExp(
-    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
-  );
-export const disputeControllerDetailResponseDataDecisionsItemIdRegExp =
-  new RegExp(
-    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
-  );
-export const disputeControllerDetailResponseDataDecisionsItemIssueIdRegExp =
-  new RegExp(
-    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
-  );
-export const disputeControllerDetailResponseDataDecisionsItemActorIdRegExp =
-  new RegExp(
-    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
-  );
-export const disputeControllerDetailResponseDataDecisionsItemItemPriceMin = 0;
-export const disputeControllerDetailResponseDataDecisionsItemItemPriceMax = 2147483647;
-
-export const disputeControllerDetailResponseDataDecisionsItemDecidedAtRegExp =
-  new RegExp(
-    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
-  );
-export const disputeControllerDetailResponseDataDecisionsItemNotifiedAtRegExp =
-  new RegExp(
-    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
-  );
-export const disputeControllerDetailResponseDataDecisionsItemAppealUntilRegExp =
   new RegExp(
     '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
   );
@@ -496,27 +378,96 @@ export const disputeControllerDetailResponseDataEvidenceItemIdRegExp =
 export const disputeControllerDetailResponseDataEvidenceItemSizeBytesExclusiveMin = 0;
 export const disputeControllerDetailResponseDataEvidenceItemSizeBytesMax = 9007199254740991;
 
-export const disputeControllerDetailResponseDataEvidenceItemReadyAtRegExp =
+export const disputeControllerDetailResponseDataDecisionsItemIdRegExp =
+  new RegExp(
+    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+  );
+export const disputeControllerDetailResponseDataDecisionsItemIssueIdRegExp =
+  new RegExp(
+    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+  );
+export const disputeControllerDetailResponseDataDecisionsItemActorIdRegExp =
+  new RegExp(
+    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+  );
+export const disputeControllerDetailResponseDataDecisionsItemItemPriceMin = 0;
+export const disputeControllerDetailResponseDataDecisionsItemItemPriceMax = 2147483647;
+
+export const disputeControllerDetailResponseDataDecisionsItemRefundAmountMin = 0;
+export const disputeControllerDetailResponseDataDecisionsItemRefundAmountMax = 2147483647;
+
+export const disputeControllerDetailResponseDataDecisionsItemDecidedAtRegExp =
   new RegExp(
     '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
   );
-export const disputeControllerDetailResponseDataAttachmentsItemIssueIdRegExp =
+export const disputeControllerDetailResponseDataDecisionsItemAppealUntilRegExp =
+  new RegExp(
+    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+  );
+export const disputeControllerDetailResponseDataDecisionsItemFinalizedAtRegExp =
+  new RegExp(
+    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+  );
+export const disputeControllerDetailResponseDataDecisionsItemFinalRefundAmountMin = 0;
+export const disputeControllerDetailResponseDataDecisionsItemFinalRefundAmountMax = 2147483647;
+
+export const disputeControllerDetailResponseDataDecisionsItemFinalActorIdRegExp =
   new RegExp(
     '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
   );
-export const disputeControllerDetailResponseDataAttachmentsItemEvidenceIdRegExp =
+export const disputeControllerDetailResponseDataAppealsItemIdRegExp =
   new RegExp(
     '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
   );
-export const disputeControllerDetailResponseDataNoticesItemIdRegExp =
+export const disputeControllerDetailResponseDataAppealsItemDecisionIdRegExp =
   new RegExp(
     '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
   );
-export const disputeControllerDetailResponseDataNoticesItemIssueIdRegExp =
+export const disputeControllerDetailResponseDataAppealsItemActorIdRegExp =
   new RegExp(
     '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
   );
-export const disputeControllerDetailResponseDataNoticesItemCreatedAtRegExp =
+export const disputeControllerDetailResponseDataAppealsItemEvidenceIdsItemRegExp =
+  new RegExp(
+    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+  );
+export const disputeControllerDetailResponseDataAppealsItemFiledAtRegExp =
+  new RegExp(
+    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+  );
+export const disputeControllerDetailResponseDataAppealsItemReviewDueAtRegExp =
+  new RegExp(
+    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+  );
+export const disputeControllerDetailResponseDataReturnsItemIdRegExp =
+  new RegExp(
+    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+  );
+export const disputeControllerDetailResponseDataReturnsItemDecisionIdRegExp =
+  new RegExp(
+    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+  );
+export const disputeControllerDetailResponseDataReturnsItemOrderIdRegExp =
+  new RegExp(
+    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+  );
+export const disputeControllerDetailResponseDataReturnsItemProductIdRegExp =
+  new RegExp(
+    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+  );
+export const disputeControllerDetailResponseDataReturnsItemHandoverByRegExp =
+  new RegExp(
+    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+  );
+export const disputeControllerDetailResponseDataReturnsItemHandoverAtRegExp =
+  new RegExp(
+    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+  );
+export const disputeControllerDetailResponseDataReturnsItemDeliveredAtRegExp =
+  new RegExp(
+    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+  );
+export const disputeControllerDetailResponseDataReturnsItemReadyAtRegExp =
   new RegExp(
     '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
   );
@@ -544,6 +495,7 @@ export const DisputeControllerDetailResponse = zod.object({
         productId: zod
           .uuid()
           .regex(disputeControllerDetailResponseDataIssuesItemProductIdRegExp),
+        productTitle: zod.string().optional(),
         kind: zod.enum([
           'WRONG_ITEM',
           'NOT_AS_DESCRIBED',
@@ -551,109 +503,45 @@ export const DisputeControllerDetailResponse = zod.object({
           'TRANSIT_DAMAGE',
         ]),
         description: zod.string(),
+        evidenceIds: zod.array(
+          zod
+            .uuid()
+            .regex(
+              disputeControllerDetailResponseDataIssuesItemEvidenceIdsItemRegExp,
+            ),
+        ),
         status: zod.enum([
-          'NEEDS_EVIDENCE',
           'ACTIVE',
           'AWAITING_APPEAL',
-          'CLOSED_INCOMPLETE',
+          'APPEAL_REVIEW',
+          'AWAITING_EXECUTION',
+          'RESOLVED_NO_REFUND',
+          'RESOLVED_REFUND',
         ]),
-        supplementBy: zod.iso
-          .datetime({ offset: true })
-          .regex(
-            disputeControllerDetailResponseDataIssuesItemSupplementByRegExp,
-          ),
-        validAt: zod.iso
-          .datetime({ offset: true })
-          .regex(disputeControllerDetailResponseDataIssuesItemValidAtRegExp)
-          .nullable(),
-        sellerNotifiedAt: zod.iso
-          .datetime({ offset: true })
-          .regex(
-            disputeControllerDetailResponseDataIssuesItemSellerNotifiedAtRegExp,
-          )
-          .nullable(),
         sellerRespondBy: zod.iso
           .datetime({ offset: true })
           .regex(
             disputeControllerDetailResponseDataIssuesItemSellerRespondByRegExp,
-          )
-          .nullable(),
+          ),
         reviewDueAt: zod.iso
           .datetime({ offset: true })
-          .regex(disputeControllerDetailResponseDataIssuesItemReviewDueAtRegExp)
-          .nullable(),
+          .regex(
+            disputeControllerDetailResponseDataIssuesItemReviewDueAtRegExp,
+          ),
         maxReviewDueAt: zod.iso
           .datetime({ offset: true })
           .regex(
             disputeControllerDetailResponseDataIssuesItemMaxReviewDueAtRegExp,
-          )
-          .nullable(),
+          ),
         extendedAt: zod.iso
           .datetime({ offset: true })
           .regex(disputeControllerDetailResponseDataIssuesItemExtendedAtRegExp)
           .nullable(),
         extensionReason: zod.string().nullable(),
-        calendarMissing: zod.boolean(),
         reviewOverdue: zod.boolean(),
-        sellerResponseOverdue: zod.boolean(),
-        escalatedAt: zod.iso
-          .datetime({ offset: true })
-          .regex(disputeControllerDetailResponseDataIssuesItemEscalatedAtRegExp)
-          .nullable(),
-        escalationDueAt: zod.iso
-          .datetime({ offset: true })
-          .regex(
-            disputeControllerDetailResponseDataIssuesItemEscalationDueAtRegExp,
-          )
-          .nullable(),
         createdAt: zod.iso
           .datetime({ offset: true })
           .regex(disputeControllerDetailResponseDataIssuesItemCreatedAtRegExp),
-      }),
-    ),
-    decisions: zod.array(
-      zod.object({
-        id: zod
-          .uuid()
-          .regex(disputeControllerDetailResponseDataDecisionsItemIdRegExp),
-        issueId: zod
-          .uuid()
-          .regex(disputeControllerDetailResponseDataDecisionsItemIssueIdRegExp),
-        actorId: zod
-          .uuid()
-          .regex(disputeControllerDetailResponseDataDecisionsItemActorIdRegExp),
-        outcome: zod.enum(['UPHOLD_CLAIM', 'REJECT_CLAIM', 'REQUIRE_RETURN']),
-        responsibility: zod.enum([
-          'SELLER',
-          'BUYER',
-          'CARRIER',
-          'UNDETERMINED',
-        ]),
-        reason: zod.string(),
-        evidenceAssessment: zod.string(),
-        itemPrice: zod
-          .int()
-          .min(disputeControllerDetailResponseDataDecisionsItemItemPriceMin)
-          .max(disputeControllerDetailResponseDataDecisionsItemItemPriceMax),
-        remedyKey: zod.string(),
-        decidedAt: zod.iso
-          .datetime({ offset: true })
-          .regex(
-            disputeControllerDetailResponseDataDecisionsItemDecidedAtRegExp,
-          ),
-        notifiedAt: zod.iso
-          .datetime({ offset: true })
-          .regex(
-            disputeControllerDetailResponseDataDecisionsItemNotifiedAtRegExp,
-          ),
-        appealUntil: zod.iso
-          .datetime({ offset: true })
-          .regex(
-            disputeControllerDetailResponseDataDecisionsItemAppealUntilRegExp,
-          )
-          .nullable(),
-        calendarMissing: zod.boolean(),
-        reviewLate: zod.boolean().nullable(),
       }),
     ),
     messages: zod.array(
@@ -676,7 +564,6 @@ export const DisputeControllerDetailResponse = zod.object({
               disputeControllerDetailResponseDataMessagesItemEvidenceIdsItemRegExp,
             ),
         ),
-        late: zod.boolean().nullable(),
         createdAt: zod.iso
           .datetime({ offset: true })
           .regex(
@@ -697,50 +584,154 @@ export const DisputeControllerDetailResponse = zod.object({
           )
           .max(disputeControllerDetailResponseDataEvidenceItemSizeBytesMax),
         tags: zod.array(zod.string()),
-        status: zod.enum(['UPLOADING', 'READY']),
-        readyAt: zod.iso
-          .datetime({ offset: true })
-          .regex(disputeControllerDetailResponseDataEvidenceItemReadyAtRegExp)
-          .nullable(),
       }),
     ),
-    attachments: zod.array(
-      zod.object({
-        issueId: zod
-          .uuid()
-          .regex(
-            disputeControllerDetailResponseDataAttachmentsItemIssueIdRegExp,
-          ),
-        evidenceId: zod
-          .uuid()
-          .regex(
-            disputeControllerDetailResponseDataAttachmentsItemEvidenceIdRegExp,
-          ),
-      }),
-    ),
-    notices: zod.array(
+    decisions: zod.array(
       zod.object({
         id: zod
           .uuid()
-          .regex(disputeControllerDetailResponseDataNoticesItemIdRegExp),
+          .regex(disputeControllerDetailResponseDataDecisionsItemIdRegExp),
         issueId: zod
           .uuid()
-          .regex(disputeControllerDetailResponseDataNoticesItemIssueIdRegExp),
-        action: zod.enum([
-          'OPENED',
-          'VALIDATED',
-          'SUPPLEMENTED',
-          'CLOSED_INCOMPLETE',
-          'REPLIED',
-          'EXTENDED',
-          'OVERDUE',
-          'ESCALATED',
-          'DECIDED',
+          .regex(disputeControllerDetailResponseDataDecisionsItemIssueIdRegExp),
+        actorId: zod
+          .uuid()
+          .regex(disputeControllerDetailResponseDataDecisionsItemActorIdRegExp),
+        outcome: zod.enum(['UPHOLD_CLAIM', 'REJECT_CLAIM', 'REQUIRE_RETURN']),
+        responsibility: zod.enum([
+          'SELLER',
+          'BUYER',
+          'CARRIER',
+          'UNDETERMINED',
         ]),
         reason: zod.string(),
-        createdAt: zod.iso
+        itemPrice: zod
+          .int()
+          .min(disputeControllerDetailResponseDataDecisionsItemItemPriceMin)
+          .max(disputeControllerDetailResponseDataDecisionsItemItemPriceMax),
+        refundAmount: zod
+          .int()
+          .min(disputeControllerDetailResponseDataDecisionsItemRefundAmountMin)
+          .max(disputeControllerDetailResponseDataDecisionsItemRefundAmountMax)
+          .nullable(),
+        decidedAt: zod.iso
           .datetime({ offset: true })
-          .regex(disputeControllerDetailResponseDataNoticesItemCreatedAtRegExp),
+          .regex(
+            disputeControllerDetailResponseDataDecisionsItemDecidedAtRegExp,
+          ),
+        appealUntil: zod.iso
+          .datetime({ offset: true })
+          .regex(
+            disputeControllerDetailResponseDataDecisionsItemAppealUntilRegExp,
+          ),
+        finalizedAt: zod.iso
+          .datetime({ offset: true })
+          .regex(
+            disputeControllerDetailResponseDataDecisionsItemFinalizedAtRegExp,
+          )
+          .nullable(),
+        finalOutcome: zod
+          .union([
+            zod.literal('UPHOLD_CLAIM'),
+            zod.literal('REJECT_CLAIM'),
+            zod.literal('REQUIRE_RETURN'),
+            zod.literal(null),
+          ])
+          .nullable(),
+        finalRefundAmount: zod
+          .int()
+          .min(
+            disputeControllerDetailResponseDataDecisionsItemFinalRefundAmountMin,
+          )
+          .max(
+            disputeControllerDetailResponseDataDecisionsItemFinalRefundAmountMax,
+          )
+          .nullable(),
+        finalReason: zod.string().nullable(),
+        finalActorId: zod
+          .uuid()
+          .regex(
+            disputeControllerDetailResponseDataDecisionsItemFinalActorIdRegExp,
+          )
+          .nullable(),
+      }),
+    ),
+    appeals: zod.array(
+      zod.object({
+        id: zod
+          .uuid()
+          .regex(disputeControllerDetailResponseDataAppealsItemIdRegExp),
+        decisionId: zod
+          .uuid()
+          .regex(
+            disputeControllerDetailResponseDataAppealsItemDecisionIdRegExp,
+          ),
+        actorId: zod
+          .uuid()
+          .regex(disputeControllerDetailResponseDataAppealsItemActorIdRegExp),
+        party: zod.enum(['BUYER', 'SELLER']),
+        reason: zod.string(),
+        evidenceIds: zod.array(
+          zod
+            .uuid()
+            .regex(
+              disputeControllerDetailResponseDataAppealsItemEvidenceIdsItemRegExp,
+            ),
+        ),
+        filedAt: zod.iso
+          .datetime({ offset: true })
+          .regex(disputeControllerDetailResponseDataAppealsItemFiledAtRegExp),
+        reviewDueAt: zod.iso
+          .datetime({ offset: true })
+          .regex(
+            disputeControllerDetailResponseDataAppealsItemReviewDueAtRegExp,
+          ),
+        reviewOverdue: zod.boolean(),
+      }),
+    ),
+    returns: zod.array(
+      zod.object({
+        id: zod
+          .uuid()
+          .regex(disputeControllerDetailResponseDataReturnsItemIdRegExp),
+        decisionId: zod
+          .uuid()
+          .regex(
+            disputeControllerDetailResponseDataReturnsItemDecisionIdRegExp,
+          ),
+        orderId: zod
+          .uuid()
+          .regex(disputeControllerDetailResponseDataReturnsItemOrderIdRegExp),
+        productId: zod
+          .uuid()
+          .regex(disputeControllerDetailResponseDataReturnsItemProductIdRegExp),
+        state: zod.enum([
+          'WAITING_LABEL',
+          'AWAITING_HANDOVER',
+          'IN_TRANSIT',
+          'READY',
+          'EXPIRED',
+        ]),
+        labelCode: zod.string().nullable(),
+        instructions: zod.string().nullable(),
+        handoverBy: zod.iso
+          .datetime({ offset: true })
+          .regex(disputeControllerDetailResponseDataReturnsItemHandoverByRegExp)
+          .nullable(),
+        handoverAt: zod.iso
+          .datetime({ offset: true })
+          .regex(disputeControllerDetailResponseDataReturnsItemHandoverAtRegExp)
+          .nullable(),
+        deliveredAt: zod.iso
+          .datetime({ offset: true })
+          .regex(
+            disputeControllerDetailResponseDataReturnsItemDeliveredAtRegExp,
+          )
+          .nullable(),
+        readyAt: zod.iso
+          .datetime({ offset: true })
+          .regex(disputeControllerDetailResponseDataReturnsItemReadyAtRegExp)
+          .nullable(),
       }),
     ),
   }),
@@ -785,17 +776,9 @@ export const disputeControllerMineResponseDataItemIssuesItemProductIdRegExp =
   new RegExp(
     '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
   );
-export const disputeControllerMineResponseDataItemIssuesItemSupplementByRegExp =
+export const disputeControllerMineResponseDataItemIssuesItemEvidenceIdsItemRegExp =
   new RegExp(
-    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
-  );
-export const disputeControllerMineResponseDataItemIssuesItemValidAtRegExp =
-  new RegExp(
-    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
-  );
-export const disputeControllerMineResponseDataItemIssuesItemSellerNotifiedAtRegExp =
-  new RegExp(
-    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
   );
 export const disputeControllerMineResponseDataItemIssuesItemSellerRespondByRegExp =
   new RegExp(
@@ -810,14 +793,6 @@ export const disputeControllerMineResponseDataItemIssuesItemMaxReviewDueAtRegExp
     '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
   );
 export const disputeControllerMineResponseDataItemIssuesItemExtendedAtRegExp =
-  new RegExp(
-    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
-  );
-export const disputeControllerMineResponseDataItemIssuesItemEscalatedAtRegExp =
-  new RegExp(
-    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
-  );
-export const disputeControllerMineResponseDataItemIssuesItemEscalationDueAtRegExp =
   new RegExp(
     '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
   );
@@ -858,6 +833,7 @@ export const DisputeControllerMineResponse = zod.object({
             .regex(
               disputeControllerMineResponseDataItemIssuesItemProductIdRegExp,
             ),
+          productTitle: zod.string().optional(),
           kind: zod.enum([
             'WRONG_ITEM',
             'NOT_AS_DESCRIBED',
@@ -865,45 +841,36 @@ export const DisputeControllerMineResponse = zod.object({
             'TRANSIT_DAMAGE',
           ]),
           description: zod.string(),
+          evidenceIds: zod.array(
+            zod
+              .uuid()
+              .regex(
+                disputeControllerMineResponseDataItemIssuesItemEvidenceIdsItemRegExp,
+              ),
+          ),
           status: zod.enum([
-            'NEEDS_EVIDENCE',
             'ACTIVE',
             'AWAITING_APPEAL',
-            'CLOSED_INCOMPLETE',
+            'APPEAL_REVIEW',
+            'AWAITING_EXECUTION',
+            'RESOLVED_NO_REFUND',
+            'RESOLVED_REFUND',
           ]),
-          supplementBy: zod.iso
-            .datetime({ offset: true })
-            .regex(
-              disputeControllerMineResponseDataItemIssuesItemSupplementByRegExp,
-            ),
-          validAt: zod.iso
-            .datetime({ offset: true })
-            .regex(disputeControllerMineResponseDataItemIssuesItemValidAtRegExp)
-            .nullable(),
-          sellerNotifiedAt: zod.iso
-            .datetime({ offset: true })
-            .regex(
-              disputeControllerMineResponseDataItemIssuesItemSellerNotifiedAtRegExp,
-            )
-            .nullable(),
           sellerRespondBy: zod.iso
             .datetime({ offset: true })
             .regex(
               disputeControllerMineResponseDataItemIssuesItemSellerRespondByRegExp,
-            )
-            .nullable(),
+            ),
           reviewDueAt: zod.iso
             .datetime({ offset: true })
             .regex(
               disputeControllerMineResponseDataItemIssuesItemReviewDueAtRegExp,
-            )
-            .nullable(),
+            ),
           maxReviewDueAt: zod.iso
             .datetime({ offset: true })
             .regex(
               disputeControllerMineResponseDataItemIssuesItemMaxReviewDueAtRegExp,
-            )
-            .nullable(),
+            ),
           extendedAt: zod.iso
             .datetime({ offset: true })
             .regex(
@@ -911,21 +878,7 @@ export const DisputeControllerMineResponse = zod.object({
             )
             .nullable(),
           extensionReason: zod.string().nullable(),
-          calendarMissing: zod.boolean(),
           reviewOverdue: zod.boolean(),
-          sellerResponseOverdue: zod.boolean(),
-          escalatedAt: zod.iso
-            .datetime({ offset: true })
-            .regex(
-              disputeControllerMineResponseDataItemIssuesItemEscalatedAtRegExp,
-            )
-            .nullable(),
-          escalationDueAt: zod.iso
-            .datetime({ offset: true })
-            .regex(
-              disputeControllerMineResponseDataItemIssuesItemEscalationDueAtRegExp,
-            )
-            .nullable(),
           createdAt: zod.iso
             .datetime({ offset: true })
             .regex(
@@ -935,6 +888,504 @@ export const DisputeControllerMineResponse = zod.object({
       ),
     }),
   ),
+});
+
+export const disputeControllerCaseDetailPathIdRegExp = new RegExp(
+  '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+);
+
+export const DisputeControllerCaseDetailParams = zod.object({
+  id: zod.uuid().regex(disputeControllerCaseDetailPathIdRegExp),
+});
+
+export const disputeControllerCaseDetailQueryOffsetDefault = 0;
+export const disputeControllerCaseDetailQueryOffsetMin = 0;
+export const disputeControllerCaseDetailQueryOffsetMax = 100000;
+
+export const DisputeControllerCaseDetailQueryParams = zod.object({
+  offset: zod
+    .int()
+    .min(disputeControllerCaseDetailQueryOffsetMin)
+    .max(disputeControllerCaseDetailQueryOffsetMax)
+    .default(disputeControllerCaseDetailQueryOffsetDefault),
+});
+
+export const disputeControllerCaseDetailResponseDataIdRegExp = new RegExp(
+  '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+);
+export const disputeControllerCaseDetailResponseDataOrderIdRegExp = new RegExp(
+  '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+);
+export const disputeControllerCaseDetailResponseDataBuyerIdRegExp = new RegExp(
+  '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+);
+export const disputeControllerCaseDetailResponseDataShopIdRegExp = new RegExp(
+  '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+);
+export const disputeControllerCaseDetailResponseDataCreatedAtRegExp =
+  new RegExp(
+    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+  );
+export const disputeControllerCaseDetailResponseDataIssuesItemIdRegExp =
+  new RegExp(
+    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+  );
+export const disputeControllerCaseDetailResponseDataIssuesItemCaseIdRegExp =
+  new RegExp(
+    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+  );
+export const disputeControllerCaseDetailResponseDataIssuesItemProductIdRegExp =
+  new RegExp(
+    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+  );
+export const disputeControllerCaseDetailResponseDataIssuesItemEvidenceIdsItemRegExp =
+  new RegExp(
+    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+  );
+export const disputeControllerCaseDetailResponseDataIssuesItemSellerRespondByRegExp =
+  new RegExp(
+    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+  );
+export const disputeControllerCaseDetailResponseDataIssuesItemReviewDueAtRegExp =
+  new RegExp(
+    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+  );
+export const disputeControllerCaseDetailResponseDataIssuesItemMaxReviewDueAtRegExp =
+  new RegExp(
+    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+  );
+export const disputeControllerCaseDetailResponseDataIssuesItemExtendedAtRegExp =
+  new RegExp(
+    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+  );
+export const disputeControllerCaseDetailResponseDataIssuesItemCreatedAtRegExp =
+  new RegExp(
+    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+  );
+export const disputeControllerCaseDetailResponseDataMessagesItemIdRegExp =
+  new RegExp(
+    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+  );
+export const disputeControllerCaseDetailResponseDataMessagesItemIssueIdRegExp =
+  new RegExp(
+    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+  );
+export const disputeControllerCaseDetailResponseDataMessagesItemActorIdRegExp =
+  new RegExp(
+    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+  );
+export const disputeControllerCaseDetailResponseDataMessagesItemEvidenceIdsItemRegExp =
+  new RegExp(
+    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+  );
+export const disputeControllerCaseDetailResponseDataMessagesItemCreatedAtRegExp =
+  new RegExp(
+    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+  );
+export const disputeControllerCaseDetailResponseDataEvidenceItemIdRegExp =
+  new RegExp(
+    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+  );
+export const disputeControllerCaseDetailResponseDataEvidenceItemSizeBytesExclusiveMin = 0;
+export const disputeControllerCaseDetailResponseDataEvidenceItemSizeBytesMax = 9007199254740991;
+
+export const disputeControllerCaseDetailResponseDataDecisionsItemIdRegExp =
+  new RegExp(
+    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+  );
+export const disputeControllerCaseDetailResponseDataDecisionsItemIssueIdRegExp =
+  new RegExp(
+    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+  );
+export const disputeControllerCaseDetailResponseDataDecisionsItemActorIdRegExp =
+  new RegExp(
+    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+  );
+export const disputeControllerCaseDetailResponseDataDecisionsItemItemPriceMin = 0;
+export const disputeControllerCaseDetailResponseDataDecisionsItemItemPriceMax = 2147483647;
+
+export const disputeControllerCaseDetailResponseDataDecisionsItemRefundAmountMin = 0;
+export const disputeControllerCaseDetailResponseDataDecisionsItemRefundAmountMax = 2147483647;
+
+export const disputeControllerCaseDetailResponseDataDecisionsItemDecidedAtRegExp =
+  new RegExp(
+    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+  );
+export const disputeControllerCaseDetailResponseDataDecisionsItemAppealUntilRegExp =
+  new RegExp(
+    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+  );
+export const disputeControllerCaseDetailResponseDataDecisionsItemFinalizedAtRegExp =
+  new RegExp(
+    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+  );
+export const disputeControllerCaseDetailResponseDataDecisionsItemFinalRefundAmountMin = 0;
+export const disputeControllerCaseDetailResponseDataDecisionsItemFinalRefundAmountMax = 2147483647;
+
+export const disputeControllerCaseDetailResponseDataDecisionsItemFinalActorIdRegExp =
+  new RegExp(
+    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+  );
+export const disputeControllerCaseDetailResponseDataAppealsItemIdRegExp =
+  new RegExp(
+    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+  );
+export const disputeControllerCaseDetailResponseDataAppealsItemDecisionIdRegExp =
+  new RegExp(
+    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+  );
+export const disputeControllerCaseDetailResponseDataAppealsItemActorIdRegExp =
+  new RegExp(
+    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+  );
+export const disputeControllerCaseDetailResponseDataAppealsItemEvidenceIdsItemRegExp =
+  new RegExp(
+    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+  );
+export const disputeControllerCaseDetailResponseDataAppealsItemFiledAtRegExp =
+  new RegExp(
+    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+  );
+export const disputeControllerCaseDetailResponseDataAppealsItemReviewDueAtRegExp =
+  new RegExp(
+    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+  );
+export const disputeControllerCaseDetailResponseDataReturnsItemIdRegExp =
+  new RegExp(
+    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+  );
+export const disputeControllerCaseDetailResponseDataReturnsItemDecisionIdRegExp =
+  new RegExp(
+    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+  );
+export const disputeControllerCaseDetailResponseDataReturnsItemOrderIdRegExp =
+  new RegExp(
+    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+  );
+export const disputeControllerCaseDetailResponseDataReturnsItemProductIdRegExp =
+  new RegExp(
+    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+  );
+export const disputeControllerCaseDetailResponseDataReturnsItemHandoverByRegExp =
+  new RegExp(
+    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+  );
+export const disputeControllerCaseDetailResponseDataReturnsItemHandoverAtRegExp =
+  new RegExp(
+    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+  );
+export const disputeControllerCaseDetailResponseDataReturnsItemDeliveredAtRegExp =
+  new RegExp(
+    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+  );
+export const disputeControllerCaseDetailResponseDataReturnsItemReadyAtRegExp =
+  new RegExp(
+    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+  );
+
+export const DisputeControllerCaseDetailResponse = zod.object({
+  statusCode: zod.literal(200),
+  message: zod.string(),
+  data: zod.object({
+    id: zod.uuid().regex(disputeControllerCaseDetailResponseDataIdRegExp),
+    orderId: zod
+      .uuid()
+      .regex(disputeControllerCaseDetailResponseDataOrderIdRegExp),
+    buyerId: zod
+      .uuid()
+      .regex(disputeControllerCaseDetailResponseDataBuyerIdRegExp),
+    shopId: zod
+      .uuid()
+      .regex(disputeControllerCaseDetailResponseDataShopIdRegExp),
+    state: zod.enum(['OPEN', 'CLOSED']),
+    createdAt: zod.iso
+      .datetime({ offset: true })
+      .regex(disputeControllerCaseDetailResponseDataCreatedAtRegExp),
+    issues: zod.array(
+      zod.object({
+        id: zod
+          .uuid()
+          .regex(disputeControllerCaseDetailResponseDataIssuesItemIdRegExp),
+        caseId: zod
+          .uuid()
+          .regex(disputeControllerCaseDetailResponseDataIssuesItemCaseIdRegExp),
+        productId: zod
+          .uuid()
+          .regex(
+            disputeControllerCaseDetailResponseDataIssuesItemProductIdRegExp,
+          ),
+        productTitle: zod.string().optional(),
+        kind: zod.enum([
+          'WRONG_ITEM',
+          'NOT_AS_DESCRIBED',
+          'MISSING_ITEM',
+          'TRANSIT_DAMAGE',
+        ]),
+        description: zod.string(),
+        evidenceIds: zod.array(
+          zod
+            .uuid()
+            .regex(
+              disputeControllerCaseDetailResponseDataIssuesItemEvidenceIdsItemRegExp,
+            ),
+        ),
+        status: zod.enum([
+          'ACTIVE',
+          'AWAITING_APPEAL',
+          'APPEAL_REVIEW',
+          'AWAITING_EXECUTION',
+          'RESOLVED_NO_REFUND',
+          'RESOLVED_REFUND',
+        ]),
+        sellerRespondBy: zod.iso
+          .datetime({ offset: true })
+          .regex(
+            disputeControllerCaseDetailResponseDataIssuesItemSellerRespondByRegExp,
+          ),
+        reviewDueAt: zod.iso
+          .datetime({ offset: true })
+          .regex(
+            disputeControllerCaseDetailResponseDataIssuesItemReviewDueAtRegExp,
+          ),
+        maxReviewDueAt: zod.iso
+          .datetime({ offset: true })
+          .regex(
+            disputeControllerCaseDetailResponseDataIssuesItemMaxReviewDueAtRegExp,
+          ),
+        extendedAt: zod.iso
+          .datetime({ offset: true })
+          .regex(
+            disputeControllerCaseDetailResponseDataIssuesItemExtendedAtRegExp,
+          )
+          .nullable(),
+        extensionReason: zod.string().nullable(),
+        reviewOverdue: zod.boolean(),
+        createdAt: zod.iso
+          .datetime({ offset: true })
+          .regex(
+            disputeControllerCaseDetailResponseDataIssuesItemCreatedAtRegExp,
+          ),
+      }),
+    ),
+    messages: zod.array(
+      zod.object({
+        id: zod
+          .uuid()
+          .regex(disputeControllerCaseDetailResponseDataMessagesItemIdRegExp),
+        issueId: zod
+          .uuid()
+          .regex(
+            disputeControllerCaseDetailResponseDataMessagesItemIssueIdRegExp,
+          ),
+        actorId: zod
+          .uuid()
+          .regex(
+            disputeControllerCaseDetailResponseDataMessagesItemActorIdRegExp,
+          ),
+        party: zod.enum(['BUYER', 'SELLER']),
+        text: zod.string(),
+        evidenceIds: zod.array(
+          zod
+            .uuid()
+            .regex(
+              disputeControllerCaseDetailResponseDataMessagesItemEvidenceIdsItemRegExp,
+            ),
+        ),
+        createdAt: zod.iso
+          .datetime({ offset: true })
+          .regex(
+            disputeControllerCaseDetailResponseDataMessagesItemCreatedAtRegExp,
+          ),
+      }),
+    ),
+    evidence: zod.array(
+      zod.object({
+        id: zod
+          .uuid()
+          .regex(disputeControllerCaseDetailResponseDataEvidenceItemIdRegExp),
+        mimeType: zod.string(),
+        sizeBytes: zod
+          .int()
+          .gt(
+            disputeControllerCaseDetailResponseDataEvidenceItemSizeBytesExclusiveMin,
+          )
+          .max(disputeControllerCaseDetailResponseDataEvidenceItemSizeBytesMax),
+        tags: zod.array(zod.string()),
+      }),
+    ),
+    decisions: zod.array(
+      zod.object({
+        id: zod
+          .uuid()
+          .regex(disputeControllerCaseDetailResponseDataDecisionsItemIdRegExp),
+        issueId: zod
+          .uuid()
+          .regex(
+            disputeControllerCaseDetailResponseDataDecisionsItemIssueIdRegExp,
+          ),
+        actorId: zod
+          .uuid()
+          .regex(
+            disputeControllerCaseDetailResponseDataDecisionsItemActorIdRegExp,
+          ),
+        outcome: zod.enum(['UPHOLD_CLAIM', 'REJECT_CLAIM', 'REQUIRE_RETURN']),
+        responsibility: zod.enum([
+          'SELLER',
+          'BUYER',
+          'CARRIER',
+          'UNDETERMINED',
+        ]),
+        reason: zod.string(),
+        itemPrice: zod
+          .int()
+          .min(disputeControllerCaseDetailResponseDataDecisionsItemItemPriceMin)
+          .max(
+            disputeControllerCaseDetailResponseDataDecisionsItemItemPriceMax,
+          ),
+        refundAmount: zod
+          .int()
+          .min(
+            disputeControllerCaseDetailResponseDataDecisionsItemRefundAmountMin,
+          )
+          .max(
+            disputeControllerCaseDetailResponseDataDecisionsItemRefundAmountMax,
+          )
+          .nullable(),
+        decidedAt: zod.iso
+          .datetime({ offset: true })
+          .regex(
+            disputeControllerCaseDetailResponseDataDecisionsItemDecidedAtRegExp,
+          ),
+        appealUntil: zod.iso
+          .datetime({ offset: true })
+          .regex(
+            disputeControllerCaseDetailResponseDataDecisionsItemAppealUntilRegExp,
+          ),
+        finalizedAt: zod.iso
+          .datetime({ offset: true })
+          .regex(
+            disputeControllerCaseDetailResponseDataDecisionsItemFinalizedAtRegExp,
+          )
+          .nullable(),
+        finalOutcome: zod
+          .union([
+            zod.literal('UPHOLD_CLAIM'),
+            zod.literal('REJECT_CLAIM'),
+            zod.literal('REQUIRE_RETURN'),
+            zod.literal(null),
+          ])
+          .nullable(),
+        finalRefundAmount: zod
+          .int()
+          .min(
+            disputeControllerCaseDetailResponseDataDecisionsItemFinalRefundAmountMin,
+          )
+          .max(
+            disputeControllerCaseDetailResponseDataDecisionsItemFinalRefundAmountMax,
+          )
+          .nullable(),
+        finalReason: zod.string().nullable(),
+        finalActorId: zod
+          .uuid()
+          .regex(
+            disputeControllerCaseDetailResponseDataDecisionsItemFinalActorIdRegExp,
+          )
+          .nullable(),
+      }),
+    ),
+    appeals: zod.array(
+      zod.object({
+        id: zod
+          .uuid()
+          .regex(disputeControllerCaseDetailResponseDataAppealsItemIdRegExp),
+        decisionId: zod
+          .uuid()
+          .regex(
+            disputeControllerCaseDetailResponseDataAppealsItemDecisionIdRegExp,
+          ),
+        actorId: zod
+          .uuid()
+          .regex(
+            disputeControllerCaseDetailResponseDataAppealsItemActorIdRegExp,
+          ),
+        party: zod.enum(['BUYER', 'SELLER']),
+        reason: zod.string(),
+        evidenceIds: zod.array(
+          zod
+            .uuid()
+            .regex(
+              disputeControllerCaseDetailResponseDataAppealsItemEvidenceIdsItemRegExp,
+            ),
+        ),
+        filedAt: zod.iso
+          .datetime({ offset: true })
+          .regex(
+            disputeControllerCaseDetailResponseDataAppealsItemFiledAtRegExp,
+          ),
+        reviewDueAt: zod.iso
+          .datetime({ offset: true })
+          .regex(
+            disputeControllerCaseDetailResponseDataAppealsItemReviewDueAtRegExp,
+          ),
+        reviewOverdue: zod.boolean(),
+      }),
+    ),
+    returns: zod.array(
+      zod.object({
+        id: zod
+          .uuid()
+          .regex(disputeControllerCaseDetailResponseDataReturnsItemIdRegExp),
+        decisionId: zod
+          .uuid()
+          .regex(
+            disputeControllerCaseDetailResponseDataReturnsItemDecisionIdRegExp,
+          ),
+        orderId: zod
+          .uuid()
+          .regex(
+            disputeControllerCaseDetailResponseDataReturnsItemOrderIdRegExp,
+          ),
+        productId: zod
+          .uuid()
+          .regex(
+            disputeControllerCaseDetailResponseDataReturnsItemProductIdRegExp,
+          ),
+        state: zod.enum([
+          'WAITING_LABEL',
+          'AWAITING_HANDOVER',
+          'IN_TRANSIT',
+          'READY',
+          'EXPIRED',
+        ]),
+        labelCode: zod.string().nullable(),
+        instructions: zod.string().nullable(),
+        handoverBy: zod.iso
+          .datetime({ offset: true })
+          .regex(
+            disputeControllerCaseDetailResponseDataReturnsItemHandoverByRegExp,
+          )
+          .nullable(),
+        handoverAt: zod.iso
+          .datetime({ offset: true })
+          .regex(
+            disputeControllerCaseDetailResponseDataReturnsItemHandoverAtRegExp,
+          )
+          .nullable(),
+        deliveredAt: zod.iso
+          .datetime({ offset: true })
+          .regex(
+            disputeControllerCaseDetailResponseDataReturnsItemDeliveredAtRegExp,
+          )
+          .nullable(),
+        readyAt: zod.iso
+          .datetime({ offset: true })
+          .regex(
+            disputeControllerCaseDetailResponseDataReturnsItemReadyAtRegExp,
+          )
+          .nullable(),
+      }),
+    ),
+  }),
 });
 
 export const disputeControllerShopPathShopIdRegExp = new RegExp(
@@ -984,17 +1435,9 @@ export const disputeControllerShopResponseDataItemIssuesItemProductIdRegExp =
   new RegExp(
     '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
   );
-export const disputeControllerShopResponseDataItemIssuesItemSupplementByRegExp =
+export const disputeControllerShopResponseDataItemIssuesItemEvidenceIdsItemRegExp =
   new RegExp(
-    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
-  );
-export const disputeControllerShopResponseDataItemIssuesItemValidAtRegExp =
-  new RegExp(
-    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
-  );
-export const disputeControllerShopResponseDataItemIssuesItemSellerNotifiedAtRegExp =
-  new RegExp(
-    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
   );
 export const disputeControllerShopResponseDataItemIssuesItemSellerRespondByRegExp =
   new RegExp(
@@ -1009,14 +1452,6 @@ export const disputeControllerShopResponseDataItemIssuesItemMaxReviewDueAtRegExp
     '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
   );
 export const disputeControllerShopResponseDataItemIssuesItemExtendedAtRegExp =
-  new RegExp(
-    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
-  );
-export const disputeControllerShopResponseDataItemIssuesItemEscalatedAtRegExp =
-  new RegExp(
-    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
-  );
-export const disputeControllerShopResponseDataItemIssuesItemEscalationDueAtRegExp =
   new RegExp(
     '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
   );
@@ -1057,6 +1492,7 @@ export const DisputeControllerShopResponse = zod.object({
             .regex(
               disputeControllerShopResponseDataItemIssuesItemProductIdRegExp,
             ),
+          productTitle: zod.string().optional(),
           kind: zod.enum([
             'WRONG_ITEM',
             'NOT_AS_DESCRIBED',
@@ -1064,45 +1500,36 @@ export const DisputeControllerShopResponse = zod.object({
             'TRANSIT_DAMAGE',
           ]),
           description: zod.string(),
+          evidenceIds: zod.array(
+            zod
+              .uuid()
+              .regex(
+                disputeControllerShopResponseDataItemIssuesItemEvidenceIdsItemRegExp,
+              ),
+          ),
           status: zod.enum([
-            'NEEDS_EVIDENCE',
             'ACTIVE',
             'AWAITING_APPEAL',
-            'CLOSED_INCOMPLETE',
+            'APPEAL_REVIEW',
+            'AWAITING_EXECUTION',
+            'RESOLVED_NO_REFUND',
+            'RESOLVED_REFUND',
           ]),
-          supplementBy: zod.iso
-            .datetime({ offset: true })
-            .regex(
-              disputeControllerShopResponseDataItemIssuesItemSupplementByRegExp,
-            ),
-          validAt: zod.iso
-            .datetime({ offset: true })
-            .regex(disputeControllerShopResponseDataItemIssuesItemValidAtRegExp)
-            .nullable(),
-          sellerNotifiedAt: zod.iso
-            .datetime({ offset: true })
-            .regex(
-              disputeControllerShopResponseDataItemIssuesItemSellerNotifiedAtRegExp,
-            )
-            .nullable(),
           sellerRespondBy: zod.iso
             .datetime({ offset: true })
             .regex(
               disputeControllerShopResponseDataItemIssuesItemSellerRespondByRegExp,
-            )
-            .nullable(),
+            ),
           reviewDueAt: zod.iso
             .datetime({ offset: true })
             .regex(
               disputeControllerShopResponseDataItemIssuesItemReviewDueAtRegExp,
-            )
-            .nullable(),
+            ),
           maxReviewDueAt: zod.iso
             .datetime({ offset: true })
             .regex(
               disputeControllerShopResponseDataItemIssuesItemMaxReviewDueAtRegExp,
-            )
-            .nullable(),
+            ),
           extendedAt: zod.iso
             .datetime({ offset: true })
             .regex(
@@ -1110,21 +1537,7 @@ export const DisputeControllerShopResponse = zod.object({
             )
             .nullable(),
           extensionReason: zod.string().nullable(),
-          calendarMissing: zod.boolean(),
           reviewOverdue: zod.boolean(),
-          sellerResponseOverdue: zod.boolean(),
-          escalatedAt: zod.iso
-            .datetime({ offset: true })
-            .regex(
-              disputeControllerShopResponseDataItemIssuesItemEscalatedAtRegExp,
-            )
-            .nullable(),
-          escalationDueAt: zod.iso
-            .datetime({ offset: true })
-            .regex(
-              disputeControllerShopResponseDataItemIssuesItemEscalationDueAtRegExp,
-            )
-            .nullable(),
           createdAt: zod.iso
             .datetime({ offset: true })
             .regex(
@@ -1179,17 +1592,9 @@ export const disputeControllerAdminListResponseDataItemIssuesItemProductIdRegExp
   new RegExp(
     '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
   );
-export const disputeControllerAdminListResponseDataItemIssuesItemSupplementByRegExp =
+export const disputeControllerAdminListResponseDataItemIssuesItemEvidenceIdsItemRegExp =
   new RegExp(
-    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
-  );
-export const disputeControllerAdminListResponseDataItemIssuesItemValidAtRegExp =
-  new RegExp(
-    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
-  );
-export const disputeControllerAdminListResponseDataItemIssuesItemSellerNotifiedAtRegExp =
-  new RegExp(
-    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
   );
 export const disputeControllerAdminListResponseDataItemIssuesItemSellerRespondByRegExp =
   new RegExp(
@@ -1204,14 +1609,6 @@ export const disputeControllerAdminListResponseDataItemIssuesItemMaxReviewDueAtR
     '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
   );
 export const disputeControllerAdminListResponseDataItemIssuesItemExtendedAtRegExp =
-  new RegExp(
-    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
-  );
-export const disputeControllerAdminListResponseDataItemIssuesItemEscalatedAtRegExp =
-  new RegExp(
-    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
-  );
-export const disputeControllerAdminListResponseDataItemIssuesItemEscalationDueAtRegExp =
   new RegExp(
     '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
   );
@@ -1256,6 +1653,7 @@ export const DisputeControllerAdminListResponse = zod.object({
             .regex(
               disputeControllerAdminListResponseDataItemIssuesItemProductIdRegExp,
             ),
+          productTitle: zod.string().optional(),
           kind: zod.enum([
             'WRONG_ITEM',
             'NOT_AS_DESCRIBED',
@@ -1263,47 +1661,36 @@ export const DisputeControllerAdminListResponse = zod.object({
             'TRANSIT_DAMAGE',
           ]),
           description: zod.string(),
+          evidenceIds: zod.array(
+            zod
+              .uuid()
+              .regex(
+                disputeControllerAdminListResponseDataItemIssuesItemEvidenceIdsItemRegExp,
+              ),
+          ),
           status: zod.enum([
-            'NEEDS_EVIDENCE',
             'ACTIVE',
             'AWAITING_APPEAL',
-            'CLOSED_INCOMPLETE',
+            'APPEAL_REVIEW',
+            'AWAITING_EXECUTION',
+            'RESOLVED_NO_REFUND',
+            'RESOLVED_REFUND',
           ]),
-          supplementBy: zod.iso
-            .datetime({ offset: true })
-            .regex(
-              disputeControllerAdminListResponseDataItemIssuesItemSupplementByRegExp,
-            ),
-          validAt: zod.iso
-            .datetime({ offset: true })
-            .regex(
-              disputeControllerAdminListResponseDataItemIssuesItemValidAtRegExp,
-            )
-            .nullable(),
-          sellerNotifiedAt: zod.iso
-            .datetime({ offset: true })
-            .regex(
-              disputeControllerAdminListResponseDataItemIssuesItemSellerNotifiedAtRegExp,
-            )
-            .nullable(),
           sellerRespondBy: zod.iso
             .datetime({ offset: true })
             .regex(
               disputeControllerAdminListResponseDataItemIssuesItemSellerRespondByRegExp,
-            )
-            .nullable(),
+            ),
           reviewDueAt: zod.iso
             .datetime({ offset: true })
             .regex(
               disputeControllerAdminListResponseDataItemIssuesItemReviewDueAtRegExp,
-            )
-            .nullable(),
+            ),
           maxReviewDueAt: zod.iso
             .datetime({ offset: true })
             .regex(
               disputeControllerAdminListResponseDataItemIssuesItemMaxReviewDueAtRegExp,
-            )
-            .nullable(),
+            ),
           extendedAt: zod.iso
             .datetime({ offset: true })
             .regex(
@@ -1311,21 +1698,7 @@ export const DisputeControllerAdminListResponse = zod.object({
             )
             .nullable(),
           extensionReason: zod.string().nullable(),
-          calendarMissing: zod.boolean(),
           reviewOverdue: zod.boolean(),
-          sellerResponseOverdue: zod.boolean(),
-          escalatedAt: zod.iso
-            .datetime({ offset: true })
-            .regex(
-              disputeControllerAdminListResponseDataItemIssuesItemEscalatedAtRegExp,
-            )
-            .nullable(),
-          escalationDueAt: zod.iso
-            .datetime({ offset: true })
-            .regex(
-              disputeControllerAdminListResponseDataItemIssuesItemEscalationDueAtRegExp,
-            )
-            .nullable(),
           createdAt: zod.iso
             .datetime({ offset: true })
             .regex(
@@ -1385,17 +1758,9 @@ export const disputeControllerAdminDetailResponseDataIssuesItemProductIdRegExp =
   new RegExp(
     '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
   );
-export const disputeControllerAdminDetailResponseDataIssuesItemSupplementByRegExp =
+export const disputeControllerAdminDetailResponseDataIssuesItemEvidenceIdsItemRegExp =
   new RegExp(
-    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
-  );
-export const disputeControllerAdminDetailResponseDataIssuesItemValidAtRegExp =
-  new RegExp(
-    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
-  );
-export const disputeControllerAdminDetailResponseDataIssuesItemSellerNotifiedAtRegExp =
-  new RegExp(
-    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
   );
 export const disputeControllerAdminDetailResponseDataIssuesItemSellerRespondByRegExp =
   new RegExp(
@@ -1413,42 +1778,7 @@ export const disputeControllerAdminDetailResponseDataIssuesItemExtendedAtRegExp 
   new RegExp(
     '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
   );
-export const disputeControllerAdminDetailResponseDataIssuesItemEscalatedAtRegExp =
-  new RegExp(
-    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
-  );
-export const disputeControllerAdminDetailResponseDataIssuesItemEscalationDueAtRegExp =
-  new RegExp(
-    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
-  );
 export const disputeControllerAdminDetailResponseDataIssuesItemCreatedAtRegExp =
-  new RegExp(
-    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
-  );
-export const disputeControllerAdminDetailResponseDataDecisionsItemIdRegExp =
-  new RegExp(
-    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
-  );
-export const disputeControllerAdminDetailResponseDataDecisionsItemIssueIdRegExp =
-  new RegExp(
-    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
-  );
-export const disputeControllerAdminDetailResponseDataDecisionsItemActorIdRegExp =
-  new RegExp(
-    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
-  );
-export const disputeControllerAdminDetailResponseDataDecisionsItemItemPriceMin = 0;
-export const disputeControllerAdminDetailResponseDataDecisionsItemItemPriceMax = 2147483647;
-
-export const disputeControllerAdminDetailResponseDataDecisionsItemDecidedAtRegExp =
-  new RegExp(
-    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
-  );
-export const disputeControllerAdminDetailResponseDataDecisionsItemNotifiedAtRegExp =
-  new RegExp(
-    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
-  );
-export const disputeControllerAdminDetailResponseDataDecisionsItemAppealUntilRegExp =
   new RegExp(
     '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
   );
@@ -1479,27 +1809,96 @@ export const disputeControllerAdminDetailResponseDataEvidenceItemIdRegExp =
 export const disputeControllerAdminDetailResponseDataEvidenceItemSizeBytesExclusiveMin = 0;
 export const disputeControllerAdminDetailResponseDataEvidenceItemSizeBytesMax = 9007199254740991;
 
-export const disputeControllerAdminDetailResponseDataEvidenceItemReadyAtRegExp =
+export const disputeControllerAdminDetailResponseDataDecisionsItemIdRegExp =
+  new RegExp(
+    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+  );
+export const disputeControllerAdminDetailResponseDataDecisionsItemIssueIdRegExp =
+  new RegExp(
+    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+  );
+export const disputeControllerAdminDetailResponseDataDecisionsItemActorIdRegExp =
+  new RegExp(
+    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+  );
+export const disputeControllerAdminDetailResponseDataDecisionsItemItemPriceMin = 0;
+export const disputeControllerAdminDetailResponseDataDecisionsItemItemPriceMax = 2147483647;
+
+export const disputeControllerAdminDetailResponseDataDecisionsItemRefundAmountMin = 0;
+export const disputeControllerAdminDetailResponseDataDecisionsItemRefundAmountMax = 2147483647;
+
+export const disputeControllerAdminDetailResponseDataDecisionsItemDecidedAtRegExp =
   new RegExp(
     '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
   );
-export const disputeControllerAdminDetailResponseDataAttachmentsItemIssueIdRegExp =
+export const disputeControllerAdminDetailResponseDataDecisionsItemAppealUntilRegExp =
+  new RegExp(
+    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+  );
+export const disputeControllerAdminDetailResponseDataDecisionsItemFinalizedAtRegExp =
+  new RegExp(
+    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+  );
+export const disputeControllerAdminDetailResponseDataDecisionsItemFinalRefundAmountMin = 0;
+export const disputeControllerAdminDetailResponseDataDecisionsItemFinalRefundAmountMax = 2147483647;
+
+export const disputeControllerAdminDetailResponseDataDecisionsItemFinalActorIdRegExp =
   new RegExp(
     '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
   );
-export const disputeControllerAdminDetailResponseDataAttachmentsItemEvidenceIdRegExp =
+export const disputeControllerAdminDetailResponseDataAppealsItemIdRegExp =
   new RegExp(
     '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
   );
-export const disputeControllerAdminDetailResponseDataNoticesItemIdRegExp =
+export const disputeControllerAdminDetailResponseDataAppealsItemDecisionIdRegExp =
   new RegExp(
     '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
   );
-export const disputeControllerAdminDetailResponseDataNoticesItemIssueIdRegExp =
+export const disputeControllerAdminDetailResponseDataAppealsItemActorIdRegExp =
   new RegExp(
     '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
   );
-export const disputeControllerAdminDetailResponseDataNoticesItemCreatedAtRegExp =
+export const disputeControllerAdminDetailResponseDataAppealsItemEvidenceIdsItemRegExp =
+  new RegExp(
+    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+  );
+export const disputeControllerAdminDetailResponseDataAppealsItemFiledAtRegExp =
+  new RegExp(
+    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+  );
+export const disputeControllerAdminDetailResponseDataAppealsItemReviewDueAtRegExp =
+  new RegExp(
+    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+  );
+export const disputeControllerAdminDetailResponseDataReturnsItemIdRegExp =
+  new RegExp(
+    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+  );
+export const disputeControllerAdminDetailResponseDataReturnsItemDecisionIdRegExp =
+  new RegExp(
+    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+  );
+export const disputeControllerAdminDetailResponseDataReturnsItemOrderIdRegExp =
+  new RegExp(
+    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+  );
+export const disputeControllerAdminDetailResponseDataReturnsItemProductIdRegExp =
+  new RegExp(
+    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+  );
+export const disputeControllerAdminDetailResponseDataReturnsItemHandoverByRegExp =
+  new RegExp(
+    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+  );
+export const disputeControllerAdminDetailResponseDataReturnsItemHandoverAtRegExp =
+  new RegExp(
+    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+  );
+export const disputeControllerAdminDetailResponseDataReturnsItemDeliveredAtRegExp =
+  new RegExp(
+    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+  );
+export const disputeControllerAdminDetailResponseDataReturnsItemReadyAtRegExp =
   new RegExp(
     '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
   );
@@ -1537,6 +1936,7 @@ export const DisputeControllerAdminDetailResponse = zod.object({
           .regex(
             disputeControllerAdminDetailResponseDataIssuesItemProductIdRegExp,
           ),
+        productTitle: zod.string().optional(),
         kind: zod.enum([
           'WRONG_ITEM',
           'NOT_AS_DESCRIBED',
@@ -1544,47 +1944,36 @@ export const DisputeControllerAdminDetailResponse = zod.object({
           'TRANSIT_DAMAGE',
         ]),
         description: zod.string(),
+        evidenceIds: zod.array(
+          zod
+            .uuid()
+            .regex(
+              disputeControllerAdminDetailResponseDataIssuesItemEvidenceIdsItemRegExp,
+            ),
+        ),
         status: zod.enum([
-          'NEEDS_EVIDENCE',
           'ACTIVE',
           'AWAITING_APPEAL',
-          'CLOSED_INCOMPLETE',
+          'APPEAL_REVIEW',
+          'AWAITING_EXECUTION',
+          'RESOLVED_NO_REFUND',
+          'RESOLVED_REFUND',
         ]),
-        supplementBy: zod.iso
-          .datetime({ offset: true })
-          .regex(
-            disputeControllerAdminDetailResponseDataIssuesItemSupplementByRegExp,
-          ),
-        validAt: zod.iso
-          .datetime({ offset: true })
-          .regex(
-            disputeControllerAdminDetailResponseDataIssuesItemValidAtRegExp,
-          )
-          .nullable(),
-        sellerNotifiedAt: zod.iso
-          .datetime({ offset: true })
-          .regex(
-            disputeControllerAdminDetailResponseDataIssuesItemSellerNotifiedAtRegExp,
-          )
-          .nullable(),
         sellerRespondBy: zod.iso
           .datetime({ offset: true })
           .regex(
             disputeControllerAdminDetailResponseDataIssuesItemSellerRespondByRegExp,
-          )
-          .nullable(),
+          ),
         reviewDueAt: zod.iso
           .datetime({ offset: true })
           .regex(
             disputeControllerAdminDetailResponseDataIssuesItemReviewDueAtRegExp,
-          )
-          .nullable(),
+          ),
         maxReviewDueAt: zod.iso
           .datetime({ offset: true })
           .regex(
             disputeControllerAdminDetailResponseDataIssuesItemMaxReviewDueAtRegExp,
-          )
-          .nullable(),
+          ),
         extendedAt: zod.iso
           .datetime({ offset: true })
           .regex(
@@ -1592,79 +1981,12 @@ export const DisputeControllerAdminDetailResponse = zod.object({
           )
           .nullable(),
         extensionReason: zod.string().nullable(),
-        calendarMissing: zod.boolean(),
         reviewOverdue: zod.boolean(),
-        sellerResponseOverdue: zod.boolean(),
-        escalatedAt: zod.iso
-          .datetime({ offset: true })
-          .regex(
-            disputeControllerAdminDetailResponseDataIssuesItemEscalatedAtRegExp,
-          )
-          .nullable(),
-        escalationDueAt: zod.iso
-          .datetime({ offset: true })
-          .regex(
-            disputeControllerAdminDetailResponseDataIssuesItemEscalationDueAtRegExp,
-          )
-          .nullable(),
         createdAt: zod.iso
           .datetime({ offset: true })
           .regex(
             disputeControllerAdminDetailResponseDataIssuesItemCreatedAtRegExp,
           ),
-      }),
-    ),
-    decisions: zod.array(
-      zod.object({
-        id: zod
-          .uuid()
-          .regex(disputeControllerAdminDetailResponseDataDecisionsItemIdRegExp),
-        issueId: zod
-          .uuid()
-          .regex(
-            disputeControllerAdminDetailResponseDataDecisionsItemIssueIdRegExp,
-          ),
-        actorId: zod
-          .uuid()
-          .regex(
-            disputeControllerAdminDetailResponseDataDecisionsItemActorIdRegExp,
-          ),
-        outcome: zod.enum(['UPHOLD_CLAIM', 'REJECT_CLAIM', 'REQUIRE_RETURN']),
-        responsibility: zod.enum([
-          'SELLER',
-          'BUYER',
-          'CARRIER',
-          'UNDETERMINED',
-        ]),
-        reason: zod.string(),
-        evidenceAssessment: zod.string(),
-        itemPrice: zod
-          .int()
-          .min(
-            disputeControllerAdminDetailResponseDataDecisionsItemItemPriceMin,
-          )
-          .max(
-            disputeControllerAdminDetailResponseDataDecisionsItemItemPriceMax,
-          ),
-        remedyKey: zod.string(),
-        decidedAt: zod.iso
-          .datetime({ offset: true })
-          .regex(
-            disputeControllerAdminDetailResponseDataDecisionsItemDecidedAtRegExp,
-          ),
-        notifiedAt: zod.iso
-          .datetime({ offset: true })
-          .regex(
-            disputeControllerAdminDetailResponseDataDecisionsItemNotifiedAtRegExp,
-          ),
-        appealUntil: zod.iso
-          .datetime({ offset: true })
-          .regex(
-            disputeControllerAdminDetailResponseDataDecisionsItemAppealUntilRegExp,
-          )
-          .nullable(),
-        calendarMissing: zod.boolean(),
-        reviewLate: zod.boolean().nullable(),
       }),
     ),
     messages: zod.array(
@@ -1691,7 +2013,6 @@ export const DisputeControllerAdminDetailResponse = zod.object({
               disputeControllerAdminDetailResponseDataMessagesItemEvidenceIdsItemRegExp,
             ),
         ),
-        late: zod.boolean().nullable(),
         createdAt: zod.iso
           .datetime({ offset: true })
           .regex(
@@ -1714,56 +2035,180 @@ export const DisputeControllerAdminDetailResponse = zod.object({
             disputeControllerAdminDetailResponseDataEvidenceItemSizeBytesMax,
           ),
         tags: zod.array(zod.string()),
-        status: zod.enum(['UPLOADING', 'READY']),
-        readyAt: zod.iso
+      }),
+    ),
+    decisions: zod.array(
+      zod.object({
+        id: zod
+          .uuid()
+          .regex(disputeControllerAdminDetailResponseDataDecisionsItemIdRegExp),
+        issueId: zod
+          .uuid()
+          .regex(
+            disputeControllerAdminDetailResponseDataDecisionsItemIssueIdRegExp,
+          ),
+        actorId: zod
+          .uuid()
+          .regex(
+            disputeControllerAdminDetailResponseDataDecisionsItemActorIdRegExp,
+          ),
+        outcome: zod.enum(['UPHOLD_CLAIM', 'REJECT_CLAIM', 'REQUIRE_RETURN']),
+        responsibility: zod.enum([
+          'SELLER',
+          'BUYER',
+          'CARRIER',
+          'UNDETERMINED',
+        ]),
+        reason: zod.string(),
+        itemPrice: zod
+          .int()
+          .min(
+            disputeControllerAdminDetailResponseDataDecisionsItemItemPriceMin,
+          )
+          .max(
+            disputeControllerAdminDetailResponseDataDecisionsItemItemPriceMax,
+          ),
+        refundAmount: zod
+          .int()
+          .min(
+            disputeControllerAdminDetailResponseDataDecisionsItemRefundAmountMin,
+          )
+          .max(
+            disputeControllerAdminDetailResponseDataDecisionsItemRefundAmountMax,
+          )
+          .nullable(),
+        decidedAt: zod.iso
           .datetime({ offset: true })
           .regex(
-            disputeControllerAdminDetailResponseDataEvidenceItemReadyAtRegExp,
+            disputeControllerAdminDetailResponseDataDecisionsItemDecidedAtRegExp,
+          ),
+        appealUntil: zod.iso
+          .datetime({ offset: true })
+          .regex(
+            disputeControllerAdminDetailResponseDataDecisionsItemAppealUntilRegExp,
+          ),
+        finalizedAt: zod.iso
+          .datetime({ offset: true })
+          .regex(
+            disputeControllerAdminDetailResponseDataDecisionsItemFinalizedAtRegExp,
+          )
+          .nullable(),
+        finalOutcome: zod
+          .union([
+            zod.literal('UPHOLD_CLAIM'),
+            zod.literal('REJECT_CLAIM'),
+            zod.literal('REQUIRE_RETURN'),
+            zod.literal(null),
+          ])
+          .nullable(),
+        finalRefundAmount: zod
+          .int()
+          .min(
+            disputeControllerAdminDetailResponseDataDecisionsItemFinalRefundAmountMin,
+          )
+          .max(
+            disputeControllerAdminDetailResponseDataDecisionsItemFinalRefundAmountMax,
+          )
+          .nullable(),
+        finalReason: zod.string().nullable(),
+        finalActorId: zod
+          .uuid()
+          .regex(
+            disputeControllerAdminDetailResponseDataDecisionsItemFinalActorIdRegExp,
           )
           .nullable(),
       }),
     ),
-    attachments: zod.array(
-      zod.object({
-        issueId: zod
-          .uuid()
-          .regex(
-            disputeControllerAdminDetailResponseDataAttachmentsItemIssueIdRegExp,
-          ),
-        evidenceId: zod
-          .uuid()
-          .regex(
-            disputeControllerAdminDetailResponseDataAttachmentsItemEvidenceIdRegExp,
-          ),
-      }),
-    ),
-    notices: zod.array(
+    appeals: zod.array(
       zod.object({
         id: zod
           .uuid()
-          .regex(disputeControllerAdminDetailResponseDataNoticesItemIdRegExp),
-        issueId: zod
+          .regex(disputeControllerAdminDetailResponseDataAppealsItemIdRegExp),
+        decisionId: zod
           .uuid()
           .regex(
-            disputeControllerAdminDetailResponseDataNoticesItemIssueIdRegExp,
+            disputeControllerAdminDetailResponseDataAppealsItemDecisionIdRegExp,
           ),
-        action: zod.enum([
-          'OPENED',
-          'VALIDATED',
-          'SUPPLEMENTED',
-          'CLOSED_INCOMPLETE',
-          'REPLIED',
-          'EXTENDED',
-          'OVERDUE',
-          'ESCALATED',
-          'DECIDED',
-        ]),
+        actorId: zod
+          .uuid()
+          .regex(
+            disputeControllerAdminDetailResponseDataAppealsItemActorIdRegExp,
+          ),
+        party: zod.enum(['BUYER', 'SELLER']),
         reason: zod.string(),
-        createdAt: zod.iso
+        evidenceIds: zod.array(
+          zod
+            .uuid()
+            .regex(
+              disputeControllerAdminDetailResponseDataAppealsItemEvidenceIdsItemRegExp,
+            ),
+        ),
+        filedAt: zod.iso
           .datetime({ offset: true })
           .regex(
-            disputeControllerAdminDetailResponseDataNoticesItemCreatedAtRegExp,
+            disputeControllerAdminDetailResponseDataAppealsItemFiledAtRegExp,
           ),
+        reviewDueAt: zod.iso
+          .datetime({ offset: true })
+          .regex(
+            disputeControllerAdminDetailResponseDataAppealsItemReviewDueAtRegExp,
+          ),
+        reviewOverdue: zod.boolean(),
+      }),
+    ),
+    returns: zod.array(
+      zod.object({
+        id: zod
+          .uuid()
+          .regex(disputeControllerAdminDetailResponseDataReturnsItemIdRegExp),
+        decisionId: zod
+          .uuid()
+          .regex(
+            disputeControllerAdminDetailResponseDataReturnsItemDecisionIdRegExp,
+          ),
+        orderId: zod
+          .uuid()
+          .regex(
+            disputeControllerAdminDetailResponseDataReturnsItemOrderIdRegExp,
+          ),
+        productId: zod
+          .uuid()
+          .regex(
+            disputeControllerAdminDetailResponseDataReturnsItemProductIdRegExp,
+          ),
+        state: zod.enum([
+          'WAITING_LABEL',
+          'AWAITING_HANDOVER',
+          'IN_TRANSIT',
+          'READY',
+          'EXPIRED',
+        ]),
+        labelCode: zod.string().nullable(),
+        instructions: zod.string().nullable(),
+        handoverBy: zod.iso
+          .datetime({ offset: true })
+          .regex(
+            disputeControllerAdminDetailResponseDataReturnsItemHandoverByRegExp,
+          )
+          .nullable(),
+        handoverAt: zod.iso
+          .datetime({ offset: true })
+          .regex(
+            disputeControllerAdminDetailResponseDataReturnsItemHandoverAtRegExp,
+          )
+          .nullable(),
+        deliveredAt: zod.iso
+          .datetime({ offset: true })
+          .regex(
+            disputeControllerAdminDetailResponseDataReturnsItemDeliveredAtRegExp,
+          )
+          .nullable(),
+        readyAt: zod.iso
+          .datetime({ offset: true })
+          .regex(
+            disputeControllerAdminDetailResponseDataReturnsItemReadyAtRegExp,
+          )
+          .nullable(),
       }),
     ),
   }),
@@ -1792,15 +2237,9 @@ export const disputeControllerExtendResponseDataCaseIdRegExp = new RegExp(
 export const disputeControllerExtendResponseDataProductIdRegExp = new RegExp(
   '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
 );
-export const disputeControllerExtendResponseDataSupplementByRegExp = new RegExp(
-  '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
-);
-export const disputeControllerExtendResponseDataValidAtRegExp = new RegExp(
-  '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
-);
-export const disputeControllerExtendResponseDataSellerNotifiedAtRegExp =
+export const disputeControllerExtendResponseDataEvidenceIdsItemRegExp =
   new RegExp(
-    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
   );
 export const disputeControllerExtendResponseDataSellerRespondByRegExp =
   new RegExp(
@@ -1816,13 +2255,6 @@ export const disputeControllerExtendResponseDataMaxReviewDueAtRegExp =
 export const disputeControllerExtendResponseDataExtendedAtRegExp = new RegExp(
   '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
 );
-export const disputeControllerExtendResponseDataEscalatedAtRegExp = new RegExp(
-  '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
-);
-export const disputeControllerExtendResponseDataEscalationDueAtRegExp =
-  new RegExp(
-    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
-  );
 export const disputeControllerExtendResponseDataCreatedAtRegExp = new RegExp(
   '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
 );
@@ -1836,6 +2268,7 @@ export const DisputeControllerExtendResponse = zod.object({
     productId: zod
       .uuid()
       .regex(disputeControllerExtendResponseDataProductIdRegExp),
+    productTitle: zod.string().optional(),
     kind: zod.enum([
       'WRONG_ITEM',
       'NOT_AS_DESCRIBED',
@@ -1843,203 +2276,1069 @@ export const DisputeControllerExtendResponse = zod.object({
       'TRANSIT_DAMAGE',
     ]),
     description: zod.string(),
+    evidenceIds: zod.array(
+      zod
+        .uuid()
+        .regex(disputeControllerExtendResponseDataEvidenceIdsItemRegExp),
+    ),
     status: zod.enum([
-      'NEEDS_EVIDENCE',
       'ACTIVE',
       'AWAITING_APPEAL',
-      'CLOSED_INCOMPLETE',
+      'APPEAL_REVIEW',
+      'AWAITING_EXECUTION',
+      'RESOLVED_NO_REFUND',
+      'RESOLVED_REFUND',
     ]),
-    supplementBy: zod.iso
-      .datetime({ offset: true })
-      .regex(disputeControllerExtendResponseDataSupplementByRegExp),
-    validAt: zod.iso
-      .datetime({ offset: true })
-      .regex(disputeControllerExtendResponseDataValidAtRegExp)
-      .nullable(),
-    sellerNotifiedAt: zod.iso
-      .datetime({ offset: true })
-      .regex(disputeControllerExtendResponseDataSellerNotifiedAtRegExp)
-      .nullable(),
     sellerRespondBy: zod.iso
       .datetime({ offset: true })
-      .regex(disputeControllerExtendResponseDataSellerRespondByRegExp)
-      .nullable(),
+      .regex(disputeControllerExtendResponseDataSellerRespondByRegExp),
     reviewDueAt: zod.iso
       .datetime({ offset: true })
-      .regex(disputeControllerExtendResponseDataReviewDueAtRegExp)
-      .nullable(),
+      .regex(disputeControllerExtendResponseDataReviewDueAtRegExp),
     maxReviewDueAt: zod.iso
       .datetime({ offset: true })
-      .regex(disputeControllerExtendResponseDataMaxReviewDueAtRegExp)
-      .nullable(),
+      .regex(disputeControllerExtendResponseDataMaxReviewDueAtRegExp),
     extendedAt: zod.iso
       .datetime({ offset: true })
       .regex(disputeControllerExtendResponseDataExtendedAtRegExp)
       .nullable(),
     extensionReason: zod.string().nullable(),
-    calendarMissing: zod.boolean(),
     reviewOverdue: zod.boolean(),
-    sellerResponseOverdue: zod.boolean(),
-    escalatedAt: zod.iso
-      .datetime({ offset: true })
-      .regex(disputeControllerExtendResponseDataEscalatedAtRegExp)
-      .nullable(),
-    escalationDueAt: zod.iso
-      .datetime({ offset: true })
-      .regex(disputeControllerExtendResponseDataEscalationDueAtRegExp)
-      .nullable(),
     createdAt: zod.iso
       .datetime({ offset: true })
       .regex(disputeControllerExtendResponseDataCreatedAtRegExp),
   }),
 });
 
-export const disputeControllerUploadPathIdRegExp = new RegExp(
+export const disputeControllerDecidePathIdRegExp = new RegExp(
   '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
 );
 
-export const DisputeControllerUploadParams = zod.object({
-  id: zod.uuid().regex(disputeControllerUploadPathIdRegExp),
+export const DisputeControllerDecideParams = zod.object({
+  id: zod.uuid().regex(disputeControllerDecidePathIdRegExp),
 });
 
-export const disputeControllerUploadBodySizeBytesExclusiveMin = 0;
-export const disputeControllerUploadBodySizeBytesMax = 9007199254740991;
+export const disputeControllerDecideBodyReasonMax = 2000;
 
-export const disputeControllerUploadBodyTagsMax = 7;
+export const disputeControllerDecideBodyRefundAmountExclusiveMin = 0;
+export const disputeControllerDecideBodyRefundAmountMax = 9007199254740991;
 
-export const DisputeControllerUploadBody = zod.strictObject({
-  mimeType: zod.enum([
-    'image/jpeg',
-    'image/png',
-    'image/webp',
-    'video/mp4',
-    'video/webm',
-  ]),
-  sizeBytes: zod
+export const DisputeControllerDecideBody = zod.strictObject({
+  outcome: zod.enum(['UPHOLD_CLAIM', 'REJECT_CLAIM', 'REQUIRE_RETURN']),
+  responsibility: zod.enum(['SELLER', 'BUYER', 'CARRIER', 'UNDETERMINED']),
+  reason: zod.string().min(1).max(disputeControllerDecideBodyReasonMax),
+  refundAmount: zod
     .int()
-    .gt(disputeControllerUploadBodySizeBytesExclusiveMin)
-    .max(disputeControllerUploadBodySizeBytesMax),
-  tags: zod
-    .array(
-      zod.enum([
-        'ISSUE',
-        'PARCEL',
-        'LABEL',
-        'RECEIVED_ITEMS',
-        'DAMAGE',
-        'PACKING',
-        'UNBOX',
-      ]),
-    )
-    .min(1)
-    .max(disputeControllerUploadBodyTagsMax),
+    .gt(disputeControllerDecideBodyRefundAmountExclusiveMin)
+    .max(disputeControllerDecideBodyRefundAmountMax)
+    .nullish(),
 });
 
-export const disputeControllerUploadResponseDataIdRegExp = new RegExp(
+export const disputeControllerDecideResponseDataIdRegExp = new RegExp(
   '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
 );
-export const disputeControllerUploadResponseDataExpiresAtRegExp = new RegExp(
+export const disputeControllerDecideResponseDataIssueIdRegExp = new RegExp(
+  '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+);
+export const disputeControllerDecideResponseDataActorIdRegExp = new RegExp(
+  '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+);
+export const disputeControllerDecideResponseDataItemPriceMin = 0;
+export const disputeControllerDecideResponseDataItemPriceMax = 2147483647;
+
+export const disputeControllerDecideResponseDataRefundAmountMin = 0;
+export const disputeControllerDecideResponseDataRefundAmountMax = 2147483647;
+
+export const disputeControllerDecideResponseDataDecidedAtRegExp = new RegExp(
   '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
 );
+export const disputeControllerDecideResponseDataAppealUntilRegExp = new RegExp(
+  '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+);
+export const disputeControllerDecideResponseDataFinalizedAtRegExp = new RegExp(
+  '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+);
+export const disputeControllerDecideResponseDataFinalRefundAmountMin = 0;
+export const disputeControllerDecideResponseDataFinalRefundAmountMax = 2147483647;
 
-export const DisputeControllerUploadResponse = zod.object({
+export const disputeControllerDecideResponseDataFinalActorIdRegExp = new RegExp(
+  '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+);
+
+export const DisputeControllerDecideResponse = zod.object({
   statusCode: zod.literal(200),
   message: zod.string(),
   data: zod.object({
-    id: zod.uuid().regex(disputeControllerUploadResponseDataIdRegExp),
-    uploadUrl: zod.url(),
-    method: zod.enum(['PUT']),
-    headers: zod.record(zod.string(), zod.string()),
-    expiresAt: zod.iso
-      .datetime({ offset: true })
-      .regex(disputeControllerUploadResponseDataExpiresAtRegExp),
-  }),
-});
-
-export const disputeControllerConfirmPathIdRegExp = new RegExp(
-  '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
-);
-
-export const DisputeControllerConfirmParams = zod.object({
-  id: zod.uuid().regex(disputeControllerConfirmPathIdRegExp),
-});
-
-export const DisputeControllerConfirmBody = zod.strictObject({});
-
-export const disputeControllerConfirmResponseDataIdRegExp = new RegExp(
-  '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
-);
-export const disputeControllerConfirmResponseDataSizeBytesExclusiveMin = 0;
-export const disputeControllerConfirmResponseDataSizeBytesMax = 9007199254740991;
-
-export const disputeControllerConfirmResponseDataReadyAtRegExp = new RegExp(
-  '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
-);
-
-export const DisputeControllerConfirmResponse = zod.object({
-  statusCode: zod.literal(200),
-  message: zod.string(),
-  data: zod.object({
-    id: zod.uuid().regex(disputeControllerConfirmResponseDataIdRegExp),
-    mimeType: zod.string(),
-    sizeBytes: zod
+    id: zod.uuid().regex(disputeControllerDecideResponseDataIdRegExp),
+    issueId: zod.uuid().regex(disputeControllerDecideResponseDataIssueIdRegExp),
+    actorId: zod.uuid().regex(disputeControllerDecideResponseDataActorIdRegExp),
+    outcome: zod.enum(['UPHOLD_CLAIM', 'REJECT_CLAIM', 'REQUIRE_RETURN']),
+    responsibility: zod.enum(['SELLER', 'BUYER', 'CARRIER', 'UNDETERMINED']),
+    reason: zod.string(),
+    itemPrice: zod
       .int()
-      .gt(disputeControllerConfirmResponseDataSizeBytesExclusiveMin)
-      .max(disputeControllerConfirmResponseDataSizeBytesMax),
-    tags: zod.array(zod.string()),
-    status: zod.enum(['UPLOADING', 'READY']),
-    readyAt: zod.iso
+      .min(disputeControllerDecideResponseDataItemPriceMin)
+      .max(disputeControllerDecideResponseDataItemPriceMax),
+    refundAmount: zod
+      .int()
+      .min(disputeControllerDecideResponseDataRefundAmountMin)
+      .max(disputeControllerDecideResponseDataRefundAmountMax)
+      .nullable(),
+    decidedAt: zod.iso
       .datetime({ offset: true })
-      .regex(disputeControllerConfirmResponseDataReadyAtRegExp)
+      .regex(disputeControllerDecideResponseDataDecidedAtRegExp),
+    appealUntil: zod.iso
+      .datetime({ offset: true })
+      .regex(disputeControllerDecideResponseDataAppealUntilRegExp),
+    finalizedAt: zod.iso
+      .datetime({ offset: true })
+      .regex(disputeControllerDecideResponseDataFinalizedAtRegExp)
+      .nullable(),
+    finalOutcome: zod
+      .union([
+        zod.literal('UPHOLD_CLAIM'),
+        zod.literal('REJECT_CLAIM'),
+        zod.literal('REQUIRE_RETURN'),
+        zod.literal(null),
+      ])
+      .nullable(),
+    finalRefundAmount: zod
+      .int()
+      .min(disputeControllerDecideResponseDataFinalRefundAmountMin)
+      .max(disputeControllerDecideResponseDataFinalRefundAmountMax)
+      .nullable(),
+    finalReason: zod.string().nullable(),
+    finalActorId: zod
+      .uuid()
+      .regex(disputeControllerDecideResponseDataFinalActorIdRegExp)
       .nullable(),
   }),
 });
 
-export const disputeControllerDownloadPathIdRegExp = new RegExp(
+export const disputeControllerSubmitAppealPathIdRegExp = new RegExp(
   '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
 );
 
-export const DisputeControllerDownloadParams = zod.object({
-  id: zod.uuid().regex(disputeControllerDownloadPathIdRegExp),
+export const DisputeControllerSubmitAppealParams = zod.object({
+  id: zod.uuid().regex(disputeControllerSubmitAppealPathIdRegExp),
 });
 
-export const disputeControllerDownloadResponseDataExpiresAtRegExp = new RegExp(
-  '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
-);
+export const disputeControllerSubmitAppealBodyReasonMax = 2000;
 
-export const DisputeControllerDownloadResponse = zod.object({
-  statusCode: zod.literal(200),
-  message: zod.string(),
-  data: zod.object({
-    url: zod.url(),
-    headers: zod.record(zod.string(), zod.string()),
-    expiresAt: zod.iso
-      .datetime({ offset: true })
-      .regex(disputeControllerDownloadResponseDataExpiresAtRegExp),
-  }),
+export const disputeControllerSubmitAppealBodyEvidenceIdsItemRegExp =
+  new RegExp(
+    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+  );
+export const disputeControllerSubmitAppealBodyEvidenceIdsDefault = [];
+export const disputeControllerSubmitAppealBodyEvidenceIdsMax = 10;
+
+export const DisputeControllerSubmitAppealBody = zod.strictObject({
+  reason: zod.string().min(1).max(disputeControllerSubmitAppealBodyReasonMax),
+  evidenceIds: zod
+    .array(
+      zod.uuid().regex(disputeControllerSubmitAppealBodyEvidenceIdsItemRegExp),
+    )
+    .max(disputeControllerSubmitAppealBodyEvidenceIdsMax)
+    .default(disputeControllerSubmitAppealBodyEvidenceIdsDefault),
 });
 
-export const disputeControllerAdminDownloadPathIdRegExp = new RegExp(
+export const disputeControllerSubmitAppealResponseDataIdRegExp = new RegExp(
   '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
 );
-
-export const DisputeControllerAdminDownloadParams = zod.object({
-  id: zod.uuid().regex(disputeControllerAdminDownloadPathIdRegExp),
-});
-
-export const disputeControllerAdminDownloadResponseDataExpiresAtRegExp =
+export const disputeControllerSubmitAppealResponseDataDecisionIdRegExp =
+  new RegExp(
+    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+  );
+export const disputeControllerSubmitAppealResponseDataActorIdRegExp =
+  new RegExp(
+    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+  );
+export const disputeControllerSubmitAppealResponseDataEvidenceIdsItemRegExp =
+  new RegExp(
+    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+  );
+export const disputeControllerSubmitAppealResponseDataFiledAtRegExp =
+  new RegExp(
+    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+  );
+export const disputeControllerSubmitAppealResponseDataReviewDueAtRegExp =
   new RegExp(
     '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
   );
 
-export const DisputeControllerAdminDownloadResponse = zod.object({
+export const DisputeControllerSubmitAppealResponse = zod.object({
   statusCode: zod.literal(200),
   message: zod.string(),
   data: zod.object({
-    url: zod.url(),
-    headers: zod.record(zod.string(), zod.string()),
-    expiresAt: zod.iso
+    id: zod.uuid().regex(disputeControllerSubmitAppealResponseDataIdRegExp),
+    decisionId: zod
+      .uuid()
+      .regex(disputeControllerSubmitAppealResponseDataDecisionIdRegExp),
+    actorId: zod
+      .uuid()
+      .regex(disputeControllerSubmitAppealResponseDataActorIdRegExp),
+    party: zod.enum(['BUYER', 'SELLER']),
+    reason: zod.string(),
+    evidenceIds: zod.array(
+      zod
+        .uuid()
+        .regex(disputeControllerSubmitAppealResponseDataEvidenceIdsItemRegExp),
+    ),
+    filedAt: zod.iso
       .datetime({ offset: true })
-      .regex(disputeControllerAdminDownloadResponseDataExpiresAtRegExp),
+      .regex(disputeControllerSubmitAppealResponseDataFiledAtRegExp),
+    reviewDueAt: zod.iso
+      .datetime({ offset: true })
+      .regex(disputeControllerSubmitAppealResponseDataReviewDueAtRegExp),
+    reviewOverdue: zod.boolean(),
+  }),
+});
+
+export const disputeControllerConcludeAppealPathIdRegExp = new RegExp(
+  '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+);
+
+export const DisputeControllerConcludeAppealParams = zod.object({
+  id: zod.uuid().regex(disputeControllerConcludeAppealPathIdRegExp),
+});
+
+export const disputeControllerConcludeAppealBodyReasonMax = 2000;
+
+export const disputeControllerConcludeAppealBodyRefundAmountExclusiveMin = 0;
+export const disputeControllerConcludeAppealBodyRefundAmountMax = 9007199254740991;
+
+export const DisputeControllerConcludeAppealBody = zod.strictObject({
+  outcome: zod.enum(['UPHOLD_CLAIM', 'REJECT_CLAIM', 'REQUIRE_RETURN']),
+  responsibility: zod.enum(['SELLER', 'BUYER', 'CARRIER', 'UNDETERMINED']),
+  reason: zod.string().min(1).max(disputeControllerConcludeAppealBodyReasonMax),
+  refundAmount: zod
+    .int()
+    .gt(disputeControllerConcludeAppealBodyRefundAmountExclusiveMin)
+    .max(disputeControllerConcludeAppealBodyRefundAmountMax)
+    .nullish(),
+});
+
+export const disputeControllerConcludeAppealResponseDataIdRegExp = new RegExp(
+  '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+);
+export const disputeControllerConcludeAppealResponseDataIssueIdRegExp =
+  new RegExp(
+    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+  );
+export const disputeControllerConcludeAppealResponseDataActorIdRegExp =
+  new RegExp(
+    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+  );
+export const disputeControllerConcludeAppealResponseDataItemPriceMin = 0;
+export const disputeControllerConcludeAppealResponseDataItemPriceMax = 2147483647;
+
+export const disputeControllerConcludeAppealResponseDataRefundAmountMin = 0;
+export const disputeControllerConcludeAppealResponseDataRefundAmountMax = 2147483647;
+
+export const disputeControllerConcludeAppealResponseDataDecidedAtRegExp =
+  new RegExp(
+    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+  );
+export const disputeControllerConcludeAppealResponseDataAppealUntilRegExp =
+  new RegExp(
+    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+  );
+export const disputeControllerConcludeAppealResponseDataFinalizedAtRegExp =
+  new RegExp(
+    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+  );
+export const disputeControllerConcludeAppealResponseDataFinalRefundAmountMin = 0;
+export const disputeControllerConcludeAppealResponseDataFinalRefundAmountMax = 2147483647;
+
+export const disputeControllerConcludeAppealResponseDataFinalActorIdRegExp =
+  new RegExp(
+    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+  );
+
+export const DisputeControllerConcludeAppealResponse = zod.object({
+  statusCode: zod.literal(200),
+  message: zod.string(),
+  data: zod.object({
+    id: zod.uuid().regex(disputeControllerConcludeAppealResponseDataIdRegExp),
+    issueId: zod
+      .uuid()
+      .regex(disputeControllerConcludeAppealResponseDataIssueIdRegExp),
+    actorId: zod
+      .uuid()
+      .regex(disputeControllerConcludeAppealResponseDataActorIdRegExp),
+    outcome: zod.enum(['UPHOLD_CLAIM', 'REJECT_CLAIM', 'REQUIRE_RETURN']),
+    responsibility: zod.enum(['SELLER', 'BUYER', 'CARRIER', 'UNDETERMINED']),
+    reason: zod.string(),
+    itemPrice: zod
+      .int()
+      .min(disputeControllerConcludeAppealResponseDataItemPriceMin)
+      .max(disputeControllerConcludeAppealResponseDataItemPriceMax),
+    refundAmount: zod
+      .int()
+      .min(disputeControllerConcludeAppealResponseDataRefundAmountMin)
+      .max(disputeControllerConcludeAppealResponseDataRefundAmountMax)
+      .nullable(),
+    decidedAt: zod.iso
+      .datetime({ offset: true })
+      .regex(disputeControllerConcludeAppealResponseDataDecidedAtRegExp),
+    appealUntil: zod.iso
+      .datetime({ offset: true })
+      .regex(disputeControllerConcludeAppealResponseDataAppealUntilRegExp),
+    finalizedAt: zod.iso
+      .datetime({ offset: true })
+      .regex(disputeControllerConcludeAppealResponseDataFinalizedAtRegExp)
+      .nullable(),
+    finalOutcome: zod
+      .union([
+        zod.literal('UPHOLD_CLAIM'),
+        zod.literal('REJECT_CLAIM'),
+        zod.literal('REQUIRE_RETURN'),
+        zod.literal(null),
+      ])
+      .nullable(),
+    finalRefundAmount: zod
+      .int()
+      .min(disputeControllerConcludeAppealResponseDataFinalRefundAmountMin)
+      .max(disputeControllerConcludeAppealResponseDataFinalRefundAmountMax)
+      .nullable(),
+    finalReason: zod.string().nullable(),
+    finalActorId: zod
+      .uuid()
+      .regex(disputeControllerConcludeAppealResponseDataFinalActorIdRegExp)
+      .nullable(),
+  }),
+});
+
+export const disputeControllerRefundViewPathIdRegExp = new RegExp(
+  '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+);
+
+export const DisputeControllerRefundViewParams = zod.object({
+  id: zod.uuid().regex(disputeControllerRefundViewPathIdRegExp),
+});
+
+export const disputeControllerRefundViewResponseDataDecisionIdRegExp =
+  new RegExp(
+    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+  );
+export const disputeControllerRefundViewResponseDataFinalRefundAmountMin = 0;
+export const disputeControllerRefundViewResponseDataFinalRefundAmountMax = 2147483647;
+
+export const disputeControllerRefundViewResponseDataApprovedSellerDebitMin = 0;
+export const disputeControllerRefundViewResponseDataApprovedSellerDebitMax = 2147483647;
+
+export const disputeControllerRefundViewResponseDataReturnCaseIdRegExp =
+  new RegExp(
+    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+  );
+export const disputeControllerRefundViewResponseDataReturnCaseDecisionIdRegExp =
+  new RegExp(
+    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+  );
+export const disputeControllerRefundViewResponseDataReturnCaseOrderIdRegExp =
+  new RegExp(
+    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+  );
+export const disputeControllerRefundViewResponseDataReturnCaseProductIdRegExp =
+  new RegExp(
+    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+  );
+export const disputeControllerRefundViewResponseDataReturnCaseHandoverByRegExp =
+  new RegExp(
+    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+  );
+export const disputeControllerRefundViewResponseDataReturnCaseHandoverAtRegExp =
+  new RegExp(
+    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+  );
+export const disputeControllerRefundViewResponseDataReturnCaseDeliveredAtRegExp =
+  new RegExp(
+    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+  );
+export const disputeControllerRefundViewResponseDataReturnCaseReadyAtRegExp =
+  new RegExp(
+    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+  );
+export const disputeControllerRefundViewResponseDataCreditIdRegExp = new RegExp(
+  '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+);
+export const disputeControllerRefundViewResponseDataCreditDecisionIdRegExp =
+  new RegExp(
+    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+  );
+export const disputeControllerRefundViewResponseDataCreditOrderIdRegExp =
+  new RegExp(
+    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+  );
+export const disputeControllerRefundViewResponseDataCreditAmountMin = 0;
+export const disputeControllerRefundViewResponseDataCreditAmountMax = 2147483647;
+
+export const disputeControllerRefundViewResponseDataCreditCoinAmountMin = 0;
+export const disputeControllerRefundViewResponseDataCreditCoinAmountMax = 2147483647;
+
+export const disputeControllerRefundViewResponseDataCreditCommissionReversedMin = 0;
+export const disputeControllerRefundViewResponseDataCreditCommissionReversedMax = 2147483647;
+
+export const disputeControllerRefundViewResponseDataCreditSellerDebitMin = 0;
+export const disputeControllerRefundViewResponseDataCreditSellerDebitMax = 2147483647;
+
+export const disputeControllerRefundViewResponseDataCreditCreatedAtRegExp =
+  new RegExp(
+    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+  );
+
+export const DisputeControllerRefundViewResponse = zod.object({
+  statusCode: zod.literal(200),
+  message: zod.string(),
+  data: zod.object({
+    decisionId: zod
+      .uuid()
+      .regex(disputeControllerRefundViewResponseDataDecisionIdRegExp),
+    issueStatus: zod.string(),
+    finalRefundAmount: zod
+      .int()
+      .min(disputeControllerRefundViewResponseDataFinalRefundAmountMin)
+      .max(disputeControllerRefundViewResponseDataFinalRefundAmountMax)
+      .nullable(),
+    approvedSellerDebit: zod
+      .int()
+      .min(disputeControllerRefundViewResponseDataApprovedSellerDebitMin)
+      .max(disputeControllerRefundViewResponseDataApprovedSellerDebitMax)
+      .nullable(),
+    returnCase: zod
+      .object({
+        id: zod
+          .uuid()
+          .regex(disputeControllerRefundViewResponseDataReturnCaseIdRegExp),
+        decisionId: zod
+          .uuid()
+          .regex(
+            disputeControllerRefundViewResponseDataReturnCaseDecisionIdRegExp,
+          ),
+        orderId: zod
+          .uuid()
+          .regex(
+            disputeControllerRefundViewResponseDataReturnCaseOrderIdRegExp,
+          ),
+        productId: zod
+          .uuid()
+          .regex(
+            disputeControllerRefundViewResponseDataReturnCaseProductIdRegExp,
+          ),
+        state: zod.enum([
+          'WAITING_LABEL',
+          'AWAITING_HANDOVER',
+          'IN_TRANSIT',
+          'READY',
+          'EXPIRED',
+        ]),
+        labelCode: zod.string().nullable(),
+        instructions: zod.string().nullable(),
+        handoverBy: zod.iso
+          .datetime({ offset: true })
+          .regex(
+            disputeControllerRefundViewResponseDataReturnCaseHandoverByRegExp,
+          )
+          .nullable(),
+        handoverAt: zod.iso
+          .datetime({ offset: true })
+          .regex(
+            disputeControllerRefundViewResponseDataReturnCaseHandoverAtRegExp,
+          )
+          .nullable(),
+        deliveredAt: zod.iso
+          .datetime({ offset: true })
+          .regex(
+            disputeControllerRefundViewResponseDataReturnCaseDeliveredAtRegExp,
+          )
+          .nullable(),
+        readyAt: zod.iso
+          .datetime({ offset: true })
+          .regex(disputeControllerRefundViewResponseDataReturnCaseReadyAtRegExp)
+          .nullable(),
+      })
+      .nullable(),
+    credit: zod
+      .object({
+        id: zod
+          .uuid()
+          .regex(disputeControllerRefundViewResponseDataCreditIdRegExp),
+        decisionId: zod
+          .uuid()
+          .regex(disputeControllerRefundViewResponseDataCreditDecisionIdRegExp),
+        orderId: zod
+          .uuid()
+          .regex(disputeControllerRefundViewResponseDataCreditOrderIdRegExp),
+        amount: zod
+          .int()
+          .min(disputeControllerRefundViewResponseDataCreditAmountMin)
+          .max(disputeControllerRefundViewResponseDataCreditAmountMax),
+        coinAmount: zod
+          .int()
+          .min(disputeControllerRefundViewResponseDataCreditCoinAmountMin)
+          .max(disputeControllerRefundViewResponseDataCreditCoinAmountMax),
+        commissionReversed: zod
+          .int()
+          .min(
+            disputeControllerRefundViewResponseDataCreditCommissionReversedMin,
+          )
+          .max(
+            disputeControllerRefundViewResponseDataCreditCommissionReversedMax,
+          ),
+        sellerDebit: zod
+          .int()
+          .min(disputeControllerRefundViewResponseDataCreditSellerDebitMin)
+          .max(disputeControllerRefundViewResponseDataCreditSellerDebitMax),
+        createdAt: zod.iso
+          .datetime({ offset: true })
+          .regex(disputeControllerRefundViewResponseDataCreditCreatedAtRegExp),
+      })
+      .nullable(),
+  }),
+});
+
+export const disputeControllerExecuteRefundPathIdRegExp = new RegExp(
+  '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+);
+
+export const DisputeControllerExecuteRefundParams = zod.object({
+  id: zod.uuid().regex(disputeControllerExecuteRefundPathIdRegExp),
+});
+
+export const disputeControllerExecuteRefundResponseDataIdRegExp = new RegExp(
+  '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+);
+export const disputeControllerExecuteRefundResponseDataDecisionIdRegExp =
+  new RegExp(
+    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+  );
+export const disputeControllerExecuteRefundResponseDataOrderIdRegExp =
+  new RegExp(
+    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+  );
+export const disputeControllerExecuteRefundResponseDataAmountMin = 0;
+export const disputeControllerExecuteRefundResponseDataAmountMax = 2147483647;
+
+export const disputeControllerExecuteRefundResponseDataCoinAmountMin = 0;
+export const disputeControllerExecuteRefundResponseDataCoinAmountMax = 2147483647;
+
+export const disputeControllerExecuteRefundResponseDataCommissionReversedMin = 0;
+export const disputeControllerExecuteRefundResponseDataCommissionReversedMax = 2147483647;
+
+export const disputeControllerExecuteRefundResponseDataSellerDebitMin = 0;
+export const disputeControllerExecuteRefundResponseDataSellerDebitMax = 2147483647;
+
+export const disputeControllerExecuteRefundResponseDataCreatedAtRegExp =
+  new RegExp(
+    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+  );
+
+export const DisputeControllerExecuteRefundResponse = zod.object({
+  statusCode: zod.literal(200),
+  message: zod.string(),
+  data: zod
+    .object({
+      id: zod.uuid().regex(disputeControllerExecuteRefundResponseDataIdRegExp),
+      decisionId: zod
+        .uuid()
+        .regex(disputeControllerExecuteRefundResponseDataDecisionIdRegExp),
+      orderId: zod
+        .uuid()
+        .regex(disputeControllerExecuteRefundResponseDataOrderIdRegExp),
+      amount: zod
+        .int()
+        .min(disputeControllerExecuteRefundResponseDataAmountMin)
+        .max(disputeControllerExecuteRefundResponseDataAmountMax),
+      coinAmount: zod
+        .int()
+        .min(disputeControllerExecuteRefundResponseDataCoinAmountMin)
+        .max(disputeControllerExecuteRefundResponseDataCoinAmountMax),
+      commissionReversed: zod
+        .int()
+        .min(disputeControllerExecuteRefundResponseDataCommissionReversedMin)
+        .max(disputeControllerExecuteRefundResponseDataCommissionReversedMax),
+      sellerDebit: zod
+        .int()
+        .min(disputeControllerExecuteRefundResponseDataSellerDebitMin)
+        .max(disputeControllerExecuteRefundResponseDataSellerDebitMax),
+      createdAt: zod.iso
+        .datetime({ offset: true })
+        .regex(disputeControllerExecuteRefundResponseDataCreatedAtRegExp),
+    })
+    .nullable(),
+});
+
+export const disputeControllerReadReturnPathIdRegExp = new RegExp(
+  '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+);
+
+export const DisputeControllerReadReturnParams = zod.object({
+  id: zod.uuid().regex(disputeControllerReadReturnPathIdRegExp),
+});
+
+export const disputeControllerReadReturnResponseDataIdRegExp = new RegExp(
+  '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+);
+export const disputeControllerReadReturnResponseDataDecisionIdRegExp =
+  new RegExp(
+    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+  );
+export const disputeControllerReadReturnResponseDataOrderIdRegExp = new RegExp(
+  '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+);
+export const disputeControllerReadReturnResponseDataProductIdRegExp =
+  new RegExp(
+    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+  );
+export const disputeControllerReadReturnResponseDataHandoverByRegExp =
+  new RegExp(
+    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+  );
+export const disputeControllerReadReturnResponseDataHandoverAtRegExp =
+  new RegExp(
+    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+  );
+export const disputeControllerReadReturnResponseDataDeliveredAtRegExp =
+  new RegExp(
+    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+  );
+export const disputeControllerReadReturnResponseDataReadyAtRegExp = new RegExp(
+  '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+);
+
+export const DisputeControllerReadReturnResponse = zod.object({
+  statusCode: zod.literal(200),
+  message: zod.string(),
+  data: zod.object({
+    id: zod.uuid().regex(disputeControllerReadReturnResponseDataIdRegExp),
+    decisionId: zod
+      .uuid()
+      .regex(disputeControllerReadReturnResponseDataDecisionIdRegExp),
+    orderId: zod
+      .uuid()
+      .regex(disputeControllerReadReturnResponseDataOrderIdRegExp),
+    productId: zod
+      .uuid()
+      .regex(disputeControllerReadReturnResponseDataProductIdRegExp),
+    state: zod.enum([
+      'WAITING_LABEL',
+      'AWAITING_HANDOVER',
+      'IN_TRANSIT',
+      'READY',
+      'EXPIRED',
+    ]),
+    labelCode: zod.string().nullable(),
+    instructions: zod.string().nullable(),
+    handoverBy: zod.iso
+      .datetime({ offset: true })
+      .regex(disputeControllerReadReturnResponseDataHandoverByRegExp)
+      .nullable(),
+    handoverAt: zod.iso
+      .datetime({ offset: true })
+      .regex(disputeControllerReadReturnResponseDataHandoverAtRegExp)
+      .nullable(),
+    deliveredAt: zod.iso
+      .datetime({ offset: true })
+      .regex(disputeControllerReadReturnResponseDataDeliveredAtRegExp)
+      .nullable(),
+    readyAt: zod.iso
+      .datetime({ offset: true })
+      .regex(disputeControllerReadReturnResponseDataReadyAtRegExp)
+      .nullable(),
+  }),
+});
+
+export const disputeControllerCreateReturnLabelPathIdRegExp = new RegExp(
+  '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+);
+
+export const DisputeControllerCreateReturnLabelParams = zod.object({
+  id: zod.uuid().regex(disputeControllerCreateReturnLabelPathIdRegExp),
+});
+
+export const disputeControllerCreateReturnLabelBodyWaybillCodeMax = 128;
+
+export const disputeControllerCreateReturnLabelBodyInstructionsMax = 1000;
+
+export const disputeControllerCreateReturnLabelBodyParcelWeightGramsMax = 50000;
+
+export const disputeControllerCreateReturnLabelBodyParcelLengthCmMax = 200;
+
+export const disputeControllerCreateReturnLabelBodyParcelWidthCmMax = 200;
+
+export const disputeControllerCreateReturnLabelBodyParcelHeightCmMax = 200;
+
+export const DisputeControllerCreateReturnLabelBody = zod.strictObject({
+  waybillCode: zod
+    .string()
+    .min(1)
+    .max(disputeControllerCreateReturnLabelBodyWaybillCodeMax)
+    .optional(),
+  instructions: zod
+    .string()
+    .min(1)
+    .max(disputeControllerCreateReturnLabelBodyInstructionsMax)
+    .optional(),
+  parcel: zod
+    .strictObject({
+      weightGrams: zod
+        .int()
+        .min(1)
+        .max(disputeControllerCreateReturnLabelBodyParcelWeightGramsMax),
+      lengthCm: zod
+        .int()
+        .min(1)
+        .max(disputeControllerCreateReturnLabelBodyParcelLengthCmMax),
+      widthCm: zod
+        .int()
+        .min(1)
+        .max(disputeControllerCreateReturnLabelBodyParcelWidthCmMax),
+      heightCm: zod
+        .int()
+        .min(1)
+        .max(disputeControllerCreateReturnLabelBodyParcelHeightCmMax),
+    })
+    .optional(),
+});
+
+export const disputeControllerCreateReturnLabelResponseDataIdRegExp =
+  new RegExp(
+    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+  );
+export const disputeControllerCreateReturnLabelResponseDataDecisionIdRegExp =
+  new RegExp(
+    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+  );
+export const disputeControllerCreateReturnLabelResponseDataOrderIdRegExp =
+  new RegExp(
+    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+  );
+export const disputeControllerCreateReturnLabelResponseDataProductIdRegExp =
+  new RegExp(
+    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+  );
+export const disputeControllerCreateReturnLabelResponseDataHandoverByRegExp =
+  new RegExp(
+    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+  );
+export const disputeControllerCreateReturnLabelResponseDataHandoverAtRegExp =
+  new RegExp(
+    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+  );
+export const disputeControllerCreateReturnLabelResponseDataDeliveredAtRegExp =
+  new RegExp(
+    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+  );
+export const disputeControllerCreateReturnLabelResponseDataReadyAtRegExp =
+  new RegExp(
+    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+  );
+
+export const DisputeControllerCreateReturnLabelResponse = zod.object({
+  statusCode: zod.literal(200),
+  message: zod.string(),
+  data: zod.object({
+    id: zod
+      .uuid()
+      .regex(disputeControllerCreateReturnLabelResponseDataIdRegExp),
+    decisionId: zod
+      .uuid()
+      .regex(disputeControllerCreateReturnLabelResponseDataDecisionIdRegExp),
+    orderId: zod
+      .uuid()
+      .regex(disputeControllerCreateReturnLabelResponseDataOrderIdRegExp),
+    productId: zod
+      .uuid()
+      .regex(disputeControllerCreateReturnLabelResponseDataProductIdRegExp),
+    state: zod.enum([
+      'WAITING_LABEL',
+      'AWAITING_HANDOVER',
+      'IN_TRANSIT',
+      'READY',
+      'EXPIRED',
+    ]),
+    labelCode: zod.string().nullable(),
+    instructions: zod.string().nullable(),
+    handoverBy: zod.iso
+      .datetime({ offset: true })
+      .regex(disputeControllerCreateReturnLabelResponseDataHandoverByRegExp)
+      .nullable(),
+    handoverAt: zod.iso
+      .datetime({ offset: true })
+      .regex(disputeControllerCreateReturnLabelResponseDataHandoverAtRegExp)
+      .nullable(),
+    deliveredAt: zod.iso
+      .datetime({ offset: true })
+      .regex(disputeControllerCreateReturnLabelResponseDataDeliveredAtRegExp)
+      .nullable(),
+    readyAt: zod.iso
+      .datetime({ offset: true })
+      .regex(disputeControllerCreateReturnLabelResponseDataReadyAtRegExp)
+      .nullable(),
+  }),
+});
+
+export const disputeControllerHandoverReturnPathIdRegExp = new RegExp(
+  '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+);
+
+export const DisputeControllerHandoverReturnParams = zod.object({
+  id: zod.uuid().regex(disputeControllerHandoverReturnPathIdRegExp),
+});
+
+export const disputeControllerHandoverReturnResponseDataIdRegExp = new RegExp(
+  '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+);
+export const disputeControllerHandoverReturnResponseDataDecisionIdRegExp =
+  new RegExp(
+    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+  );
+export const disputeControllerHandoverReturnResponseDataOrderIdRegExp =
+  new RegExp(
+    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+  );
+export const disputeControllerHandoverReturnResponseDataProductIdRegExp =
+  new RegExp(
+    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+  );
+export const disputeControllerHandoverReturnResponseDataHandoverByRegExp =
+  new RegExp(
+    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+  );
+export const disputeControllerHandoverReturnResponseDataHandoverAtRegExp =
+  new RegExp(
+    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+  );
+export const disputeControllerHandoverReturnResponseDataDeliveredAtRegExp =
+  new RegExp(
+    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+  );
+export const disputeControllerHandoverReturnResponseDataReadyAtRegExp =
+  new RegExp(
+    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+  );
+
+export const DisputeControllerHandoverReturnResponse = zod.object({
+  statusCode: zod.literal(200),
+  message: zod.string(),
+  data: zod.object({
+    id: zod.uuid().regex(disputeControllerHandoverReturnResponseDataIdRegExp),
+    decisionId: zod
+      .uuid()
+      .regex(disputeControllerHandoverReturnResponseDataDecisionIdRegExp),
+    orderId: zod
+      .uuid()
+      .regex(disputeControllerHandoverReturnResponseDataOrderIdRegExp),
+    productId: zod
+      .uuid()
+      .regex(disputeControllerHandoverReturnResponseDataProductIdRegExp),
+    state: zod.enum([
+      'WAITING_LABEL',
+      'AWAITING_HANDOVER',
+      'IN_TRANSIT',
+      'READY',
+      'EXPIRED',
+    ]),
+    labelCode: zod.string().nullable(),
+    instructions: zod.string().nullable(),
+    handoverBy: zod.iso
+      .datetime({ offset: true })
+      .regex(disputeControllerHandoverReturnResponseDataHandoverByRegExp)
+      .nullable(),
+    handoverAt: zod.iso
+      .datetime({ offset: true })
+      .regex(disputeControllerHandoverReturnResponseDataHandoverAtRegExp)
+      .nullable(),
+    deliveredAt: zod.iso
+      .datetime({ offset: true })
+      .regex(disputeControllerHandoverReturnResponseDataDeliveredAtRegExp)
+      .nullable(),
+    readyAt: zod.iso
+      .datetime({ offset: true })
+      .regex(disputeControllerHandoverReturnResponseDataReadyAtRegExp)
+      .nullable(),
+  }),
+});
+
+export const disputeControllerUpdateReturnStatusPathIdRegExp = new RegExp(
+  '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+);
+
+export const DisputeControllerUpdateReturnStatusParams = zod.object({
+  id: zod.uuid().regex(disputeControllerUpdateReturnStatusPathIdRegExp),
+});
+
+export const disputeControllerUpdateReturnStatusBodyObservedAtRegExp =
+  new RegExp(
+    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+  );
+
+export const DisputeControllerUpdateReturnStatusBody = zod.strictObject({
+  status: zod.enum(['IN_TRANSIT', 'DELIVERED']),
+  observedAt: zod.iso
+    .datetime({ offset: true })
+    .regex(disputeControllerUpdateReturnStatusBodyObservedAtRegExp)
+    .optional(),
+});
+
+export const disputeControllerUpdateReturnStatusResponseDataIdRegExp =
+  new RegExp(
+    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+  );
+export const disputeControllerUpdateReturnStatusResponseDataDecisionIdRegExp =
+  new RegExp(
+    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+  );
+export const disputeControllerUpdateReturnStatusResponseDataOrderIdRegExp =
+  new RegExp(
+    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+  );
+export const disputeControllerUpdateReturnStatusResponseDataProductIdRegExp =
+  new RegExp(
+    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+  );
+export const disputeControllerUpdateReturnStatusResponseDataHandoverByRegExp =
+  new RegExp(
+    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+  );
+export const disputeControllerUpdateReturnStatusResponseDataHandoverAtRegExp =
+  new RegExp(
+    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+  );
+export const disputeControllerUpdateReturnStatusResponseDataDeliveredAtRegExp =
+  new RegExp(
+    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+  );
+export const disputeControllerUpdateReturnStatusResponseDataReadyAtRegExp =
+  new RegExp(
+    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+  );
+
+export const DisputeControllerUpdateReturnStatusResponse = zod.object({
+  statusCode: zod.literal(200),
+  message: zod.string(),
+  data: zod.object({
+    id: zod
+      .uuid()
+      .regex(disputeControllerUpdateReturnStatusResponseDataIdRegExp),
+    decisionId: zod
+      .uuid()
+      .regex(disputeControllerUpdateReturnStatusResponseDataDecisionIdRegExp),
+    orderId: zod
+      .uuid()
+      .regex(disputeControllerUpdateReturnStatusResponseDataOrderIdRegExp),
+    productId: zod
+      .uuid()
+      .regex(disputeControllerUpdateReturnStatusResponseDataProductIdRegExp),
+    state: zod.enum([
+      'WAITING_LABEL',
+      'AWAITING_HANDOVER',
+      'IN_TRANSIT',
+      'READY',
+      'EXPIRED',
+    ]),
+    labelCode: zod.string().nullable(),
+    instructions: zod.string().nullable(),
+    handoverBy: zod.iso
+      .datetime({ offset: true })
+      .regex(disputeControllerUpdateReturnStatusResponseDataHandoverByRegExp)
+      .nullable(),
+    handoverAt: zod.iso
+      .datetime({ offset: true })
+      .regex(disputeControllerUpdateReturnStatusResponseDataHandoverAtRegExp)
+      .nullable(),
+    deliveredAt: zod.iso
+      .datetime({ offset: true })
+      .regex(disputeControllerUpdateReturnStatusResponseDataDeliveredAtRegExp)
+      .nullable(),
+    readyAt: zod.iso
+      .datetime({ offset: true })
+      .regex(disputeControllerUpdateReturnStatusResponseDataReadyAtRegExp)
+      .nullable(),
+  }),
+});
+
+export const disputeControllerConfirmReturnReceiptPathIdRegExp = new RegExp(
+  '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+);
+
+export const DisputeControllerConfirmReturnReceiptParams = zod.object({
+  id: zod.uuid().regex(disputeControllerConfirmReturnReceiptPathIdRegExp),
+});
+
+export const disputeControllerConfirmReturnReceiptResponseDataIdRegExp =
+  new RegExp(
+    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+  );
+export const disputeControllerConfirmReturnReceiptResponseDataDecisionIdRegExp =
+  new RegExp(
+    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+  );
+export const disputeControllerConfirmReturnReceiptResponseDataOrderIdRegExp =
+  new RegExp(
+    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+  );
+export const disputeControllerConfirmReturnReceiptResponseDataProductIdRegExp =
+  new RegExp(
+    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+  );
+export const disputeControllerConfirmReturnReceiptResponseDataHandoverByRegExp =
+  new RegExp(
+    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+  );
+export const disputeControllerConfirmReturnReceiptResponseDataHandoverAtRegExp =
+  new RegExp(
+    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+  );
+export const disputeControllerConfirmReturnReceiptResponseDataDeliveredAtRegExp =
+  new RegExp(
+    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+  );
+export const disputeControllerConfirmReturnReceiptResponseDataReadyAtRegExp =
+  new RegExp(
+    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+  );
+
+export const DisputeControllerConfirmReturnReceiptResponse = zod.object({
+  statusCode: zod.literal(200),
+  message: zod.string(),
+  data: zod.object({
+    id: zod
+      .uuid()
+      .regex(disputeControllerConfirmReturnReceiptResponseDataIdRegExp),
+    decisionId: zod
+      .uuid()
+      .regex(disputeControllerConfirmReturnReceiptResponseDataDecisionIdRegExp),
+    orderId: zod
+      .uuid()
+      .regex(disputeControllerConfirmReturnReceiptResponseDataOrderIdRegExp),
+    productId: zod
+      .uuid()
+      .regex(disputeControllerConfirmReturnReceiptResponseDataProductIdRegExp),
+    state: zod.enum([
+      'WAITING_LABEL',
+      'AWAITING_HANDOVER',
+      'IN_TRANSIT',
+      'READY',
+      'EXPIRED',
+    ]),
+    labelCode: zod.string().nullable(),
+    instructions: zod.string().nullable(),
+    handoverBy: zod.iso
+      .datetime({ offset: true })
+      .regex(disputeControllerConfirmReturnReceiptResponseDataHandoverByRegExp)
+      .nullable(),
+    handoverAt: zod.iso
+      .datetime({ offset: true })
+      .regex(disputeControllerConfirmReturnReceiptResponseDataHandoverAtRegExp)
+      .nullable(),
+    deliveredAt: zod.iso
+      .datetime({ offset: true })
+      .regex(disputeControllerConfirmReturnReceiptResponseDataDeliveredAtRegExp)
+      .nullable(),
+    readyAt: zod.iso
+      .datetime({ offset: true })
+      .regex(disputeControllerConfirmReturnReceiptResponseDataReadyAtRegExp)
+      .nullable(),
   }),
 });

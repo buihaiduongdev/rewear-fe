@@ -1,0 +1,5 @@
+openapi/rewear.json linguist-generated=true
+src/shared/api/generated/** linguist-generated=true
+src/shared/api/query-generated/** linguist-generated=true
+src/shared/api/zod-generated/** linguist-generated=true
+src/shared/api/models/** linguist-generated=true

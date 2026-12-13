@@ -20,8 +20,12 @@ const { api, useFinance } = vi.hoisted(() => ({
   useFinance: vi.fn(),
 }));
 
-vi.mock('@/modules/shop-finance/shop-finance-api', () => ({
-  shopFinanceApi: api,
+vi.mock('@/shared/api/generated/shop-finance/shop-finance', () => ({
+  shopFinanceControllerViewPayouts: api.getOwnerPayouts,
+  shopFinanceControllerRequestPayout: api.requestPayout,
+  shopFinanceControllerCancelPayout: api.cancelPayout,
+  shopFinanceControllerAddBank: api.addBankAccount,
+  shopFinanceControllerDeleteBank: api.deleteBankAccount,
 }));
 vi.mock('@/shared/api/query-generated/shop-finance/shop-finance', () => ({
   useShopFinanceControllerViewFinance: useFinance,

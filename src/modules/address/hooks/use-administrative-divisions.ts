@@ -2,7 +2,11 @@
 
 import { useState } from 'react';
 
-import { orvalRequest } from '@/shared/api/orval-request';
+import {
+  administrativeDivisionControllerFindAllProvinces,
+  administrativeDivisionControllerFindDistrictsByProvinceId,
+  administrativeDivisionControllerFindWardsByDistrictId,
+} from '@/shared/api/generated/administrative-divisions/administrative-divisions';
 import { useQuery } from '@tanstack/react-query';
 
 export type DivisionProvince = { id: number; name: string };
@@ -13,11 +17,7 @@ export function useProvinces(options?: { skipErrorToast?: boolean }) {
   return useQuery({
     queryKey: ['/api/administrative-divisions/provinces'],
     queryFn: ({ signal }) =>
-      orvalRequest<{ data: DivisionProvince[] }>({
-        url: '/api/administrative-divisions/provinces',
-        method: 'GET',
-        signal,
-      }),
+      administrativeDivisionControllerFindAllProvinces({ signal }),
     staleTime: Infinity,
     gcTime: 1000 * 60 * 60 * 24,
     ...(options?.skipErrorToast ? { meta: { skipErrorToast: true } } : {}),
@@ -72,11 +72,10 @@ export function useAdministrativeDivisions(
   const districts = useQuery({
     queryKey: ['/api/administrative-divisions/districts', provinceId],
     queryFn: ({ signal }) =>
-      orvalRequest<{ data: DivisionDistrict[] }>({
-        url: `/api/administrative-divisions/provinces/${provinceId}/districts`,
-        method: 'GET',
-        signal,
-      }),
+      administrativeDivisionControllerFindDistrictsByProvinceId(
+        Number(provinceId),
+        { signal },
+      ),
     enabled: !!provinceId,
     staleTime: Infinity,
     gcTime: 1000 * 60 * 60 * 24,
@@ -85,11 +84,10 @@ export function useAdministrativeDivisions(
   const wards = useQuery({
     queryKey: ['/api/administrative-divisions/wards', districtId],
     queryFn: ({ signal }) =>
-      orvalRequest<{ data: DivisionWard[] }>({
-        url: `/api/administrative-divisions/districts/${districtId}/wards`,
-        method: 'GET',
-        signal,
-      }),
+      administrativeDivisionControllerFindWardsByDistrictId(
+        Number(districtId),
+        { signal },
+      ),
     enabled: !!districtId,
     staleTime: Infinity,
     gcTime: 1000 * 60 * 60 * 24,

@@ -156,7 +156,7 @@ vi.mock('@/shared/api/query-generated/checkout/checkout', () => ({
     mutate: () => {
       options?.mutation?.onSuccess?.({
         data: quoteMutate() ?? {
-          status: 'READY',
+          status: 'AVAILABLE',
           environment: 'SANDBOX',
           carrier: 'GHN',
           parcelMethod: 'BOUNDING_STACK_V1',
@@ -164,7 +164,7 @@ vi.mock('@/shared/api/query-generated/checkout/checkout', () => ({
           orders: [
             {
               orderId: 'co-1',
-              status: 'QUOTED',
+              status: 'AVAILABLE',
               fee: 25000,
               estimatedDeliveryAt: null,
               reason: null,
@@ -303,8 +303,10 @@ describe('CheckoutPage payments', () => {
     renderCheckout();
     await waitFor(() => expect(quoteMutate).toHaveBeenCalledTimes(1));
     quoteMutate.mockReturnValueOnce({
-      status: 'READY',
-      orders: [{ orderId: 'co-1', status: 'QUOTED', fee: 53900, reason: null }],
+      status: 'AVAILABLE',
+      orders: [
+        { orderId: 'co-1', status: 'AVAILABLE', fee: 53900, reason: null },
+      ],
       totalShippingFee: 53900,
       grandTotal: 253900,
     });

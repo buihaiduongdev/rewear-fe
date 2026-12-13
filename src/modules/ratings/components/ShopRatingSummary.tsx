@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 
-import { ratingsApi } from '@/modules/ratings/ratings-api';
+import { ratingsControllerShop } from '@/shared/api/generated/shop-ratings/shop-ratings';
 import {
   Dialog,
   DialogContent,
@@ -42,7 +42,7 @@ export function ShopRatingSummary({
 
   const query = useQuery({
     queryKey: ['ratings', 'shop', shopId],
-    queryFn: () => ratingsApi.getShopRatings(shopId, 0),
+    queryFn: () => ratingsControllerShop(shopId, { offset: 0 }),
     enabled: Boolean(shopId),
   });
 

@@ -23,7 +23,6 @@ import type {
 
 import type {
   CartControllerAdd200,
-  CartControllerAddBody,
   CartControllerFindMine200,
   CartControllerRemove200,
 } from '../../models/index';
@@ -198,18 +197,11 @@ export function useCartControllerFindMine<
 
 export const cartControllerAdd = (
   productId: string,
-  cartControllerAddBody: CartControllerAddBody,
   options?: SecondParameter<typeof orvalRequest>,
   signal?: AbortSignal,
 ) => {
   return orvalRequest<CartControllerAdd200>(
-    {
-      url: `/api/cart/items/${productId}`,
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      data: cartControllerAddBody,
-      signal,
-    },
+    { url: `/api/cart/items/${productId}`, method: 'PUT', signal },
     options,
   );
 };
@@ -247,9 +239,9 @@ export const getCartControllerAddMutationOptions = <
     Awaited<ReturnType<typeof cartControllerAdd>>,
     CartControllerAddMutationVariables
   > = (props) => {
-    const { productId, data } = props ?? {};
+    const { productId } = props ?? {};
 
-    return cartControllerAdd(productId, data, requestOptions);
+    return cartControllerAdd(productId, requestOptions);
   };
 
   return { mutationFn, ...mutationOptions };
@@ -258,12 +250,9 @@ export const getCartControllerAddMutationOptions = <
 export type CartControllerAddMutationResult = NonNullable<
   Awaited<ReturnType<typeof cartControllerAdd>>
 >;
-export type CartControllerAddMutationBody = CartControllerAddBody;
+
 export type CartControllerAddMutationError = unknown;
-export type CartControllerAddMutationVariables = {
-  productId: string;
-  data: CartControllerAddBody;
-};
+export type CartControllerAddMutationVariables = { productId: string };
 
 export const useCartControllerAdd = <TError = unknown, TContext = unknown>(
   options?: {

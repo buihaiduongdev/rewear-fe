@@ -2,8 +2,12 @@
 
 import Link from 'next/link';
 
-import { shopFollowApi } from '@/modules/shop-follows/shop-follow-api';
 import { getApiErrorMessage } from '@/shared/api/api-error';
+import {
+  shopControllerFollow,
+  shopControllerFollowState,
+  shopControllerUnfollow,
+} from '@/shared/api/generated/shops/shops';
 import { useToastStore } from '@/shared/stores/toast.store';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { UserCheck, UserPlus } from 'lucide-react';
@@ -40,7 +44,7 @@ function AccountFollowShopButton({
 
   const stateQuery = useQuery({
     queryKey: shopFollowQueryKey(session?.user.id, shopId),
-    queryFn: () => shopFollowApi.getState(shopId),
+    queryFn: () => shopControllerFollowState(shopId),
     enabled: Boolean(enabled && shopId),
   });
 
@@ -49,7 +53,9 @@ function AccountFollowShopButton({
   const toggleMutation = useMutation({
     meta: { skipSuccessToast: true, skipErrorToast: true },
     mutationFn: () =>
-      following ? shopFollowApi.unfollow(shopId) : shopFollowApi.follow(shopId),
+      following
+        ? shopControllerUnfollow(shopId)
+        : shopControllerFollow(shopId, {}),
     onSuccess: async (res) => {
       await queryClient.cancelQueries({
         queryKey: shopFollowQueryKey(session?.user.id, shopId),

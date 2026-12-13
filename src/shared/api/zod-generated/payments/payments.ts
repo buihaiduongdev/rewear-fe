@@ -7,6 +7,63 @@
  */
 import * as zod from 'zod';
 
+export const PaymentControllerListRefundsQueryParams = zod.object({
+  state: zod.enum(['COMPLETED', 'REVIEW_REQUIRED']).optional(),
+});
+
+export const paymentControllerListRefundsResponseDataRefundsItemPaymentIdRegExp =
+  new RegExp(
+    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+  );
+export const paymentControllerListRefundsResponseDataRefundsItemCheckoutIdRegExp =
+  new RegExp(
+    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+  );
+export const paymentControllerListRefundsResponseDataRefundsItemAmountMin = 0;
+export const paymentControllerListRefundsResponseDataRefundsItemAmountMax = 9007199254740991;
+
+export const paymentControllerListRefundsResponseDataRefundsItemCreatedAtRegExp =
+  new RegExp(
+    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+  );
+
+export const PaymentControllerListRefundsResponse = zod.object({
+  statusCode: zod.literal(200),
+  message: zod.string(),
+  data: zod.object({
+    refunds: zod.array(
+      zod.object({
+        paymentId: zod
+          .uuid()
+          .regex(
+            paymentControllerListRefundsResponseDataRefundsItemPaymentIdRegExp,
+          ),
+        checkoutId: zod
+          .uuid()
+          .regex(
+            paymentControllerListRefundsResponseDataRefundsItemCheckoutIdRegExp,
+          ),
+        provider: zod.enum(['PAYOS', 'MOMO']),
+        providerTransId: zod.string().nullable(),
+        amount: zod
+          .int()
+          .min(paymentControllerListRefundsResponseDataRefundsItemAmountMin)
+          .max(paymentControllerListRefundsResponseDataRefundsItemAmountMax)
+          .nullable(),
+        state: zod.enum(['COMPLETED', 'REVIEW_REQUIRED']),
+        createdAt: zod.iso
+          .datetime({ offset: true })
+          .regex(
+            paymentControllerListRefundsResponseDataRefundsItemCreatedAtRegExp,
+          ),
+      }),
+    ),
+  }),
+});
+
+/**
+ * @summary Create PayOS payment link for a held checkout
+ */
 export const paymentControllerCreatePathIdRegExp = new RegExp(
   '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
 );
@@ -29,19 +86,13 @@ export const paymentControllerCreateResponseDataIdRegExp = new RegExp(
 export const paymentControllerCreateResponseDataCheckoutIdRegExp = new RegExp(
   '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
 );
+export const paymentControllerCreateResponseDataProviderDefault = `PAYOS`;
 export const paymentControllerCreateResponseDataAmountMin = -9007199254740991;
 export const paymentControllerCreateResponseDataAmountMax = 9007199254740991;
 
 export const paymentControllerCreateResponseDataPaidAtRegExp = new RegExp(
   '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
 );
-export const paymentControllerCreateResponseDataRefundsItemIdRegExp =
-  new RegExp(
-    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
-  );
-export const paymentControllerCreateResponseDataRefundsItemAmountMin =
-  -9007199254740991;
-export const paymentControllerCreateResponseDataRefundsItemAmountMax = 9007199254740991;
 
 export const PaymentControllerCreateResponse = zod.object({
   statusCode: zod.literal(200),
@@ -51,6 +102,9 @@ export const PaymentControllerCreateResponse = zod.object({
     checkoutId: zod
       .uuid()
       .regex(paymentControllerCreateResponseDataCheckoutIdRegExp),
+    provider: zod
+      .enum(['PAYOS'])
+      .default(paymentControllerCreateResponseDataProviderDefault),
     amount: zod
       .int()
       .min(paymentControllerCreateResponseDataAmountMin)
@@ -69,18 +123,6 @@ export const PaymentControllerCreateResponse = zod.object({
       .datetime({ offset: true })
       .regex(paymentControllerCreateResponseDataPaidAtRegExp)
       .nullable(),
-    refunds: zod.array(
-      zod.object({
-        id: zod
-          .uuid()
-          .regex(paymentControllerCreateResponseDataRefundsItemIdRegExp),
-        amount: zod
-          .int()
-          .min(paymentControllerCreateResponseDataRefundsItemAmountMin)
-          .max(paymentControllerCreateResponseDataRefundsItemAmountMax),
-        state: zod.enum(['QUEUED', 'UNKNOWN', 'COMPLETED', 'REVIEW_REQUIRED']),
-      }),
-    ),
   }),
 });
 
@@ -98,18 +140,13 @@ export const paymentControllerFindResponseDataIdRegExp = new RegExp(
 export const paymentControllerFindResponseDataCheckoutIdRegExp = new RegExp(
   '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
 );
+export const paymentControllerFindResponseDataProviderDefault = `PAYOS`;
 export const paymentControllerFindResponseDataAmountMin = -9007199254740991;
 export const paymentControllerFindResponseDataAmountMax = 9007199254740991;
 
 export const paymentControllerFindResponseDataPaidAtRegExp = new RegExp(
   '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
 );
-export const paymentControllerFindResponseDataRefundsItemIdRegExp = new RegExp(
-  '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
-);
-export const paymentControllerFindResponseDataRefundsItemAmountMin =
-  -9007199254740991;
-export const paymentControllerFindResponseDataRefundsItemAmountMax = 9007199254740991;
 
 export const PaymentControllerFindResponse = zod.object({
   statusCode: zod.literal(200),
@@ -119,6 +156,9 @@ export const PaymentControllerFindResponse = zod.object({
     checkoutId: zod
       .uuid()
       .regex(paymentControllerFindResponseDataCheckoutIdRegExp),
+    provider: zod
+      .enum(['PAYOS'])
+      .default(paymentControllerFindResponseDataProviderDefault),
     amount: zod
       .int()
       .min(paymentControllerFindResponseDataAmountMin)
@@ -137,18 +177,6 @@ export const PaymentControllerFindResponse = zod.object({
       .datetime({ offset: true })
       .regex(paymentControllerFindResponseDataPaidAtRegExp)
       .nullable(),
-    refunds: zod.array(
-      zod.object({
-        id: zod
-          .uuid()
-          .regex(paymentControllerFindResponseDataRefundsItemIdRegExp),
-        amount: zod
-          .int()
-          .min(paymentControllerFindResponseDataRefundsItemAmountMin)
-          .max(paymentControllerFindResponseDataRefundsItemAmountMax),
-        state: zod.enum(['QUEUED', 'UNKNOWN', 'COMPLETED', 'REVIEW_REQUIRED']),
-      }),
-    ),
   }),
 });
 
@@ -167,6 +195,7 @@ export const paymentControllerReconcileResponseDataCheckoutIdRegExp =
   new RegExp(
     '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
   );
+export const paymentControllerReconcileResponseDataProviderDefault = `PAYOS`;
 export const paymentControllerReconcileResponseDataAmountMin =
   -9007199254740991;
 export const paymentControllerReconcileResponseDataAmountMax = 9007199254740991;
@@ -174,13 +203,6 @@ export const paymentControllerReconcileResponseDataAmountMax = 9007199254740991;
 export const paymentControllerReconcileResponseDataPaidAtRegExp = new RegExp(
   '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
 );
-export const paymentControllerReconcileResponseDataRefundsItemIdRegExp =
-  new RegExp(
-    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
-  );
-export const paymentControllerReconcileResponseDataRefundsItemAmountMin =
-  -9007199254740991;
-export const paymentControllerReconcileResponseDataRefundsItemAmountMax = 9007199254740991;
 
 export const PaymentControllerReconcileResponse = zod.object({
   statusCode: zod.literal(200),
@@ -190,6 +212,9 @@ export const PaymentControllerReconcileResponse = zod.object({
     checkoutId: zod
       .uuid()
       .regex(paymentControllerReconcileResponseDataCheckoutIdRegExp),
+    provider: zod
+      .enum(['PAYOS'])
+      .default(paymentControllerReconcileResponseDataProviderDefault),
     amount: zod
       .int()
       .min(paymentControllerReconcileResponseDataAmountMin)
@@ -208,79 +233,35 @@ export const PaymentControllerReconcileResponse = zod.object({
       .datetime({ offset: true })
       .regex(paymentControllerReconcileResponseDataPaidAtRegExp)
       .nullable(),
-    refunds: zod.array(
-      zod.object({
-        id: zod
-          .uuid()
-          .regex(paymentControllerReconcileResponseDataRefundsItemIdRegExp),
-        amount: zod
-          .int()
-          .min(paymentControllerReconcileResponseDataRefundsItemAmountMin)
-          .max(paymentControllerReconcileResponseDataRefundsItemAmountMax),
-        state: zod.enum(['QUEUED', 'UNKNOWN', 'COMPLETED', 'REVIEW_REQUIRED']),
-      }),
-    ),
   }),
 });
 
-export const paymentControllerIpnBodyPartnerCodeMax = 50;
+/**
+ * @summary Receive verified PayOS payment webhook
+ */
+export const paymentControllerWebhookBodyDataOrderCodeMin = 0;
+export const paymentControllerWebhookBodyDataOrderCodeMax = 9007199254740991;
 
-export const paymentControllerIpnBodyOrderIdMax = 200;
+export const paymentControllerWebhookBodyDataAmountMin = 0;
+export const paymentControllerWebhookBodyDataAmountMax = 9007199254740991;
 
-export const paymentControllerIpnBodyRequestIdMax = 50;
-
-export const paymentControllerIpnBodyAmountMin = 0;
-export const paymentControllerIpnBodyAmountMax = 9007199254740991;
-
-export const paymentControllerIpnBodyTransIdMin = 0;
-export const paymentControllerIpnBodyTransIdMax = 9007199254740991;
-
-export const paymentControllerIpnBodyResultCodeMin = 0;
-export const paymentControllerIpnBodyResultCodeMax = 9007199254740991;
-
-export const paymentControllerIpnBodyResponseTimeMin = 0;
-export const paymentControllerIpnBodyResponseTimeMax = 9007199254740991;
-
-export const paymentControllerIpnBodyMessageMax = 1000;
-
-export const paymentControllerIpnBodyOrderInfoMax = 255;
-
-export const paymentControllerIpnBodyOrderTypeMax = 50;
-
-export const paymentControllerIpnBodyPayTypeMax = 50;
-
-export const paymentControllerIpnBodyExtraDataMax = 1000;
-
-export const paymentControllerIpnBodySignatureRegExp = new RegExp(
-  '^[a-f0-9]{64}$',
-);
-
-export const PaymentControllerIpnBody = zod.strictObject({
-  partnerCode: zod.string().max(paymentControllerIpnBodyPartnerCodeMax),
-  orderId: zod.string().max(paymentControllerIpnBodyOrderIdMax),
-  requestId: zod.string().max(paymentControllerIpnBodyRequestIdMax),
-  amount: zod
-    .int()
-    .min(paymentControllerIpnBodyAmountMin)
-    .max(paymentControllerIpnBodyAmountMax),
-  transId: zod
-    .int()
-    .min(paymentControllerIpnBodyTransIdMin)
-    .max(paymentControllerIpnBodyTransIdMax),
-  resultCode: zod
-    .int()
-    .min(paymentControllerIpnBodyResultCodeMin)
-    .max(paymentControllerIpnBodyResultCodeMax),
-  responseTime: zod
-    .int()
-    .min(paymentControllerIpnBodyResponseTimeMin)
-    .max(paymentControllerIpnBodyResponseTimeMax),
-  message: zod.string().max(paymentControllerIpnBodyMessageMax),
-  orderInfo: zod.string().max(paymentControllerIpnBodyOrderInfoMax),
-  orderType: zod.string().max(paymentControllerIpnBodyOrderTypeMax),
-  payType: zod.string().max(paymentControllerIpnBodyPayTypeMax),
-  extraData: zod.string().max(paymentControllerIpnBodyExtraDataMax),
-  signature: zod.string().regex(paymentControllerIpnBodySignatureRegExp),
+export const PaymentControllerWebhookBody = zod.strictObject({
+  code: zod.string(),
+  desc: zod.string(),
+  success: zod.boolean().optional(),
+  data: zod.looseObject({
+    orderCode: zod
+      .int()
+      .min(paymentControllerWebhookBodyDataOrderCodeMin)
+      .max(paymentControllerWebhookBodyDataOrderCodeMax),
+    amount: zod
+      .int()
+      .min(paymentControllerWebhookBodyDataAmountMin)
+      .max(paymentControllerWebhookBodyDataAmountMax),
+    description: zod.string(),
+    reference: zod.string(),
+  }),
+  signature: zod.string().min(1),
 });
 
-export const PaymentControllerIpnResponse = zod.void();
+export const PaymentControllerWebhookResponse = zod.unknown();

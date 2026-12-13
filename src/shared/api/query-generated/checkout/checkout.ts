@@ -23,11 +23,14 @@ import type {
 
 import type {
   CheckoutControllerCancel200,
+  CheckoutControllerChangeAddress200,
+  CheckoutControllerChangeAddressBody,
   CheckoutControllerCreate200,
   CheckoutControllerCreateBody,
   CheckoutControllerFind200,
   CheckoutControllerQuote200,
-  CheckoutControllerQuoteBody,
+  CheckoutControllerSelectCoins200,
+  CheckoutControllerSelectCoinsBody,
 } from '../../models/index';
 import { orvalRequest } from '../../orval-request';
 
@@ -53,18 +56,11 @@ const withQueryKey = <T extends object, K>(
 
 export const checkoutControllerQuote = (
   id: string,
-  checkoutControllerQuoteBody: CheckoutControllerQuoteBody,
   options?: SecondParameter<typeof orvalRequest>,
   signal?: AbortSignal,
 ) => {
   return orvalRequest<CheckoutControllerQuote200>(
-    {
-      url: `/api/checkouts/${id}/shipping-quotes`,
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      data: checkoutControllerQuoteBody,
-      signal,
-    },
+    { url: `/api/checkouts/${id}/shipping-quotes`, method: 'POST', signal },
     options,
   );
 };
@@ -102,9 +98,9 @@ export const getCheckoutControllerQuoteMutationOptions = <
     Awaited<ReturnType<typeof checkoutControllerQuote>>,
     CheckoutControllerQuoteMutationVariables
   > = (props) => {
-    const { id, data } = props ?? {};
+    const { id } = props ?? {};
 
-    return checkoutControllerQuote(id, data, requestOptions);
+    return checkoutControllerQuote(id, requestOptions);
   };
 
   return { mutationFn, ...mutationOptions };
@@ -113,12 +109,9 @@ export const getCheckoutControllerQuoteMutationOptions = <
 export type CheckoutControllerQuoteMutationResult = NonNullable<
   Awaited<ReturnType<typeof checkoutControllerQuote>>
 >;
-export type CheckoutControllerQuoteMutationBody = CheckoutControllerQuoteBody;
+
 export type CheckoutControllerQuoteMutationError = unknown;
-export type CheckoutControllerQuoteMutationVariables = {
-  id: string;
-  data: CheckoutControllerQuoteBody;
-};
+export type CheckoutControllerQuoteMutationVariables = { id: string };
 
 export const useCheckoutControllerQuote = <
   TError = unknown,
@@ -142,6 +135,101 @@ export const useCheckoutControllerQuote = <
 > => {
   return useMutation(
     getCheckoutControllerQuoteMutationOptions(options),
+    queryClient,
+  );
+};
+export const checkoutControllerSelectCoins = (
+  id: string,
+  checkoutControllerSelectCoinsBody: CheckoutControllerSelectCoinsBody,
+  options?: SecondParameter<typeof orvalRequest>,
+  signal?: AbortSignal,
+) => {
+  return orvalRequest<CheckoutControllerSelectCoins200>(
+    {
+      url: `/api/checkouts/${id}/coins`,
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      data: checkoutControllerSelectCoinsBody,
+      signal,
+    },
+    options,
+  );
+};
+
+export const getCheckoutControllerSelectCoinsMutationKey = () =>
+  ['checkoutControllerSelectCoins'] as const;
+
+export const getCheckoutControllerSelectCoinsMutationOptions = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof checkoutControllerSelectCoins>>,
+    TError,
+    CheckoutControllerSelectCoinsMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof orvalRequest>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof checkoutControllerSelectCoins>>,
+  TError,
+  CheckoutControllerSelectCoinsMutationVariables,
+  TContext
+> => {
+  const mutationKey = getCheckoutControllerSelectCoinsMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      'mutationKey' in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof checkoutControllerSelectCoins>>,
+    CheckoutControllerSelectCoinsMutationVariables
+  > = (props) => {
+    const { id, data } = props ?? {};
+
+    return checkoutControllerSelectCoins(id, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CheckoutControllerSelectCoinsMutationResult = NonNullable<
+  Awaited<ReturnType<typeof checkoutControllerSelectCoins>>
+>;
+export type CheckoutControllerSelectCoinsMutationBody =
+  CheckoutControllerSelectCoinsBody;
+export type CheckoutControllerSelectCoinsMutationError = unknown;
+export type CheckoutControllerSelectCoinsMutationVariables = {
+  id: string;
+  data: CheckoutControllerSelectCoinsBody;
+};
+
+export const useCheckoutControllerSelectCoins = <
+  TError = unknown,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof checkoutControllerSelectCoins>>,
+      TError,
+      CheckoutControllerSelectCoinsMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof orvalRequest>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof checkoutControllerSelectCoins>>,
+  TError,
+  CheckoutControllerSelectCoinsMutationVariables,
+  TContext
+> => {
+  return useMutation(
+    getCheckoutControllerSelectCoinsMutationOptions(options),
     queryClient,
   );
 };
@@ -397,6 +485,101 @@ export function useCheckoutControllerFind<
   return withQueryKey(query, queryOptions.queryKey);
 }
 
+export const checkoutControllerChangeAddress = (
+  id: string,
+  checkoutControllerChangeAddressBody: CheckoutControllerChangeAddressBody,
+  options?: SecondParameter<typeof orvalRequest>,
+  signal?: AbortSignal,
+) => {
+  return orvalRequest<CheckoutControllerChangeAddress200>(
+    {
+      url: `/api/checkouts/${id}/address`,
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      data: checkoutControllerChangeAddressBody,
+      signal,
+    },
+    options,
+  );
+};
+
+export const getCheckoutControllerChangeAddressMutationKey = () =>
+  ['checkoutControllerChangeAddress'] as const;
+
+export const getCheckoutControllerChangeAddressMutationOptions = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof checkoutControllerChangeAddress>>,
+    TError,
+    CheckoutControllerChangeAddressMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof orvalRequest>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof checkoutControllerChangeAddress>>,
+  TError,
+  CheckoutControllerChangeAddressMutationVariables,
+  TContext
+> => {
+  const mutationKey = getCheckoutControllerChangeAddressMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      'mutationKey' in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof checkoutControllerChangeAddress>>,
+    CheckoutControllerChangeAddressMutationVariables
+  > = (props) => {
+    const { id, data } = props ?? {};
+
+    return checkoutControllerChangeAddress(id, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CheckoutControllerChangeAddressMutationResult = NonNullable<
+  Awaited<ReturnType<typeof checkoutControllerChangeAddress>>
+>;
+export type CheckoutControllerChangeAddressMutationBody =
+  CheckoutControllerChangeAddressBody;
+export type CheckoutControllerChangeAddressMutationError = unknown;
+export type CheckoutControllerChangeAddressMutationVariables = {
+  id: string;
+  data: CheckoutControllerChangeAddressBody;
+};
+
+export const useCheckoutControllerChangeAddress = <
+  TError = unknown,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof checkoutControllerChangeAddress>>,
+      TError,
+      CheckoutControllerChangeAddressMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof orvalRequest>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof checkoutControllerChangeAddress>>,
+  TError,
+  CheckoutControllerChangeAddressMutationVariables,
+  TContext
+> => {
+  return useMutation(
+    getCheckoutControllerChangeAddressMutationOptions(options),
+    queryClient,
+  );
+};
 export const checkoutControllerCancel = (
   id: string,
   options?: SecondParameter<typeof orvalRequest>,

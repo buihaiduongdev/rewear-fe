@@ -1,6 +1,9 @@
 'use client';
 
-import { orvalRequest } from '@/shared/api/orval-request';
+import {
+  orderControllerCancelPayosOrder,
+  orderControllerCancelWalletOrder,
+} from '@/shared/api/generated/orders/orders';
 import { codControllerCancel } from '@/shared/api/query-generated/cod/cod';
 import { useShipmentControllerBuyerView } from '@/shared/api/query-generated/shipments/shipments';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
@@ -28,11 +31,11 @@ export function useOrderActions(
         await codControllerCancel(id, { reason: 'CHANGE_OF_MIND' });
         return;
       }
-      await orvalRequest({
-        url: `/api/orders/${id}/${paymentMethod.toLowerCase()}/cancel`,
-        method: 'POST',
-        data: {},
-      });
+      if (paymentMethod === 'WALLET') {
+        await orderControllerCancelWalletOrder(id, {});
+        return;
+      }
+      await orderControllerCancelPayosOrder(id, {});
     },
     meta: { skipSuccessToast: true, skipErrorToast: true },
     onSuccess: async (_, paymentMethod) => {

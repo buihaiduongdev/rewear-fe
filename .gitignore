@@ -55,3 +55,6 @@ graphify-out/
 # local tool reports
 .tmp/
 
+
+# OpenAPI spec snapshot (only generated TS clients are committed)
+/openapi/rewear.json

@@ -5,22 +5,46 @@
  * API documentation for Rewear
  * OpenAPI spec version: 1.0
  */
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import type {
   DataTag,
   DefinedInitialDataOptions,
   DefinedUseQueryResult,
+  MutationFunction,
   QueryClient,
   QueryFunction,
   QueryKey,
   UndefinedInitialDataOptions,
+  UseMutationOptions,
+  UseMutationResult,
   UseQueryOptions,
   UseQueryResult,
 } from '@tanstack/react-query';
 
 import type {
+  ShopFinanceControllerAddBank200,
+  ShopFinanceControllerAddBankBody,
+  ShopFinanceControllerAdminViewPayouts200,
+  ShopFinanceControllerCancelPayout200,
+  ShopFinanceControllerCreateReceiptUploadTicket201,
+  ShopFinanceControllerCreateReceiptUploadTicketBody,
+  ShopFinanceControllerEditBank200,
+  ShopFinanceControllerEditBankBody,
+  ShopFinanceControllerFailPayout200,
+  ShopFinanceControllerFailPayoutBody,
+  ShopFinanceControllerGetPayoutReceipt200,
+  ShopFinanceControllerOwnerPayoutReceipt200,
+  ShopFinanceControllerRejectPayout200,
+  ShopFinanceControllerRejectPayoutBody,
+  ShopFinanceControllerRequestPayout200,
+  ShopFinanceControllerRequestPayoutBody,
+  ShopFinanceControllerStartPayout200,
+  ShopFinanceControllerStartPayoutBody,
+  ShopFinanceControllerSucceedPayout200,
+  ShopFinanceControllerSucceedPayoutBody,
   ShopFinanceControllerViewFinance200,
   ShopFinanceControllerViewFinanceParams,
+  ShopFinanceControllerViewPayouts200,
 } from '../../models/index';
 import { orvalRequest } from '../../orval-request';
 
@@ -218,3 +242,1641 @@ export function useShopFinanceControllerViewFinance<
 
   return withQueryKey(query, queryOptions.queryKey);
 }
+
+export const shopFinanceControllerViewPayouts = (
+  shopId: string,
+  options?: SecondParameter<typeof orvalRequest>,
+  signal?: AbortSignal,
+) => {
+  return orvalRequest<ShopFinanceControllerViewPayouts200>(
+    { url: `/api/shops/${shopId}/finance/payouts`, method: 'GET', signal },
+    options,
+  );
+};
+
+export const getShopFinanceControllerViewPayoutsQueryKey = (shopId: string) => {
+  return [`/api/shops/${shopId}/finance/payouts`] as const;
+};
+
+export const getShopFinanceControllerViewPayoutsQueryOptions = <
+  TData = Awaited<ReturnType<typeof shopFinanceControllerViewPayouts>>,
+  TError = unknown,
+>(
+  shopId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof shopFinanceControllerViewPayouts>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof orvalRequest>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ??
+    getShopFinanceControllerViewPayoutsQueryKey(shopId);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof shopFinanceControllerViewPayouts>>
+  > = ({ signal }) =>
+    shopFinanceControllerViewPayouts(shopId, requestOptions, signal);
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: shopId !== null && shopId !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof shopFinanceControllerViewPayouts>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type ShopFinanceControllerViewPayoutsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof shopFinanceControllerViewPayouts>>
+>;
+export type ShopFinanceControllerViewPayoutsQueryError = unknown;
+
+export function useShopFinanceControllerViewPayouts<
+  TData = Awaited<ReturnType<typeof shopFinanceControllerViewPayouts>>,
+  TError = unknown,
+>(
+  shopId: string,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof shopFinanceControllerViewPayouts>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof shopFinanceControllerViewPayouts>>,
+          TError,
+          Awaited<ReturnType<typeof shopFinanceControllerViewPayouts>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof orvalRequest>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useShopFinanceControllerViewPayouts<
+  TData = Awaited<ReturnType<typeof shopFinanceControllerViewPayouts>>,
+  TError = unknown,
+>(
+  shopId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof shopFinanceControllerViewPayouts>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof shopFinanceControllerViewPayouts>>,
+          TError,
+          Awaited<ReturnType<typeof shopFinanceControllerViewPayouts>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof orvalRequest>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useShopFinanceControllerViewPayouts<
+  TData = Awaited<ReturnType<typeof shopFinanceControllerViewPayouts>>,
+  TError = unknown,
+>(
+  shopId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof shopFinanceControllerViewPayouts>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof orvalRequest>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+
+export function useShopFinanceControllerViewPayouts<
+  TData = Awaited<ReturnType<typeof shopFinanceControllerViewPayouts>>,
+  TError = unknown,
+>(
+  shopId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof shopFinanceControllerViewPayouts>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof orvalRequest>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+} {
+  const queryOptions = getShopFinanceControllerViewPayoutsQueryOptions(
+    shopId,
+    options,
+  );
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export const shopFinanceControllerRequestPayout = (
+  shopId: string,
+  shopFinanceControllerRequestPayoutBody: ShopFinanceControllerRequestPayoutBody,
+  options?: SecondParameter<typeof orvalRequest>,
+  signal?: AbortSignal,
+) => {
+  return orvalRequest<ShopFinanceControllerRequestPayout200>(
+    {
+      url: `/api/shops/${shopId}/finance/payouts`,
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      data: shopFinanceControllerRequestPayoutBody,
+      signal,
+    },
+    options,
+  );
+};
+
+export const getShopFinanceControllerRequestPayoutMutationKey = () =>
+  ['shopFinanceControllerRequestPayout'] as const;
+
+export const getShopFinanceControllerRequestPayoutMutationOptions = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof shopFinanceControllerRequestPayout>>,
+    TError,
+    ShopFinanceControllerRequestPayoutMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof orvalRequest>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof shopFinanceControllerRequestPayout>>,
+  TError,
+  ShopFinanceControllerRequestPayoutMutationVariables,
+  TContext
+> => {
+  const mutationKey = getShopFinanceControllerRequestPayoutMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      'mutationKey' in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof shopFinanceControllerRequestPayout>>,
+    ShopFinanceControllerRequestPayoutMutationVariables
+  > = (props) => {
+    const { shopId, data } = props ?? {};
+
+    return shopFinanceControllerRequestPayout(shopId, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type ShopFinanceControllerRequestPayoutMutationResult = NonNullable<
+  Awaited<ReturnType<typeof shopFinanceControllerRequestPayout>>
+>;
+export type ShopFinanceControllerRequestPayoutMutationBody =
+  ShopFinanceControllerRequestPayoutBody;
+export type ShopFinanceControllerRequestPayoutMutationError = unknown;
+export type ShopFinanceControllerRequestPayoutMutationVariables = {
+  shopId: string;
+  data: ShopFinanceControllerRequestPayoutBody;
+};
+
+export const useShopFinanceControllerRequestPayout = <
+  TError = unknown,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof shopFinanceControllerRequestPayout>>,
+      TError,
+      ShopFinanceControllerRequestPayoutMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof orvalRequest>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof shopFinanceControllerRequestPayout>>,
+  TError,
+  ShopFinanceControllerRequestPayoutMutationVariables,
+  TContext
+> => {
+  return useMutation(
+    getShopFinanceControllerRequestPayoutMutationOptions(options),
+    queryClient,
+  );
+};
+export const shopFinanceControllerOwnerPayoutReceipt = (
+  shopId: string,
+  id: string,
+  options?: SecondParameter<typeof orvalRequest>,
+  signal?: AbortSignal,
+) => {
+  return orvalRequest<ShopFinanceControllerOwnerPayoutReceipt200>(
+    {
+      url: `/api/shops/${shopId}/finance/payouts/${id}/receipt`,
+      method: 'GET',
+      signal,
+    },
+    options,
+  );
+};
+
+export const getShopFinanceControllerOwnerPayoutReceiptQueryKey = (
+  shopId: string,
+  id: string,
+) => {
+  return [`/api/shops/${shopId}/finance/payouts/${id}/receipt`] as const;
+};
+
+export const getShopFinanceControllerOwnerPayoutReceiptQueryOptions = <
+  TData = Awaited<ReturnType<typeof shopFinanceControllerOwnerPayoutReceipt>>,
+  TError = unknown,
+>(
+  shopId: string,
+  id: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof shopFinanceControllerOwnerPayoutReceipt>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof orvalRequest>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ??
+    getShopFinanceControllerOwnerPayoutReceiptQueryKey(shopId, id);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof shopFinanceControllerOwnerPayoutReceipt>>
+  > = ({ signal }) =>
+    shopFinanceControllerOwnerPayoutReceipt(shopId, id, requestOptions, signal);
+
+  return {
+    queryKey,
+    queryFn,
+    enabled:
+      shopId !== null &&
+      shopId !== undefined &&
+      id !== null &&
+      id !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof shopFinanceControllerOwnerPayoutReceipt>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type ShopFinanceControllerOwnerPayoutReceiptQueryResult = NonNullable<
+  Awaited<ReturnType<typeof shopFinanceControllerOwnerPayoutReceipt>>
+>;
+export type ShopFinanceControllerOwnerPayoutReceiptQueryError = unknown;
+
+export function useShopFinanceControllerOwnerPayoutReceipt<
+  TData = Awaited<ReturnType<typeof shopFinanceControllerOwnerPayoutReceipt>>,
+  TError = unknown,
+>(
+  shopId: string,
+  id: string,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof shopFinanceControllerOwnerPayoutReceipt>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof shopFinanceControllerOwnerPayoutReceipt>>,
+          TError,
+          Awaited<ReturnType<typeof shopFinanceControllerOwnerPayoutReceipt>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof orvalRequest>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useShopFinanceControllerOwnerPayoutReceipt<
+  TData = Awaited<ReturnType<typeof shopFinanceControllerOwnerPayoutReceipt>>,
+  TError = unknown,
+>(
+  shopId: string,
+  id: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof shopFinanceControllerOwnerPayoutReceipt>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof shopFinanceControllerOwnerPayoutReceipt>>,
+          TError,
+          Awaited<ReturnType<typeof shopFinanceControllerOwnerPayoutReceipt>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof orvalRequest>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useShopFinanceControllerOwnerPayoutReceipt<
+  TData = Awaited<ReturnType<typeof shopFinanceControllerOwnerPayoutReceipt>>,
+  TError = unknown,
+>(
+  shopId: string,
+  id: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof shopFinanceControllerOwnerPayoutReceipt>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof orvalRequest>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+
+export function useShopFinanceControllerOwnerPayoutReceipt<
+  TData = Awaited<ReturnType<typeof shopFinanceControllerOwnerPayoutReceipt>>,
+  TError = unknown,
+>(
+  shopId: string,
+  id: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof shopFinanceControllerOwnerPayoutReceipt>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof orvalRequest>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+} {
+  const queryOptions = getShopFinanceControllerOwnerPayoutReceiptQueryOptions(
+    shopId,
+    id,
+    options,
+  );
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export const shopFinanceControllerAddBank = (
+  shopId: string,
+  shopFinanceControllerAddBankBody: ShopFinanceControllerAddBankBody,
+  options?: SecondParameter<typeof orvalRequest>,
+  signal?: AbortSignal,
+) => {
+  return orvalRequest<ShopFinanceControllerAddBank200>(
+    {
+      url: `/api/shops/${shopId}/finance/bank-accounts`,
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      data: shopFinanceControllerAddBankBody,
+      signal,
+    },
+    options,
+  );
+};
+
+export const getShopFinanceControllerAddBankMutationKey = () =>
+  ['shopFinanceControllerAddBank'] as const;
+
+export const getShopFinanceControllerAddBankMutationOptions = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof shopFinanceControllerAddBank>>,
+    TError,
+    ShopFinanceControllerAddBankMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof orvalRequest>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof shopFinanceControllerAddBank>>,
+  TError,
+  ShopFinanceControllerAddBankMutationVariables,
+  TContext
+> => {
+  const mutationKey = getShopFinanceControllerAddBankMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      'mutationKey' in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof shopFinanceControllerAddBank>>,
+    ShopFinanceControllerAddBankMutationVariables
+  > = (props) => {
+    const { shopId, data } = props ?? {};
+
+    return shopFinanceControllerAddBank(shopId, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type ShopFinanceControllerAddBankMutationResult = NonNullable<
+  Awaited<ReturnType<typeof shopFinanceControllerAddBank>>
+>;
+export type ShopFinanceControllerAddBankMutationBody =
+  ShopFinanceControllerAddBankBody;
+export type ShopFinanceControllerAddBankMutationError = unknown;
+export type ShopFinanceControllerAddBankMutationVariables = {
+  shopId: string;
+  data: ShopFinanceControllerAddBankBody;
+};
+
+export const useShopFinanceControllerAddBank = <
+  TError = unknown,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof shopFinanceControllerAddBank>>,
+      TError,
+      ShopFinanceControllerAddBankMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof orvalRequest>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof shopFinanceControllerAddBank>>,
+  TError,
+  ShopFinanceControllerAddBankMutationVariables,
+  TContext
+> => {
+  return useMutation(
+    getShopFinanceControllerAddBankMutationOptions(options),
+    queryClient,
+  );
+};
+export const shopFinanceControllerEditBank = (
+  shopId: string,
+  id: string,
+  shopFinanceControllerEditBankBody: ShopFinanceControllerEditBankBody,
+  options?: SecondParameter<typeof orvalRequest>,
+  signal?: AbortSignal,
+) => {
+  return orvalRequest<ShopFinanceControllerEditBank200>(
+    {
+      url: `/api/shops/${shopId}/finance/bank-accounts/${id}`,
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      data: shopFinanceControllerEditBankBody,
+      signal,
+    },
+    options,
+  );
+};
+
+export const getShopFinanceControllerEditBankMutationKey = () =>
+  ['shopFinanceControllerEditBank'] as const;
+
+export const getShopFinanceControllerEditBankMutationOptions = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof shopFinanceControllerEditBank>>,
+    TError,
+    ShopFinanceControllerEditBankMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof orvalRequest>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof shopFinanceControllerEditBank>>,
+  TError,
+  ShopFinanceControllerEditBankMutationVariables,
+  TContext
+> => {
+  const mutationKey = getShopFinanceControllerEditBankMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      'mutationKey' in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof shopFinanceControllerEditBank>>,
+    ShopFinanceControllerEditBankMutationVariables
+  > = (props) => {
+    const { shopId, id, data } = props ?? {};
+
+    return shopFinanceControllerEditBank(shopId, id, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type ShopFinanceControllerEditBankMutationResult = NonNullable<
+  Awaited<ReturnType<typeof shopFinanceControllerEditBank>>
+>;
+export type ShopFinanceControllerEditBankMutationBody =
+  ShopFinanceControllerEditBankBody;
+export type ShopFinanceControllerEditBankMutationError = unknown;
+export type ShopFinanceControllerEditBankMutationVariables = {
+  shopId: string;
+  id: string;
+  data: ShopFinanceControllerEditBankBody;
+};
+
+export const useShopFinanceControllerEditBank = <
+  TError = unknown,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof shopFinanceControllerEditBank>>,
+      TError,
+      ShopFinanceControllerEditBankMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof orvalRequest>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof shopFinanceControllerEditBank>>,
+  TError,
+  ShopFinanceControllerEditBankMutationVariables,
+  TContext
+> => {
+  return useMutation(
+    getShopFinanceControllerEditBankMutationOptions(options),
+    queryClient,
+  );
+};
+export const shopFinanceControllerDeleteBank = (
+  shopId: string,
+  id: string,
+  options?: SecondParameter<typeof orvalRequest>,
+  signal?: AbortSignal,
+) => {
+  return orvalRequest<void>(
+    {
+      url: `/api/shops/${shopId}/finance/bank-accounts/${id}`,
+      method: 'DELETE',
+      signal,
+    },
+    options,
+  );
+};
+
+export const getShopFinanceControllerDeleteBankMutationKey = () =>
+  ['shopFinanceControllerDeleteBank'] as const;
+
+export const getShopFinanceControllerDeleteBankMutationOptions = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof shopFinanceControllerDeleteBank>>,
+    TError,
+    ShopFinanceControllerDeleteBankMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof orvalRequest>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof shopFinanceControllerDeleteBank>>,
+  TError,
+  ShopFinanceControllerDeleteBankMutationVariables,
+  TContext
+> => {
+  const mutationKey = getShopFinanceControllerDeleteBankMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      'mutationKey' in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof shopFinanceControllerDeleteBank>>,
+    ShopFinanceControllerDeleteBankMutationVariables
+  > = (props) => {
+    const { shopId, id } = props ?? {};
+
+    return shopFinanceControllerDeleteBank(shopId, id, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type ShopFinanceControllerDeleteBankMutationResult = NonNullable<
+  Awaited<ReturnType<typeof shopFinanceControllerDeleteBank>>
+>;
+
+export type ShopFinanceControllerDeleteBankMutationError = unknown;
+export type ShopFinanceControllerDeleteBankMutationVariables = {
+  shopId: string;
+  id: string;
+};
+
+export const useShopFinanceControllerDeleteBank = <
+  TError = unknown,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof shopFinanceControllerDeleteBank>>,
+      TError,
+      ShopFinanceControllerDeleteBankMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof orvalRequest>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof shopFinanceControllerDeleteBank>>,
+  TError,
+  ShopFinanceControllerDeleteBankMutationVariables,
+  TContext
+> => {
+  return useMutation(
+    getShopFinanceControllerDeleteBankMutationOptions(options),
+    queryClient,
+  );
+};
+export const shopFinanceControllerCancelPayout = (
+  shopId: string,
+  id: string,
+  options?: SecondParameter<typeof orvalRequest>,
+  signal?: AbortSignal,
+) => {
+  return orvalRequest<ShopFinanceControllerCancelPayout200>(
+    {
+      url: `/api/shops/${shopId}/finance/payouts/${id}/cancel`,
+      method: 'POST',
+      signal,
+    },
+    options,
+  );
+};
+
+export const getShopFinanceControllerCancelPayoutMutationKey = () =>
+  ['shopFinanceControllerCancelPayout'] as const;
+
+export const getShopFinanceControllerCancelPayoutMutationOptions = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof shopFinanceControllerCancelPayout>>,
+    TError,
+    ShopFinanceControllerCancelPayoutMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof orvalRequest>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof shopFinanceControllerCancelPayout>>,
+  TError,
+  ShopFinanceControllerCancelPayoutMutationVariables,
+  TContext
+> => {
+  const mutationKey = getShopFinanceControllerCancelPayoutMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      'mutationKey' in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof shopFinanceControllerCancelPayout>>,
+    ShopFinanceControllerCancelPayoutMutationVariables
+  > = (props) => {
+    const { shopId, id } = props ?? {};
+
+    return shopFinanceControllerCancelPayout(shopId, id, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type ShopFinanceControllerCancelPayoutMutationResult = NonNullable<
+  Awaited<ReturnType<typeof shopFinanceControllerCancelPayout>>
+>;
+
+export type ShopFinanceControllerCancelPayoutMutationError = unknown;
+export type ShopFinanceControllerCancelPayoutMutationVariables = {
+  shopId: string;
+  id: string;
+};
+
+export const useShopFinanceControllerCancelPayout = <
+  TError = unknown,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof shopFinanceControllerCancelPayout>>,
+      TError,
+      ShopFinanceControllerCancelPayoutMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof orvalRequest>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof shopFinanceControllerCancelPayout>>,
+  TError,
+  ShopFinanceControllerCancelPayoutMutationVariables,
+  TContext
+> => {
+  return useMutation(
+    getShopFinanceControllerCancelPayoutMutationOptions(options),
+    queryClient,
+  );
+};
+export const shopFinanceControllerAdminViewPayouts = (
+  options?: SecondParameter<typeof orvalRequest>,
+  signal?: AbortSignal,
+) => {
+  return orvalRequest<ShopFinanceControllerAdminViewPayouts200>(
+    { url: `/api/admin/shop-payouts`, method: 'GET', signal },
+    options,
+  );
+};
+
+export const getShopFinanceControllerAdminViewPayoutsQueryKey = () => {
+  return [`/api/admin/shop-payouts`] as const;
+};
+
+export const getShopFinanceControllerAdminViewPayoutsQueryOptions = <
+  TData = Awaited<ReturnType<typeof shopFinanceControllerAdminViewPayouts>>,
+  TError = unknown,
+>(options?: {
+  query?: Partial<
+    UseQueryOptions<
+      Awaited<ReturnType<typeof shopFinanceControllerAdminViewPayouts>>,
+      TError,
+      TData
+    >
+  >;
+  request?: SecondParameter<typeof orvalRequest>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ??
+    getShopFinanceControllerAdminViewPayoutsQueryKey();
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof shopFinanceControllerAdminViewPayouts>>
+  > = ({ signal }) =>
+    shopFinanceControllerAdminViewPayouts(requestOptions, signal);
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof shopFinanceControllerAdminViewPayouts>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type ShopFinanceControllerAdminViewPayoutsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof shopFinanceControllerAdminViewPayouts>>
+>;
+export type ShopFinanceControllerAdminViewPayoutsQueryError = unknown;
+
+export function useShopFinanceControllerAdminViewPayouts<
+  TData = Awaited<ReturnType<typeof shopFinanceControllerAdminViewPayouts>>,
+  TError = unknown,
+>(
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof shopFinanceControllerAdminViewPayouts>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof shopFinanceControllerAdminViewPayouts>>,
+          TError,
+          Awaited<ReturnType<typeof shopFinanceControllerAdminViewPayouts>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof orvalRequest>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useShopFinanceControllerAdminViewPayouts<
+  TData = Awaited<ReturnType<typeof shopFinanceControllerAdminViewPayouts>>,
+  TError = unknown,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof shopFinanceControllerAdminViewPayouts>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof shopFinanceControllerAdminViewPayouts>>,
+          TError,
+          Awaited<ReturnType<typeof shopFinanceControllerAdminViewPayouts>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof orvalRequest>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useShopFinanceControllerAdminViewPayouts<
+  TData = Awaited<ReturnType<typeof shopFinanceControllerAdminViewPayouts>>,
+  TError = unknown,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof shopFinanceControllerAdminViewPayouts>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof orvalRequest>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+
+export function useShopFinanceControllerAdminViewPayouts<
+  TData = Awaited<ReturnType<typeof shopFinanceControllerAdminViewPayouts>>,
+  TError = unknown,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof shopFinanceControllerAdminViewPayouts>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof orvalRequest>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+} {
+  const queryOptions =
+    getShopFinanceControllerAdminViewPayoutsQueryOptions(options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export const shopFinanceControllerStartPayout = (
+  id: string,
+  shopFinanceControllerStartPayoutBody: ShopFinanceControllerStartPayoutBody,
+  options?: SecondParameter<typeof orvalRequest>,
+  signal?: AbortSignal,
+) => {
+  return orvalRequest<ShopFinanceControllerStartPayout200>(
+    {
+      url: `/api/admin/shop-payouts/${id}/start`,
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      data: shopFinanceControllerStartPayoutBody,
+      signal,
+    },
+    options,
+  );
+};
+
+export const getShopFinanceControllerStartPayoutMutationKey = () =>
+  ['shopFinanceControllerStartPayout'] as const;
+
+export const getShopFinanceControllerStartPayoutMutationOptions = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof shopFinanceControllerStartPayout>>,
+    TError,
+    ShopFinanceControllerStartPayoutMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof orvalRequest>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof shopFinanceControllerStartPayout>>,
+  TError,
+  ShopFinanceControllerStartPayoutMutationVariables,
+  TContext
+> => {
+  const mutationKey = getShopFinanceControllerStartPayoutMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      'mutationKey' in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof shopFinanceControllerStartPayout>>,
+    ShopFinanceControllerStartPayoutMutationVariables
+  > = (props) => {
+    const { id, data } = props ?? {};
+
+    return shopFinanceControllerStartPayout(id, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type ShopFinanceControllerStartPayoutMutationResult = NonNullable<
+  Awaited<ReturnType<typeof shopFinanceControllerStartPayout>>
+>;
+export type ShopFinanceControllerStartPayoutMutationBody =
+  ShopFinanceControllerStartPayoutBody;
+export type ShopFinanceControllerStartPayoutMutationError = unknown;
+export type ShopFinanceControllerStartPayoutMutationVariables = {
+  id: string;
+  data: ShopFinanceControllerStartPayoutBody;
+};
+
+export const useShopFinanceControllerStartPayout = <
+  TError = unknown,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof shopFinanceControllerStartPayout>>,
+      TError,
+      ShopFinanceControllerStartPayoutMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof orvalRequest>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof shopFinanceControllerStartPayout>>,
+  TError,
+  ShopFinanceControllerStartPayoutMutationVariables,
+  TContext
+> => {
+  return useMutation(
+    getShopFinanceControllerStartPayoutMutationOptions(options),
+    queryClient,
+  );
+};
+export const shopFinanceControllerRejectPayout = (
+  id: string,
+  shopFinanceControllerRejectPayoutBody: ShopFinanceControllerRejectPayoutBody,
+  options?: SecondParameter<typeof orvalRequest>,
+  signal?: AbortSignal,
+) => {
+  return orvalRequest<ShopFinanceControllerRejectPayout200>(
+    {
+      url: `/api/admin/shop-payouts/${id}/reject`,
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      data: shopFinanceControllerRejectPayoutBody,
+      signal,
+    },
+    options,
+  );
+};
+
+export const getShopFinanceControllerRejectPayoutMutationKey = () =>
+  ['shopFinanceControllerRejectPayout'] as const;
+
+export const getShopFinanceControllerRejectPayoutMutationOptions = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof shopFinanceControllerRejectPayout>>,
+    TError,
+    ShopFinanceControllerRejectPayoutMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof orvalRequest>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof shopFinanceControllerRejectPayout>>,
+  TError,
+  ShopFinanceControllerRejectPayoutMutationVariables,
+  TContext
+> => {
+  const mutationKey = getShopFinanceControllerRejectPayoutMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      'mutationKey' in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof shopFinanceControllerRejectPayout>>,
+    ShopFinanceControllerRejectPayoutMutationVariables
+  > = (props) => {
+    const { id, data } = props ?? {};
+
+    return shopFinanceControllerRejectPayout(id, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type ShopFinanceControllerRejectPayoutMutationResult = NonNullable<
+  Awaited<ReturnType<typeof shopFinanceControllerRejectPayout>>
+>;
+export type ShopFinanceControllerRejectPayoutMutationBody =
+  ShopFinanceControllerRejectPayoutBody;
+export type ShopFinanceControllerRejectPayoutMutationError = unknown;
+export type ShopFinanceControllerRejectPayoutMutationVariables = {
+  id: string;
+  data: ShopFinanceControllerRejectPayoutBody;
+};
+
+export const useShopFinanceControllerRejectPayout = <
+  TError = unknown,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof shopFinanceControllerRejectPayout>>,
+      TError,
+      ShopFinanceControllerRejectPayoutMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof orvalRequest>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof shopFinanceControllerRejectPayout>>,
+  TError,
+  ShopFinanceControllerRejectPayoutMutationVariables,
+  TContext
+> => {
+  return useMutation(
+    getShopFinanceControllerRejectPayoutMutationOptions(options),
+    queryClient,
+  );
+};
+export const shopFinanceControllerFailPayout = (
+  id: string,
+  shopFinanceControllerFailPayoutBody: ShopFinanceControllerFailPayoutBody,
+  options?: SecondParameter<typeof orvalRequest>,
+  signal?: AbortSignal,
+) => {
+  return orvalRequest<ShopFinanceControllerFailPayout200>(
+    {
+      url: `/api/admin/shop-payouts/${id}/failure`,
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      data: shopFinanceControllerFailPayoutBody,
+      signal,
+    },
+    options,
+  );
+};
+
+export const getShopFinanceControllerFailPayoutMutationKey = () =>
+  ['shopFinanceControllerFailPayout'] as const;
+
+export const getShopFinanceControllerFailPayoutMutationOptions = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof shopFinanceControllerFailPayout>>,
+    TError,
+    ShopFinanceControllerFailPayoutMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof orvalRequest>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof shopFinanceControllerFailPayout>>,
+  TError,
+  ShopFinanceControllerFailPayoutMutationVariables,
+  TContext
+> => {
+  const mutationKey = getShopFinanceControllerFailPayoutMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      'mutationKey' in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof shopFinanceControllerFailPayout>>,
+    ShopFinanceControllerFailPayoutMutationVariables
+  > = (props) => {
+    const { id, data } = props ?? {};
+
+    return shopFinanceControllerFailPayout(id, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type ShopFinanceControllerFailPayoutMutationResult = NonNullable<
+  Awaited<ReturnType<typeof shopFinanceControllerFailPayout>>
+>;
+export type ShopFinanceControllerFailPayoutMutationBody =
+  ShopFinanceControllerFailPayoutBody;
+export type ShopFinanceControllerFailPayoutMutationError = unknown;
+export type ShopFinanceControllerFailPayoutMutationVariables = {
+  id: string;
+  data: ShopFinanceControllerFailPayoutBody;
+};
+
+export const useShopFinanceControllerFailPayout = <
+  TError = unknown,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof shopFinanceControllerFailPayout>>,
+      TError,
+      ShopFinanceControllerFailPayoutMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof orvalRequest>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof shopFinanceControllerFailPayout>>,
+  TError,
+  ShopFinanceControllerFailPayoutMutationVariables,
+  TContext
+> => {
+  return useMutation(
+    getShopFinanceControllerFailPayoutMutationOptions(options),
+    queryClient,
+  );
+};
+/**
+ * @summary Create a private upload ticket for a payout UNC bank receipt
+ */
+export const shopFinanceControllerCreateReceiptUploadTicket = (
+  shopFinanceControllerCreateReceiptUploadTicketBody: ShopFinanceControllerCreateReceiptUploadTicketBody,
+  options?: SecondParameter<typeof orvalRequest>,
+  signal?: AbortSignal,
+) => {
+  return orvalRequest<ShopFinanceControllerCreateReceiptUploadTicket201>(
+    {
+      url: `/api/admin/shop-payouts/receipt-upload-ticket`,
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      data: shopFinanceControllerCreateReceiptUploadTicketBody,
+      signal,
+    },
+    options,
+  );
+};
+
+export const getShopFinanceControllerCreateReceiptUploadTicketMutationKey =
+  () => ['shopFinanceControllerCreateReceiptUploadTicket'] as const;
+
+export const getShopFinanceControllerCreateReceiptUploadTicketMutationOptions =
+  <TError = unknown, TContext = unknown>(options?: {
+    mutation?: UseMutationOptions<
+      Awaited<
+        ReturnType<typeof shopFinanceControllerCreateReceiptUploadTicket>
+      >,
+      TError,
+      ShopFinanceControllerCreateReceiptUploadTicketMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof orvalRequest>;
+  }): UseMutationOptions<
+    Awaited<ReturnType<typeof shopFinanceControllerCreateReceiptUploadTicket>>,
+    TError,
+    ShopFinanceControllerCreateReceiptUploadTicketMutationVariables,
+    TContext
+  > => {
+    const mutationKey =
+      getShopFinanceControllerCreateReceiptUploadTicketMutationKey();
+    const { mutation: mutationOptions, request: requestOptions } = options
+      ? options.mutation &&
+        'mutationKey' in options.mutation &&
+        options.mutation.mutationKey
+        ? options
+        : { ...options, mutation: { ...options.mutation, mutationKey } }
+      : { mutation: { mutationKey }, request: undefined };
+
+    const mutationFn: MutationFunction<
+      Awaited<
+        ReturnType<typeof shopFinanceControllerCreateReceiptUploadTicket>
+      >,
+      ShopFinanceControllerCreateReceiptUploadTicketMutationVariables
+    > = (props) => {
+      const { data } = props ?? {};
+
+      return shopFinanceControllerCreateReceiptUploadTicket(
+        data,
+        requestOptions,
+      );
+    };
+
+    return { mutationFn, ...mutationOptions };
+  };
+
+export type ShopFinanceControllerCreateReceiptUploadTicketMutationResult =
+  NonNullable<
+    Awaited<ReturnType<typeof shopFinanceControllerCreateReceiptUploadTicket>>
+  >;
+export type ShopFinanceControllerCreateReceiptUploadTicketMutationBody =
+  ShopFinanceControllerCreateReceiptUploadTicketBody;
+export type ShopFinanceControllerCreateReceiptUploadTicketMutationError =
+  unknown;
+export type ShopFinanceControllerCreateReceiptUploadTicketMutationVariables = {
+  data: ShopFinanceControllerCreateReceiptUploadTicketBody;
+};
+
+/**
+ * @summary Create a private upload ticket for a payout UNC bank receipt
+ */
+export const useShopFinanceControllerCreateReceiptUploadTicket = <
+  TError = unknown,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<
+        ReturnType<typeof shopFinanceControllerCreateReceiptUploadTicket>
+      >,
+      TError,
+      ShopFinanceControllerCreateReceiptUploadTicketMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof orvalRequest>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof shopFinanceControllerCreateReceiptUploadTicket>>,
+  TError,
+  ShopFinanceControllerCreateReceiptUploadTicketMutationVariables,
+  TContext
+> => {
+  return useMutation(
+    getShopFinanceControllerCreateReceiptUploadTicketMutationOptions(options),
+    queryClient,
+  );
+};
+/**
+ * @summary Get a signed download URL for an attached payout UNC receipt
+ */
+export const shopFinanceControllerGetPayoutReceipt = (
+  id: string,
+  options?: SecondParameter<typeof orvalRequest>,
+  signal?: AbortSignal,
+) => {
+  return orvalRequest<ShopFinanceControllerGetPayoutReceipt200>(
+    { url: `/api/admin/shop-payouts/${id}/receipt`, method: 'GET', signal },
+    options,
+  );
+};
+
+export const getShopFinanceControllerGetPayoutReceiptQueryKey = (
+  id: string,
+) => {
+  return [`/api/admin/shop-payouts/${id}/receipt`] as const;
+};
+
+export const getShopFinanceControllerGetPayoutReceiptQueryOptions = <
+  TData = Awaited<ReturnType<typeof shopFinanceControllerGetPayoutReceipt>>,
+  TError = unknown,
+>(
+  id: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof shopFinanceControllerGetPayoutReceipt>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof orvalRequest>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ??
+    getShopFinanceControllerGetPayoutReceiptQueryKey(id);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof shopFinanceControllerGetPayoutReceipt>>
+  > = ({ signal }) =>
+    shopFinanceControllerGetPayoutReceipt(id, requestOptions, signal);
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: id !== null && id !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof shopFinanceControllerGetPayoutReceipt>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type ShopFinanceControllerGetPayoutReceiptQueryResult = NonNullable<
+  Awaited<ReturnType<typeof shopFinanceControllerGetPayoutReceipt>>
+>;
+export type ShopFinanceControllerGetPayoutReceiptQueryError = unknown;
+
+export function useShopFinanceControllerGetPayoutReceipt<
+  TData = Awaited<ReturnType<typeof shopFinanceControllerGetPayoutReceipt>>,
+  TError = unknown,
+>(
+  id: string,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof shopFinanceControllerGetPayoutReceipt>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof shopFinanceControllerGetPayoutReceipt>>,
+          TError,
+          Awaited<ReturnType<typeof shopFinanceControllerGetPayoutReceipt>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof orvalRequest>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useShopFinanceControllerGetPayoutReceipt<
+  TData = Awaited<ReturnType<typeof shopFinanceControllerGetPayoutReceipt>>,
+  TError = unknown,
+>(
+  id: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof shopFinanceControllerGetPayoutReceipt>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof shopFinanceControllerGetPayoutReceipt>>,
+          TError,
+          Awaited<ReturnType<typeof shopFinanceControllerGetPayoutReceipt>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof orvalRequest>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useShopFinanceControllerGetPayoutReceipt<
+  TData = Awaited<ReturnType<typeof shopFinanceControllerGetPayoutReceipt>>,
+  TError = unknown,
+>(
+  id: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof shopFinanceControllerGetPayoutReceipt>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof orvalRequest>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+/**
+ * @summary Get a signed download URL for an attached payout UNC receipt
+ */
+
+export function useShopFinanceControllerGetPayoutReceipt<
+  TData = Awaited<ReturnType<typeof shopFinanceControllerGetPayoutReceipt>>,
+  TError = unknown,
+>(
+  id: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof shopFinanceControllerGetPayoutReceipt>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof orvalRequest>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+} {
+  const queryOptions = getShopFinanceControllerGetPayoutReceiptQueryOptions(
+    id,
+    options,
+  );
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+/**
+ * @summary Mark a seller payout as succeeded with bank reference and optional UNC receipt image
+ */
+export const shopFinanceControllerSucceedPayout = (
+  id: string,
+  shopFinanceControllerSucceedPayoutBody: ShopFinanceControllerSucceedPayoutBody,
+  options?: SecondParameter<typeof orvalRequest>,
+  signal?: AbortSignal,
+) => {
+  return orvalRequest<ShopFinanceControllerSucceedPayout200>(
+    {
+      url: `/api/admin/shop-payouts/${id}/success`,
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      data: shopFinanceControllerSucceedPayoutBody,
+      signal,
+    },
+    options,
+  );
+};
+
+export const getShopFinanceControllerSucceedPayoutMutationKey = () =>
+  ['shopFinanceControllerSucceedPayout'] as const;
+
+export const getShopFinanceControllerSucceedPayoutMutationOptions = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof shopFinanceControllerSucceedPayout>>,
+    TError,
+    ShopFinanceControllerSucceedPayoutMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof orvalRequest>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof shopFinanceControllerSucceedPayout>>,
+  TError,
+  ShopFinanceControllerSucceedPayoutMutationVariables,
+  TContext
+> => {
+  const mutationKey = getShopFinanceControllerSucceedPayoutMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      'mutationKey' in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof shopFinanceControllerSucceedPayout>>,
+    ShopFinanceControllerSucceedPayoutMutationVariables
+  > = (props) => {
+    const { id, data } = props ?? {};
+
+    return shopFinanceControllerSucceedPayout(id, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type ShopFinanceControllerSucceedPayoutMutationResult = NonNullable<
+  Awaited<ReturnType<typeof shopFinanceControllerSucceedPayout>>
+>;
+export type ShopFinanceControllerSucceedPayoutMutationBody =
+  ShopFinanceControllerSucceedPayoutBody;
+export type ShopFinanceControllerSucceedPayoutMutationError = unknown;
+export type ShopFinanceControllerSucceedPayoutMutationVariables = {
+  id: string;
+  data: ShopFinanceControllerSucceedPayoutBody;
+};
+
+/**
+ * @summary Mark a seller payout as succeeded with bank reference and optional UNC receipt image
+ */
+export const useShopFinanceControllerSucceedPayout = <
+  TError = unknown,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof shopFinanceControllerSucceedPayout>>,
+      TError,
+      ShopFinanceControllerSucceedPayoutMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof orvalRequest>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof shopFinanceControllerSucceedPayout>>,
+  TError,
+  ShopFinanceControllerSucceedPayoutMutationVariables,
+  TContext
+> => {
+  return useMutation(
+    getShopFinanceControllerSucceedPayoutMutationOptions(options),
+    queryClient,
+  );
+};

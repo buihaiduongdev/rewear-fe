@@ -579,7 +579,6 @@ describe('Admin workspace, disputes, KYC & COD reconciliation', () => {
         name: 'Review KYC',
       });
       expect(mocks.listAdminApplications).toHaveBeenCalledWith(
-        { page: 1, limit: 50 },
         expect.objectContaining({ signal: expect.any(AbortSignal) }),
       );
       fireEvent.click(reviewBtn);
@@ -633,7 +632,6 @@ describe('Admin workspace, disputes, KYC & COD reconciliation', () => {
       fireEvent.click(next);
       await waitFor(() =>
         expect(mocks.listAdminApplications).toHaveBeenLastCalledWith(
-          { page: 2, limit: 50 },
           expect.objectContaining({ signal: expect.any(AbortSignal) }),
         ),
       );

@@ -16,8 +16,15 @@ const { api, useSessionMock } = vi.hoisted(() => ({
   useSessionMock: vi.fn(),
 }));
 
-vi.mock('@/modules/shop-finance/shop-finance-api', () => ({
-  shopFinanceApi: api,
+vi.mock('@/shared/api/generated/shop-finance/shop-finance', () => ({
+  shopFinanceControllerAdminViewPayouts: api.adminListPayouts,
+  shopFinanceControllerStartPayout: api.adminStartPayout,
+  shopFinanceControllerRejectPayout: api.adminRejectPayout,
+  shopFinanceControllerFailPayout: api.adminFailPayout,
+  shopFinanceControllerCreateReceiptUploadTicket:
+    api.adminCreateReceiptUploadTicket,
+  shopFinanceControllerGetPayoutReceipt: api.adminGetPayoutReceipt,
+  shopFinanceControllerSucceedPayout: api.adminSucceedPayout,
 }));
 vi.mock('next-auth/react', () => ({
   useSession: useSessionMock,

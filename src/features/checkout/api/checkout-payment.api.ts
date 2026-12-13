@@ -1,8 +1,13 @@
+import {
+  checkoutControllerChangeAddress,
+  checkoutControllerSelectCoins,
+} from '@/shared/api/generated/checkout/checkout';
+import { coinControllerBalance } from '@/shared/api/generated/coins/coins';
+import { walletControllerPay } from '@/shared/api/generated/wallet/wallet';
 import type {
   CheckoutControllerFind200,
   PaymentControllerCreate200Data,
 } from '@/shared/api/models';
-import { orvalRequest } from '@/shared/api/orval-request';
 import { paymentControllerCreate } from '@/shared/api/query-generated/payments/payments';
 import ms from 'ms';
 
@@ -34,12 +39,9 @@ export type CheckoutWithCoinsData = CheckoutControllerFind200['data'] & {
 };
 
 export function changeCheckoutAddress(checkoutId: string, addressId: string) {
-  return orvalRequest<ApiEnvelope<CheckoutWithCoinsData>>({
-    url: `/api/checkouts/${checkoutId}/address`,
-    method: 'PATCH',
-    headers: { 'Content-Type': 'application/json' },
-    data: { addressId },
-  });
+  return checkoutControllerChangeAddress(checkoutId, {
+    addressId,
+  }) as unknown as Promise<ApiEnvelope<CheckoutWithCoinsData>>;
 }
 
 const GATEWAY_REQUEST_TIMEOUT = ms('45s');
@@ -53,44 +55,37 @@ export function createMomoPayment(checkoutId: string, requestId: string) {
 }
 
 export function createPayosPayment(checkoutId: string, requestId: string) {
-  return orvalRequest<ApiEnvelope<PaymentAttemptView>>({
-    url: `/api/checkouts/${checkoutId}/payments/payos`,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    data: { requestId },
-    timeout: GATEWAY_REQUEST_TIMEOUT,
-  });
+  return paymentControllerCreate(
+    checkoutId,
+    { requestId },
+    { timeout: GATEWAY_REQUEST_TIMEOUT },
+  ) as Promise<ApiEnvelope<PaymentAttemptView>>;
 }
 
 export function fetchCoinBalance() {
-  return orvalRequest<ApiEnvelope<CoinBalanceData>>({
-    url: '/api/coins/balance',
-    method: 'GET',
-  });
+  return coinControllerBalance() as unknown as Promise<
+    ApiEnvelope<CoinBalanceData>
+  >;
 }
 
 export function selectCheckoutCoins(
   checkoutId: string,
   body: { requestId: string; amount: number },
 ) {
-  return orvalRequest<ApiEnvelope<CheckoutWithCoinsData>>({
-    url: `/api/checkouts/${checkoutId}/coins`,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    data: body,
-  });
+  return checkoutControllerSelectCoins(
+    checkoutId,
+    body,
+  ) as unknown as Promise<ApiEnvelope<CheckoutWithCoinsData>>;
 }
 
 export function payWithWallet(
   checkoutId: string,
   body: { expectedTotal: number },
 ) {
-  return orvalRequest<ApiEnvelope<WalletCheckoutPaymentData>>({
-    url: `/api/checkouts/${checkoutId}/payments/wallet`,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    data: body,
-  });
+  return walletControllerPay(
+    checkoutId,
+    body,
+  ) as unknown as Promise<ApiEnvelope<WalletCheckoutPaymentData>>;
 }
 
 export function redirectToExternalUrl(url: string) {

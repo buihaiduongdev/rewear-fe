@@ -1,8 +1,7 @@
-import {
-  type PayoutStatus,
-  shopFinanceApi,
-  type ShopPayout,
-} from '@/modules/shop-finance/shop-finance-api';
+import { shopFinanceControllerOwnerPayoutReceipt } from '@/shared/api/generated/shop-finance/shop-finance';
+import type { ShopFinanceControllerViewPayouts200DataPayoutsItem as ShopPayout } from '@/shared/api/models';
+
+type PayoutStatus = ShopPayout['status'];
 import { PrivateReceiptPreview } from '@/shared/components/ui/private-receipt-preview';
 import { formatPrice } from '@/shared/utils/product';
 
@@ -128,7 +127,7 @@ export function SellerWithdrawalHistory({
                         label="View transfer receipt"
                         getUrl={async () =>
                           (
-                            await shopFinanceApi.getOwnerPayoutReceipt(
+                            await shopFinanceControllerOwnerPayoutReceipt(
                               shopId,
                               payout.id,
                             )

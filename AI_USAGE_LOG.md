@@ -854,3 +854,15 @@ Ghi một mục cho mỗi task có dùng AI. Cập nhật liên kết PR/commit 
 - **Cách kiểm chứng:** `pnpm check` pass 100%, `pnpm test` pass 48/48 files (245/245 tests).
 - **Lỗi hoặc đề xuất sai của AI đã phát hiện:** Đã bổ sung header `X-Shop-Id` cho API trả lời đánh giá để qua guard phân quyền ở backend.
 - **Minh chứng:** PR #70, branch `feat/shop-avatar-reviews-and-detail-polish`, commit `046bb5a`.
+
+### 2026-12-14 — Đồng bộ client API sinh tự động từ Orval và xoá các lớp bọc thủ công
+
+- **Người thực hiện:** Bùi Hải Dương
+- **Công cụ:** Antigravity
+- **Mục đích và phạm vi:** Đồng bộ client API theo OpenAPI mới nhất từ backend, bỏ theo dõi tệp đặc tả JSON trung gian trên Git và thay thế toàn bộ các lớp gọi API viết tay bằng hàm sinh tự động từ Orval.
+- **Prompt chính:** Tạo lại client API từ OpenAPI bằng Orval, đưa tệp đặc tả JSON vào danh sách bỏ qua trên Git và thu gọn diff sinh tự động, xoá các tệp bọc API viết tay để toàn bộ module và feature dùng thống nhất hàm generated, đồng thời cập nhật lại kiểm thử.
+- **Đầu ra AI được sử dụng:** Sinh lại bộ client, hook query, schema và model từ Orval; thêm quy tắc bỏ qua tệp đặc tả JSON và cấu hình thu gọn diff mã sinh tự động; xoá 10 tệp API viết tay; chuyển các lời gọi trực tiếp trong module và feature sang client generated và cập nhật toàn bộ bộ kiểm thử liên quan.
+- **Phần tự làm hoặc đã chỉnh sửa:** Yêu cầu rà soát lại toàn bộ các module và feature bằng quét cú pháp để không bỏ sót lời gọi thủ công, quyết định bỏ theo dõi tệp JSON và ẩn diff mã sinh tự động khi mở PR, kiểm tra kết quả kiểm thử.
+- **Cách kiểm chứng:** `pnpm check` pass 100%, `pnpm test` pass 48/48 files (244/244 tests).
+- **Lỗi hoặc đề xuất sai của AI đã phát hiện:** Phát hiện và cập nhật lại các mock kiểm thử bị lệch chữ ký hàm khi chuyển từ lớp bọc viết tay sang client Orval.
+- **Minh chứng:** PR #71, branch `refactor/orval-api-sync`, commit `41766c8`.

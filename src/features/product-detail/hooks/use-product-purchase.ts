@@ -58,7 +58,7 @@ export function useProductPurchase(
     }
 
     addCartItem.mutate(
-      { productId: product.id, data: {} },
+      { productId: product.id },
       {
         onSuccess: () => {
           addToast({

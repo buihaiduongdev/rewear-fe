@@ -7,7 +7,8 @@
  */
 import type {
   AdministrativeDivisionControllerFindAllProvinces200,
-  AdministrativeDivisionControllerFindWardsByProvinceCode200,
+  AdministrativeDivisionControllerFindDistrictsByProvinceId200,
+  AdministrativeDivisionControllerFindWardsByDistrictId200,
 } from '../../models/index';
 import { orvalRequest } from '../../orval-request';
 
@@ -23,15 +24,29 @@ export const administrativeDivisionControllerFindAllProvinces = (
     options,
   );
 };
-export const administrativeDivisionControllerFindWardsByProvinceCode = (
-  provinceCode: string,
+export const administrativeDivisionControllerFindDistrictsByProvinceId = (
+  provinceId: number,
   options?: SecondParameter<
-    typeof orvalRequest<AdministrativeDivisionControllerFindWardsByProvinceCode200>
+    typeof orvalRequest<AdministrativeDivisionControllerFindDistrictsByProvinceId200>
   >,
 ) => {
-  return orvalRequest<AdministrativeDivisionControllerFindWardsByProvinceCode200>(
+  return orvalRequest<AdministrativeDivisionControllerFindDistrictsByProvinceId200>(
     {
-      url: `/api/administrative-divisions/provinces/${provinceCode}/wards`,
+      url: `/api/administrative-divisions/provinces/${provinceId}/districts`,
+      method: 'GET',
+    },
+    options,
+  );
+};
+export const administrativeDivisionControllerFindWardsByDistrictId = (
+  districtId: number,
+  options?: SecondParameter<
+    typeof orvalRequest<AdministrativeDivisionControllerFindWardsByDistrictId200>
+  >,
+) => {
+  return orvalRequest<AdministrativeDivisionControllerFindWardsByDistrictId200>(
+    {
+      url: `/api/administrative-divisions/districts/${districtId}/wards`,
       method: 'GET',
     },
     options,
@@ -41,9 +56,17 @@ export type AdministrativeDivisionControllerFindAllProvincesResult =
   NonNullable<
     Awaited<ReturnType<typeof administrativeDivisionControllerFindAllProvinces>>
   >;
-export type AdministrativeDivisionControllerFindWardsByProvinceCodeResult =
+export type AdministrativeDivisionControllerFindDistrictsByProvinceIdResult =
   NonNullable<
     Awaited<
-      ReturnType<typeof administrativeDivisionControllerFindWardsByProvinceCode>
+      ReturnType<
+        typeof administrativeDivisionControllerFindDistrictsByProvinceId
+      >
+    >
+  >;
+export type AdministrativeDivisionControllerFindWardsByDistrictIdResult =
+  NonNullable<
+    Awaited<
+      ReturnType<typeof administrativeDivisionControllerFindWardsByDistrictId>
     >
   >;

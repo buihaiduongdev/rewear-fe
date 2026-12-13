@@ -25,22 +25,12 @@ import type {
   ShipmentControllerBuyerView200,
   ShipmentControllerCreate200,
   ShipmentControllerCreateBody,
-  ShipmentControllerDecide200,
-  ShipmentControllerDecideBody,
-  ShipmentControllerIncidents200,
-  ShipmentControllerInspect200,
-  ShipmentControllerInspectBody,
   ShipmentControllerLabel200,
   ShipmentControllerLabelBody,
   ShipmentControllerReconcile200,
   ShipmentControllerReconcileBody,
-  ShipmentControllerRequest200,
-  ShipmentControllerRequestBody,
-  ShipmentControllerRespond200,
-  ShipmentControllerRespondBody,
-  ShipmentControllerReview200,
-  ShipmentControllerReviewBody,
   ShipmentControllerShopView200,
+  ShipmentControllerWebhookBody,
 } from '../../models/index';
 import { orvalRequest } from '../../orval-request';
 
@@ -64,103 +54,6 @@ const withQueryKey = <T extends object, K>(
   return result;
 };
 
-export const shipmentControllerInspect = (
-  shopId: string,
-  id: string,
-  shipmentControllerInspectBody: ShipmentControllerInspectBody,
-  options?: SecondParameter<typeof orvalRequest>,
-  signal?: AbortSignal,
-) => {
-  return orvalRequest<ShipmentControllerInspect200>(
-    {
-      url: `/api/shops/${shopId}/orders/${id}/shipment/return-inspection`,
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      data: shipmentControllerInspectBody,
-      signal,
-    },
-    options,
-  );
-};
-
-export const getShipmentControllerInspectMutationKey = () =>
-  ['shipmentControllerInspect'] as const;
-
-export const getShipmentControllerInspectMutationOptions = <
-  TError = unknown,
-  TContext = unknown,
->(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof shipmentControllerInspect>>,
-    TError,
-    ShipmentControllerInspectMutationVariables,
-    TContext
-  >;
-  request?: SecondParameter<typeof orvalRequest>;
-}): UseMutationOptions<
-  Awaited<ReturnType<typeof shipmentControllerInspect>>,
-  TError,
-  ShipmentControllerInspectMutationVariables,
-  TContext
-> => {
-  const mutationKey = getShipmentControllerInspectMutationKey();
-  const { mutation: mutationOptions, request: requestOptions } = options
-    ? options.mutation &&
-      'mutationKey' in options.mutation &&
-      options.mutation.mutationKey
-      ? options
-      : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, request: undefined };
-
-  const mutationFn: MutationFunction<
-    Awaited<ReturnType<typeof shipmentControllerInspect>>,
-    ShipmentControllerInspectMutationVariables
-  > = (props) => {
-    const { shopId, id, data } = props ?? {};
-
-    return shipmentControllerInspect(shopId, id, data, requestOptions);
-  };
-
-  return { mutationFn, ...mutationOptions };
-};
-
-export type ShipmentControllerInspectMutationResult = NonNullable<
-  Awaited<ReturnType<typeof shipmentControllerInspect>>
->;
-export type ShipmentControllerInspectMutationBody =
-  ShipmentControllerInspectBody;
-export type ShipmentControllerInspectMutationError = unknown;
-export type ShipmentControllerInspectMutationVariables = {
-  shopId: string;
-  id: string;
-  data: ShipmentControllerInspectBody;
-};
-
-export const useShipmentControllerInspect = <
-  TError = unknown,
-  TContext = unknown,
->(
-  options?: {
-    mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof shipmentControllerInspect>>,
-      TError,
-      ShipmentControllerInspectMutationVariables,
-      TContext
-    >;
-    request?: SecondParameter<typeof orvalRequest>;
-  },
-  queryClient?: QueryClient,
-): UseMutationResult<
-  Awaited<ReturnType<typeof shipmentControllerInspect>>,
-  TError,
-  ShipmentControllerInspectMutationVariables,
-  TContext
-> => {
-  return useMutation(
-    getShipmentControllerInspectMutationOptions(options),
-    queryClient,
-  );
-};
 export const shipmentControllerCreate = (
   shopId: string,
   id: string,
@@ -694,153 +587,6 @@ export const useShipmentControllerReconcile = <
     queryClient,
   );
 };
-export const shipmentControllerIncidents = (
-  options?: SecondParameter<typeof orvalRequest>,
-  signal?: AbortSignal,
-) => {
-  return orvalRequest<ShipmentControllerIncidents200>(
-    { url: `/api/admin/fulfillment/incidents`, method: 'GET', signal },
-    options,
-  );
-};
-
-export const getShipmentControllerIncidentsQueryKey = () => {
-  return [`/api/admin/fulfillment/incidents`] as const;
-};
-
-export const getShipmentControllerIncidentsQueryOptions = <
-  TData = Awaited<ReturnType<typeof shipmentControllerIncidents>>,
-  TError = unknown,
->(options?: {
-  query?: Partial<
-    UseQueryOptions<
-      Awaited<ReturnType<typeof shipmentControllerIncidents>>,
-      TError,
-      TData
-    >
-  >;
-  request?: SecondParameter<typeof orvalRequest>;
-}) => {
-  const { query: queryOptions, request: requestOptions } = options ?? {};
-
-  const queryKey =
-    queryOptions?.queryKey ?? getShipmentControllerIncidentsQueryKey();
-
-  const queryFn: QueryFunction<
-    Awaited<ReturnType<typeof shipmentControllerIncidents>>
-  > = ({ signal }) => shipmentControllerIncidents(requestOptions, signal);
-
-  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
-    Awaited<ReturnType<typeof shipmentControllerIncidents>>,
-    TError,
-    TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
-};
-
-export type ShipmentControllerIncidentsQueryResult = NonNullable<
-  Awaited<ReturnType<typeof shipmentControllerIncidents>>
->;
-export type ShipmentControllerIncidentsQueryError = unknown;
-
-export function useShipmentControllerIncidents<
-  TData = Awaited<ReturnType<typeof shipmentControllerIncidents>>,
-  TError = unknown,
->(
-  options: {
-    query: Partial<
-      UseQueryOptions<
-        Awaited<ReturnType<typeof shipmentControllerIncidents>>,
-        TError,
-        TData
-      >
-    > &
-      Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof shipmentControllerIncidents>>,
-          TError,
-          Awaited<ReturnType<typeof shipmentControllerIncidents>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof orvalRequest>;
-  },
-  queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
-};
-export function useShipmentControllerIncidents<
-  TData = Awaited<ReturnType<typeof shipmentControllerIncidents>>,
-  TError = unknown,
->(
-  options?: {
-    query?: Partial<
-      UseQueryOptions<
-        Awaited<ReturnType<typeof shipmentControllerIncidents>>,
-        TError,
-        TData
-      >
-    > &
-      Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof shipmentControllerIncidents>>,
-          TError,
-          Awaited<ReturnType<typeof shipmentControllerIncidents>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof orvalRequest>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
-};
-export function useShipmentControllerIncidents<
-  TData = Awaited<ReturnType<typeof shipmentControllerIncidents>>,
-  TError = unknown,
->(
-  options?: {
-    query?: Partial<
-      UseQueryOptions<
-        Awaited<ReturnType<typeof shipmentControllerIncidents>>,
-        TError,
-        TData
-      >
-    >;
-    request?: SecondParameter<typeof orvalRequest>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
-};
-
-export function useShipmentControllerIncidents<
-  TData = Awaited<ReturnType<typeof shipmentControllerIncidents>>,
-  TError = unknown,
->(
-  options?: {
-    query?: Partial<
-      UseQueryOptions<
-        Awaited<ReturnType<typeof shipmentControllerIncidents>>,
-        TError,
-        TData
-      >
-    >;
-    request?: SecondParameter<typeof orvalRequest>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
-} {
-  const queryOptions = getShipmentControllerIncidentsQueryOptions(options);
-
-  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
-    TData,
-    TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
 export const shipmentControllerLabel = (
   shopId: string,
   id: string,
@@ -937,45 +683,44 @@ export const useShipmentControllerLabel = <
     queryClient,
   );
 };
-export const shipmentControllerRequest = (
-  id: string,
-  shipmentControllerRequestBody: ShipmentControllerRequestBody,
+export const shipmentControllerWebhook = (
+  shipmentControllerWebhookBody: ShipmentControllerWebhookBody,
   options?: SecondParameter<typeof orvalRequest>,
   signal?: AbortSignal,
 ) => {
-  return orvalRequest<ShipmentControllerRequest200>(
+  return orvalRequest<void>(
     {
-      url: `/api/orders/${id}/cod/cancellation-request`,
+      url: `/api/shipments/ghn/webhook`,
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      data: shipmentControllerRequestBody,
+      data: shipmentControllerWebhookBody,
       signal,
     },
     options,
   );
 };
 
-export const getShipmentControllerRequestMutationKey = () =>
-  ['shipmentControllerRequest'] as const;
+export const getShipmentControllerWebhookMutationKey = () =>
+  ['shipmentControllerWebhook'] as const;
 
-export const getShipmentControllerRequestMutationOptions = <
+export const getShipmentControllerWebhookMutationOptions = <
   TError = unknown,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof shipmentControllerRequest>>,
+    Awaited<ReturnType<typeof shipmentControllerWebhook>>,
     TError,
-    ShipmentControllerRequestMutationVariables,
+    ShipmentControllerWebhookMutationVariables,
     TContext
   >;
   request?: SecondParameter<typeof orvalRequest>;
 }): UseMutationOptions<
-  Awaited<ReturnType<typeof shipmentControllerRequest>>,
+  Awaited<ReturnType<typeof shipmentControllerWebhook>>,
   TError,
-  ShipmentControllerRequestMutationVariables,
+  ShipmentControllerWebhookMutationVariables,
   TContext
 > => {
-  const mutationKey = getShipmentControllerRequestMutationKey();
+  const mutationKey = getShipmentControllerWebhookMutationKey();
   const { mutation: mutationOptions, request: requestOptions } = options
     ? options.mutation &&
       'mutationKey' in options.mutation &&
@@ -985,335 +730,49 @@ export const getShipmentControllerRequestMutationOptions = <
     : { mutation: { mutationKey }, request: undefined };
 
   const mutationFn: MutationFunction<
-    Awaited<ReturnType<typeof shipmentControllerRequest>>,
-    ShipmentControllerRequestMutationVariables
+    Awaited<ReturnType<typeof shipmentControllerWebhook>>,
+    ShipmentControllerWebhookMutationVariables
   > = (props) => {
-    const { id, data } = props ?? {};
+    const { data } = props ?? {};
 
-    return shipmentControllerRequest(id, data, requestOptions);
+    return shipmentControllerWebhook(data, requestOptions);
   };
 
   return { mutationFn, ...mutationOptions };
 };
 
-export type ShipmentControllerRequestMutationResult = NonNullable<
-  Awaited<ReturnType<typeof shipmentControllerRequest>>
+export type ShipmentControllerWebhookMutationResult = NonNullable<
+  Awaited<ReturnType<typeof shipmentControllerWebhook>>
 >;
-export type ShipmentControllerRequestMutationBody =
-  ShipmentControllerRequestBody;
-export type ShipmentControllerRequestMutationError = unknown;
-export type ShipmentControllerRequestMutationVariables = {
-  id: string;
-  data: ShipmentControllerRequestBody;
+export type ShipmentControllerWebhookMutationBody =
+  ShipmentControllerWebhookBody;
+export type ShipmentControllerWebhookMutationError = unknown;
+export type ShipmentControllerWebhookMutationVariables = {
+  data: ShipmentControllerWebhookBody;
 };
 
-export const useShipmentControllerRequest = <
+export const useShipmentControllerWebhook = <
   TError = unknown,
   TContext = unknown,
 >(
   options?: {
     mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof shipmentControllerRequest>>,
+      Awaited<ReturnType<typeof shipmentControllerWebhook>>,
       TError,
-      ShipmentControllerRequestMutationVariables,
+      ShipmentControllerWebhookMutationVariables,
       TContext
     >;
     request?: SecondParameter<typeof orvalRequest>;
   },
   queryClient?: QueryClient,
 ): UseMutationResult<
-  Awaited<ReturnType<typeof shipmentControllerRequest>>,
+  Awaited<ReturnType<typeof shipmentControllerWebhook>>,
   TError,
-  ShipmentControllerRequestMutationVariables,
+  ShipmentControllerWebhookMutationVariables,
   TContext
 > => {
   return useMutation(
-    getShipmentControllerRequestMutationOptions(options),
-    queryClient,
-  );
-};
-export const shipmentControllerRespond = (
-  shopId: string,
-  id: string,
-  shipmentControllerRespondBody: ShipmentControllerRespondBody,
-  options?: SecondParameter<typeof orvalRequest>,
-  signal?: AbortSignal,
-) => {
-  return orvalRequest<ShipmentControllerRespond200>(
-    {
-      url: `/api/shops/${shopId}/orders/${id}/cod/cancellation-response`,
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      data: shipmentControllerRespondBody,
-      signal,
-    },
-    options,
-  );
-};
-
-export const getShipmentControllerRespondMutationKey = () =>
-  ['shipmentControllerRespond'] as const;
-
-export const getShipmentControllerRespondMutationOptions = <
-  TError = unknown,
-  TContext = unknown,
->(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof shipmentControllerRespond>>,
-    TError,
-    ShipmentControllerRespondMutationVariables,
-    TContext
-  >;
-  request?: SecondParameter<typeof orvalRequest>;
-}): UseMutationOptions<
-  Awaited<ReturnType<typeof shipmentControllerRespond>>,
-  TError,
-  ShipmentControllerRespondMutationVariables,
-  TContext
-> => {
-  const mutationKey = getShipmentControllerRespondMutationKey();
-  const { mutation: mutationOptions, request: requestOptions } = options
-    ? options.mutation &&
-      'mutationKey' in options.mutation &&
-      options.mutation.mutationKey
-      ? options
-      : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, request: undefined };
-
-  const mutationFn: MutationFunction<
-    Awaited<ReturnType<typeof shipmentControllerRespond>>,
-    ShipmentControllerRespondMutationVariables
-  > = (props) => {
-    const { shopId, id, data } = props ?? {};
-
-    return shipmentControllerRespond(shopId, id, data, requestOptions);
-  };
-
-  return { mutationFn, ...mutationOptions };
-};
-
-export type ShipmentControllerRespondMutationResult = NonNullable<
-  Awaited<ReturnType<typeof shipmentControllerRespond>>
->;
-export type ShipmentControllerRespondMutationBody =
-  ShipmentControllerRespondBody;
-export type ShipmentControllerRespondMutationError = unknown;
-export type ShipmentControllerRespondMutationVariables = {
-  shopId: string;
-  id: string;
-  data: ShipmentControllerRespondBody;
-};
-
-export const useShipmentControllerRespond = <
-  TError = unknown,
-  TContext = unknown,
->(
-  options?: {
-    mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof shipmentControllerRespond>>,
-      TError,
-      ShipmentControllerRespondMutationVariables,
-      TContext
-    >;
-    request?: SecondParameter<typeof orvalRequest>;
-  },
-  queryClient?: QueryClient,
-): UseMutationResult<
-  Awaited<ReturnType<typeof shipmentControllerRespond>>,
-  TError,
-  ShipmentControllerRespondMutationVariables,
-  TContext
-> => {
-  return useMutation(
-    getShipmentControllerRespondMutationOptions(options),
-    queryClient,
-  );
-};
-export const shipmentControllerReview = (
-  id: string,
-  shipmentControllerReviewBody: ShipmentControllerReviewBody,
-  options?: SecondParameter<typeof orvalRequest>,
-  signal?: AbortSignal,
-) => {
-  return orvalRequest<ShipmentControllerReview200>(
-    {
-      url: `/api/orders/${id}/cod/cancellation-review`,
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      data: shipmentControllerReviewBody,
-      signal,
-    },
-    options,
-  );
-};
-
-export const getShipmentControllerReviewMutationKey = () =>
-  ['shipmentControllerReview'] as const;
-
-export const getShipmentControllerReviewMutationOptions = <
-  TError = unknown,
-  TContext = unknown,
->(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof shipmentControllerReview>>,
-    TError,
-    ShipmentControllerReviewMutationVariables,
-    TContext
-  >;
-  request?: SecondParameter<typeof orvalRequest>;
-}): UseMutationOptions<
-  Awaited<ReturnType<typeof shipmentControllerReview>>,
-  TError,
-  ShipmentControllerReviewMutationVariables,
-  TContext
-> => {
-  const mutationKey = getShipmentControllerReviewMutationKey();
-  const { mutation: mutationOptions, request: requestOptions } = options
-    ? options.mutation &&
-      'mutationKey' in options.mutation &&
-      options.mutation.mutationKey
-      ? options
-      : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, request: undefined };
-
-  const mutationFn: MutationFunction<
-    Awaited<ReturnType<typeof shipmentControllerReview>>,
-    ShipmentControllerReviewMutationVariables
-  > = (props) => {
-    const { id, data } = props ?? {};
-
-    return shipmentControllerReview(id, data, requestOptions);
-  };
-
-  return { mutationFn, ...mutationOptions };
-};
-
-export type ShipmentControllerReviewMutationResult = NonNullable<
-  Awaited<ReturnType<typeof shipmentControllerReview>>
->;
-export type ShipmentControllerReviewMutationBody = ShipmentControllerReviewBody;
-export type ShipmentControllerReviewMutationError = unknown;
-export type ShipmentControllerReviewMutationVariables = {
-  id: string;
-  data: ShipmentControllerReviewBody;
-};
-
-export const useShipmentControllerReview = <
-  TError = unknown,
-  TContext = unknown,
->(
-  options?: {
-    mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof shipmentControllerReview>>,
-      TError,
-      ShipmentControllerReviewMutationVariables,
-      TContext
-    >;
-    request?: SecondParameter<typeof orvalRequest>;
-  },
-  queryClient?: QueryClient,
-): UseMutationResult<
-  Awaited<ReturnType<typeof shipmentControllerReview>>,
-  TError,
-  ShipmentControllerReviewMutationVariables,
-  TContext
-> => {
-  return useMutation(
-    getShipmentControllerReviewMutationOptions(options),
-    queryClient,
-  );
-};
-export const shipmentControllerDecide = (
-  id: string,
-  shipmentControllerDecideBody: ShipmentControllerDecideBody,
-  options?: SecondParameter<typeof orvalRequest>,
-  signal?: AbortSignal,
-) => {
-  return orvalRequest<ShipmentControllerDecide200>(
-    {
-      url: `/api/admin/orders/${id}/cod/cancellation-decision`,
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      data: shipmentControllerDecideBody,
-      signal,
-    },
-    options,
-  );
-};
-
-export const getShipmentControllerDecideMutationKey = () =>
-  ['shipmentControllerDecide'] as const;
-
-export const getShipmentControllerDecideMutationOptions = <
-  TError = unknown,
-  TContext = unknown,
->(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof shipmentControllerDecide>>,
-    TError,
-    ShipmentControllerDecideMutationVariables,
-    TContext
-  >;
-  request?: SecondParameter<typeof orvalRequest>;
-}): UseMutationOptions<
-  Awaited<ReturnType<typeof shipmentControllerDecide>>,
-  TError,
-  ShipmentControllerDecideMutationVariables,
-  TContext
-> => {
-  const mutationKey = getShipmentControllerDecideMutationKey();
-  const { mutation: mutationOptions, request: requestOptions } = options
-    ? options.mutation &&
-      'mutationKey' in options.mutation &&
-      options.mutation.mutationKey
-      ? options
-      : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, request: undefined };
-
-  const mutationFn: MutationFunction<
-    Awaited<ReturnType<typeof shipmentControllerDecide>>,
-    ShipmentControllerDecideMutationVariables
-  > = (props) => {
-    const { id, data } = props ?? {};
-
-    return shipmentControllerDecide(id, data, requestOptions);
-  };
-
-  return { mutationFn, ...mutationOptions };
-};
-
-export type ShipmentControllerDecideMutationResult = NonNullable<
-  Awaited<ReturnType<typeof shipmentControllerDecide>>
->;
-export type ShipmentControllerDecideMutationBody = ShipmentControllerDecideBody;
-export type ShipmentControllerDecideMutationError = unknown;
-export type ShipmentControllerDecideMutationVariables = {
-  id: string;
-  data: ShipmentControllerDecideBody;
-};
-
-export const useShipmentControllerDecide = <
-  TError = unknown,
-  TContext = unknown,
->(
-  options?: {
-    mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof shipmentControllerDecide>>,
-      TError,
-      ShipmentControllerDecideMutationVariables,
-      TContext
-    >;
-    request?: SecondParameter<typeof orvalRequest>;
-  },
-  queryClient?: QueryClient,
-): UseMutationResult<
-  Awaited<ReturnType<typeof shipmentControllerDecide>>,
-  TError,
-  ShipmentControllerDecideMutationVariables,
-  TContext
-> => {
-  return useMutation(
-    getShipmentControllerDecideMutationOptions(options),
+    getShipmentControllerWebhookMutationOptions(options),
     queryClient,
   );
 };

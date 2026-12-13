@@ -4,13 +4,12 @@ import { useState } from 'react';
 
 import Link from 'next/link';
 
-import {
-  REPORT_REASON_OPTIONS,
-  type ReportReason,
-  reportsApi,
-  type ReportTargetType,
-} from '@/modules/reports/reports-api';
 import { getApiErrorMessage } from '@/shared/api/api-error';
+import { reportControllerCreate } from '@/shared/api/generated/violation-reports/violation-reports';
+import type {
+  ReportControllerCreateBodyReason as ReportReason,
+  ReportControllerCreateBodyTargetType as ReportTargetType,
+} from '@/shared/api/models';
 import {
   Dialog,
   DialogContent,
@@ -21,6 +20,15 @@ import { useToastStore } from '@/shared/stores/toast.store';
 import { useMutation } from '@tanstack/react-query';
 import { Flag } from 'lucide-react';
 import { useSession } from 'next-auth/react';
+
+const REPORT_REASON_OPTIONS: { value: ReportReason; label: string }[] = [
+  { value: 'COUNTERFEIT', label: 'Counterfeit or replica item' },
+  { value: 'PROHIBITED_ITEM', label: 'Prohibited or restricted item' },
+  { value: 'MISLEADING_CONTENT', label: 'Misleading photos or condition' },
+  { value: 'OFFENSIVE_CONTENT', label: 'Offensive or inappropriate content' },
+  { value: 'FRAUD', label: 'Suspected fraud or scam' },
+  { value: 'OTHER', label: 'Other policy violation' },
+];
 
 export function ReportViolationDialog({
   productId,
@@ -52,13 +60,16 @@ export function ReportViolationDialog({
   const submitMutation = useMutation({
     meta: { skipSuccessToast: true, skipErrorToast: true },
     mutationFn: (idempotencyId: string) =>
-      reportsApi.create({
-        requestId: idempotencyId,
-        targetType: effectiveTargetType,
-        targetId: targetId!,
-        reason,
-        description: description.trim(),
-      }),
+      reportControllerCreate(
+        {
+          targetType: effectiveTargetType,
+          targetId: targetId!,
+          reason,
+          description: description.trim(),
+          mediaIds: [],
+        },
+        { headers: { 'Idempotency-Key': idempotencyId } },
+      ),
     onSuccess: () => {
       setOpen(false);
       setDescription('');

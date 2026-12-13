@@ -15,12 +15,11 @@ vi.mock('next-auth/react', () => ({
     data: mocks.authenticated ? { user: { id: 'buyer' } } : null,
   }),
 }));
-vi.mock('@/modules/ratings/ratings-api', () => ({
-  ratingsApi: { getShopRatings: mocks.ratings },
+vi.mock('@/shared/api/generated/shop-ratings/shop-ratings', () => ({
+  ratingsControllerShop: mocks.ratings,
 }));
-vi.mock('@/modules/reports/reports-api', async (original) => ({
-  ...(await original<typeof import('@/modules/reports/reports-api')>()),
-  reportsApi: { create: mocks.create },
+vi.mock('@/shared/api/generated/violation-reports/violation-reports', () => ({
+  reportControllerCreate: mocks.create,
 }));
 function mount(ui: React.ReactNode) {
   return render(
@@ -64,6 +63,7 @@ it('reports a fixed shop target without a listing selector', async () => {
   await waitFor(() =>
     expect(mocks.create).toHaveBeenCalledWith(
       expect.objectContaining({ targetType: 'SHOP', targetId: 'actual-shop' }),
+      { headers: { 'Idempotency-Key': expect.any(String) } },
     ),
   );
   await waitFor(() =>
@@ -96,9 +96,7 @@ it('keeps the shop report open with an error so the buyer can retry', async () =
   );
   fireEvent.click(screen.getByRole('button', { name: 'Submit report' }));
   await waitFor(() => expect(mocks.create).toHaveBeenCalledTimes(2));
-  expect(mocks.create.mock.calls[1][0].requestId).toEqual(
-    mocks.create.mock.calls[0][0].requestId,
-  );
+  expect(mocks.create.mock.calls[1][1]).toEqual(mocks.create.mock.calls[0][1]);
 });
 it('retains product reporting as the default when a listing is provided', async () => {
   mount(<ReportViolationDialog productId="product-1" shopId="actual-shop" />);
@@ -112,6 +110,7 @@ it('retains product reporting as the default when a listing is provided', async 
   await waitFor(() =>
     expect(mocks.create).toHaveBeenCalledWith(
       expect.objectContaining({ targetType: 'PRODUCT', targetId: 'product-1' }),
+      { headers: { 'Idempotency-Key': expect.any(String) } },
     ),
   );
 });

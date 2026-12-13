@@ -1,5 +1,6 @@
 import { SellerOrdersSection } from '@/features/seller-dashboard/components/SellerOrdersSection';
 import { SellerOverviewSection } from '@/features/seller-dashboard/components/SellerOverviewSection';
+import { axiosClient } from '@/shared/api/axios-client';
 import {
   orderControllerAccept,
   orderControllerReject,
@@ -7,7 +8,6 @@ import {
 import {
   shipmentControllerCreate,
   shipmentControllerLabel,
-  shipmentControllerRespond,
 } from '@/shared/api/query-generated/shipments/shipments';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
@@ -22,6 +22,12 @@ vi.mock('@/shared/api/query-generated/orders/orders', () => ({
   orderControllerReject: vi.fn(),
 }));
 
+vi.mock('@/shared/api/axios-client', () => ({
+  axiosClient: {
+    post: vi.fn(),
+  },
+}));
+
 vi.mock('@/shared/api/query-generated/shipments/shipments', () => ({
   useShipmentControllerShopView: useShipmentView,
   getShipmentControllerShopViewQueryKey: (shopId: string, id: string) => [
@@ -29,7 +35,6 @@ vi.mock('@/shared/api/query-generated/shipments/shipments', () => ({
   ],
   shipmentControllerCreate: vi.fn(),
   shipmentControllerLabel: vi.fn(),
-  shipmentControllerRespond: vi.fn(),
 }));
 
 function wrap(ui: React.ReactElement) {
@@ -281,7 +286,7 @@ describe('SellerOrdersSection', () => {
       message: 'ok',
       data: { url: 'https://dev-online-gateway.ghn.vn/a5/label-1.pdf' },
     } as never);
-    vi.mocked(shipmentControllerRespond).mockResolvedValue({} as never);
+    vi.mocked(axiosClient.post).mockResolvedValue({} as never);
 
     wrap(<SellerOrdersSection shopId="shop-1" enabled />);
 
@@ -339,14 +344,14 @@ describe('SellerOrdersSection', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Confirm approval' }));
 
     await waitFor(() =>
-      expect(shipmentControllerRespond).toHaveBeenCalledWith(
-        'shop-1',
-        'ord-prep-2',
+      expect(axiosClient.post).toHaveBeenCalledWith(
+        '/shops/shop-1/orders/ord-prep-2/shipment/respond',
         {
           approve: true,
           reason: 'Not yet handed over',
           evidence: 'Parcel still at shop',
         },
+        { headers: { 'X-Shop-Id': 'shop-1' } },
       ),
     );
 

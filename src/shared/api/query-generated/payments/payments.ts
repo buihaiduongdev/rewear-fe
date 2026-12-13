@@ -25,8 +25,10 @@ import type {
   PaymentControllerCreate200,
   PaymentControllerCreateBody,
   PaymentControllerFind200,
-  PaymentControllerIpnBody,
+  PaymentControllerListRefunds200,
+  PaymentControllerListRefundsParams,
   PaymentControllerReconcile200,
+  PaymentControllerWebhookBody,
 } from '../../models/index';
 import { orvalRequest } from '../../orval-request';
 
@@ -50,6 +52,170 @@ const withQueryKey = <T extends object, K>(
   return result;
 };
 
+export const paymentControllerListRefunds = (
+  params?: PaymentControllerListRefundsParams,
+  options?: SecondParameter<typeof orvalRequest>,
+  signal?: AbortSignal,
+) => {
+  return orvalRequest<PaymentControllerListRefunds200>(
+    { url: `/api/admin/payments/refunds`, method: 'GET', params, signal },
+    options,
+  );
+};
+
+export const getPaymentControllerListRefundsQueryKey = (
+  params?: PaymentControllerListRefundsParams,
+) => {
+  return [`/api/admin/payments/refunds`, ...(params ? [params] : [])] as const;
+};
+
+export const getPaymentControllerListRefundsQueryOptions = <
+  TData = Awaited<ReturnType<typeof paymentControllerListRefunds>>,
+  TError = unknown,
+>(
+  params?: PaymentControllerListRefundsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof paymentControllerListRefunds>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof orvalRequest>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getPaymentControllerListRefundsQueryKey(params);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof paymentControllerListRefunds>>
+  > = ({ signal }) =>
+    paymentControllerListRefunds(params, requestOptions, signal);
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof paymentControllerListRefunds>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type PaymentControllerListRefundsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof paymentControllerListRefunds>>
+>;
+export type PaymentControllerListRefundsQueryError = unknown;
+
+export function usePaymentControllerListRefunds<
+  TData = Awaited<ReturnType<typeof paymentControllerListRefunds>>,
+  TError = unknown,
+>(
+  params: undefined | PaymentControllerListRefundsParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof paymentControllerListRefunds>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof paymentControllerListRefunds>>,
+          TError,
+          Awaited<ReturnType<typeof paymentControllerListRefunds>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof orvalRequest>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function usePaymentControllerListRefunds<
+  TData = Awaited<ReturnType<typeof paymentControllerListRefunds>>,
+  TError = unknown,
+>(
+  params?: PaymentControllerListRefundsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof paymentControllerListRefunds>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof paymentControllerListRefunds>>,
+          TError,
+          Awaited<ReturnType<typeof paymentControllerListRefunds>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof orvalRequest>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function usePaymentControllerListRefunds<
+  TData = Awaited<ReturnType<typeof paymentControllerListRefunds>>,
+  TError = unknown,
+>(
+  params?: PaymentControllerListRefundsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof paymentControllerListRefunds>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof orvalRequest>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+
+export function usePaymentControllerListRefunds<
+  TData = Awaited<ReturnType<typeof paymentControllerListRefunds>>,
+  TError = unknown,
+>(
+  params?: PaymentControllerListRefundsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof paymentControllerListRefunds>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof orvalRequest>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+} {
+  const queryOptions = getPaymentControllerListRefundsQueryOptions(
+    params,
+    options,
+  );
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+/**
+ * @summary Create PayOS payment link for a held checkout
+ */
 export const paymentControllerCreate = (
   id: string,
   paymentControllerCreateBody: PaymentControllerCreateBody,
@@ -58,7 +224,7 @@ export const paymentControllerCreate = (
 ) => {
   return orvalRequest<PaymentControllerCreate200>(
     {
-      url: `/api/checkouts/${id}/payments/momo`,
+      url: `/api/checkouts/${id}/payments/payos`,
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       data: paymentControllerCreateBody,
@@ -119,6 +285,9 @@ export type PaymentControllerCreateMutationVariables = {
   data: PaymentControllerCreateBody;
 };
 
+/**
+ * @summary Create PayOS payment link for a held checkout
+ */
 export const usePaymentControllerCreate = <
   TError = unknown,
   TContext = unknown,
@@ -388,44 +557,47 @@ export const usePaymentControllerReconcile = <
     queryClient,
   );
 };
-export const paymentControllerIpn = (
-  paymentControllerIpnBody: PaymentControllerIpnBody,
+/**
+ * @summary Receive verified PayOS payment webhook
+ */
+export const paymentControllerWebhook = (
+  paymentControllerWebhookBody: PaymentControllerWebhookBody,
   options?: SecondParameter<typeof orvalRequest>,
   signal?: AbortSignal,
 ) => {
   return orvalRequest<void>(
     {
-      url: `/api/payments/momo/ipn`,
+      url: `/api/payments/payos/webhook`,
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      data: paymentControllerIpnBody,
+      data: paymentControllerWebhookBody,
       signal,
     },
     options,
   );
 };
 
-export const getPaymentControllerIpnMutationKey = () =>
-  ['paymentControllerIpn'] as const;
+export const getPaymentControllerWebhookMutationKey = () =>
+  ['paymentControllerWebhook'] as const;
 
-export const getPaymentControllerIpnMutationOptions = <
+export const getPaymentControllerWebhookMutationOptions = <
   TError = unknown,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof paymentControllerIpn>>,
+    Awaited<ReturnType<typeof paymentControllerWebhook>>,
     TError,
-    PaymentControllerIpnMutationVariables,
+    PaymentControllerWebhookMutationVariables,
     TContext
   >;
   request?: SecondParameter<typeof orvalRequest>;
 }): UseMutationOptions<
-  Awaited<ReturnType<typeof paymentControllerIpn>>,
+  Awaited<ReturnType<typeof paymentControllerWebhook>>,
   TError,
-  PaymentControllerIpnMutationVariables,
+  PaymentControllerWebhookMutationVariables,
   TContext
 > => {
-  const mutationKey = getPaymentControllerIpnMutationKey();
+  const mutationKey = getPaymentControllerWebhookMutationKey();
   const { mutation: mutationOptions, request: requestOptions } = options
     ? options.mutation &&
       'mutationKey' in options.mutation &&
@@ -435,45 +607,51 @@ export const getPaymentControllerIpnMutationOptions = <
     : { mutation: { mutationKey }, request: undefined };
 
   const mutationFn: MutationFunction<
-    Awaited<ReturnType<typeof paymentControllerIpn>>,
-    PaymentControllerIpnMutationVariables
+    Awaited<ReturnType<typeof paymentControllerWebhook>>,
+    PaymentControllerWebhookMutationVariables
   > = (props) => {
     const { data } = props ?? {};
 
-    return paymentControllerIpn(data, requestOptions);
+    return paymentControllerWebhook(data, requestOptions);
   };
 
   return { mutationFn, ...mutationOptions };
 };
 
-export type PaymentControllerIpnMutationResult = NonNullable<
-  Awaited<ReturnType<typeof paymentControllerIpn>>
+export type PaymentControllerWebhookMutationResult = NonNullable<
+  Awaited<ReturnType<typeof paymentControllerWebhook>>
 >;
-export type PaymentControllerIpnMutationBody = PaymentControllerIpnBody;
-export type PaymentControllerIpnMutationError = unknown;
-export type PaymentControllerIpnMutationVariables = {
-  data: PaymentControllerIpnBody;
+export type PaymentControllerWebhookMutationBody = PaymentControllerWebhookBody;
+export type PaymentControllerWebhookMutationError = unknown;
+export type PaymentControllerWebhookMutationVariables = {
+  data: PaymentControllerWebhookBody;
 };
 
-export const usePaymentControllerIpn = <TError = unknown, TContext = unknown>(
+/**
+ * @summary Receive verified PayOS payment webhook
+ */
+export const usePaymentControllerWebhook = <
+  TError = unknown,
+  TContext = unknown,
+>(
   options?: {
     mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof paymentControllerIpn>>,
+      Awaited<ReturnType<typeof paymentControllerWebhook>>,
       TError,
-      PaymentControllerIpnMutationVariables,
+      PaymentControllerWebhookMutationVariables,
       TContext
     >;
     request?: SecondParameter<typeof orvalRequest>;
   },
   queryClient?: QueryClient,
 ): UseMutationResult<
-  Awaited<ReturnType<typeof paymentControllerIpn>>,
+  Awaited<ReturnType<typeof paymentControllerWebhook>>,
   TError,
-  PaymentControllerIpnMutationVariables,
+  PaymentControllerWebhookMutationVariables,
   TContext
 > => {
   return useMutation(
-    getPaymentControllerIpnMutationOptions(options),
+    getPaymentControllerWebhookMutationOptions(options),
     queryClient,
   );
 };

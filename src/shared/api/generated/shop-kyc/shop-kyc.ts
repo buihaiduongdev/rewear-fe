@@ -13,7 +13,6 @@ import type {
   ShopKycControllerDetail200,
   ShopKycControllerDownload200,
   ShopKycControllerQueue200,
-  ShopKycControllerQueueParams,
   ShopKycControllerSubmit200,
   ShopKycControllerSubmitBody,
 } from '../../models/index';
@@ -45,22 +44,11 @@ export const shopKycControllerDetail = (
     options,
   );
 };
-export const shopKycControllerDownload = (
-  shopId: string,
-  id: string,
-  options?: SecondParameter<typeof orvalRequest<ShopKycControllerDownload200>>,
-) => {
-  return orvalRequest<ShopKycControllerDownload200>(
-    { url: `/api/shops/${shopId}/kyc/documents/${id}/download`, method: 'GET' },
-    options,
-  );
-};
 export const shopKycControllerQueue = (
-  params?: ShopKycControllerQueueParams,
   options?: SecondParameter<typeof orvalRequest<ShopKycControllerQueue200>>,
 ) => {
   return orvalRequest<ShopKycControllerQueue200>(
-    { url: `/api/shop-kyc/admin`, method: 'GET', params },
+    { url: `/api/shop-kyc/admin`, method: 'GET' },
     options,
   );
 };
@@ -90,6 +78,16 @@ export const shopKycControllerDecide = (
     options,
   );
 };
+export const shopKycControllerDownload = (
+  shopId: string,
+  id: string,
+  options?: SecondParameter<typeof orvalRequest<ShopKycControllerDownload200>>,
+) => {
+  return orvalRequest<ShopKycControllerDownload200>(
+    { url: `/api/shops/${shopId}/kyc/documents/${id}/download`, method: 'GET' },
+    options,
+  );
+};
 export const shopKycControllerAdminDownload = (
   id: string,
   options?: SecondParameter<
@@ -107,9 +105,6 @@ export type ShopKycControllerSubmitResult = NonNullable<
 export type ShopKycControllerDetailResult = NonNullable<
   Awaited<ReturnType<typeof shopKycControllerDetail>>
 >;
-export type ShopKycControllerDownloadResult = NonNullable<
-  Awaited<ReturnType<typeof shopKycControllerDownload>>
->;
 export type ShopKycControllerQueueResult = NonNullable<
   Awaited<ReturnType<typeof shopKycControllerQueue>>
 >;
@@ -118,6 +113,9 @@ export type ShopKycControllerAdminDetailResult = NonNullable<
 >;
 export type ShopKycControllerDecideResult = NonNullable<
   Awaited<ReturnType<typeof shopKycControllerDecide>>
+>;
+export type ShopKycControllerDownloadResult = NonNullable<
+  Awaited<ReturnType<typeof shopKycControllerDownload>>
 >;
 export type ShopKycControllerAdminDownloadResult = NonNullable<
   Awaited<ReturnType<typeof shopKycControllerAdminDownload>>

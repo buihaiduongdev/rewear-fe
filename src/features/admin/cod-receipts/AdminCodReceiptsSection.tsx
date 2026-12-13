@@ -3,14 +3,16 @@
 import { useRef, useState } from 'react';
 
 import {
-  type CodReceiptHistoryEntry,
-  type CodReceiptInput,
-  type CodReceiptSummary,
-  getCodReceiptEvidenceUrl,
-  listCodReceiptHistory,
-  listCodReceipts,
-  recordCodReceipt,
-} from '@/modules/cod/admin-cod-receipts-api';
+  codControllerDownloadReceiptEvidence,
+  codControllerListReceiptHistory,
+  codControllerListReceipts,
+  codControllerRecordReceipt,
+} from '@/shared/api/generated/cod/cod';
+import type {
+  CodControllerListReceiptHistory200DataItemsItem as CodReceiptHistoryEntry,
+  CodControllerListReceipts200DataItemsItem as CodReceiptSummary,
+  CodControllerRecordReceiptBody as CodReceiptInput,
+} from '@/shared/api/models';
 import { getApiErrorMessage } from '@/shared/api/api-error';
 import { uploadPrivateMedia } from '@/shared/api/private-media';
 import { Button } from '@/shared/components/ui/button';
@@ -68,13 +70,20 @@ function CodReceiptWorkspace({ userId }: { userId: string }) {
 
   const queue = useQuery({
     queryKey: [...queryKey, 'queue', queueOffset],
-    queryFn: ({ signal }) => listCodReceipts(queueOffset, signal),
+    queryFn: ({ signal }) =>
+      codControllerListReceipts({ offset: queueOffset }, { signal }).then(
+        (response) => response.data,
+      ),
     enabled: tab === 'queue',
     meta: { skipErrorToast: true },
   });
   const history = useQuery({
     queryKey: [...queryKey, 'history', historyOffset],
-    queryFn: ({ signal }) => listCodReceiptHistory(historyOffset, signal),
+    queryFn: ({ signal }) =>
+      codControllerListReceiptHistory(
+        { offset: historyOffset },
+        { signal },
+      ).then((response) => response.data),
     enabled: tab === 'history',
     meta: { skipErrorToast: true },
   });
@@ -93,17 +102,21 @@ function CodReceiptWorkspace({ userId }: { userId: string }) {
       input: CodReceiptInput;
       image?: File;
     }) => {
-      if (!image) return recordCodReceipt(id, input);
+      if (!image) {
+        return codControllerRecordReceipt(id, input).then(
+          (response) => response.data,
+        );
+      }
       if (uploadedImage.current?.file !== image) {
         uploadedImage.current = {
           file: image,
           mediaId: await uploadPrivateMedia(image),
         };
       }
-      return recordCodReceipt(id, {
+      return codControllerRecordReceipt(id, {
         ...input,
         evidenceMediaId: uploadedImage.current.mediaId,
-      });
+      }).then((response) => response.data);
     },
     meta: { skipErrorToast: true, skipSuccessToast: true },
     onSuccess: async (updated) => {
@@ -383,7 +396,11 @@ function ReceiptHistory({ items }: { items: CodReceiptHistoryEntry[] }) {
                   <div>
                     <PrivateReceiptPreview
                       label="View COD evidence image"
-                      getUrl={() => getCodReceiptEvidenceUrl(item.id)}
+                      getUrl={() =>
+                        codControllerDownloadReceiptEvidence(item.id).then(
+                          (response) => response.data.url,
+                        )
+                      }
                     />
                   </div>
                 )}

@@ -3,10 +3,13 @@
 import { useMemo, useState } from 'react';
 
 import {
-  type AdminShopPayout,
-  type PayoutStatus,
-  shopFinanceApi,
-} from '@/modules/shop-finance/shop-finance-api';
+  shopFinanceControllerAdminViewPayouts,
+  shopFinanceControllerGetPayoutReceipt,
+  shopFinanceControllerStartPayout,
+} from '@/shared/api/generated/shop-finance/shop-finance';
+import type { ShopFinanceControllerAdminViewPayouts200DataPayoutsItem as AdminShopPayout } from '@/shared/api/models';
+
+type PayoutStatus = AdminShopPayout['status'];
 import { getApiErrorMessage } from '@/shared/api/api-error';
 import { useToastStore } from '@/shared/stores/toast.store';
 import { formatPrice } from '@/shared/utils/product';
@@ -75,7 +78,7 @@ export function AdminPayoutsPage() {
 
   const payoutsQuery = useQuery({
     queryKey: ['admin-shop-payouts'],
-    queryFn: () => shopFinanceApi.adminListPayouts(),
+    queryFn: () => shopFinanceControllerAdminViewPayouts(),
     enabled: isAdmin,
   });
 
@@ -84,7 +87,8 @@ export function AdminPayoutsPage() {
   };
 
   const startMutation = useMutation({
-    mutationFn: (payoutId: string) => shopFinanceApi.adminStartPayout(payoutId),
+    mutationFn: (payoutId: string) =>
+      shopFinanceControllerStartPayout(payoutId, {}),
     onSuccess: () => {
       addToast({
         type: 'success',
@@ -126,7 +130,7 @@ export function AdminPayoutsPage() {
 
     setPreviewLoading(true);
     try {
-      const res = await shopFinanceApi.adminGetPayoutReceipt(payout.id);
+      const res = await shopFinanceControllerGetPayoutReceipt(payout.id);
       setPreviewUrl(res.data.url);
     } catch (err) {
       if (!payout.transferEvidenceUrl) {

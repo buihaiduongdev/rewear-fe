@@ -5,10 +5,18 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 
 import {
-  chatApi,
-  type ChatConversation,
-  type ChatSide,
-} from '@/modules/chat/chat-api';
+  chatControllerList,
+  chatControllerMessages,
+  chatControllerOpen,
+  chatControllerRead,
+  chatControllerSend,
+} from '@/shared/api/generated/buyer–shop-chat/buyer–shop-chat';
+import { orderControllerBuyerDetail } from '@/shared/api/generated/orders/orders';
+import { productControllerFindOne } from '@/shared/api/generated/products/products';
+import type {
+  ChatControllerList200DataItemsItem as ChatConversation,
+  ChatControllerList200DataItemsItemSide as ChatSide,
+} from '@/shared/api/models';
 import { getApiErrorMessage } from '@/shared/api/api-error';
 import { ProductPhoto } from '@/shared/components/marketplace/ProductPhoto';
 import { formatPrice } from '@/shared/utils/product';
@@ -60,19 +68,20 @@ function AccountMessageWorkspace({
 
   const productContextQuery = useQuery({
     queryKey: ['chat', 'context-product', session?.user.id, initialProductId],
-    queryFn: () => chatApi.getProductContext(initialProductId!),
+    queryFn: () => productControllerFindOne(encodeURIComponent(initialProductId!)),
     enabled: enabled && Boolean(initialProductId) && !dismissedProduct,
   });
 
   const orderContextQuery = useQuery({
     queryKey: ['chat', 'context-order', session?.user.id, initialOrderId],
-    queryFn: () => chatApi.getOrderContext(initialOrderId!),
+    queryFn: () => orderControllerBuyerDetail(encodeURIComponent(initialOrderId!)),
     enabled: enabled && Boolean(initialOrderId) && !dismissedOrder,
   });
 
   const conversationsQuery = useInfiniteQuery({
     queryKey: ['chat', 'conversations', session?.user.id],
-    queryFn: ({ pageParam }) => chatApi.listConversations(pageParam, 50),
+    queryFn: ({ pageParam }) =>
+      chatControllerList({ limit: 50, offset: pageParam }),
     initialPageParam: 0,
     getNextPageParam: (lastPage, allPages) => {
       const loaded = allPages.reduce((sum, p) => sum + p.data.items.length, 0);
@@ -85,7 +94,7 @@ function AccountMessageWorkspace({
   const openMutation = useMutation({
     meta: { skipSuccessToast: true },
     mutationFn: (targetShopId: string) =>
-      chatApi.openConversation(targetShopId),
+      chatControllerOpen({ shopId: targetShopId }),
     onSuccess: (response) => {
       setSelectedId(response.data.id);
       void queryClient.invalidateQueries({
@@ -121,7 +130,7 @@ function AccountMessageWorkspace({
   const messagesQuery = useInfiniteQuery({
     queryKey: ['chat', 'messages', session?.user.id, selectedId],
     queryFn: ({ pageParam }) =>
-      chatApi.listMessages(selectedId!, pageParam, 50),
+      chatControllerMessages(selectedId!, { limit: 50, offset: pageParam }),
     initialPageParam: 0,
     getNextPageParam: (lastPage, allPages) => {
       const loaded = allPages.reduce((sum, p) => sum + p.data.items.length, 0);
@@ -150,8 +159,7 @@ function AccountMessageWorkspace({
     ) {
       return;
     }
-    void chatApi
-      .markRead(selectedId)
+    void chatControllerRead(selectedId)
       .then(() =>
         queryClient.invalidateQueries({ queryKey: ['chat', 'conversations'] }),
       )
@@ -160,7 +168,7 @@ function AccountMessageWorkspace({
 
   const sendMutation = useMutation({
     mutationFn: (payload: { conversationId: string; text: string }) =>
-      chatApi.sendMessage(payload.conversationId, { text: payload.text }),
+      chatControllerSend(payload.conversationId, { text: payload.text }),
     onSuccess: () => {
       setText('');
       void queryClient.invalidateQueries({ queryKey: ['chat'] });

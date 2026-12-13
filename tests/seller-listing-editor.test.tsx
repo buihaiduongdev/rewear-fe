@@ -22,17 +22,13 @@ vi.mock('next/navigation', () => ({
   useRouter: () => ({ replace: api.replace }),
   useSearchParams: () => new URLSearchParams(api.search),
 }));
-vi.mock('@/shared/api/axios-client', () => ({
-  axiosClient: {
-    post: api.axiosPost,
-  },
-}));
 vi.mock('@/shared/api/query-generated/categories/categories', () => ({
   categoryControllerFindAll: api.categories,
 }));
 vi.mock('@/shared/api/query-generated/products/products', () => ({
   productControllerCreate: api.create,
   productControllerFindManaged: api.find,
+  productControllerSuggestDescription: api.axiosPost,
   productControllerUpdate: api.update,
 }));
 vi.mock('@/shared/api/query-generated/moderation/moderation', () => ({
@@ -191,7 +187,6 @@ describe('seller listing editor', () => {
 
     await waitFor(() =>
       expect(api.axiosPost).toHaveBeenCalledWith(
-        '/products/suggest-description',
         expect.objectContaining({
           title: 'Wool Overcoat',
           categoryName: 'Outerwear',
