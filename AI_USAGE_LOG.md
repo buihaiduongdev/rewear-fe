@@ -960,4 +960,4 @@ Ghi một mục cho mỗi task có dùng AI. Cập nhật liên kết PR/commit 
 - **Phần tự làm hoặc đã chỉnh sửa:** Đối chiếu kiến trúc `nuqs` với dự án tham chiếu, yêu cầu tách parser dùng chung, gom các hook nhiều tham số về `useQueryStates` để reset trang/offset nguyên tử trong một lần cập nhật, tách helper debounce dùng chung và nghiệm thu kiểm tra.
 - **Cách kiểm chứng:** `pnpm check` pass 100% (0 lỗi, 0 cảnh báo); bộ kiểm thử ban đầu pass 46/46 files (243/243 tests) và `pnpm build` pass 39/39 routes; sau bước tinh gọn bổ sung đã chạy `tsc --noEmit` 0 lỗi và kiểm thử mục tiêu (59 + 16 tests) pass 100%, đầy đủ CI chạy tiếp trên GitHub Actions.
 - **Lỗi hoặc đề xuất sai của AI đã phát hiện:** Phát hiện ban đầu còn tách rời nhiều `useQueryState` ở một số hook nhiều tham số và lặp cấu hình `debounce(300)` ở 5 nơi; đã yêu cầu gom về `useQueryStates` và tách helper dùng chung trước khi mở PR.
-- **Minh chứng:** Branch `buihaiduongdev/nuqs-url-state`, commits `ca3bb13`, `aac89d2`, `8134662`.
+- **Minh chứng:** PR #80, branch `buihaiduongdev/nuqs-url-state`, commits `ca3bb13`, `aac89d2`, `8134662`.
