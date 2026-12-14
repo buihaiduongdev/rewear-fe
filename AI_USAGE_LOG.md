@@ -924,4 +924,4 @@ Ghi một mục cho mỗi task có dùng AI. Cập nhật liên kết PR/commit 
 - **Phần tự làm hoặc đã chỉnh sửa:** Quyết định giữ lại kiểm thử membership có chứa logic nghiệp vụ thực tế, lựa chọn phạm vi áp dụng `fast-check` cho hàm thuần thay vì viết lại toàn bộ kiểm thử giao diện, và kiểm tra lại toàn bộ bộ test.
 - **Cách kiểm chứng:** `pnpm check` pass 100% (0 lỗi, 0 cảnh báo), `pnpm test` pass 46/46 files (243/243 tests), đồng thời review diff qua `gemini-web`.
 - **Lỗi hoặc đề xuất sai của AI đã phát hiện:** Phát hiện thiếu import `render` và `QueryClientProvider` ở 2 tệp kiểm thử khi dọn import hàng loạt; đã bổ sung lại và chạy pass toàn bộ bộ kiểm thử.
-- **Minh chứng:** branch `refactor/clean-test-slop`.
+- **Minh chứng:** PR #76, branch `refactor/clean-test-slop`, commit `e1a9e10`.
