@@ -912,4 +912,4 @@ Ghi một mục cho mỗi task có dùng AI. Cập nhật liên kết PR/commit 
 - **Phần tự làm hoặc đã chỉnh sửa:** Quyết định tách riêng PR này khỏi phần tái cấu trúc component lớn để giữ diff gọn, rà soát lại các hàm helper đa bước cần giữ lại và kiểm tra kết quả bộ kiểm thử.
 - **Cách kiểm chứng:** Quét lại `slop-lint` giảm từ 177 xuống 140 issues (giảm từ 13 xuống 6 rules), `pnpm check` pass 100% (0 lỗi, 0 cảnh báo), `pnpm test` pass 48/48 files (244/244 tests).
 - **Lỗi hoặc đề xuất sai của AI đã phát hiện:** Phát hiện và cập nhật lại chữ ký mock `mutate` tại 4 tệp kiểm thử bị lệch khi chuyển từ `mutateAsync` sang `mutate`.
-- **Minh chứng:** PR #TBD, branch `refactor/fe-quick-wins-and-dead-state`, commit `804a897`.
+- **Minh chứng:** PR #75, branch `refactor/fe-quick-wins-and-dead-state`, commit `804a897`.
