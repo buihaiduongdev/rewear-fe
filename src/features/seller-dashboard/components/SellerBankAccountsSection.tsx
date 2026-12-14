@@ -1,21 +1,10 @@
 'use client';
 
-import { useState } from 'react';
-
 import { ShopBankAccountDialog } from '@/modules/shop';
-import {
-  type ShopBankAccount,
-  shopBankAccountsQueryKey,
-} from '@/modules/shop/api/shop-bank-accounts';
-import { getApiErrorMessage } from '@/shared/api/api-error';
-import {
-  shopFinanceControllerDeleteBank,
-  shopFinanceControllerViewPayouts,
-} from '@/shared/api/generated/shop-finance/shop-finance';
 import { Badge } from '@/shared/components/ui/badge';
-import { useToastStore } from '@/shared/stores/toast.store';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Landmark, Plus, Trash2 } from 'lucide-react';
+
+import { useSellerBankAccounts } from '../hooks/use-seller-bank-accounts';
 
 export function SellerBankAccountsSection({
   shopId,
@@ -24,50 +13,23 @@ export function SellerBankAccountsSection({
   shopId: string;
   isOwner: boolean;
 }) {
-  const queryClient = useQueryClient();
-  const addToast = useToastStore((s) => s.addToast);
-
-  const [modalOpen, setModalOpen] = useState(false);
-  const [editing, setEditing] = useState<ShopBankAccount | null>(null);
-  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
-  const [actionError, setActionError] = useState('');
-
-  const payoutsQuery = useQuery({
-    queryKey: shopBankAccountsQueryKey(shopId),
-    queryFn: ({ signal }) => shopFinanceControllerViewPayouts(shopId, { signal }),
-    enabled: Boolean(shopId && isOwner),
-    meta: { skipErrorToast: true },
-  });
-
-  const deleteMutation = useMutation({
-    mutationFn: (accountId: string) =>
-      shopFinanceControllerDeleteBank(shopId, accountId),
-    onSuccess: async () => {
-      setConfirmDeleteId(null);
-      await queryClient.invalidateQueries({
-        queryKey: shopBankAccountsQueryKey(shopId),
-      });
-      addToast({
-        type: 'success',
-        title: 'Bank account removed',
-        durationMs: 3000,
-      });
-    },
-    onError: (err) => setActionError(getApiErrorMessage(err)),
-    meta: { skipSuccessToast: true, skipErrorToast: true },
-  });
-
-  const openAdd = () => {
-    setEditing(null);
-    setModalOpen(true);
-  };
-
-  const openEdit = (account: ShopBankAccount) => {
-    setEditing(account);
-    setModalOpen(true);
-  };
-
-  const accounts = payoutsQuery.data?.data.accounts ?? [];
+  const {
+    accounts,
+    isPending,
+    isError,
+    refetch,
+    isDeleting,
+    modalOpen,
+    setModalOpen,
+    editing,
+    confirmDeleteId,
+    setConfirmDeleteId,
+    actionError,
+    openAdd,
+    openEdit,
+    confirmDelete,
+    handleSaved,
+  } = useSellerBankAccounts({ shopId, isOwner });
 
   if (!isOwner) {
     return (
@@ -110,16 +72,16 @@ export function SellerBankAccountsSection({
         </p>
       )}
 
-      {payoutsQuery.isPending ? (
+      {isPending ? (
         <p role="status" className="text-rewear-muted text-sm">
           Loading bank accounts…
         </p>
-      ) : payoutsQuery.isError ? (
+      ) : isError ? (
         <div role="alert" className="space-y-2 text-sm">
           <p>Could not load payout bank accounts.</p>
           <button
             type="button"
-            onClick={() => void payoutsQuery.refetch()}
+            onClick={refetch}
             className="min-h-11 cursor-pointer font-semibold underline"
           >
             Retry
@@ -170,11 +132,8 @@ export function SellerBankAccountsSection({
                   <div className="flex items-center gap-2">
                     <button
                       type="button"
-                      disabled={deleteMutation.isPending}
-                      onClick={() => {
-                        setActionError('');
-                        deleteMutation.mutate(account.id);
-                      }}
+                      disabled={isDeleting}
+                      onClick={() => confirmDelete(account.id)}
                       className="text-destructive min-h-11 cursor-pointer underline underline-offset-4 disabled:opacity-50"
                     >
                       Confirm remove
@@ -190,7 +149,7 @@ export function SellerBankAccountsSection({
                 ) : (
                   <button
                     type="button"
-                    disabled={deleteMutation.isPending}
+                    disabled={isDeleting}
                     onClick={() => setConfirmDeleteId(account.id)}
                     className="text-rewear-muted hover:text-destructive inline-flex min-h-11 cursor-pointer items-center gap-1 disabled:opacity-50"
                   >
@@ -211,17 +170,7 @@ export function SellerBankAccountsSection({
           editing={editing}
           defaultIsDefault={accounts.length === 0}
           onClose={() => setModalOpen(false)}
-          onSuccess={async () => {
-            await queryClient.invalidateQueries({
-              queryKey: shopBankAccountsQueryKey(shopId),
-            });
-            addToast({
-              type: 'success',
-              title: editing ? 'Bank account updated' : 'Bank account added',
-              durationMs: 3000,
-            });
-            setModalOpen(false);
-          }}
+          onSuccess={handleSaved}
         />
       )}
     </section>

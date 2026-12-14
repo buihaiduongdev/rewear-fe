@@ -5,7 +5,7 @@ import { PrivateReceiptPreview } from '@/shared/components/ui/private-receipt-pr
 import { formatVietnamDateTime } from '@/shared/utils/date';
 import { formatPrice } from '@/shared/utils/product';
 
-import { maskAccountNumber } from './SellerFundsModals';
+import { maskAccountNumber } from '../utils/seller-funds.util';
 
 function formatDate(value: string) {
   return formatVietnamDateTime(value);
