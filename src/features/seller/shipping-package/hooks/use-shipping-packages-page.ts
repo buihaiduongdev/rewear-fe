@@ -4,9 +4,12 @@ import { useState } from 'react';
 
 import { useRouter } from 'next/navigation';
 
+import { useQueryState } from 'nuqs';
+
 import { useShopMemberships } from '@/modules/shop/hooks/use-shop-memberships';
 import type { ShippingControllerUpdatePackage200 } from '@/shared/api/models';
 import { useModerationControllerSubmit } from '@/shared/api/query-generated/moderation/moderation';
+import { parseAsPage } from '@/shared/utils/search-params.util';
 import {
   useProductControllerFindManaged,
   useProductControllerFindMine,
@@ -18,7 +21,7 @@ export function useShippingPackagesPage() {
   const router = useRouter();
   const { data: session, status } = useSession();
   const client = useQueryClient();
-  const [page, setPage] = useState(1);
+  const [page, setPage] = useQueryState('page', parseAsPage);
   const [id, setId] = useState('');
   const [saving, setSaving] = useState(false);
   const [dirty, setDirty] = useState(false);
@@ -75,7 +78,7 @@ export function useShippingPackagesPage() {
 
   const handlePageChange = (nextPage: number) => {
     selectListing('');
-    setPage(nextPage);
+    void setPage(nextPage);
   };
 
   const handlePackageDirty = () => {

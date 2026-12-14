@@ -1,11 +1,17 @@
 ﻿'use client';
 
-import { useState } from 'react';
+import { parseAsStringLiteral, useQueryState } from 'nuqs';
 
 import { paymentControllerListRefunds } from '@/shared/api/generated/payments/payments';
 import type { PaymentControllerListRefundsState } from '@/shared/api/models';
 import { useQuery } from '@tanstack/react-query';
 import { useSession } from 'next-auth/react';
+
+const REFUND_FILTERS = [
+  'ALL',
+  'COMPLETED',
+  'REVIEW_REQUIRED',
+] as const satisfies readonly (PaymentControllerListRefundsState | 'ALL')[];
 
 export function useAdminPaymentRefunds() {
   const { data: session, status } = useSession();
@@ -15,9 +21,10 @@ export function useAdminPaymentRefunds() {
     !session?.error &&
     session?.user?.role === 'ADMIN' &&
     Boolean(userId);
-  const [filter, setFilter] = useState<
-    PaymentControllerListRefundsState | 'ALL'
-  >('ALL');
+  const [filter, setFilter] = useQueryState(
+    'filter',
+    parseAsStringLiteral(REFUND_FILTERS).withDefault('ALL'),
+  );
   const query = useQuery({
     queryKey: ['admin-payment-refunds', userId, filter],
     queryFn: ({ signal }) =>

@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 
 import { dmSans, geistMono } from '@/shared/config/fonts';
-import { AuthProvider, QueryProvider } from '@/shared/providers';
+import { AuthProvider, NuqsProvider, QueryProvider } from '@/shared/providers';
 
 import './globals.css';
 
@@ -21,9 +21,11 @@ export default function RootLayout({
       className={`${dmSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col">
-        <AuthProvider>
-          <QueryProvider>{children}</QueryProvider>
-        </AuthProvider>
+        <NuqsProvider>
+          <AuthProvider>
+            <QueryProvider>{children}</QueryProvider>
+          </AuthProvider>
+        </NuqsProvider>
       </body>
     </html>
   );

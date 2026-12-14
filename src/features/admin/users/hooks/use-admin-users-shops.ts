@@ -2,6 +2,8 @@
 
 import { useState } from 'react';
 
+import { useQueryStates } from 'nuqs';
+
 import { getPublicShopListItems } from '@/modules/shop/api/public-shop-list';
 import { shopKycControllerQueue } from '@/shared/api/generated/shop-kyc/shop-kyc';
 import type {
@@ -10,15 +12,23 @@ import type {
 } from '@/shared/api/models';
 import { useShopControllerFindAll } from '@/shared/api/query-generated/shops/shops';
 import { useUserControllerFindAll } from '@/shared/api/query-generated/users/users';
+import { searchUrlUpdateOptions } from '@/shared/utils/search-params.util';
 import { useQuery } from '@tanstack/react-query';
 
-export type DirectoryTab = 'users' | 'shops' | 'kyc';
+import {
+  adminUsersSearchParams,
+  type DirectoryTab,
+} from '../utils/admin-users-search-params.util';
+
+export type { DirectoryTab };
 
 export function useAdminUsersShops() {
-  const [tab, setTab] = useState<DirectoryTab>('users');
-  const [search, setSearch] = useState('');
-  const [userPage, setUserPage] = useState(1);
-  const [kycPage, setKycPage] = useState(1);
+  const [{ tab, search, userPage, kycPage }, setQueryState] = useQueryStates(
+    adminUsersSearchParams,
+  );
+  const setUserPage = (nextPage: number) =>
+    setQueryState({ userPage: nextPage });
+  const setKycPage = (nextPage: number) => setQueryState({ kycPage: nextPage });
 
   const [selectedUser, setSelectedUser] =
     useState<UserControllerFindAll200DataDataItem | null>(null);
@@ -63,13 +73,15 @@ export function useAdminUsersShops() {
   const hasNextKyc = Boolean(kycQuery.data?.data.links.next);
 
   const handleTabChange = (nextTab: DirectoryTab) => {
-    setTab(nextTab);
+    void setQueryState({ tab: nextTab });
     setFeedbackSuccess('');
   };
 
   const handleSearchChange = (value: string) => {
-    setSearch(value);
-    setUserPage(1);
+    void setQueryState(
+      { search: value || null, userPage: 1 },
+      searchUrlUpdateOptions(value),
+    );
   };
 
   const handleUserSaved = async () => {

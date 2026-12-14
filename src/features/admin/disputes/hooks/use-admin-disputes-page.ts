@@ -2,6 +2,8 @@
 
 import { useState } from 'react';
 
+import { parseAsStringLiteral, useQueryState } from 'nuqs';
+
 import {
   type DisputeCaseView,
   type DisputeIssueView,
@@ -19,11 +21,21 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 
 import type { DisputeRulingTarget } from './use-dispute-decision-dialog';
 
-export type DisputeQueueFilter =
-  'ALL' | 'OPEN' | 'OVERDUE' | 'APPEALS' | 'CLOSED';
+const DISPUTE_QUEUE_FILTERS = [
+  'ALL',
+  'OPEN',
+  'OVERDUE',
+  'APPEALS',
+  'CLOSED',
+] as const;
+
+export type DisputeQueueFilter = (typeof DISPUTE_QUEUE_FILTERS)[number];
 
 export function useAdminDisputesPage() {
-  const [filter, setFilter] = useState<DisputeQueueFilter>('OPEN');
+  const [filter, setFilter] = useQueryState(
+    'filter',
+    parseAsStringLiteral(DISPUTE_QUEUE_FILTERS).withDefault('OPEN'),
+  );
   const [selectedCaseId, setSelectedCaseId] = useState<string | null>(null);
   const [rulingTarget, setRulingTarget] = useState<DisputeRulingTarget | null>(
     null,

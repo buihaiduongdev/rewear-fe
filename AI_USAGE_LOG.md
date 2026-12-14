@@ -950,6 +950,17 @@ Ghi một mục cho mỗi task có dùng AI. Cập nhật liên kết PR/commit 
 - **Lỗi hoặc đề xuất sai của AI đã phát hiện:** Không phát hiện.
 - **Minh chứng:** PR #78, branch `refactor/reorganize-fe-folders`, commit `8148640`.
 
+### 2026-12-14 — Cài đặt nuqs và đồng bộ trạng thái bộ lọc, tab, phân trang trên URL
+
+- **Người thực hiện:** Bùi Hải Dương
+- **Công cụ:** Antigravity
+- **Mục đích và phạm vi:** Tích hợp thư viện `nuqs` cho Next.js App Router và đồng bộ trạng thái bộ lọc, tìm kiếm, tab và phân trang của các màn hình danh mục sản phẩm, người mua, gian hàng, ví, người bán và quản trị lên URL để hỗ trợ chia sẻ liên kết, tải lại trang và điều hướng trình duyệt nhất quán.
+- **Prompt chính:** Cài đặt `nuqs`, gắn adapter ở tầng layout gốc và bộ trợ giúp kiểm thử, chuyển trạng thái bộ lọc/tab/tìm kiếm/phân trang của các màn hình sang `useQueryState`/`useQueryStates` kèm parser trang/offset dùng chung và debounce cập nhật URL cho ô tìm kiếm rồi mở PR.
+- **Đầu ra AI được sử dụng:** Cài `nuqs`, thêm provider adapter ở layout gốc và tích hợp `NuqsTestingAdapter` vào bộ tiện ích kiểm thử; tạo parser dùng chung cho trang (`>= 1`), offset (`>= 0`) và cấu hình debounce cập nhật URL; chuyển toàn bộ các hook danh sách, bộ lọc và tab ở các phân hệ danh mục, người mua, gian hàng, ví, người bán và quản trị sang `useQueryStates`/`useQueryState` kèm ranh giới `<Suspense>` phù hợp.
+- **Phần tự làm hoặc đã chỉnh sửa:** Đối chiếu kiến trúc `nuqs` với dự án tham chiếu, yêu cầu tách parser dùng chung, gom các hook nhiều tham số về `useQueryStates` để reset trang/offset nguyên tử trong một lần cập nhật, tách helper debounce dùng chung và nghiệm thu kiểm tra.
+- **Cách kiểm chứng:** `pnpm check` pass 100% (0 lỗi, 0 cảnh báo); bộ kiểm thử ban đầu pass 46/46 files (243/243 tests) và `pnpm build` pass 39/39 routes; sau bước tinh gọn bổ sung đã chạy `tsc --noEmit` 0 lỗi và kiểm thử mục tiêu (59 + 16 tests) pass 100%, đầy đủ CI chạy tiếp trên GitHub Actions.
+- **Lỗi hoặc đề xuất sai của AI đã phát hiện:** Phát hiện ban đầu còn tách rời nhiều `useQueryState` ở một số hook nhiều tham số và lặp cấu hình `debounce(300)` ở 5 nơi; đã yêu cầu gom về `useQueryStates` và tách helper dùng chung trước khi mở PR.
+- **Minh chứng:** PR #80, branch `buihaiduongdev/nuqs-url-state`, commits `ca3bb13`, `aac89d2`, `8134662`.
 ### 2026-12-14 — Chuẩn hoá các form nhiều trường sang React Hook Form và Zod
 
 - **Người thực hiện:** Bùi Hải Dương

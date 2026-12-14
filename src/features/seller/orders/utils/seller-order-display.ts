@@ -6,6 +6,19 @@ import { formatVietnamDateTime as formatSharedVietnamDateTime } from '@/shared/u
 
 export type SellerOrderFilter = 'all' | OrderControllerShopListStatus;
 
+export const SELLER_ORDER_FILTERS = [
+  'all',
+  'waiting',
+  'pending',
+  'preparing',
+  'shipping',
+  'delivered',
+  'completed',
+  'dispute',
+  'returns',
+  'cancelled',
+] as const satisfies readonly SellerOrderFilter[];
+
 const SELLER_ORDER_STATUS_LABELS: Record<
   OrderControllerShopListStatus,
   string

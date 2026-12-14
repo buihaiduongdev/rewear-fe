@@ -1,8 +1,8 @@
 'use client';
 
-import { useState } from 'react';
-
 import { useRouter } from 'next/navigation';
+
+import { useQueryState } from 'nuqs';
 
 import {
   followedShopsQueryKey,
@@ -12,6 +12,7 @@ import {
   shopControllerFindFollowedShops,
   shopControllerUnfollow,
 } from '@/shared/api/generated/shops/shops';
+import { parseAsPage } from '@/shared/utils/search-params.util';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 const PAGE_SIZE = 20;
@@ -25,7 +26,7 @@ export function useFollowedShops({
 }) {
   const router = useRouter();
   const client = useQueryClient();
-  const [pageNumber, setPageNumber] = useState(1);
+  const [pageNumber, setPageNumber] = useQueryState('page', parseAsPage);
 
   const query = useQuery({
     queryKey: [...followedShopsQueryKey(userId), pageNumber],
@@ -43,7 +44,7 @@ export function useFollowedShops({
       });
       client.setQueryData(shopFollowQueryKey(userId, shopId), response);
       if (query.data?.data.data.length === 1 && pageNumber > 1) {
-        setPageNumber(pageNumber - 1);
+        void setPageNumber(pageNumber - 1);
       }
       await client.invalidateQueries({
         queryKey: followedShopsQueryKey(userId),

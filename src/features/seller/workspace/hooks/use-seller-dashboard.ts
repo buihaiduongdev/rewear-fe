@@ -1,24 +1,46 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 
-import { useSearchParams } from 'next/navigation';
+import { useQueryStates } from 'nuqs';
 
 import { useShopMemberships } from '@/modules/shop/hooks/use-shop-memberships';
 import { useProductControllerFindMine } from '@/shared/api/query-generated/products/products';
 import { formatCondition, formatPrice } from '@/shared/utils/product';
+import { searchUrlUpdateOptions } from '@/shared/utils/search-params.util';
 import { useSession } from 'next-auth/react';
 
+import { type SellerOrderFilter } from '../../orders/utils/seller-order-display';
 import type { SellerNavKey, SellerProductItem } from '../types';
-import { resolveSellerTab } from '../utils/seller-tab.util';
+import { sellerDashboardSearchParams } from '../utils/seller-dashboard-search-params.util';
+import { SELLER_PRODUCT_STATUS_FILTERS } from '../utils/seller-tab.util';
 
 export function useSellerDashboard() {
   const { data: session, status } = useSession();
-  const searchParams = useSearchParams();
-  const initialTab = resolveSellerTab(searchParams?.get('tab'));
+  const [
+    {
+      tab: activeTab,
+      productsPage,
+      orderStatus: orderFilter,
+      productSearch,
+      productStatus,
+    },
+    setQueryState,
+  ] = useQueryStates(sellerDashboardSearchParams);
 
-  const [activeTab, setActiveTab] = useState<SellerNavKey>(initialTab);
-  const [productsPage, setProductsPage] = useState(1);
+  const setActiveTab = (tab: SellerNavKey) => setQueryState({ tab });
+  const setProductsPage = (nextPage: number) =>
+    setQueryState({ productsPage: nextPage });
+  const setOrderFilter = (orderStatus: SellerOrderFilter) =>
+    setQueryState({ orderStatus });
+  const setProductSearch = (value: string | null) =>
+    setQueryState(
+      { productSearch: value || null, productsPage: 1 },
+      searchUrlUpdateOptions(value),
+    );
+  const setProductStatus = (
+    nextStatus: (typeof SELLER_PRODUCT_STATUS_FILTERS)[number],
+  ) => setQueryState({ productStatus: nextStatus, productsPage: 1 });
 
   const enabled = status === 'authenticated' && !session?.error;
 
@@ -84,5 +106,11 @@ export function useSellerDashboard() {
     setActiveTab,
     productsPage,
     setProductsPage,
+    orderFilter,
+    setOrderFilter,
+    productSearch,
+    setProductSearch,
+    productStatus,
+    setProductStatus,
   };
 }

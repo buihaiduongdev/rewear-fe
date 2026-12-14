@@ -1,17 +1,12 @@
 import { useSellerDashboard } from '@/features/seller/workspace/hooks/use-seller-dashboard';
 import { renderHook } from '@testing-library/react';
+import { withNuqsTestingAdapter } from 'nuqs/adapters/testing';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const { useSearchParamsMock, useSessionMock, findMineMock, shopId } =
-  vi.hoisted(() => ({
-    useSearchParamsMock: vi.fn(),
-    useSessionMock: vi.fn(),
-    findMineMock: vi.fn(),
-    shopId: '98debdec-8a19-4565-a96c-3810b345a98a',
-  }));
-
-vi.mock('next/navigation', () => ({
-  useSearchParams: useSearchParamsMock,
+const { useSessionMock, findMineMock, shopId } = vi.hoisted(() => ({
+  useSessionMock: vi.fn(),
+  findMineMock: vi.fn(),
+  shopId: '98debdec-8a19-4565-a96c-3810b345a98a',
 }));
 
 vi.mock('next-auth/react', () => ({
@@ -51,8 +46,9 @@ describe('useSellerDashboard', () => {
   });
 
   it('queries seller listings with the selected shop UUID in the request header', () => {
-    useSearchParamsMock.mockReturnValue(new URLSearchParams());
-    renderHook(() => useSellerDashboard());
+    renderHook(() => useSellerDashboard(), {
+      wrapper: withNuqsTestingAdapter({ hasMemory: true }),
+    });
     expect(findMineMock).toHaveBeenCalledWith(
       { page: 1, limit: 20 },
       expect.objectContaining({
@@ -62,24 +58,37 @@ describe('useSellerDashboard', () => {
   });
 
   it('defaults to the overview tab when no ?tab= query parameter is present', () => {
-    useSearchParamsMock.mockReturnValue(new URLSearchParams());
-    const { result } = renderHook(() => useSellerDashboard());
+    const { result } = renderHook(() => useSellerDashboard(), {
+      wrapper: withNuqsTestingAdapter({ hasMemory: true }),
+    });
     expect(result.current.activeTab).toBe('overview');
   });
 
   it('respects explicit ?tab= query parameters such as products and orders', () => {
-    useSearchParamsMock.mockReturnValue(new URLSearchParams('tab=products'));
-    const productsHook = renderHook(() => useSellerDashboard());
+    const productsHook = renderHook(() => useSellerDashboard(), {
+      wrapper: withNuqsTestingAdapter({
+        hasMemory: true,
+        searchParams: '?tab=products',
+      }),
+    });
     expect(productsHook.result.current.activeTab).toBe('products');
 
-    useSearchParamsMock.mockReturnValue(new URLSearchParams('tab=orders'));
-    const ordersHook = renderHook(() => useSellerDashboard());
+    const ordersHook = renderHook(() => useSellerDashboard(), {
+      wrapper: withNuqsTestingAdapter({
+        hasMemory: true,
+        searchParams: '?tab=orders',
+      }),
+    });
     expect(ordersHook.result.current.activeTab).toBe('orders');
   });
 
   it('falls back to overview when ?tab= is unrecognized', () => {
-    useSearchParamsMock.mockReturnValue(new URLSearchParams('tab=unknown'));
-    const { result } = renderHook(() => useSellerDashboard());
+    const { result } = renderHook(() => useSellerDashboard(), {
+      wrapper: withNuqsTestingAdapter({
+        hasMemory: true,
+        searchParams: '?tab=unknown',
+      }),
+    });
     expect(result.current.activeTab).toBe('overview');
   });
 });

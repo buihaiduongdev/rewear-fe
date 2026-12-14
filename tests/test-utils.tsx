@@ -2,6 +2,7 @@ import type { ReactElement, ReactNode } from 'react';
 
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render } from '@testing-library/react';
+import { NuqsTestingAdapter, type OnUrlUpdateFunction } from 'nuqs/adapters/testing';
 
 export function createTestQueryClient(options?: {
   mutationsRetry?: boolean;
@@ -24,19 +25,39 @@ export function createTestQueryClient(options?: {
 
 export function renderWithQuery(
   ui: ReactElement,
-  options?: { mutationsRetry?: boolean; staleTime?: number },
+  options?: {
+    mutationsRetry?: boolean;
+    staleTime?: number;
+    searchParams?: string | Record<string, string> | URLSearchParams;
+    onUrlUpdate?: OnUrlUpdateFunction;
+  },
 ) {
   const client = createTestQueryClient(options);
   return {
     client,
-    ...render(<QueryClientProvider client={client}>{ui}</QueryClientProvider>),
+    ...render(<QueryClientProvider client={client}>{ui}</QueryClientProvider>, {
+      wrapper: ({ children }) => (
+        <NuqsTestingAdapter
+          hasMemory
+          searchParams={options?.searchParams}
+          onUrlUpdate={options?.onUrlUpdate}
+        >
+          {children}
+        </NuqsTestingAdapter>
+      ),
+    }),
   };
 }
 
-export function createQueryWrapper(client = createTestQueryClient()) {
+export function createQueryWrapper(
+  client = createTestQueryClient(),
+  searchParams?: string | Record<string, string> | URLSearchParams,
+) {
   return function QueryWrapper({ children }: { children: ReactNode }) {
     return (
-      <QueryClientProvider client={client}>{children}</QueryClientProvider>
+      <NuqsTestingAdapter hasMemory searchParams={searchParams}>
+        <QueryClientProvider client={client}>{children}</QueryClientProvider>
+      </NuqsTestingAdapter>
     );
   };
 }

@@ -2,6 +2,8 @@
 
 import { useState } from 'react';
 
+import { parseAsStringLiteral, useQueryState } from 'nuqs';
+
 import {
   attachDisputeEvidence,
   type DisputeCaseView,
@@ -17,7 +19,7 @@ import {
 } from '@/shared/api/generated/disputes/disputes';
 import { useMutation, useQuery } from '@tanstack/react-query';
 
-export type ReturnFilterTab = 'ALL' | 'OPEN' | 'CLOSED';
+const RETURN_FILTER_TABS = ['ALL', 'OPEN', 'CLOSED'] as const;
 
 export function useSellerReturns({
   shopId,
@@ -26,7 +28,10 @@ export function useSellerReturns({
   shopId: string;
   enabled: boolean;
 }) {
-  const [filter, setFilter] = useState<ReturnFilterTab>('ALL');
+  const [filter, setFilter] = useQueryState(
+    'returnFilter',
+    parseAsStringLiteral(RETURN_FILTER_TABS).withDefault('ALL'),
+  );
   const [selectedCase, setSelectedCase] = useState<DisputeCaseView | null>(
     null,
   );

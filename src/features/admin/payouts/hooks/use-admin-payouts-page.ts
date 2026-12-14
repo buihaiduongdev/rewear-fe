@@ -2,6 +2,8 @@
 
 import { useMemo, useRef, useState } from 'react';
 
+import { parseAsStringLiteral, useQueryState } from 'nuqs';
+
 import { getApiErrorMessage } from '@/shared/api/api-error';
 import {
   shopFinanceControllerAdminViewPayouts,
@@ -18,6 +20,14 @@ import {
   type StatusFilter,
 } from '../utils/admin-payouts.util';
 
+const PAYOUT_STATUS_FILTERS = [
+  'ALL',
+  'PENDING',
+  'PROCESSING',
+  'SUCCEEDED',
+  'CLOSED',
+] as const satisfies readonly StatusFilter[];
+
 export function useAdminPayoutsPage() {
   const { data: session, status } = useSession();
   const queryClient = useQueryClient();
@@ -26,7 +36,10 @@ export function useAdminPayoutsPage() {
   const isAuthenticated = status === 'authenticated' && !session?.error;
   const isAdmin = isAuthenticated && session?.user?.role === 'ADMIN';
 
-  const [filter, setFilter] = useState<StatusFilter>('ALL');
+  const [filter, setFilter] = useQueryState(
+    'filter',
+    parseAsStringLiteral(PAYOUT_STATUS_FILTERS).withDefault('ALL'),
+  );
   const [transferTarget, setTransferTarget] = useState<AdminShopPayout | null>(
     null,
   );

@@ -18,6 +18,10 @@ interface SellerProductsPageProps {
   hasNext?: boolean;
   onPageChange?: (page: number) => void;
   onCreateListing?: () => void;
+  searchTerm?: string;
+  onSearchTermChange?: (value: string) => void;
+  statusFilter?: 'All' | SellerProductItem['status'];
+  onStatusFilterChange?: (value: 'All' | SellerProductItem['status']) => void;
 }
 
 export function SellerProductsPage({
@@ -27,11 +31,25 @@ export function SellerProductsPage({
   hasNext = false,
   onPageChange,
   onCreateListing,
+  searchTerm: controlledSearchTerm,
+  onSearchTermChange,
+  statusFilter: controlledStatusFilter,
+  onStatusFilterChange,
 }: SellerProductsPageProps) {
-  const [searchTerm, setSearchTerm] = React.useState('');
-  const [statusFilter, setStatusFilter] = React.useState<
+  const [localSearchTerm, setLocalSearchTerm] = React.useState('');
+  const [localStatusFilter, setLocalStatusFilter] = React.useState<
     'All' | SellerProductItem['status']
   >('All');
+  const searchTerm =
+    onSearchTermChange !== undefined
+      ? (controlledSearchTerm ?? '')
+      : localSearchTerm;
+  const setSearchTerm = onSearchTermChange ?? setLocalSearchTerm;
+  const statusFilter =
+    onStatusFilterChange !== undefined
+      ? (controlledStatusFilter ?? 'All')
+      : localStatusFilter;
+  const setStatusFilter = onStatusFilterChange ?? setLocalStatusFilter;
 
   const filteredProducts = React.useMemo(() => {
     return products.filter((item) => {

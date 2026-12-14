@@ -2,7 +2,6 @@ import { BuyerOrderDetailPage } from '@/features/orders/components/BuyerOrderDet
 import { BuyerOrdersPage } from '@/features/orders/components/BuyerOrdersPage';
 import {
   fireEvent,
-  render,
   screen,
   waitFor,
   within,
@@ -69,7 +68,7 @@ describe('buyer orders', () => {
       isError: false,
       data: { data: [order] },
     });
-    render(<BuyerOrdersPage />);
+    renderWithQuery(<BuyerOrdersPage />);
     expect(mocks.useOrders).toHaveBeenCalledWith(
       { limit: 21, offset: 0 },
       {
@@ -87,7 +86,7 @@ describe('buyer orders', () => {
   });
   it('shows loading, empty, and retryable error states', () => {
     mocks.useOrders.mockReturnValue({ isPending: true, isError: false });
-    const { rerender } = render(<BuyerOrdersPage />);
+    const { rerender } = renderWithQuery(<BuyerOrdersPage />);
     expect(screen.getByRole('status')).toHaveTextContent('Loading orders');
     mocks.useOrders.mockReturnValue({
       isPending: false,
@@ -118,7 +117,7 @@ describe('buyer orders', () => {
         })),
       },
     });
-    render(<BuyerOrdersPage />);
+    renderWithQuery(<BuyerOrdersPage />);
     fireEvent.click(screen.getByRole('button', { name: 'Next' }));
     expect(mocks.useOrders).toHaveBeenLastCalledWith(
       expect.objectContaining({ offset: 20 }),
@@ -135,7 +134,7 @@ describe('buyer orders', () => {
   it('does not query before authentication', () => {
     mocks.useSession.mockReturnValue({ status: 'loading', data: null });
     mocks.useOrders.mockReturnValue({ isPending: true, isError: false });
-    render(<BuyerOrdersPage />);
+    renderWithQuery(<BuyerOrdersPage />);
     expect(mocks.useOrders).toHaveBeenCalledWith(
       expect.anything(),
       expect.objectContaining({
@@ -159,7 +158,7 @@ describe('buyer orders', () => {
         ],
       },
     });
-    render(<BuyerOrdersPage />);
+    renderWithQuery(<BuyerOrdersPage />);
     expect(screen.getByText('Returned by carrier')).toBeInTheDocument();
     expect(screen.getByText('Awaiting admin review')).toBeInTheDocument();
   });
