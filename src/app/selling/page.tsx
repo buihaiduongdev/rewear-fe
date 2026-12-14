@@ -1,6 +1,6 @@
 import * as React from 'react';
 
-import { SellerDashboardPage } from '@/features/seller-dashboard/components/SellerDashboardPage';
+import { SellerDashboardPage } from '@/features/seller/workspace/components/SellerDashboardPage';
 
 export default function Page() {
   return (

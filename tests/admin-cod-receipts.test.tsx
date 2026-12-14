@@ -1,9 +1,10 @@
 import CodReceiptsPage from '@/app/admin/cod-receipts/page';
 import { axiosClient } from '@/shared/api/axios-client';
 import { formatPrice } from '@/shared/utils/product';
-import { renderWithQuery } from './test-utils';
 import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { expect, it, vi } from 'vitest';
+
+import { renderWithQuery } from './test-utils';
 
 vi.mock('next-auth/react', () => ({
   useSession: () => ({
@@ -19,16 +20,17 @@ vi.mock('@/shared/api/axios-client', () => {
     axiosClient: {
       get,
       post,
-      request: vi.fn((config: {
-        url?: string;
-        method?: string;
-        params?: unknown;
-        signal?: AbortSignal;
-        data?: unknown;
-      }) =>
-        config.method === 'POST'
-          ? post(config.url, config.data)
-          : get(config.url, { params: config.params, signal: config.signal }),
+      request: vi.fn(
+        (config: {
+          url?: string;
+          method?: string;
+          params?: unknown;
+          signal?: AbortSignal;
+          data?: unknown;
+        }) =>
+          config.method === 'POST'
+            ? post(config.url, config.data)
+            : get(config.url, { params: config.params, signal: config.signal }),
       ),
     },
   };

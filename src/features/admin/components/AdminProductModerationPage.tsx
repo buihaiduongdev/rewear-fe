@@ -12,8 +12,8 @@ import { formatCondition, formatPrice } from '@/shared/utils/product';
 import { CheckCircle2, Search } from 'lucide-react';
 
 import {
-  useAdminProductModerationPage,
   type ModerationStatusTab,
+  useAdminProductModerationPage,
 } from '../hooks/use-admin-product-moderation-page';
 import { AdminReviewListingModal } from './AdminReviewListingModal';
 

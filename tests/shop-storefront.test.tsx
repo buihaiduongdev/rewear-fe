@@ -1,12 +1,13 @@
 import Link from 'next/link';
 
 import { ProductDetailsSection } from '@/features/product-detail/components/ProductDetailsSection';
-import { ratingsControllerShop } from '@/shared/api/generated/shop-ratings/shop-ratings';
 import { ShopStorefrontPage } from '@/features/shop-storefront/components/ShopStorefrontPage';
+import { ratingsControllerShop } from '@/shared/api/generated/shop-ratings/shop-ratings';
 import type { ProductControllerFindOne200Data } from '@/shared/api/models';
-import { renderWithQuery } from './test-utils';
 import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { renderWithQuery } from './test-utils';
 
 const push = vi.hoisted(() => vi.fn());
 const shopLogo = vi.hoisted(() => ({ url: null as string | null }));
@@ -118,8 +119,6 @@ vi.mock('@/shared/api/generated/shop-ratings/shop-ratings', () => ({
     },
   }),
 }));
-
-
 
 describe('ShopStorefrontPage & ProductDetailsSection shop link', () => {
   beforeEach(() => {

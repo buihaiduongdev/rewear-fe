@@ -1,7 +1,7 @@
 import { Suspense } from 'react';
 
-import { AdminPayoutsPage } from '@/features/admin-payouts/components/AdminPayoutsPage';
 import { AdminWorkspaceLayout } from '@/features/admin/AdminWorkspaceLayout';
+import { AdminPayoutsPage } from '@/features/admin/payouts/components/AdminPayoutsPage';
 
 export default function Page() {
   return (

@@ -1,8 +1,9 @@
-import { SellerKycForm } from '@/features/seller-dashboard/components/SellerKycForm';
-import { SellerKycPage } from '@/features/seller-dashboard/components/SellerKycPage';
-import { renderWithQuery } from './test-utils';
+import { SellerKycForm } from '@/features/seller/kyc/components/SellerKycForm';
+import { SellerKycPage } from '@/features/seller/kyc/components/SellerKycPage';
 import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { beforeEach, expect, it, vi } from 'vitest';
+
+import { renderWithQuery } from './test-utils';
 
 const { request, uploadPrivateMedia, membership, pickup } = vi.hoisted(() => ({
   request: vi.fn(),
@@ -23,7 +24,7 @@ vi.mock(
   '@/shared/api/query-generated/pickup-locations/pickup-locations',
   () => ({ usePickupLocationControllerFindShop: pickup }),
 );
-vi.mock('@/features/seller-dashboard/components/SellerWorkspaceLayout', () => ({
+vi.mock('@/features/seller/workspace/components/SellerWorkspaceLayout', () => ({
   SellerWorkspaceLayout: ({ children }: { children: React.ReactNode }) =>
     children,
 }));

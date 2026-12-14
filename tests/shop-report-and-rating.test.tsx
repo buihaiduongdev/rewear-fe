@@ -1,8 +1,9 @@
 import { ShopRatingSummary } from '@/modules/ratings/components/ShopRatingSummary';
 import { ReportViolationDialog } from '@/modules/reports/components/ReportViolationDialog';
-import { renderWithQuery } from './test-utils';
 import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { beforeEach, expect, it, vi } from 'vitest';
+
+import { renderWithQuery } from './test-utils';
 
 const mocks = vi.hoisted(() => ({
   ratings: vi.fn(),

@@ -3,9 +3,10 @@ import { ShopRatingSummary } from '@/modules/ratings/components/ShopRatingSummar
 import { ReportViolationDialog } from '@/modules/reports/components/ReportViolationDialog';
 import { FollowShopButton } from '@/modules/shop-follows/components/FollowShopButton';
 import { NotificationBell } from '@/shared/components/marketplace/NotificationBell';
-import { renderWithQuery } from './test-utils';
 import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { renderWithQuery } from './test-utils';
 
 const { pushMock, notifApi, ratingsApiMock, followApiMock, reportsApiMock } =
   vi.hoisted(() => ({

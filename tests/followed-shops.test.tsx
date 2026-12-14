@@ -1,9 +1,10 @@
 import { FollowedShopsPage } from '@/features/account/components/FollowedShopsPage';
 import { FollowShopButton } from '@/modules/shop-follows/components/FollowShopButton';
 import { QueryClientProvider } from '@tanstack/react-query';
-import { renderWithQuery } from './test-utils';
 import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { beforeEach, expect, it, vi } from 'vitest';
+
+import { renderWithQuery } from './test-utils';
 
 const mocks = vi.hoisted(() => ({
   list: vi.fn(),

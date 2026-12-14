@@ -1,7 +1,8 @@
-import { OpenShopPage } from '@/features/shop-onboarding/components/OpenShopPage';
-import { renderWithQuery } from './test-utils';
+import { OpenShopPage } from '@/features/seller/onboarding/components/OpenShopPage';
 import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { renderWithQuery } from './test-utils';
 
 const { createShop, push, request } = vi.hoisted(() => ({
   createShop: vi.fn(),

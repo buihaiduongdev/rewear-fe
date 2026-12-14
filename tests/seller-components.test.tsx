@@ -4,11 +4,11 @@ import {
   DraftSavedModal,
   ListingChecklistModal,
   SubmittedForReviewModal,
-} from '@/features/seller-dashboard/components/SellerModals';
+} from '@/features/seller/listing-editor/components/SellerModals';
 import {
   type SellerProductItem,
   SellerProductsPage,
-} from '@/features/seller-dashboard/components/SellerProductsPage';
+} from '@/features/seller/listing-editor/components/SellerProductsPage';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 

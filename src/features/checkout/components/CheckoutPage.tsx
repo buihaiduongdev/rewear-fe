@@ -17,8 +17,8 @@ import { formatPrice } from '@/shared/utils/product';
 
 import { useCheckoutPage } from '../hooks/use-checkout-page';
 import type { PaymentMethodId } from '../types';
-import { CheckoutOrderSummary } from './CheckoutOrderSummary';
 import { CheckoutOrdersColumn } from './CheckoutOrdersColumn';
+import { CheckoutOrderSummary } from './CheckoutOrderSummary';
 import { CheckoutPreReserve } from './CheckoutPreReserve';
 import { PaymentMethodModal } from './PaymentMethodModal';
 

@@ -1,8 +1,9 @@
 import { MessageWorkspace } from '@/modules/chat/components/MessageWorkspace';
-import { createTestQueryClient, renderWithQuery } from './test-utils';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { createTestQueryClient, renderWithQuery } from './test-utils';
 
 const { api, auth } = vi.hoisted(() => ({
   auth: { userId: 'buyer-1' },

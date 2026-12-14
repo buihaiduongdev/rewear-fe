@@ -1,4 +1,4 @@
-import { getGhnConnectionFailure } from '@/features/pickup/utils/ghn-connection-failure';
+import { getGhnConnectionFailure } from '@/features/seller/pickup/utils/ghn-connection-failure';
 import { expect, it } from 'vitest';
 
 it.each([

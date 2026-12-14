@@ -2,8 +2,8 @@
 
 import { Suspense } from 'react';
 
-import { SellerListingEditorPage } from '@/features/seller-dashboard/components/SellerListingEditorPage';
-import { SellerWorkspaceLayout } from '@/features/seller-dashboard/components/SellerWorkspaceLayout';
+import { SellerListingEditorPage } from '@/features/seller/listing-editor/components/SellerListingEditorPage';
+import { SellerWorkspaceLayout } from '@/features/seller/workspace/components/SellerWorkspaceLayout';
 import { useShopMemberships } from '@/modules/shop/hooks/use-shop-memberships';
 import { useSession } from 'next-auth/react';
 

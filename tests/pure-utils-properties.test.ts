@@ -1,8 +1,8 @@
+import type { CheckoutWithCoinsData } from '@/features/checkout/types';
 import {
   canStartCheckoutPayment,
   getCheckoutTotals,
 } from '@/features/checkout/utils/checkout-totals';
-import type { CheckoutWithCoinsData } from '@/features/checkout/types';
 import {
   formatMonthYear,
   formatVietnamDate,

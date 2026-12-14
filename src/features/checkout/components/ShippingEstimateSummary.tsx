@@ -179,9 +179,7 @@ export function ShippingEstimateSummary({
 
       {showQuoteError && (
         <div className="flex items-center justify-between text-xs text-red-600">
-          {refresh.isError && (
-            <span>{getApiErrorMessage(refresh.error)}</span>
-          )}
+          {refresh.isError && <span>{getApiErrorMessage(refresh.error)}</span>}
           <button
             type="button"
             disabled={refresh.isPending}

@@ -1,6 +1,5 @@
 import { BuyerOrderDetailPage } from '@/features/orders/components/BuyerOrderDetailPage';
 import { BuyerOrdersPage } from '@/features/orders/components/BuyerOrdersPage';
-import { renderWithQuery } from './test-utils';
 import {
   fireEvent,
   render,
@@ -9,6 +8,8 @@ import {
   within,
 } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { renderWithQuery } from './test-utils';
 
 const mocks = vi.hoisted(() => ({
   useOrders: vi.fn(),
