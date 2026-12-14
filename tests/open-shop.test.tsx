@@ -1,6 +1,6 @@
 import { OpenShopPage } from '@/features/shop-onboarding/components/OpenShopPage';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { renderWithQuery } from './test-utils';
+import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const { createShop, push, request } = vi.hoisted(() => ({
@@ -30,11 +30,7 @@ vi.mock('@/shared/api/generated/shops/shops', () => ({
 }));
 
 function renderOpenShop() {
-  render(
-    <QueryClientProvider client={new QueryClient()}>
-      <OpenShopPage />
-    </QueryClientProvider>,
-  );
+  renderWithQuery(<OpenShopPage />);
   fireEvent.change(screen.getByLabelText(/shop name/i), {
     target: { value: ' Hanoi Archive ' },
   });

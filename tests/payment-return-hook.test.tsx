@@ -1,5 +1,6 @@
 import { usePaymentStatus } from '@/modules/payment/hooks/use-payment-status';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { createQueryWrapper, createTestQueryClient } from './test-utils';
+import type { QueryClient } from '@tanstack/react-query';
 import { renderHook, waitFor } from '@testing-library/react';
 import { beforeEach, expect, it, vi } from 'vitest';
 
@@ -24,7 +25,7 @@ beforeEach(() => {
   sessionStorage.clear();
   auth.userId = 'buyer-1';
   auth.status = 'authenticated';
-  client = new QueryClient();
+  client = createTestQueryClient();
   find.mockReturnValue({ data: undefined, refetch: vi.fn() });
   reconcileHook.mockReturnValue({ mutate: vi.fn() });
 });
@@ -33,9 +34,7 @@ function mount(
   cancellationReturn = false,
 ) {
   return renderHook(() => usePaymentStatus(paymentId, cancellationReturn), {
-    wrapper: ({ children }) => (
-      <QueryClientProvider client={client}>{children}</QueryClientProvider>
-    ),
+    wrapper: createQueryWrapper(client),
   });
 }
 it('reconciles on the cancellation return while regular returns keep the status-only query', async () => {

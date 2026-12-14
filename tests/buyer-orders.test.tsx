@@ -1,6 +1,6 @@
 import { BuyerOrderDetailPage } from '@/features/orders/components/BuyerOrderDetailPage';
 import { BuyerOrdersPage } from '@/features/orders/components/BuyerOrdersPage';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { renderWithQuery } from './test-utils';
 import {
   fireEvent,
   render,
@@ -167,11 +167,7 @@ describe('buyer orders', () => {
     mocks.request.mockResolvedValue({
       data: { ...order, status: 'cancelled' },
     });
-    render(
-      <QueryClientProvider client={new QueryClient()}>
-        <BuyerOrderDetailPage id={order.id} />
-      </QueryClientProvider>,
-    );
+    renderWithQuery(<BuyerOrderDetailPage id={order.id} />);
 
     fireEvent.click(
       screen.getByRole('button', { name: 'Request cancellation' }),
@@ -204,11 +200,7 @@ describe('buyer orders', () => {
       mocks.request.mockResolvedValue({
         data: { ...order, status: 'cancelled' },
       });
-      render(
-        <QueryClientProvider client={new QueryClient()}>
-          <BuyerOrderDetailPage id={order.id} />
-        </QueryClientProvider>,
-      );
+      renderWithQuery(<BuyerOrderDetailPage id={order.id} />);
       fireEvent.click(screen.getByRole('button', { name: 'Cancel order' }));
       const dialog = screen.getByRole('dialog');
       expect(dialog).toHaveTextContent(
@@ -260,11 +252,7 @@ describe('buyer orders', () => {
             ? []
             : {},
     }));
-    render(
-      <QueryClientProvider client={new QueryClient()}>
-        <BuyerOrderDetailPage id={order.id} />
-      </QueryClientProvider>,
-    );
+    renderWithQuery(<BuyerOrderDetailPage id={order.id} />);
 
     const toggle = await screen.findByText('Returns & disputes history');
     const history = toggle.closest('details');
@@ -317,11 +305,7 @@ describe('buyer orders', () => {
     vi.spyOn(globalThis, 'fetch')
       .mockResolvedValueOnce(new Response(null, { status: 502 }))
       .mockResolvedValueOnce(new Response(null, { status: 200 }));
-    render(
-      <QueryClientProvider client={new QueryClient()}>
-        <BuyerOrderDetailPage id={order.id} />
-      </QueryClientProvider>,
-    );
+    renderWithQuery(<BuyerOrderDetailPage id={order.id} />);
     fireEvent.click(
       await screen.findByRole('button', { name: 'Report an issue' }),
     );

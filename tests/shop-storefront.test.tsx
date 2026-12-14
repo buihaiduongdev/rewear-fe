@@ -4,8 +4,8 @@ import { ProductDetailsSection } from '@/features/product-detail/components/Prod
 import { ratingsControllerShop } from '@/shared/api/generated/shop-ratings/shop-ratings';
 import { ShopStorefrontPage } from '@/features/shop-storefront/components/ShopStorefrontPage';
 import type { ProductControllerFindOne200Data } from '@/shared/api/models';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { renderWithQuery } from './test-utils';
+import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const push = vi.hoisted(() => vi.fn());
@@ -119,14 +119,7 @@ vi.mock('@/shared/api/generated/shop-ratings/shop-ratings', () => ({
   }),
 }));
 
-function renderWithQuery(ui: React.ReactElement) {
-  const client = new QueryClient({
-    defaultOptions: { queries: { retry: false } },
-  });
-  return render(
-    <QueryClientProvider client={client}>{ui}</QueryClientProvider>,
-  );
-}
+
 
 describe('ShopStorefrontPage & ProductDetailsSection shop link', () => {
   beforeEach(() => {

@@ -1,8 +1,8 @@
 import CodReceiptsPage from '@/app/admin/cod-receipts/page';
 import { axiosClient } from '@/shared/api/axios-client';
 import { formatPrice } from '@/shared/utils/product';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { renderWithQuery } from './test-utils';
+import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { expect, it, vi } from 'vitest';
 
 vi.mock('next-auth/react', () => ({
@@ -55,11 +55,7 @@ it('records partial cash and fees before completing the remaining COD balance', 
     .mockResolvedValueOnce({ data: partial })
     .mockResolvedValueOnce({ data: final });
 
-  render(
-    <QueryClientProvider client={new QueryClient()}>
-      <CodReceiptsPage />
-    </QueryClientProvider>,
-  );
+  renderWithQuery(<CodReceiptsPage />);
 
   const formButton = { name: `Record receipt for ${order.orderCode}` };
   expect(screen.getByRole('link', { name: 'COD Receipts' })).toHaveAttribute(
@@ -179,17 +175,7 @@ it('shows recorded evidence and loads fresh receipt history after reconciliation
     return { data: { ...order, cashReceived: 100_000, feeDeducted: 5_000 } };
   });
 
-  render(
-    <QueryClientProvider
-      client={
-        new QueryClient({
-          defaultOptions: { queries: { staleTime: Infinity } },
-        })
-      }
-    >
-      <CodReceiptsPage />
-    </QueryClientProvider>,
-  );
+  renderWithQuery(<CodReceiptsPage />, { staleTime: Infinity });
   const historyTab = screen.getByRole('tab', { name: 'History' });
   fireEvent.click(historyTab);
   expect(await screen.findByText('No recorded COD receipts.')).toBeVisible();

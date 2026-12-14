@@ -1,6 +1,6 @@
 import { SellerListingEditorPage } from '@/features/seller-dashboard/components/SellerListingEditorPage';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { renderWithQuery } from './test-utils';
+import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const api = vi.hoisted(() => ({
@@ -46,17 +46,8 @@ vi.mock('@/shared/api/query-generated/product-media/product-media', () => ({
   productMediaControllerSetCover: vi.fn(),
 }));
 
-function renderEditor() {
-  return render(
-    <QueryClientProvider
-      client={
-        new QueryClient({ defaultOptions: { queries: { retry: false } } })
-      }
-    >
-      <SellerListingEditorPage shopId="shop-1" />
-    </QueryClientProvider>,
-  );
-}
+const renderEditor = () =>
+  renderWithQuery(<SellerListingEditorPage shopId="shop-1" />);
 
 async function chooseCategory() {
   await screen.findByRole('option', { name: 'Outerwear' });

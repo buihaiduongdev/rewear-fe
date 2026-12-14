@@ -913,3 +913,15 @@ Ghi một mục cho mỗi task có dùng AI. Cập nhật liên kết PR/commit 
 - **Cách kiểm chứng:** Quét lại `slop-lint` giảm từ 177 xuống 140 issues (giảm từ 13 xuống 6 rules), `pnpm check` pass 100% (0 lỗi, 0 cảnh báo), `pnpm test` pass 48/48 files (244/244 tests).
 - **Lỗi hoặc đề xuất sai của AI đã phát hiện:** Phát hiện và cập nhật lại chữ ký mock `mutate` tại 4 tệp kiểm thử bị lệch khi chuyển từ `mutateAsync` sang `mutate`.
 - **Minh chứng:** PR #75, branch `refactor/fe-quick-wins-and-dead-state`, commit `804a897`.
+
+### 2026-12-14 — Dọn test dư thừa, gom helper kiểm thử dùng chung và bổ sung property-based test
+
+- **Người thực hiện:** Bùi Hải Dương
+- **Công cụ:** Antigravity
+- **Mục đích và phạm vi:** Loại bỏ các tệp kiểm thử chỉ kiểm tra hợp đồng URL sinh tự động từ Orval, chuẩn hoá phần khởi tạo QueryClient và mock mutation lặp lại trong bộ kiểm thử frontend, đồng thời bổ sung kiểm thử dựa trên bất biến bằng `fast-check` cho các hàm thuần.
+- **Prompt chính:** Dọn các tệp kiểm thử trùng lặp và boilerplate dư thừa trong thư mục kiểm thử frontend, tách helper dùng chung cho QueryClient và mock mutation, đồng thời áp dụng `fast-check` cho các hàm tính toán thuần rồi mở PR.
+- **Đầu ra AI được sử dụng:** Xoá 3 tệp test hợp đồng Orval dư thừa; tạo bộ helper kiểm thử dùng chung và chuẩn hoá lại 24 tệp kiểm thử; cài đặt `fast-check` và viết thêm kiểm thử bất biến cho tính tổng thanh toán và định dạng ngày tháng.
+- **Phần tự làm hoặc đã chỉnh sửa:** Quyết định giữ lại kiểm thử membership có chứa logic nghiệp vụ thực tế, lựa chọn phạm vi áp dụng `fast-check` cho hàm thuần thay vì viết lại toàn bộ kiểm thử giao diện, và kiểm tra lại toàn bộ bộ test.
+- **Cách kiểm chứng:** `pnpm check` pass 100% (0 lỗi, 0 cảnh báo), `pnpm test` pass 46/46 files (243/243 tests), đồng thời review diff qua `gemini-web`.
+- **Lỗi hoặc đề xuất sai của AI đã phát hiện:** Phát hiện thiếu import `render` và `QueryClientProvider` ở 2 tệp kiểm thử khi dọn import hàng loạt; đã bổ sung lại và chạy pass toàn bộ bộ kiểm thử.
+- **Minh chứng:** PR #76, branch `refactor/clean-test-slop`, commit `e1a9e10`.

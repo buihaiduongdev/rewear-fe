@@ -1,5 +1,6 @@
 import { MessageWorkspace } from '@/modules/chat/components/MessageWorkspace';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { createTestQueryClient, renderWithQuery } from './test-utils';
+import { QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -47,20 +48,14 @@ const conversation = {
   lastMessageAt: '2026-11-25T10:00:00.000Z',
 };
 
-function renderChat(props?: {
+const renderChat = (props?: {
   initialShopId?: string;
   initialProductId?: string;
   initialOrderId?: string;
-}) {
-  const queryClient = new QueryClient({
-    defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
+}) =>
+  renderWithQuery(<MessageWorkspace side="BUYER" {...props} />, {
+    mutationsRetry: false,
   });
-  return render(
-    <QueryClientProvider client={queryClient}>
-      <MessageWorkspace side="BUYER" {...props} />
-    </QueryClientProvider>,
-  );
-}
 
 describe('MessageWorkspace', () => {
   beforeEach(() => {
@@ -111,9 +106,7 @@ describe('MessageWorkspace', () => {
   });
 
   it('isolates cached context and clears the draft when accounts switch', async () => {
-    const client = new QueryClient({
-      defaultOptions: { queries: { retry: false, staleTime: 60_000 } },
-    });
+    const client = createTestQueryClient({ staleTime: 60_000 });
     const view = () => (
       <QueryClientProvider client={client}>
         <MessageWorkspace

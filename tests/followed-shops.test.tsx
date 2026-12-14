@@ -1,7 +1,8 @@
 import { FollowedShopsPage } from '@/features/account/components/FollowedShopsPage';
 import { FollowShopButton } from '@/modules/shop-follows/components/FollowShopButton';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { QueryClientProvider } from '@tanstack/react-query';
+import { renderWithQuery } from './test-utils';
+import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { beforeEach, expect, it, vi } from 'vitest';
 
 const mocks = vi.hoisted(() => ({
@@ -42,17 +43,8 @@ const item = {
   shopId: 'shop-1',
   shop: { id: 'shop-1', name: 'Vintage shop', status: 'ACTIVE' },
 };
-function mount(child = <FollowedShopsPage />) {
-  const client = new QueryClient({
-    defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
-  });
-  return {
-    client,
-    ...render(
-      <QueryClientProvider client={client}>{child}</QueryClientProvider>,
-    ),
-  };
-}
+const mount = (child = <FollowedShopsPage />) =>
+  renderWithQuery(child, { mutationsRetry: false });
 beforeEach(() => {
   vi.clearAllMocks();
   mocks.status = 'authenticated';

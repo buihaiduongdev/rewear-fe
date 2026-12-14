@@ -1,6 +1,6 @@
 import AdminPayoutsPage from '@/app/admin/payouts/page';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { renderWithQuery } from './test-utils';
+import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const { api, useSessionMock } = vi.hoisted(() => ({
@@ -67,16 +67,8 @@ const succeededPayout = {
   transferEvidenceUrl: 'https://storage.example.com/receipt-initial.png',
 };
 
-function renderAdminPayouts() {
-  const queryClient = new QueryClient({
-    defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
-  });
-  return render(
-    <QueryClientProvider client={queryClient}>
-      <AdminPayoutsPage />
-    </QueryClientProvider>,
-  );
-}
+const renderAdminPayouts = () =>
+  renderWithQuery(<AdminPayoutsPage />, { mutationsRetry: false });
 
 describe('AdminPayoutsPage', () => {
   beforeEach(() => {

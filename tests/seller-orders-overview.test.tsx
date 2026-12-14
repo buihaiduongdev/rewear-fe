@@ -8,8 +8,8 @@ import {
   shipmentControllerCreate,
   shipmentControllerLabel,
 } from '@/shared/api/query-generated/shipments/shipments';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { renderWithQuery } from './test-utils';
+import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const useShopOrders = vi.hoisted(() => vi.fn());
@@ -30,14 +30,7 @@ vi.mock('@/shared/api/query-generated/shipments/shipments', () => ({
   shipmentControllerLabel: vi.fn(),
 }));
 
-function wrap(ui: React.ReactElement) {
-  const client = new QueryClient({
-    defaultOptions: { queries: { retry: false } },
-  });
-  return render(
-    <QueryClientProvider client={client}>{ui}</QueryClientProvider>,
-  );
-}
+const wrap = (ui: React.ReactElement) => renderWithQuery(ui);
 
 const sampleOrders = [
   {

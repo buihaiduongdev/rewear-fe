@@ -1,9 +1,10 @@
 import { AdminWorkspaceLayout } from '@/features/admin/AdminWorkspaceLayout';
 import { AdminCategoriesPage } from '@/features/admin/components/AdminCategoriesPage';
 import { AdminProductModerationPage } from '@/features/admin/components/AdminProductModerationPage';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { makeMutate, renderWithQuery } from './test-utils';
 
 const mocks = vi.hoisted(() => ({
   session: {
@@ -64,23 +65,6 @@ const pendingListing = {
     identitySalesPaused: false,
   },
 };
-
-function makeMutate(fn: (...args: unknown[]) => unknown) {
-  return (
-    vars: unknown,
-    opts?: {
-      onSuccess?: (res: unknown) => void;
-      onError?: (err: unknown) => void;
-    },
-  ) => {
-    Promise.resolve()
-      .then(() => fn(vars))
-      .then(
-        (res) => opts?.onSuccess?.(res),
-        (err) => opts?.onError?.(err),
-      );
-  };
-}
 
 vi.mock('@/features/admin/hooks/use-admin-moderation', () => ({
   adminModerationQueueKey: ['/api/moderations'],
@@ -172,18 +156,6 @@ vi.mock('@/shared/api/query-generated/categories/categories', () => ({
     isPending: false,
   }),
 }));
-
-function renderWithQuery(node: React.ReactNode) {
-  return render(
-    <QueryClientProvider
-      client={
-        new QueryClient({ defaultOptions: { queries: { retry: false } } })
-      }
-    >
-      {node}
-    </QueryClientProvider>,
-  );
-}
 
 describe('AdminWorkspaceLayout role guard', () => {
   beforeEach(() => {

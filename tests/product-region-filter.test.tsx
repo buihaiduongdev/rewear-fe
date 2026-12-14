@@ -1,6 +1,6 @@
 import { ProductFilterModal } from '@/features/home/components/ProductFilterModal';
 import { ProductsPage } from '@/features/home/components/ProductsPage';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { renderWithQuery } from './test-utils';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -114,11 +114,7 @@ describe('Shop region (provinceId) filter', () => {
   it('passes the pickup province filter to the catalog, shows the region chip, and clears it', () => {
     navMock.search = 'provinceId=202';
 
-    render(
-      <QueryClientProvider client={new QueryClient()}>
-        <ProductsPage />
-      </QueryClientProvider>,
-    );
+    renderWithQuery(<ProductsPage />);
 
     expect(navMock.findAllSpy).toHaveBeenCalledWith(
       expect.objectContaining({
