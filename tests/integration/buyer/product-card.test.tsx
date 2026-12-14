@@ -1,7 +1,62 @@
 import { ProductCard } from '@/features/home/components/ProductCard';
+import { cartQueryKey } from '@/modules/cart/hooks/use-cart';
+import { shopMembershipsQueryKey } from '@/modules/shop/hooks/use-shop-memberships';
 import type { Product } from '@/shared/utils/product';
-import { fireEvent, render, screen } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+import {
+  createQueryWrapper,
+  createTestQueryClient,
+  renderWithQuery,
+} from '../../_helpers/test-utils';
+
+const { pushMock, sessionState, cartAddMock } = vi.hoisted(() => ({
+  pushMock: vi.fn(),
+  sessionState: {
+    status: 'authenticated' as 'authenticated' | 'unauthenticated',
+    data: { user: { id: 'user-1', role: 'USER' } } as {
+      user: { id: string; role: string };
+    } | null,
+  },
+  cartAddMock: vi.fn(),
+}));
+
+vi.mock('next/navigation', () => ({
+  useRouter: () => ({ push: pushMock, replace: vi.fn() }),
+}));
+
+vi.mock('next-auth/react', () => ({
+  useSession: () => sessionState,
+}));
+
+vi.mock('@/shared/api/query-generated/cart/cart', async (importOriginal) => {
+  const actual =
+    await importOriginal<
+      typeof import('@/shared/api/query-generated/cart/cart')
+    >();
+  return {
+    ...actual,
+    useCartControllerAdd: (options?: {
+      mutation?: {
+        onSuccess?: (res: unknown, vars: unknown, ctx: unknown) => void;
+      };
+    }) => ({
+      isPending: false,
+      mutate: (
+        vars: unknown,
+        callbacks?: { onSuccess?: (res: unknown) => void },
+      ) => {
+        Promise.resolve()
+          .then(() => cartAddMock(vars))
+          .then((res) => {
+            options?.mutation?.onSuccess?.(res, vars, undefined);
+            callbacks?.onSuccess?.(res);
+          });
+      },
+    }),
+  };
+});
 
 const mockProduct: Product = {
   id: 'prod-1',
@@ -35,8 +90,14 @@ const mockProduct: Product = {
 };
 
 describe('ProductCard', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    sessionState.status = 'authenticated';
+    sessionState.data = { user: { id: 'user-1', role: 'USER' } };
+  });
+
   it('renders product details and shop name', () => {
-    render(<ProductCard product={mockProduct} onSelectShop={vi.fn()} />);
+    renderWithQuery(<ProductCard product={mockProduct} onSelectShop={vi.fn()} />);
 
     expect(
       screen.getByRole('link', { name: 'View Vintage Leather Jacket' }),
@@ -48,12 +109,8 @@ describe('ProductCard', () => {
 
   it('calls onSelectShop when clicking shop name and stops propagation', () => {
     const onSelectShop = vi.fn();
-    render(
-      <ProductCard
-        product={mockProduct}
-
-        onSelectShop={onSelectShop}
-      />,
+    renderWithQuery(
+      <ProductCard product={mockProduct} onSelectShop={onSelectShop} />,
     );
 
     const shopButtons = screen.getAllByTitle('Filter by @hanoivintage');
@@ -67,14 +124,14 @@ describe('ProductCard', () => {
       ...mockProduct,
       shop: undefined as unknown as Product['shop'],
     };
-    render(<ProductCard product={noShopProduct} />);
+    renderWithQuery(<ProductCard product={noShopProduct} />);
 
     expect(screen.queryByText(/@/)).not.toBeInTheDocument();
     expect(screen.getAllByText(/L · Very good/)).toHaveLength(2);
   });
 
   it('uses shop initials when the server has no logo', () => {
-    render(<ProductCard product={mockProduct} onSelectShop={vi.fn()} />);
+    renderWithQuery(<ProductCard product={mockProduct} onSelectShop={vi.fn()} />);
     expect(screen.getAllByText('H')).toHaveLength(2);
   });
 
@@ -86,12 +143,104 @@ describe('ProductCard', () => {
         logoUrl: 'https://cdn.example.com/logo.jpg',
       },
     };
-    render(
+    renderWithQuery(
       <ProductCard
         product={productWithLogo as unknown as Product}
         onSelectShop={vi.fn()}
       />,
     );
     expect(screen.getAllByAltText('hanoivintage')).toHaveLength(2);
+  });
+
+  it('adds product to cart on click without propagating to parent', async () => {
+    cartAddMock.mockResolvedValue({
+      data: {
+        groups: [
+          {
+            shop: { id: 'shop-123', name: 'hanoivintage' },
+            items: [{ productId: 'prod-1', availability: 'AVAILABLE' }],
+          },
+        ],
+        summary: {
+          itemCount: 1,
+          availableItemCount: 1,
+          totalPrice: 550000,
+          currency: 'VND',
+        },
+      },
+    });
+    const parentClick = vi.fn();
+
+    renderWithQuery(
+      <div onClick={parentClick}>
+        <ProductCard product={mockProduct} />
+      </div>,
+    );
+
+    const addButton = screen.getByRole('button', { name: 'Add to cart' });
+    fireEvent.click(addButton);
+
+    expect(parentClick).not.toHaveBeenCalled();
+    await waitFor(() =>
+      expect(cartAddMock).toHaveBeenCalledWith({ productId: 'prod-1' }),
+    );
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: 'In cart' })).toBeDisabled(),
+    );
+  });
+
+  it('redirects unauthenticated users to login when clicking Add to cart', () => {
+    sessionState.status = 'unauthenticated';
+    sessionState.data = null;
+
+    renderWithQuery(<ProductCard product={mockProduct} />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Add to cart' }));
+
+    expect(pushMock).toHaveBeenCalledWith(
+      '/login?callbackUrl=%2Fproducts%2Fprod-1',
+    );
+    expect(cartAddMock).not.toHaveBeenCalled();
+  });
+
+  it('shows In cart disabled state from shared cart query cache', () => {
+    const client = createTestQueryClient();
+    client.setQueryData(cartQueryKey('user-1'), {
+      data: {
+        groups: [
+          {
+            shop: { id: 'shop-123', name: 'hanoivintage' },
+            items: [{ productId: 'prod-1', availability: 'AVAILABLE' }],
+          },
+        ],
+      },
+    });
+
+    render(<ProductCard product={mockProduct} />, {
+      wrapper: createQueryWrapper(client),
+    });
+
+    const button = screen.getByRole('button', { name: 'In cart' });
+    expect(button).toBeDisabled();
+    expect(cartAddMock).not.toHaveBeenCalled();
+  });
+
+  it('hides Add to cart button for non-ACTIVE products or own-shop products', () => {
+    const client = createTestQueryClient();
+    const { rerender } = render(
+      <ProductCard product={{ ...mockProduct, status: 'SOLD' }} />,
+      { wrapper: createQueryWrapper(client) },
+    );
+    expect(
+      screen.queryByRole('button', { name: 'Add to cart' }),
+    ).not.toBeInTheDocument();
+
+    client.setQueryData([...shopMembershipsQueryKey, 'user-1'], {
+      data: { shopId: 'shop-123', memberRole: 'OWNER' },
+    });
+    rerender(<ProductCard product={mockProduct} />);
+    expect(
+      screen.queryByRole('button', { name: 'Add to cart' }),
+    ).not.toBeInTheDocument();
   });
 });

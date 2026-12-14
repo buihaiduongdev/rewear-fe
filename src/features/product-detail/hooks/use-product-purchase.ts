@@ -4,11 +4,7 @@ import { useRef, useState } from 'react';
 
 import { useRouter } from 'next/navigation';
 
-import {
-  cartQueryKey,
-  useAddCartItem,
-  useCart,
-} from '@/modules/cart/hooks/use-cart';
+import { cartQueryKey, useCart } from '@/modules/cart/hooks/use-cart';
 import { getApiErrorMessage } from '@/shared/api/api-error';
 import type { ProductControllerFindOne200Data } from '@/shared/api/models';
 import { cartControllerAdd } from '@/shared/api/query-generated/cart/cart';
@@ -18,6 +14,7 @@ import {
 } from '@/shared/api/query-generated/checkout/checkout';
 import { useUserAddressControllerFindAll } from '@/shared/api/query-generated/user-addresses/user-addresses';
 import { TOAST_DURATION_MS } from '@/shared/constants/toast';
+import { useAddToCartAction } from '@/shared/hooks/use-product-card-cart';
 import { useToastStore } from '@/shared/stores/toast.store';
 import {
   getCheckoutRequest,
@@ -34,7 +31,7 @@ export function useProductPurchase(
   const { data: session, status: authStatus } = useSession();
   const addToast = useToastStore((s) => s.addToast);
   const cart = useCart();
-  const addCartItem = useAddCartItem();
+  const { addItemToCart, isPending: isAddingToCart } = useAddToCartAction();
   const [addressModalOpen, setAddressModalOpen] = useState(false);
   const buyingRef = useRef(false);
   const client = useQueryClient();
@@ -50,38 +47,7 @@ export function useProductPurchase(
   );
   const handleAddToCart = () => {
     if (!product) return;
-    if (authStatus !== 'authenticated' || session?.error) {
-      router.push(
-        `/login?callbackUrl=${encodeURIComponent(`/products/${product.id}`)}`,
-      );
-      return;
-    }
-
-    addCartItem.mutate(
-      { productId: product.id },
-      {
-        onSuccess: () => {
-          addToast({
-            type: 'success',
-            title: 'Added to cart',
-            description: [product.title, product.size]
-              .filter(Boolean)
-              .join(' · '),
-            durationMs: TOAST_DURATION_MS.DEFAULT,
-            href: '/cart',
-            actionLabel: 'View cart',
-          });
-        },
-        onError: (err) => {
-          addToast({
-            type: 'error',
-            title: 'Could not add to cart',
-            description: getApiErrorMessage(err),
-            durationMs: TOAST_DURATION_MS.DEFAULT,
-          });
-        },
-      },
-    );
+    addItemToCart(product);
   };
 
   const purchase = useMutation({
@@ -185,7 +151,7 @@ export function useProductPurchase(
   return {
     alreadyInCart,
     isBuyingNow: purchase.isPending,
-    isPending: addCartItem.isPending,
+    isPending: isAddingToCart,
     handleAddToCart,
     handleBuyNow: () => buyNow(),
     addressModalOpen,
