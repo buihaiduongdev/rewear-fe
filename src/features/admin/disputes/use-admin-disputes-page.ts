@@ -1,0 +1,166 @@
+'use client';
+
+import { useState } from 'react';
+
+import {
+  type DisputeCaseView,
+  type DisputeIssueView,
+  openDisputeEvidenceDownload,
+  type ReturnView,
+} from '@/modules/disputes/api';
+import { getApiErrorMessage } from '@/shared/api/api-error';
+import {
+  disputeControllerAdminDetail,
+  disputeControllerAdminList,
+  disputeControllerExecuteRefund,
+  disputeControllerUpdateReturnStatus,
+} from '@/shared/api/generated/disputes/disputes';
+import { useMutation, useQuery } from '@tanstack/react-query';
+
+import type { DisputeRulingTarget } from './use-dispute-decision-dialog';
+
+export type DisputeQueueFilter = 'ALL' | 'OPEN' | 'OVERDUE' | 'APPEALS' | 'CLOSED';
+
+export function useAdminDisputesPage() {
+  const [filter, setFilter] = useState<DisputeQueueFilter>('OPEN');
+  const [selectedCaseId, setSelectedCaseId] = useState<string | null>(null);
+  const [rulingTarget, setRulingTarget] = useState<DisputeRulingTarget | null>(
+    null,
+  );
+  const [extendTarget, setExtendTarget] = useState<DisputeIssueView | null>(
+    null,
+  );
+  const [labelTarget, setLabelTarget] = useState<ReturnView | null>(null);
+  const [feedbackError, setFeedbackError] = useState('');
+  const [feedbackSuccess, setFeedbackSuccess] = useState('');
+
+  const queueQuery = useQuery({
+    queryKey: ['admin-disputes'],
+    queryFn: () => disputeControllerAdminList({ offset: 0 }),
+    retry: false,
+    refetchOnWindowFocus: 'always',
+  });
+
+  const detailQuery = useQuery({
+    queryKey: ['admin-dispute-detail', selectedCaseId],
+    queryFn: () => disputeControllerAdminDetail(selectedCaseId!),
+    enabled: Boolean(selectedCaseId),
+    retry: false,
+    refetchOnWindowFocus: 'always',
+  });
+
+  const cases = (queueQuery.data?.data ?? []) as unknown as DisputeCaseView[];
+  const filteredCases = cases.filter((item) => {
+    if (filter === 'ALL') return true;
+    if (filter === 'OPEN') return item.state === 'OPEN';
+    if (filter === 'CLOSED') return item.state === 'CLOSED';
+    if (filter === 'OVERDUE')
+      return item.issues.some((issue) => issue.reviewOverdue);
+    if (filter === 'APPEALS')
+      return item.issues.some((issue) => issue.status === 'APPEAL_REVIEW');
+    return true;
+  });
+
+  const refreshAll = async (message?: string) => {
+    setFeedbackError('');
+    setFeedbackSuccess(message ?? '');
+    await Promise.all([
+      queueQuery.refetch(),
+      ...(selectedCaseId ? [detailQuery.refetch()] : []),
+    ]);
+  };
+
+  const refundMutation = useMutation({
+    mutationFn: (decisionId: string) =>
+      disputeControllerExecuteRefund(decisionId),
+    meta: { skipSuccessToast: true, skipErrorToast: true },
+    onMutate: () => {
+      setFeedbackError('');
+      setFeedbackSuccess('');
+    },
+    onSuccess: async ({ data: credit }) => {
+      await refreshAll(credit ? 'Refund execution recorded.' : undefined);
+      if (!credit)
+        setFeedbackError(
+          'No refund was issued. Check the return and funding status.',
+        );
+    },
+    onError: (err) => setFeedbackError(getApiErrorMessage(err)),
+  });
+
+  const carrierStatusMutation = useMutation({
+    mutationFn: (input: {
+      returnId: string;
+      status: 'IN_TRANSIT' | 'DELIVERED';
+    }) =>
+      disputeControllerUpdateReturnStatus(input.returnId, {
+        status: input.status,
+      }),
+    onSuccess: () => refreshAll('Return shipment status updated.'),
+    onError: (err) => setFeedbackError(getApiErrorMessage(err)),
+  });
+
+  function handleFilterChange(nextFilter: DisputeQueueFilter) {
+    setFilter(nextFilter);
+    void refreshAll();
+  }
+
+  function handleSelectCase(caseId: string) {
+    setSelectedCaseId(caseId);
+    setFeedbackError('');
+    setFeedbackSuccess('');
+  }
+
+  function handleDownload(evidenceId: string) {
+    setFeedbackError('');
+    void openDisputeEvidenceDownload(evidenceId, true).catch((err) => {
+      setFeedbackError(getApiErrorMessage(err));
+    });
+  }
+
+  async function handleRulingDone() {
+    const label =
+      rulingTarget?.mode === 'APPEAL'
+        ? 'Appeal decision recorded.'
+        : 'Dispute decision recorded.';
+    setRulingTarget(null);
+    await refreshAll(label);
+  }
+
+  async function handleExtendDone() {
+    setExtendTarget(null);
+    await refreshAll('Review SLA extended to 5 business days.');
+  }
+
+  async function handleLabelDone() {
+    setLabelTarget(null);
+    await refreshAll('Return waybill issued.');
+  }
+
+  const detail = detailQuery.data?.data ?? null;
+
+  return {
+    filter,
+    selectedCaseId,
+    rulingTarget,
+    setRulingTarget,
+    extendTarget,
+    setExtendTarget,
+    labelTarget,
+    setLabelTarget,
+    feedbackError,
+    feedbackSuccess,
+    queueQuery,
+    detailQuery,
+    filteredCases,
+    refundMutation,
+    carrierStatusMutation,
+    detail,
+    handleFilterChange,
+    handleSelectCase,
+    handleDownload,
+    handleRulingDone,
+    handleExtendDone,
+    handleLabelDone,
+  };
+}

@@ -1,87 +1,32 @@
 'use client';
 
-import { useMemo, useState } from 'react';
-
-import { getApiErrorMessage } from '@/shared/api/api-error';
-import type { CategoryControllerFindAll200DataItem } from '@/shared/api/models';
-import {
-  getCategoryControllerFindAllQueryKey,
-  useCategoryControllerFindAll,
-  useCategoryControllerUpdate,
-} from '@/shared/api/query-generated/categories/categories';
-import { useQueryClient } from '@tanstack/react-query';
 import { AlertTriangle, CheckCircle2, Plus, Search } from 'lucide-react';
 
+import { useAdminCategories } from '../hooks/use-admin-categories';
 import { AdminCategoryModal } from './AdminCategoryModal';
 
-type ActiveFilter = 'ALL' | 'ACTIVE' | 'INACTIVE';
+const STATUS_FILTERS = ['ALL', 'ACTIVE', 'INACTIVE'] as const;
 
 export function AdminCategoriesPage() {
-  const queryClient = useQueryClient();
-  const [search, setSearch] = useState('');
-  const [statusFilter, setStatusFilter] = useState<ActiveFilter>('ALL');
-  const [modalOpen, setModalOpen] = useState(false);
-  const [editingCategory, setEditingCategory] =
-    useState<CategoryControllerFindAll200DataItem | null>(null);
-  const [feedback, setFeedback] = useState('');
-  const [toggleError, setToggleError] = useState('');
-
-  const categoriesQuery = useCategoryControllerFindAll({
-    query: {
-      meta: { skipErrorToast: true },
-    },
-  });
-
-  const updateMutation = useCategoryControllerUpdate();
-
-  const categories = useMemo(
-    () => categoriesQuery.data?.data ?? [],
-    [categoriesQuery.data?.data],
-  );
-
-  const filteredCategories = useMemo(() => {
-    const keyword = search.trim().toLowerCase();
-    return categories.filter((category) => {
-      const matchesKeyword =
-        !keyword ||
-        category.name.toLowerCase().includes(keyword) ||
-        category.slug.toLowerCase().includes(keyword);
-      const matchesStatus =
-        statusFilter === 'ALL' ||
-        (statusFilter === 'ACTIVE' && category.isActive) ||
-        (statusFilter === 'INACTIVE' && !category.isActive);
-      return matchesKeyword && matchesStatus;
-    });
-  }, [categories, search, statusFilter]);
-
-  function refreshCategories(message: string) {
-    setFeedback(message);
-    setToggleError('');
-    void queryClient.invalidateQueries({
-      queryKey: getCategoryControllerFindAllQueryKey(),
-    });
-  }
-
-  function handleToggleActive(
-    category: CategoryControllerFindAll200DataItem,
-  ) {
-    setToggleError('');
-    setFeedback('');
-    updateMutation.mutate(
-      {
-        id: category.id,
-        data: { isActive: !category.isActive },
-      },
-      {
-        onSuccess: () => {
-          refreshCategories(
-            `${category.name} is now ${!category.isActive ? 'active' : 'inactive'}.`,
-          );
-        },
-        onError: (cause) => setToggleError(getApiErrorMessage(cause)),
-      },
-    );
-  }
+  const {
+    search,
+    setSearch,
+    statusFilter,
+    setStatusFilter,
+    modalOpen,
+    editingCategory,
+    feedback,
+    toggleError,
+    categoriesQuery,
+    updateMutation,
+    categories,
+    filteredCategories,
+    refreshCategories,
+    handleOpenCreate,
+    handleOpenEdit,
+    handleCloseModal,
+    handleToggleActive,
+  } = useAdminCategories();
 
   return (
     <div className="space-y-8">
@@ -98,10 +43,7 @@ export function AdminCategoriesPage() {
 
         <button
           type="button"
-          onClick={() => {
-            setEditingCategory(null);
-            setModalOpen(true);
-          }}
+          onClick={handleOpenCreate}
           className="bg-rewear-accent text-rewear-text hover:bg-rewear-accent/90 inline-flex h-12 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-[8px] px-5 text-sm font-semibold transition"
         >
           <Plus size={16} aria-hidden="true" />
@@ -128,7 +70,7 @@ export function AdminCategoriesPage() {
         </div>
 
         <div className="flex items-center gap-2">
-          {(['ALL', 'ACTIVE', 'INACTIVE'] as const).map((status) => (
+          {STATUS_FILTERS.map((status) => (
             <button
               key={status}
               type="button"
@@ -238,10 +180,7 @@ export function AdminCategoriesPage() {
                       <div className="inline-flex items-center gap-2">
                         <button
                           type="button"
-                          onClick={() => {
-                            setEditingCategory(category);
-                            setModalOpen(true);
-                          }}
+                          onClick={() => handleOpenEdit(category)}
                           className="border-rewear-border text-rewear-text hover:bg-rewear-soft min-h-11 cursor-pointer rounded-[8px] border px-3 text-xs font-semibold transition"
                         >
                           Edit
@@ -280,7 +219,7 @@ export function AdminCategoriesPage() {
       <AdminCategoryModal
         open={modalOpen}
         category={editingCategory}
-        onClose={() => setModalOpen(false)}
+        onClose={handleCloseModal}
         onSaved={refreshCategories}
       />
     </div>

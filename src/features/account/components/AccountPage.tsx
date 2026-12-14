@@ -1,97 +1,44 @@
 'use client';
 
-import { useState } from 'react';
-
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 
 import { CartLink } from '@/modules/cart/components/CartLink';
-import { useInvitationClock } from '@/modules/shop/hooks/use-invitation-clock';
-import { shopMembershipsQueryKey } from '@/modules/shop/hooks/use-shop-memberships';
-import { getApiErrorMessage } from '@/shared/api/api-error';
-import {
-  getShopControllerFindMyInvitationsQueryKey,
-  useShopControllerAccept,
-  useShopControllerFindMyInvitations,
-} from '@/shared/api/query-generated/shops/shops';
-import { useUserControllerGetMe } from '@/shared/api/query-generated/users/users';
 import { MarketplaceFooter } from '@/shared/components/marketplace/MarketplaceFooter';
 import { MarketplaceHeader } from '@/shared/components/marketplace/MarketplaceHeader';
 import { MobileNavigation } from '@/shared/components/marketplace/MobileNavigation';
 import { Badge } from '@/shared/components/ui/badge';
-import { useToastStore } from '@/shared/stores/toast.store';
 import { formatShortDate } from '@/shared/utils/date';
-import { useQueryClient } from '@tanstack/react-query';
 import { Pencil, UserCheck } from 'lucide-react';
-import { useSession } from 'next-auth/react';
 
+import { useAccountPage } from '../hooks/use-account-page';
 import { AccountAddressesSection } from './AccountAddressesSection';
 import { AccountRecentOrdersCard } from './AccountRecentOrdersCard';
 import { EditProfileDialog } from './EditProfileDialog';
 
 export function AccountPage() {
-  const router = useRouter();
-  const queryClient = useQueryClient();
-  const { data: session, status } = useSession();
-  const addToast = useToastStore((s) => s.addToast);
-
-  const enabled = status === 'authenticated' && !session?.error;
-  const [editProfileOpen, setEditProfileOpen] = useState(false);
-
-  const profileQuery = useUserControllerGetMe({
-    query: { enabled },
-  });
-
-  const invitationsQuery = useShopControllerFindMyInvitations({
-    query: { enabled, meta: { skipErrorToast: true } },
-  });
-
-  const acceptInvitation = useShopControllerAccept({
-    mutation: { meta: { skipSuccessToast: true, skipErrorToast: true } },
-  });
-
-  const profile = profileQuery.data?.data;
-  const invitations = invitationsQuery.data?.data ?? [];
-  const now = useInvitationClock(invitations.length > 0);
-
-  const handleAcceptInvitation = (invitationId: string) => {
-    acceptInvitation.mutate(
-      { invitationId },
-      {
-        onSuccess: async () => {
-          await queryClient.invalidateQueries({
-            queryKey: getShopControllerFindMyInvitationsQueryKey(),
-          });
-          await queryClient.invalidateQueries({
-            queryKey: shopMembershipsQueryKey,
-          });
-          addToast({
-            type: 'success',
-            title: 'Shop invitation accepted',
-            description: 'You can now access the seller workspace.',
-            durationMs: 3500,
-          });
-        },
-        onError: (error) => {
-          addToast({
-            type: 'error',
-            title: 'Could not accept invitation',
-            description: getApiErrorMessage(error),
-            durationMs: 4000,
-          });
-        },
-      },
-    );
-  };
+  const {
+    status,
+    enabled,
+    userId,
+    editProfileOpen,
+    setEditProfileOpen,
+    profile,
+    isProfilePending,
+    isProfileError,
+    refetchProfile,
+    invitations,
+    now,
+    isAcceptingInvitation,
+    handleAcceptInvitation,
+    handleSearch,
+  } = useAccountPage();
 
   return (
     <div className="bg-rewear-surface text-rewear-text flex min-h-dvh flex-col">
       <MarketplaceHeader
         cartAction={<CartLink />}
         search=""
-        onSearch={(value) =>
-          router.push(`/products?search=${encodeURIComponent(value)}`)
-        }
+        onSearch={handleSearch}
       />
 
       <main
@@ -177,16 +124,16 @@ export function AccountPage() {
                   )}
                 </div>
 
-                {profileQuery.isPending ? (
+                {isProfilePending ? (
                   <p role="status" className="text-rewear-muted text-sm">
                     Loading profile…
                   </p>
-                ) : profileQuery.isError ? (
+                ) : isProfileError ? (
                   <div role="alert" className="space-y-2 text-sm">
                     <p>Could not load your profile details.</p>
                     <button
                       type="button"
-                      onClick={() => void profileQuery.refetch()}
+                      onClick={refetchProfile}
                       className="min-h-11 cursor-pointer font-semibold underline"
                     >
                       Retry
@@ -280,14 +227,14 @@ export function AccountPage() {
                             disabled={
                               now === undefined ||
                               expired ||
-                              acceptInvitation.isPending
+                              isAcceptingInvitation
                             }
                             onClick={() =>
                               void handleAcceptInvitation(invitation.id)
                             }
                             className="bg-rewear-accent text-rewear-text hover:bg-rewear-accent/90 min-h-11 cursor-pointer px-4 text-sm font-semibold transition disabled:opacity-50"
                           >
-                            {acceptInvitation.isPending
+                            {isAcceptingInvitation
                               ? 'Accepting…'
                               : 'Accept invitation'}
                           </button>
@@ -298,16 +245,10 @@ export function AccountPage() {
                 </section>
               )}
 
-              <AccountAddressesSection
-                enabled={enabled}
-                userId={session?.user.id}
-              />
+              <AccountAddressesSection enabled={enabled} userId={userId} />
             </div>
 
-            <AccountRecentOrdersCard
-              enabled={enabled}
-              userId={session?.user.id}
-            />
+            <AccountRecentOrdersCard enabled={enabled} userId={userId} />
           </div>
         )}
       </main>

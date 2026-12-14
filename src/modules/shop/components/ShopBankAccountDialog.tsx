@@ -1,12 +1,6 @@
 'use client';
 
-import { type FormEvent, useState } from 'react';
-
 import { getApiErrorMessage } from '@/shared/api/api-error';
-import {
-  shopFinanceControllerAddBank,
-  shopFinanceControllerEditBank,
-} from '@/shared/api/generated/shop-finance/shop-finance';
 import {
   Dialog,
   DialogContent,
@@ -14,14 +8,12 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/shared/components/ui/dialog';
-import { useMutation } from '@tanstack/react-query';
 
 import {
-  type BankAccountValidationErrors,
   COMMON_VN_BANKS,
   type ShopBankAccount,
-  validateBankAccountFields,
 } from '../api/shop-bank-accounts';
+import { useShopBankAccountForm } from '../hooks/use-shop-bank-account-form';
 
 export function ShopBankAccountDialog({
   shopId,
@@ -36,48 +28,22 @@ export function ShopBankAccountDialog({
   onClose: () => void;
   onSuccess: () => void | Promise<void>;
 }) {
-  const [bankCode, setBankCode] = useState(editing?.bankCode ?? '');
-  const [accountNumber, setAccountNumber] = useState(
-    editing?.accountNumber ?? '',
-  );
-  const [accountName, setAccountName] = useState(editing?.accountName ?? '');
-  const [isDefault, setIsDefault] = useState(
-    editing ? editing.isDefault : defaultIsDefault,
-  );
-  const [ownerConfirmed, setOwnerConfirmed] = useState(Boolean(editing));
-  const [errors, setErrors] = useState<BankAccountValidationErrors>({});
-
-  const saveMutation = useMutation({
-    mutationFn: () => {
-      const payload = {
-        bankCode: bankCode.trim().toUpperCase(),
-        accountNumber: accountNumber.replace(/\s+/g, ''),
-        accountName: accountName.trim(),
-        ownerConfirmed: true as const,
-        isDefault,
-      };
-      return editing
-        ? shopFinanceControllerEditBank(shopId, editing.id, payload)
-        : shopFinanceControllerAddBank(shopId, payload);
-    },
-    onSuccess: async () => {
-      await onSuccess();
-    },
-    meta: { skipSuccessToast: true, skipErrorToast: true },
-  });
-
-  const handleSubmit = (event: FormEvent) => {
-    event.preventDefault();
-    const validation = validateBankAccountFields({
-      bankCode,
-      accountNumber,
-      accountName,
-      ownerConfirmed,
-    });
-    setErrors(validation);
-    if (Object.keys(validation).length > 0) return;
-    saveMutation.mutate();
-  };
+  const {
+    bankCode,
+    accountNumber,
+    accountName,
+    isDefault,
+    ownerConfirmed,
+    setBankCode,
+    setAccountNumber,
+    setAccountName,
+    setIsDefault,
+    setOwnerConfirmed,
+    errors,
+    saveError,
+    isPending,
+    handleSubmit,
+  } = useShopBankAccountForm({ shopId, editing, defaultIsDefault, onSuccess });
 
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
@@ -214,18 +180,18 @@ export function ShopBankAccountDialog({
             )}
           </div>
 
-          {!!saveMutation.error && (
+          {!!saveError && (
             <p role="alert" className="text-destructive text-sm">
-              {getApiErrorMessage(saveMutation.error)}
+              {getApiErrorMessage(saveError)}
             </p>
           )}
 
           <button
             type="submit"
-            disabled={saveMutation.isPending}
+            disabled={isPending}
             className="bg-rewear-accent text-rewear-text hover:bg-rewear-accent/90 flex min-h-12 w-full cursor-pointer items-center justify-center text-sm font-semibold transition disabled:opacity-50"
           >
-            {saveMutation.isPending ? 'Saving…' : 'Save bank account'}
+            {isPending ? 'Saving…' : 'Save bank account'}
           </button>
         </form>
       </DialogContent>

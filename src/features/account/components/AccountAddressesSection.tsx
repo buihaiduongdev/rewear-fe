@@ -1,36 +1,11 @@
 'use client';
 
-import { useState } from 'react';
-
-import {
-  AddressFormDialog,
-  type UserAddressFormValues,
-} from '@/modules/address';
-import { getApiErrorMessage } from '@/shared/api/api-error';
-import type { UserAddressControllerFindAll200DataItem } from '@/shared/api/models';
-import {
-  getUserAddressControllerFindAllQueryKey,
-  useUserAddressControllerFindAll,
-  useUserAddressControllerRemove,
-  useUserAddressControllerUpdate,
-} from '@/shared/api/query-generated/user-addresses/user-addresses';
+import { AddressFormDialog } from '@/modules/address';
 import { Badge } from '@/shared/components/ui/badge';
-import { useToastStore } from '@/shared/stores/toast.store';
-import { useQueryClient } from '@tanstack/react-query';
 import { MapPin, Plus, Trash2 } from 'lucide-react';
 
-type AddressRecord = UserAddressControllerFindAll200DataItem;
-
-function formatFullAddress(address: AddressRecord) {
-  return [
-    address.addressLine,
-    address.wardName,
-    address.districtName,
-    address.provinceName,
-  ]
-    .filter(Boolean)
-    .join(', ');
-}
+import { useAccountAddresses } from '../hooks/use-account-addresses';
+import { formatFullAddress } from '../utils/account-address.util';
 
 export function AccountAddressesSection({
   enabled,
@@ -39,91 +14,26 @@ export function AccountAddressesSection({
   enabled: boolean;
   userId?: string;
 }) {
-  const queryClient = useQueryClient();
-  const addToast = useToastStore((s) => s.addToast);
-
-  const [addressDialogOpen, setAddressDialogOpen] = useState(false);
-  const [editingAddress, setEditingAddress] = useState<AddressRecord | null>(
-    null,
-  );
-  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
-  const [actionError, setActionError] = useState('');
-
-  const addressesQuery = useUserAddressControllerFindAll({
-    query: { enabled },
-  });
-
-  const updateAddress = useUserAddressControllerUpdate({
-    mutation: { meta: { skipSuccessToast: true, skipErrorToast: true } },
-  });
-
-  const removeAddress = useUserAddressControllerRemove({
-    mutation: { meta: { skipSuccessToast: true, skipErrorToast: true } },
-  });
-
-  const addresses = addressesQuery.data?.data ?? [];
-
-  const invalidateAddresses = async () => {
-    await queryClient.invalidateQueries({
-      queryKey: getUserAddressControllerFindAllQueryKey(),
-    });
-    await queryClient.invalidateQueries({
-      queryKey: ['/api/user-addresses', userId],
-    });
-  };
-
-  const handleSetDefault = (addressId: string) => {
-    setActionError('');
-    updateAddress.mutate(
-      {
-        id: addressId,
-        data: { isDefault: true },
-      },
-      {
-        onSuccess: async () => {
-          await invalidateAddresses();
-          addToast({
-            type: 'success',
-            title: 'Default address updated',
-            durationMs: 3000,
-          });
-        },
-        onError: (error) => setActionError(getApiErrorMessage(error)),
-      },
-    );
-  };
-
-  const handleDelete = (addressId: string) => {
-    setActionError('');
-    removeAddress.mutate(
-      { id: addressId },
-      {
-        onSuccess: async () => {
-          setConfirmDeleteId(null);
-          await invalidateAddresses();
-          addToast({
-            type: 'success',
-            title: 'Address removed',
-            durationMs: 3000,
-          });
-        },
-        onError: (error) => setActionError(getApiErrorMessage(error)),
-      },
-    );
-  };
-
-  const editingInitialValues: Partial<UserAddressFormValues> | undefined =
-    editingAddress
-      ? {
-          recipientName: editingAddress.recipientName,
-          phone: editingAddress.phone,
-          addressLine: editingAddress.addressLine,
-          provinceId: editingAddress.provinceId ?? '',
-          districtId: editingAddress.districtId ?? '',
-          wardCode: editingAddress.wardCode ?? '',
-          isDefault: editingAddress.isDefault,
-        }
-      : undefined;
+  const {
+    addresses,
+    isPending,
+    isError,
+    refetch,
+    isMutating,
+    isRemoving,
+    addressDialogOpen,
+    editingAddressId,
+    editingInitialValues,
+    confirmDeleteId,
+    setConfirmDeleteId,
+    actionError,
+    handleSetDefault,
+    handleDelete,
+    openNewAddressDialog,
+    openEditAddressDialog,
+    handleDialogOpenChange,
+    handleAddressSaved,
+  } = useAccountAddresses({ enabled, userId });
 
   return (
     <section
@@ -144,10 +54,7 @@ export function AccountAddressesSection({
         </div>
         <button
           type="button"
-          onClick={() => {
-            setEditingAddress(null);
-            setAddressDialogOpen(true);
-          }}
+          onClick={openNewAddressDialog}
           className="bg-rewear-accent text-rewear-text hover:bg-rewear-accent/90 inline-flex min-h-11 cursor-pointer items-center gap-2 px-4 text-sm font-semibold transition"
         >
           <Plus size={16} aria-hidden="true" />
@@ -161,16 +68,16 @@ export function AccountAddressesSection({
         </p>
       )}
 
-      {addressesQuery.isPending ? (
+      {isPending ? (
         <p role="status" className="text-rewear-muted text-sm">
           Loading addresses…
         </p>
-      ) : addressesQuery.isError ? (
+      ) : isError ? (
         <div role="alert" className="space-y-2 text-sm">
           <p>Could not load your saved addresses.</p>
           <button
             type="button"
-            onClick={() => void addressesQuery.refetch()}
+            onClick={refetch}
             className="min-h-11 cursor-pointer font-semibold underline"
           >
             Retry
@@ -190,8 +97,6 @@ export function AccountAddressesSection({
         <div className="space-y-4">
           {addresses.map((address) => {
             const isDeleting = confirmDeleteId === address.id;
-            const isMutating =
-              updateAddress.isPending || removeAddress.isPending;
 
             return (
               <article
@@ -229,10 +134,7 @@ export function AccountAddressesSection({
                   <button
                     type="button"
                     disabled={isMutating}
-                    onClick={() => {
-                      setEditingAddress(address);
-                      setAddressDialogOpen(true);
-                    }}
+                    onClick={() => openEditAddressDialog(address)}
                     className="min-h-11 cursor-pointer underline underline-offset-4 disabled:opacity-50"
                   >
                     Edit
@@ -241,7 +143,7 @@ export function AccountAddressesSection({
                     <div className="flex items-center gap-2">
                       <button
                         type="button"
-                        disabled={removeAddress.isPending}
+                        disabled={isRemoving}
                         onClick={() => void handleDelete(address.id)}
                         className="text-destructive min-h-11 cursor-pointer underline underline-offset-4"
                       >
@@ -276,20 +178,10 @@ export function AccountAddressesSection({
 
       <AddressFormDialog
         open={addressDialogOpen}
-        onOpenChange={(open) => {
-          setAddressDialogOpen(open);
-          if (!open) setEditingAddress(null);
-        }}
-        addressId={editingAddress?.id}
+        onOpenChange={handleDialogOpenChange}
+        addressId={editingAddressId}
         initialValues={editingInitialValues}
-        onSaved={() => {
-          void invalidateAddresses();
-          addToast({
-            type: 'success',
-            title: editingAddress ? 'Address updated' : 'Address added',
-            durationMs: 3000,
-          });
-        }}
+        onSaved={handleAddressSaved}
       />
     </section>
   );

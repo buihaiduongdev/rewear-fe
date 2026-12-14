@@ -1,34 +1,18 @@
 'use client';
 
-import { useState } from 'react';
-
 import Link from 'next/link';
 
-import { getApiErrorMessage } from '@/shared/api/api-error';
-import { reportControllerCreate } from '@/shared/api/generated/violation-reports/violation-reports';
-import type {
-  ReportControllerCreateBodyReason as ReportReason,
-  ReportControllerCreateBodyTargetType as ReportTargetType,
-} from '@/shared/api/models';
+import type { ReportControllerCreateBodyReason as ReportReason } from '@/shared/api/models';
 import {
   Dialog,
   DialogContent,
   DialogDescription,
   DialogTitle,
 } from '@/shared/components/ui/dialog';
-import { useToastStore } from '@/shared/stores/toast.store';
-import { useMutation } from '@tanstack/react-query';
 import { Flag } from 'lucide-react';
-import { useSession } from 'next-auth/react';
 
-const REPORT_REASON_OPTIONS: { value: ReportReason; label: string }[] = [
-  { value: 'COUNTERFEIT', label: 'Counterfeit or replica item' },
-  { value: 'PROHIBITED_ITEM', label: 'Prohibited or restricted item' },
-  { value: 'MISLEADING_CONTENT', label: 'Misleading photos or condition' },
-  { value: 'OFFENSIVE_CONTENT', label: 'Offensive or inappropriate content' },
-  { value: 'FRAUD', label: 'Suspected fraud or scam' },
-  { value: 'OTHER', label: 'Other policy violation' },
-];
+import { REPORT_REASON_OPTIONS } from '../constants/report-reasons';
+import { useReportViolation } from '../hooks/use-report-violation';
 
 export function ReportViolationDialog({
   productId,
@@ -37,53 +21,23 @@ export function ReportViolationDialog({
   productId?: string;
   shopId?: string;
 }) {
-  const { data: session, status } = useSession();
-  const enabled = status === 'authenticated' && !session?.error;
-  const addToast = useToastStore((s) => s.addToast);
-
-  const [open, setOpen] = useState(false);
-  const [targetType, setTargetType] = useState<ReportTargetType>(
-    productId ? 'PRODUCT' : 'SHOP',
-  );
-  const [reason, setReason] = useState<ReportReason>('MISLEADING_CONTENT');
-  const [description, setDescription] = useState('');
-  const [requestId, setRequestId] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
-
-  const effectiveTargetType = productId ? targetType : 'SHOP';
-  const targetId = effectiveTargetType === 'SHOP' ? shopId : productId;
-  const reportLabel = productId ? 'Report listing / shop' : 'Report shop';
-  const callbackUrl = productId
-    ? `/products/${encodeURIComponent(productId)}`
-    : `/shops/${encodeURIComponent(shopId ?? '')}`;
-
-  const submitMutation = useMutation({
-    meta: { skipSuccessToast: true, skipErrorToast: true },
-    mutationFn: (idempotencyId: string) =>
-      reportControllerCreate(
-        {
-          targetType: effectiveTargetType,
-          targetId: targetId!,
-          reason,
-          description: description.trim(),
-          mediaIds: [],
-        },
-        { headers: { 'Idempotency-Key': idempotencyId } },
-      ),
-    onSuccess: () => {
-      setOpen(false);
-      setDescription('');
-      setRequestId(null);
-      setError(null);
-      addToast({
-        type: 'success',
-        title: 'Report submitted',
-        description: 'Our moderation team will review your report shortly.',
-        durationMs: 4000,
-      });
-    },
-    onError: (err) => setError(getApiErrorMessage(err)),
-  });
+  const {
+    enabled,
+    open,
+    setOpen,
+    openDialog,
+    targetType,
+    selectTarget,
+    reason,
+    changeReason,
+    description,
+    changeDescription,
+    error,
+    reportLabel,
+    callbackUrl,
+    isPending,
+    handleSubmit,
+  } = useReportViolation({ productId, shopId });
 
   if (!productId && !shopId) return null;
 
@@ -99,28 +53,12 @@ export function ReportViolationDialog({
     );
   }
 
-  const handleSubmit = (event: React.FormEvent) => {
-    event.preventDefault();
-    setError(null);
-    if (description.trim().length < 10) {
-      setError('Please describe the issue in at least 10 characters.');
-      return;
-    }
-    const id = requestId ?? crypto.randomUUID();
-    setRequestId(id);
-    submitMutation.mutate(id);
-  };
-
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <button
         type="button"
         aria-label={reportLabel}
-        onClick={() => {
-          setError(null);
-          setRequestId(null);
-          setOpen(true);
-        }}
+        onClick={openDialog}
         className="text-rewear-muted hover:text-rewear-text inline-flex min-h-11 cursor-pointer items-center justify-center gap-1.5 text-xs font-semibold whitespace-nowrap"
       >
         <Flag size={14} aria-hidden="true" />
@@ -155,10 +93,7 @@ export function ReportViolationDialog({
               <button
                 type="button"
                 aria-pressed={targetType === 'PRODUCT'}
-                onClick={() => {
-                  setTargetType('PRODUCT');
-                  setRequestId(null);
-                }}
+                onClick={() => selectTarget('PRODUCT')}
                 className={`min-h-11 border text-xs font-semibold transition ${
                   targetType === 'PRODUCT'
                     ? 'border-rewear-text bg-rewear-text text-white'
@@ -170,10 +105,7 @@ export function ReportViolationDialog({
               <button
                 type="button"
                 aria-pressed={targetType === 'SHOP'}
-                onClick={() => {
-                  setTargetType('SHOP');
-                  setRequestId(null);
-                }}
+                onClick={() => selectTarget('SHOP')}
                 className={`min-h-11 border text-xs font-semibold transition ${
                   targetType === 'SHOP'
                     ? 'border-rewear-text bg-rewear-text text-white'
@@ -195,10 +127,7 @@ export function ReportViolationDialog({
             <select
               id="report-reason"
               value={reason}
-              onChange={(e) => {
-                setReason(e.target.value as ReportReason);
-                setRequestId(null);
-              }}
+              onChange={(e) => changeReason(e.target.value as ReportReason)}
               className="w-full bg-transparent text-sm font-semibold outline-none"
             >
               {REPORT_REASON_OPTIONS.map((option) => (
@@ -223,10 +152,7 @@ export function ReportViolationDialog({
               minLength={10}
               maxLength={4000}
               value={description}
-              onChange={(e) => {
-                setDescription(e.target.value);
-                setRequestId(null);
-              }}
+              onChange={(e) => changeDescription(e.target.value)}
               placeholder="Explain what looks counterfeit, misleading, or violates policy…"
               className="w-full resize-none bg-transparent text-sm outline-none"
             />
@@ -240,10 +166,10 @@ export function ReportViolationDialog({
 
           <button
             type="submit"
-            disabled={submitMutation.isPending}
+            disabled={isPending}
             className="h-12 w-full bg-red-700 text-sm font-semibold text-white transition hover:bg-red-800 disabled:opacity-50"
           >
-            {submitMutation.isPending ? 'Submitting report…' : 'Submit report'}
+            {isPending ? 'Submitting report…' : 'Submit report'}
           </button>
         </form>
       </DialogContent>

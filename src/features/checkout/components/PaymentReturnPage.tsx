@@ -1,99 +1,53 @@
 'use client';
-import { useEffect, useRef, useState } from 'react';
 
 import Link from 'next/link';
-import { useRouter, useSearchParams } from 'next/navigation';
 
 import { CartLink } from '@/modules/cart/components/CartLink';
-import { usePaymentStatus } from '@/modules/payment/hooks/use-payment-status';
-import {
-  isPendingPayment,
-  readPaymentSession,
-  resolvePaymentReturnId,
-  trySavePaymentSession,
-} from '@/modules/payment/payment-session';
 import { MarketplaceHeader } from '@/shared/components/marketplace/MarketplaceHeader';
 import { MobileNavigation } from '@/shared/components/marketplace/MobileNavigation';
-import {
-  PolicyModals,
-  type PolicyModalType,
-} from '@/shared/components/marketplace/PolicyModals';
+import { PolicyModals } from '@/shared/components/marketplace/PolicyModals';
 import { formatPrice } from '@/shared/utils/product';
-import { useSession } from 'next-auth/react';
+
+import { usePaymentReturn } from '../hooks/use-payment-return';
 
 const actionClass =
   'bg-rewear-accent text-rewear-text flex min-h-12 w-full items-center justify-center px-4 text-sm font-semibold disabled:opacity-50';
+
 export function PaymentReturnPage({
   cancellationReturn = false,
 }: {
   cancellationReturn?: boolean;
 }) {
-  const router = useRouter();
-  const params = useSearchParams();
-  const { data: session, status } = useSession();
-  const [policyModal, setPolicyModal] = useState<PolicyModalType>(null);
-  const stored =
-    status === 'authenticated' && !session?.error
-      ? readPaymentSession(
-          session?.user?.id,
-          params.get('checkoutId') || undefined,
-        )
-      : null;
-  // PayOS `id` is its payment-link identifier, not Rewear's payment UUID.
-  const paymentId = resolvePaymentReturnId(
-    params.get('paymentId'),
-    stored?.paymentId,
-  );
-  const { payment, query, reconcile, authenticated, authLoading } =
-    usePaymentStatus(paymentId, cancellationReturn);
-  const state = authenticated ? payment?.state : undefined;
-  const checkoutId =
-    payment?.checkoutId ||
-    (stored?.paymentId === paymentId ? stored.checkoutId : '');
-  const pending = Boolean(state && isPendingPayment(state));
-  const checkedCancellation = useRef('');
-  const userId = session?.user?.id;
-  useEffect(() => {
-    if (!cancellationReturn || !authenticated || !userId || !paymentId) return;
-    const key = `${userId}:${paymentId}`;
-    if (checkedCancellation.current === key) return;
-    checkedCancellation.current = key;
+  const {
+    title,
+    authLoading,
+    authenticated,
+    paymentId,
+    error,
+    payment,
+    state,
+    pending,
+    stateInfo,
+    refunds,
+    showCheckButton,
+    isCheckingStatus,
+    isReconcilePending,
+    reconcileError,
+    showReturnToCheckout,
+    loginUrl,
+    returnToCheckoutUrl,
+    policyModal,
+    setPolicyModal,
+    handleSearch,
+    handleCheckStatus,
+  } = usePaymentReturn(cancellationReturn);
 
-    const saved = readPaymentSession(userId);
-    if (saved?.paymentId === paymentId && saved.provider === 'PAYOS') {
-      trySavePaymentSession(userId, { ...saved, verifyBeforeResume: true });
-    }
-  }, [authenticated, cancellationReturn, paymentId, userId]);
-  const error = authenticated && query.isError;
-  const title = authLoading
-    ? 'Loading your account'
-    : !authenticated
-      ? 'Sign in to verify payment'
-      : !paymentId
-        ? 'Find your payment'
-        : error
-          ? 'Unable to verify payment'
-          : state === 'PAID'
-            ? 'Payment confirmed'
-            : state === 'FAILED'
-              ? 'Payment was not completed'
-              : state === 'REFUND_REQUIRED'
-                ? 'Payment needs review'
-                : state === 'REFUNDED'
-                  ? 'Payment refunded'
-                  : pending
-                    ? cancellationReturn
-                      ? 'Checking cancellation with PayOS'
-                      : 'Confirming your payment'
-                    : 'Checking payment status';
   return (
     <div className="bg-rewear-surface text-rewear-text flex min-h-dvh flex-col">
       <MarketplaceHeader
         cartAction={<CartLink />}
         search=""
-        onSearch={(value) =>
-          router.push(`/products?search=${encodeURIComponent(value)}`)
-        }
+        onSearch={handleSearch}
       />
       <main
         id="main-content"
@@ -113,10 +67,7 @@ export function PaymentReturnPage({
                 <p>
                   Sign in to verify your payment status and view your orders.
                 </p>
-                <Link
-                  className={actionClass}
-                  href={`/login?callbackUrl=${encodeURIComponent(`${cancellationReturn ? '/payment-cancel' : '/payment-result'}${paymentId ? `?paymentId=${encodeURIComponent(paymentId)}` : ''}`)}`}
-                >
+                <Link className={actionClass} href={loginUrl}>
                   Sign in to check payment
                 </Link>
               </>
@@ -143,10 +94,9 @@ export function PaymentReturnPage({
                     {formatPrice(payment.amount)}
                   </span>
                 </div>
-                {state === 'PAID' && (
-                  <p>
-                    Your payment is verified. View your orders for the latest
-                    order details.
+                {stateInfo && (
+                  <p role={stateInfo.isStatus ? 'status' : undefined}>
+                    {stateInfo.message}
                   </p>
                 )}
                 {pending && (
@@ -156,64 +106,35 @@ export function PaymentReturnPage({
                     you can check again below.
                   </p>
                 )}
-                {state === 'FAILED' && (
-                  <p>
-                    The payment service reported this payment as failed. Check
-                    your orders before starting another payment.
+                {refunds.map((refund) => (
+                  <p key={refund.id} className="font-mono text-xs">
+                    Refund status: {refund.state} · {formatPrice(refund.amount)}
                   </p>
-                )}
-                {state === 'REFUND_REQUIRED' && (
-                  <p role="status">
-                    This payment needs review and a refund may be pending. Check
-                    your orders or contact support for the refund destination
-                    and progress.
-                  </p>
-                )}
-                {state === 'REFUNDED' && (
-                  <p role="status">
-                    The payment service reports this payment as refunded. Check
-                    your payment account and orders for details.
-                  </p>
-                )}
-                {(state === 'REFUND_REQUIRED' || state === 'REFUNDED') &&
-                  (
-                    payment as {
-                      refunds?: Array<{
-                        id: string;
-                        state: string;
-                        amount: number;
-                      }>;
-                    }
-                  ).refunds?.map((refund) => (
-                    <p key={refund.id} className="font-mono text-xs">
-                      Refund status: {refund.state} ·{' '}
-                      {formatPrice(refund.amount)}
-                    </p>
-                  ))}
+                ))}
               </>
             )}
-            {authenticated && paymentId && (pending || error || !payment) && (
+            {showCheckButton && (
               <button
                 type="button"
                 className={actionClass}
-                disabled={query.isFetching || reconcile.isPending}
-                onClick={() => reconcile.mutate({ id: paymentId })}
+                disabled={isCheckingStatus}
+                onClick={handleCheckStatus}
               >
-                {reconcile.isPending
+                {isReconcilePending
                   ? 'Checking payment status...'
                   : 'Check payment status'}
               </button>
             )}
-            {authenticated && reconcile.isError && (
+            {reconcileError && (
               <p role="alert">The status check failed. Please try again.</p>
             )}
             <Link className={actionClass} href="/orders">
               {state === 'PAID' ? 'View your orders' : 'Go to orders'}
             </Link>
-            {authenticated && checkoutId && state !== 'PAID' && (
+            {showReturnToCheckout && (
               <Link
                 className="flex min-h-11 items-center justify-center text-sm font-semibold hover:underline"
-                href={`/checkout?id=${encodeURIComponent(checkoutId)}${cancellationReturn ? `&checkPayment=${encodeURIComponent(paymentId)}` : ''}`}
+                href={returnToCheckoutUrl}
               >
                 Return to checkout
               </Link>

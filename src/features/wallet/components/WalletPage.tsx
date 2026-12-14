@@ -1,158 +1,53 @@
 'use client';
 
-import { useMemo, useState } from 'react';
-
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 
 import { CartLink } from '@/modules/cart/components/CartLink';
-import {
-  coinControllerBalance,
-  coinControllerHistory,
-} from '@/shared/api/generated/coins/coins';
-import { walletControllerMine } from '@/shared/api/generated/wallet/wallet';
 import { MarketplaceFooter } from '@/shared/components/marketplace/MarketplaceFooter';
 import { MarketplaceHeader } from '@/shared/components/marketplace/MarketplaceHeader';
 import { MobileNavigation } from '@/shared/components/marketplace/MobileNavigation';
 import { formatVietnamDateTime } from '@/shared/utils/date';
 import { formatPrice } from '@/shared/utils/product';
-import { useQuery } from '@tanstack/react-query';
 import { Coins, Info, Wallet } from 'lucide-react';
-import { useSession } from 'next-auth/react';
 
-type ActiveLedgerTab = 'wallet' | 'coins';
+import { useWalletPage } from '../hooks/use-wallet-page';
+import { type CoinLedgerRow, formatCoins } from '../utils/wallet-ledger.util';
 
-type CoinLedgerRow = {
-  id: string;
-  orderId: string;
-  kind: 'EARN' | 'SPEND' | 'CLAWBACK';
-  amount: number;
-  detail: string;
-  createdAt: string;
+const COIN_KIND_BADGE: Record<
+  CoinLedgerRow['kind'],
+  { label: string; className: string }
+> = {
+  EARN: { label: 'Earned', className: 'bg-emerald-50 text-emerald-800' },
+  CLAWBACK: { label: 'Clawback', className: 'bg-red-50 text-red-700' },
+  SPEND: { label: 'Spent', className: 'bg-rewear-soft text-rewear-text' },
 };
 
-function formatDateTime(value: string) {
-  return formatVietnamDateTime(value);
-}
-
-function formatCoins(value: number) {
-  return `${new Intl.NumberFormat('vi-VN').format(value)} coins`;
-}
-
 export function WalletPage() {
-  const router = useRouter();
-  const { data: session, status } = useSession();
-  const enabled = status === 'authenticated' && !session?.error;
-  const [activeTab, setActiveTab] = useState<ActiveLedgerTab>('wallet');
-
-  const walletQuery = useQuery({
-    queryKey: ['wallet', 'mine', session?.user.id],
-    queryFn: () => walletControllerMine({ limit: 50, offset: 0 }),
+  const {
     enabled,
-  });
-
-  const coinBalanceQuery = useQuery({
-    queryKey: ['coins', 'balance', session?.user.id],
-    queryFn: () => coinControllerBalance(),
-    enabled,
-  });
-
-  const coinHistoryQuery = useQuery({
-    queryKey: ['coins', 'history', session?.user.id],
-    queryFn: () => coinControllerHistory({ limit: 50, offset: 0 }),
-    enabled,
-  });
-
-  const wallet = walletQuery.data?.data;
-  const coinBalance = coinBalanceQuery.data?.data;
-  const coinHistory = coinHistoryQuery.data?.data;
-
-  const walletRows = useMemo(() => {
-    if (!wallet) return [];
-    const credits = wallet.credits.map((entry) => ({
-      id: `credit-${entry.id}`,
-      orderId: entry.orderId,
-      label:
-        entry.reason === 'ORDER_CANCELLED'
-          ? 'Cancelled order refund'
-          : entry.reason === 'LATE_PAYMENT_REFUND'
-            ? 'Late payment refund credit'
-            : String(entry.reason).replaceAll('_', ' ').toLowerCase(),
-      amount: entry.amount,
-      coinAmount: entry.coinAmount ?? 0,
-      createdAt: entry.createdAt,
-    }));
-    const refunds = wallet.disputeRefunds.map((entry) => ({
-      id: `dispute-${entry.id}`,
-      orderId: entry.orderId,
-      label: 'Dispute refund credit',
-      amount: entry.amount - (entry.coinAmount ?? 0),
-      coinAmount: entry.coinAmount ?? 0,
-      createdAt: entry.createdAt,
-    }));
-    return [...credits, ...refunds].sort(
-      (a, b) =>
-        new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
-    );
-  }, [wallet]);
-
-  const coinRows = useMemo<CoinLedgerRow[]>(() => {
-    if (!coinHistory) return [];
-    const rows: CoinLedgerRow[] = [];
-
-    for (const reward of coinHistory.rewards) {
-      if (reward.grantedAmount > 0) {
-        rows.push({
-          id: `reward-${reward.id}`,
-          orderId: reward.orderId,
-          kind: 'EARN',
-          amount: reward.grantedAmount,
-          detail: '0.5% completed order reward',
-          createdAt: reward.evaluatedAt || reward.createdAt,
-        });
-      }
-      if (reward.recoveredAmount > 0) {
-        rows.push({
-          id: `clawback-${reward.id}`,
-          orderId: reward.orderId,
-          kind: 'CLAWBACK',
-          amount: -reward.recoveredAmount,
-          detail: 'Reward clawback after order refund',
-          createdAt: reward.evaluatedAt || reward.createdAt,
-        });
-      }
-    }
-
-    for (const debit of coinHistory.debits) {
-      rows.push({
-        id: `debit-${debit.id}`,
-        orderId: debit.orderId,
-        kind: 'SPEND',
-        amount: -debit.amount,
-        detail: 'Applied at checkout',
-        createdAt: debit.createdAt,
-      });
-    }
-
-    return rows.sort(
-      (a, b) =>
-        new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
-    );
-  }, [coinHistory]);
-
-  const isLoading =
-    status === 'loading' ||
-    (enabled && (walletQuery.isPending || coinBalanceQuery.isPending));
-  const hasError = walletQuery.isError || coinBalanceQuery.isError;
+    activeTab,
+    setActiveTab,
+    walletBalance,
+    walletHeldBalance,
+    coinAvailableBalance,
+    coinHeldBalance,
+    walletRows,
+    coinRows,
+    isLoading,
+    hasError,
+    isCoinHistoryPending,
+    isCoinHistoryError,
+    retryAll,
+    retryCoinHistory,
+    handleSearch,
+  } = useWalletPage();
 
   return (
     <div className="bg-rewear-surface text-rewear-text flex min-h-dvh flex-col">
       <MarketplaceHeader
         cartAction={<CartLink />}
         search=""
-        onSearch={(value) =>
-          router.push(`/products?search=${encodeURIComponent(value)}`)
-        }
+        onSearch={handleSearch}
       />
 
       <main
@@ -192,11 +87,7 @@ export function WalletPage() {
             </p>
             <button
               type="button"
-              onClick={() => {
-                void walletQuery.refetch();
-                void coinBalanceQuery.refetch();
-                void coinHistoryQuery.refetch();
-              }}
+              onClick={retryAll}
               className="bg-rewear-text min-h-11 px-4 text-sm font-semibold text-white"
             >
               Retry
@@ -216,12 +107,12 @@ export function WalletPage() {
                       Refund-only wallet
                     </h2>
                     <p className="font-mono text-3xl font-semibold tracking-tight tabular-nums">
-                      {formatPrice(wallet?.balance ?? 0)}
+                      {formatPrice(walletBalance)}
                     </p>
                     <p className="text-rewear-muted text-xs">
                       Held for checkout:{' '}
                       <span className="font-mono tabular-nums">
-                        {formatPrice((wallet as { heldBalance?: number } | undefined)?.heldBalance ?? 0)}
+                        {formatPrice(walletHeldBalance)}
                       </span>
                     </p>
                   </div>
@@ -241,12 +132,12 @@ export function WalletPage() {
                   <div className="space-y-2">
                     <h2 className="text-base font-semibold">Reward coins</h2>
                     <p className="font-mono text-3xl font-semibold tracking-tight tabular-nums">
-                      {formatCoins(coinBalance?.balance ?? 0)}
+                      {formatCoins(coinAvailableBalance)}
                     </p>
                     <p className="text-rewear-muted text-xs">
                       Reserved at checkout:{' '}
                       <span className="font-mono tabular-nums">
-                        {formatCoins(coinBalance?.heldBalance ?? 0)}
+                        {formatCoins(coinHeldBalance)}
                       </span>
                     </p>
                   </div>
@@ -351,7 +242,7 @@ export function WalletPage() {
                               )}
                             </td>
                             <td className="text-rewear-muted px-4 py-3.5 text-xs">
-                              {formatDateTime(row.createdAt)}
+                              {formatVietnamDateTime(row.createdAt)}
                             </td>
                             <td className="px-4 py-3.5 text-right font-mono font-semibold text-emerald-700 tabular-nums">
                               +{formatPrice(row.amount)}
@@ -367,17 +258,17 @@ export function WalletPage() {
                     </table>
                   </div>
                 )
-              ) : coinHistoryQuery.isPending ? (
+              ) : isCoinHistoryPending ? (
                 <p role="status" className="text-rewear-muted py-6 text-sm">
                   Loading coin history…
                 </p>
-              ) : coinHistoryQuery.isError ? (
+              ) : isCoinHistoryError ? (
                 <div role="alert" className="py-6 text-sm">
                   Could not load coin history.{' '}
                   <button
                     type="button"
                     className="underline"
-                    onClick={() => void coinHistoryQuery.refetch()}
+                    onClick={retryCoinHistory}
                   >
                     Retry
                   </button>
@@ -409,19 +300,9 @@ export function WalletPage() {
                           </td>
                           <td className="px-4 py-3.5">
                             <span
-                              className={`inline-block px-2 py-0.5 text-xs font-semibold ${
-                                row.kind === 'EARN'
-                                  ? 'bg-emerald-50 text-emerald-800'
-                                  : row.kind === 'CLAWBACK'
-                                    ? 'bg-red-50 text-red-700'
-                                    : 'bg-rewear-soft text-rewear-text'
-                              }`}
+                              className={`inline-block px-2 py-0.5 text-xs font-semibold ${COIN_KIND_BADGE[row.kind].className}`}
                             >
-                              {row.kind === 'EARN'
-                                ? 'Earned'
-                                : row.kind === 'CLAWBACK'
-                                  ? 'Clawback'
-                                  : 'Spent'}
+                              {COIN_KIND_BADGE[row.kind].label}
                             </span>
                           </td>
                           <td className="px-4 py-3.5 font-mono text-xs">
@@ -433,7 +314,7 @@ export function WalletPage() {
                             </Link>
                           </td>
                           <td className="text-rewear-muted px-4 py-3.5 text-xs">
-                            {formatDateTime(row.createdAt)}
+                            {formatVietnamDateTime(row.createdAt)}
                           </td>
                           <td
                             className={`px-4 py-3.5 text-right font-mono font-semibold tabular-nums ${

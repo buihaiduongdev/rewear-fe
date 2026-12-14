@@ -1,27 +1,13 @@
 'use client';
 
-import { type ChangeEvent, type FormEvent, useState } from 'react';
-
 import Link from 'next/link';
 
-import { uploadShopLogo } from '@/modules/shop/api/shop-logo';
-import { shopMembershipsQueryKey } from '@/modules/shop/hooks/use-shop-memberships';
 import { getApiErrorMessage } from '@/shared/api/api-error';
-import { shopControllerUpdate } from '@/shared/api/generated/shops/shops';
-import {
-  IMAGE_UPLOAD_FILE_ERROR,
-  IMAGE_UPLOAD_MIME_TYPES,
-  isImageUploadFile,
-} from '@/shared/api/media-upload';
-import {
-  getShopControllerFindOneQueryKey,
-  useShopControllerUpdate,
-} from '@/shared/api/query-generated/shops/shops';
+import { IMAGE_UPLOAD_MIME_TYPES } from '@/shared/api/media-upload';
 import { ShopAvatar } from '@/shared/components/marketplace/ShopAvatar';
-import { useToastStore } from '@/shared/stores/toast.store';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { ExternalLink, MapPin, Package } from 'lucide-react';
 
+import { useSellerSettings } from '../hooks/use-seller-settings';
 import { SellerBankAccountsSection } from './SellerBankAccountsSection';
 import { SellerTeamSection } from './SellerTeamSection';
 
@@ -40,87 +26,20 @@ export function SellerSettingsSection({
   shopLogo,
   isOwner,
 }: SellerSettingsSectionProps) {
-  const queryClient = useQueryClient();
-  const addToast = useToastStore((s) => s.addToast);
-
-  const [name, setName] = useState(initialName);
-  const [description, setDescription] = useState(initialDescription);
-  const [logoError, setLogoError] = useState('');
-  const [validationError, setValidationError] = useState('');
-
-  const updateShop = useShopControllerUpdate({
-    mutation: { meta: { skipSuccessToast: true, skipErrorToast: true } },
-  });
-
-  const refreshShop = () =>
-    Promise.all([
-      queryClient.invalidateQueries({ queryKey: shopMembershipsQueryKey }),
-      queryClient.invalidateQueries({
-        queryKey: getShopControllerFindOneQueryKey(shopId),
-      }),
-    ]);
-
-  const updateLogo = useMutation({
-    mutationFn: async (file: File) => {
-      const logoMediaId = await uploadShopLogo(file);
-      return shopControllerUpdate(shopId, { logoMediaId });
-    },
-    meta: { skipSuccessToast: true, skipErrorToast: true },
-    onSuccess: async () => {
-      await refreshShop();
-      addToast({
-        type: 'success',
-        title: 'Shop logo updated',
-        durationMs: 3000,
-      });
-    },
-    onError: (error) => setLogoError(getApiErrorMessage(error)),
-  });
-  const logoUploading = updateLogo.isPending;
-
-  const handleSaveProfile = (event: FormEvent) => {
-    event.preventDefault();
-    const trimmedName = name.trim();
-    if (!trimmedName) {
-      setValidationError('Shop name is required.');
-      return;
-    }
-    setValidationError('');
-
-    updateShop.mutate(
-      {
-        shopId,
-        data: {
-          name: trimmedName,
-          description: description.trim() || null,
-        },
-      },
-      {
-        onSuccess: async () => {
-          await refreshShop();
-          addToast({
-            type: 'success',
-            title: 'Shop settings saved',
-            durationMs: 3000,
-          });
-        },
-      },
-    );
-  };
-
-  const handleLogoChange = (event: ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    event.target.value = '';
-    if (!file) return;
-
-    if (!isImageUploadFile(file)) {
-      setLogoError(IMAGE_UPLOAD_FILE_ERROR);
-      return;
-    }
-
-    setLogoError('');
-    updateLogo.mutate(file);
-  };
+  const {
+    name,
+    setName,
+    description,
+    setDescription,
+    logoError,
+    logoUploading,
+    validationError,
+    setValidationError,
+    updateError,
+    isSavingProfile,
+    handleSaveProfile,
+    handleLogoChange,
+  } = useSellerSettings({ shopId, initialName, initialDescription });
 
   return (
     <div className="max-w-[960px] space-y-8">
@@ -193,7 +112,7 @@ export function SellerSettingsSection({
                 type="text"
                 maxLength={100}
                 value={name}
-                disabled={updateShop.isPending}
+                disabled={isSavingProfile}
                 onChange={(e) => {
                   setName(e.target.value);
                   if (validationError) setValidationError('');
@@ -220,25 +139,25 @@ export function SellerSettingsSection({
               rows={3}
               maxLength={1000}
               value={description}
-              disabled={updateShop.isPending}
+              disabled={isSavingProfile}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Tell buyers what you curate and where you ship from."
               className="w-full resize-y bg-transparent text-base focus:outline-none"
             />
           </div>
 
-          {!!updateShop.error && (
+          {!!updateError && (
             <p role="alert" className="text-destructive text-sm">
-              {getApiErrorMessage(updateShop.error)}
+              {getApiErrorMessage(updateError)}
             </p>
           )}
 
           <button
             type="submit"
-            disabled={updateShop.isPending}
+            disabled={isSavingProfile}
             className="bg-rewear-accent text-rewear-text hover:bg-rewear-accent/90 inline-flex min-h-11 cursor-pointer items-center px-6 text-sm font-semibold transition disabled:opacity-50"
           >
-            {updateShop.isPending ? 'Saving…' : 'Save shop profile'}
+            {isSavingProfile ? 'Saving…' : 'Save shop profile'}
           </button>
         </form>
       </section>

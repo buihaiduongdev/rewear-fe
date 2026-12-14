@@ -1,45 +1,16 @@
 'use client';
 
-import { useState } from 'react';
-
-import {
-  shopFinanceControllerCancelPayout,
-  shopFinanceControllerDeleteBank,
-  shopFinanceControllerViewPayouts,
-} from '@/shared/api/generated/shop-finance/shop-finance';
-import type {
-  ShopFinanceControllerViewFinance200Data as ShopFinanceSummary,
-  ShopFinanceControllerViewFinance200DataPendingCodItem as PendingCodHold,
-  ShopFinanceControllerViewPayouts200DataAccountsItem as ShopBankAccount,
-} from '@/shared/api/models';
 import { ShopBankAccountDialog } from '@/modules/shop';
-import { getApiErrorMessage } from '@/shared/api/api-error';
-import { useShopFinanceControllerViewFinance } from '@/shared/api/query-generated/shop-finance/shop-finance';
-import { useToastStore } from '@/shared/stores/toast.store';
-import { formatVietnamDateTime } from '@/shared/utils/date';
 import { formatPrice } from '@/shared/utils/product';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Building2, HelpCircle, Plus, Trash2 } from 'lucide-react';
 
-import {
-  maskAccountNumber,
-  RequestWithdrawalModal,
-  SettlementInfoModal,
-} from './SellerFundsModals';
+import { useSellerFunds } from '../hooks/use-seller-funds';
+import { maskAccountNumber } from '../utils/seller-funds.util';
+import { RequestWithdrawalModal } from './RequestWithdrawalModal';
 import { SellerOrderFundHistory } from './SellerOrderFundHistory';
+import { SellerPendingCodSection } from './SellerPendingCodSection';
 import { SellerWithdrawalHistory } from './SellerWithdrawalHistory';
-
-const COD_HOLD_LABELS: Record<PendingCodHold['reason'], string> = {
-  DISPUTE_OPEN: 'Dispute is open',
-  DELIVERY_REVIEW: 'Delivery verification or review required',
-  WAITING_DISPUTE_WINDOW: 'Waiting for the 72-hour dispute window',
-  WAITING_COD_RECEIPT: 'Waiting for COD remittance',
-  WAITING_SETTLEMENT: 'Waiting for settlement',
-};
-
-function formatDate(value: string) {
-  return formatVietnamDateTime(value);
-}
+import { SettlementInfoModal } from './SettlementInfoModal';
 
 export function SellerFundsSection({
   shopId,
@@ -48,82 +19,37 @@ export function SellerFundsSection({
   shopId: string;
   enabled: boolean;
 }) {
-  const queryClient = useQueryClient();
-  const addToast = useToastStore((s) => s.addToast);
+  const {
+    isPending,
+    isError,
+    retryAll,
+    finance,
+    accounts,
+    payouts,
+    defaultAccount,
+    available,
+    held,
+    payoutLocked,
+    paidOut,
+    pendingCod,
+    withdrawalBlockedReason,
+    withdrawOpen,
+    setWithdrawOpen,
+    bankOpen,
+    setBankOpen,
+    settlementOpen,
+    setSettlementOpen,
+    confirmRemoveId,
+    setConfirmRemoveId,
+    isCancellingPayout,
+    cancelPayout,
+    isDeletingBank,
+    deleteBank,
+    handleWithdrawalSuccess,
+    handleBankSaved,
+  } = useSellerFunds({ shopId, enabled });
 
-  const [withdrawOpen, setWithdrawOpen] = useState(false);
-  const [bankOpen, setBankOpen] = useState(false);
-  const [settlementOpen, setSettlementOpen] = useState(false);
-  const [confirmRemoveId, setConfirmRemoveId] = useState<string | null>(null);
-
-  const financeQuery = useShopFinanceControllerViewFinance(shopId, undefined, {
-    query: {
-      enabled: Boolean(enabled && shopId),
-      queryKey: ['seller-finance', shopId],
-    },
-  });
-
-  const payoutsQuery = useQuery({
-    queryKey: ['seller-payouts', shopId],
-    queryFn: () => shopFinanceControllerViewPayouts(shopId),
-    enabled: Boolean(enabled && shopId),
-  });
-
-  const invalidateAll = () => {
-    void queryClient.invalidateQueries({
-      queryKey: ['seller-finance', shopId],
-    });
-    void queryClient.invalidateQueries({
-      queryKey: ['seller-payouts', shopId],
-    });
-  };
-
-  const cancelPayoutMutation = useMutation({
-    mutationFn: (payoutId: string) =>
-      shopFinanceControllerCancelPayout(shopId, payoutId),
-    onSuccess: () => {
-      addToast({
-        type: 'info',
-        title: 'Withdrawal cancelled',
-        description:
-          'Reserved funds have been returned to your available balance.',
-        durationMs: 4000,
-      });
-      invalidateAll();
-    },
-    onError: (err) => {
-      addToast({
-        type: 'error',
-        title: 'Could not cancel withdrawal',
-        description: getApiErrorMessage(err),
-        durationMs: 5000,
-      });
-    },
-  });
-
-  const deleteBankMutation = useMutation({
-    mutationFn: (accountId: string) =>
-      shopFinanceControllerDeleteBank(shopId, accountId),
-    onSuccess: () => {
-      setConfirmRemoveId(null);
-      addToast({
-        type: 'info',
-        title: 'Bank account removed',
-        durationMs: 3000,
-      });
-      invalidateAll();
-    },
-    onError: (err) => {
-      addToast({
-        type: 'error',
-        title: 'Could not remove bank account',
-        description: getApiErrorMessage(err),
-        durationMs: 5000,
-      });
-    },
-  });
-
-  if (financeQuery.isPending || payoutsQuery.isPending) {
+  if (isPending) {
     return (
       <p role="status" className="text-rewear-muted text-sm">
         Loading shop funds…
@@ -131,46 +57,20 @@ export function SellerFundsSection({
     );
   }
 
-  if (financeQuery.isError || payoutsQuery.isError) {
+  if (isError) {
     return (
       <div role="alert" className="border-rewear-border space-y-3 border p-6">
         <p className="text-sm">Could not load your shop funds.</p>
         <button
           type="button"
           className="bg-rewear-text min-h-11 px-4 text-sm font-semibold text-white"
-          onClick={() => {
-            void financeQuery.refetch();
-            void payoutsQuery.refetch();
-          }}
+          onClick={retryAll}
         >
           Retry
         </button>
       </div>
     );
   }
-
-  const finance = financeQuery.data?.data as
-    Partial<ShopFinanceSummary> | undefined;
-  const accounts = payoutsQuery.data?.data.accounts ?? [];
-  const payouts = payoutsQuery.data?.data.payouts ?? [];
-  const defaultAccount: ShopBankAccount | undefined =
-    accounts.find((a) => a.isDefault) ?? accounts[0];
-
-  const available = Number(finance?.available ?? 0);
-  const held = Number(finance?.held ?? 0);
-  const payoutLocked = Number(finance?.payoutLocked ?? 0);
-  const paidOut = Number(finance?.paidOut ?? 0);
-  const pendingCod = finance?.pendingCod ?? [];
-  const activePayout = payouts.some(
-    ({ status }) => status === 'PENDING' || status === 'PROCESSING',
-  );
-  const withdrawalBlockedReason = activePayout
-    ? 'A withdrawal is already pending or processing.'
-    : !defaultAccount
-      ? 'Add a receiving bank account to request a withdrawal.'
-      : available <= 0
-        ? 'Funds become available after order settlement.'
-        : null;
 
   return (
     <div className="max-w-[960px] space-y-8">
@@ -305,8 +205,8 @@ export function SellerFundsSection({
                     <div className="flex items-center gap-2">
                       <button
                         type="button"
-                        disabled={deleteBankMutation.isPending}
-                        onClick={() => deleteBankMutation.mutate(acc.id)}
+                        disabled={isDeletingBank}
+                        onClick={() => deleteBank(acc.id)}
                         className="bg-red-700 px-2.5 py-1 text-xs font-semibold text-white disabled:opacity-50"
                       >
                         Confirm remove
@@ -337,57 +237,7 @@ export function SellerFundsSection({
         )}
       </section>
 
-      {pendingCod.length > 0 && (
-        <section className="space-y-4" aria-labelledby="pending-cod-heading">
-          <h2
-            id="pending-cod-heading"
-            className="text-2xl font-semibold tracking-[-0.02em]"
-          >
-            COD orders awaiting settlement
-          </h2>
-          <ul className="border-rewear-border divide-rewear-border divide-y border bg-white">
-            {pendingCod.map(
-              ({
-                orderId,
-                orderCode,
-                reason,
-                disputeDeadlineAt,
-                expectedCod,
-                cashReceived = 0,
-                feeDeducted = 0,
-              }) => (
-                <li
-                  key={orderId}
-                  className="flex flex-wrap items-start justify-between gap-x-5 gap-y-1 px-4 py-3 text-sm"
-                >
-                  <span className="font-mono font-semibold">{orderCode}</span>
-                  <div>
-                    <p>{COD_HOLD_LABELS[reason]}</p>
-                    {expectedCod !== undefined && (
-                      <p className="text-rewear-muted mt-1 text-xs">
-                        Received {formatPrice(cashReceived)} · fees{' '}
-                        {formatPrice(feeDeducted)} · to reconcile{' '}
-                        {formatPrice(
-                          Math.max(0, expectedCod - cashReceived - feeDeducted),
-                        )}
-                      </p>
-                    )}
-                    {reason === 'WAITING_DISPUTE_WINDOW' &&
-                      disputeDeadlineAt && (
-                        <time
-                          dateTime={disputeDeadlineAt}
-                          className="text-rewear-muted text-xs"
-                        >
-                          Ends {formatDate(disputeDeadlineAt)} ICT
-                        </time>
-                      )}
-                  </div>
-                </li>
-              ),
-            )}
-          </ul>
-        </section>
-      )}
+      <SellerPendingCodSection pendingCod={pendingCod} />
 
       <SellerOrderFundHistory
         settlements={finance?.settlements ?? []}
@@ -398,8 +248,8 @@ export function SellerFundsSection({
       <SellerWithdrawalHistory
         shopId={shopId}
         payouts={payouts}
-        cancelling={cancelPayoutMutation.isPending}
-        onCancel={cancelPayoutMutation.mutate}
+        cancelling={isCancellingPayout}
+        onCancel={cancelPayout}
       />
 
       <div>
@@ -420,17 +270,7 @@ export function SellerFundsSection({
           accounts={accounts}
           defaultBankId={defaultAccount?.id ?? ''}
           onClose={() => setWithdrawOpen(false)}
-          onSuccess={() => {
-            setWithdrawOpen(false);
-            addToast({
-              type: 'success',
-              title: 'Withdrawal requested',
-              description:
-                'The requested amount is reserved until transfer completes.',
-              durationMs: 4000,
-            });
-            invalidateAll();
-          }}
+          onSuccess={handleWithdrawalSuccess}
         />
       )}
 
@@ -438,15 +278,7 @@ export function SellerFundsSection({
         <ShopBankAccountDialog
           shopId={shopId}
           onClose={() => setBankOpen(false)}
-          onSuccess={() => {
-            setBankOpen(false);
-            addToast({
-              type: 'success',
-              title: 'Bank account saved',
-              durationMs: 3500,
-            });
-            invalidateAll();
-          }}
+          onSuccess={handleBankSaved}
         />
       )}
 

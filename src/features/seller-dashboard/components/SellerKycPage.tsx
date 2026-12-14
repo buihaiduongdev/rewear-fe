@@ -1,24 +1,12 @@
 'use client';
 
-import { useState } from 'react';
-
 import Link from 'next/link';
 
-import { formatIctDateTime } from '@/modules/disputes/api';
-import {
-  downloadMyKycDocument,
-  getMyApplicationDetail,
-  isKycAwaitingReview,
-  type ShopKycDetail,
-} from '@/modules/kyc/api';
 import { useShopMemberships } from '@/modules/shop/hooks/use-shop-memberships';
-import { getApiErrorMessage } from '@/shared/api/api-error';
-import { usePickupLocationControllerFindShop } from '@/shared/api/query-generated/pickup-locations/pickup-locations';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useSession } from 'next-auth/react';
 
-import { SellerKycForm } from './SellerKycForm';
 import { SellerWorkspaceLayout } from './SellerWorkspaceLayout';
+import { ShopKycPanel } from './ShopKycPanel';
 
 export function SellerKycPage() {
   const { data: session, status } = useSession();
@@ -67,157 +55,5 @@ export function SellerKycPage() {
         )}
       </div>
     </SellerWorkspaceLayout>
-  );
-}
-
-function ShopKycPanel({
-  shopId,
-  userId,
-  active,
-}: {
-  shopId: string;
-  userId?: string;
-  active: boolean;
-}) {
-  const client = useQueryClient();
-  const [editing, setEditing] = useState(false);
-  const [downloadError, setDownloadError] = useState('');
-  const detailKey = ['seller-kyc-detail', userId, shopId] as const;
-  const detailQuery = useQuery({
-    queryKey: detailKey,
-    queryFn: ({ signal }) => getMyApplicationDetail(shopId, signal),
-    retry: false,
-    gcTime: 0,
-  });
-  const detail = detailQuery.data;
-  const awaitingReview = isKycAwaitingReview(detail);
-  const pickup = usePickupLocationControllerFindShop(shopId, {
-    query: {
-      queryKey: ['pickup-location', userId, 'shop', shopId],
-      enabled: !active,
-      retry: false,
-    },
-    request: { headers: { 'X-Shop-Id': shopId } },
-  });
-  const pickupLocation = pickup.data?.data.location;
-  const pickupConnected =
-    pickupLocation?.ghnSyncStatus === 'CONNECTED' &&
-    Boolean(pickupLocation.ghnShopId);
-
-  const handleSubmitted = (application: ShopKycDetail) => {
-    setEditing(false);
-    client.setQueryData(detailKey, application);
-  };
-
-  if (detailQuery.isError) {
-    return (
-      <p role="alert" className="text-sm">
-        Could not load verification details.{' '}
-        <button
-          className="font-semibold underline"
-          onClick={() => void detailQuery.refetch()}
-        >
-          Retry
-        </button>
-      </p>
-    );
-  }
-
-  if (detailQuery.isPending) {
-    return (
-      <p role="status" className="text-sm">
-        Loading verification…
-      </p>
-    );
-  }
-
-  return (
-    <section className="border-rewear-border space-y-5 rounded-lg border bg-white p-6">
-      <h2 className="text-lg font-semibold">
-        {active
-          ? 'Shop verified'
-          : awaitingReview
-            ? 'KYC in review'
-            : 'Verify shop owner identity'}
-      </h2>
-      {detail?.submittedAt && (
-        <p className="text-rewear-muted text-sm">
-          Submitted {formatIctDateTime(detail.submittedAt)}
-        </p>
-      )}
-      {!active && !awaitingReview && detail?.reason && (
-        <div className="bg-rewear-soft rounded-lg p-4 text-sm">
-          <p className="font-semibold">Reviewer feedback</p>
-          <p>{detail.reason}</p>
-        </div>
-      )}
-      {detail && detail.documents.length > 0 && (
-        <div className="flex flex-wrap gap-2">
-          {detail.documents.map(({ id, slot }) => (
-            <button
-              key={id}
-              type="button"
-              className="border-rewear-border hover:bg-rewear-soft min-h-11 rounded-lg border px-3 text-sm font-semibold"
-              onClick={() => {
-                setDownloadError('');
-                void downloadMyKycDocument(shopId, id).catch((error) =>
-                  setDownloadError(getApiErrorMessage(error)),
-                );
-              }}
-            >
-              Download {slot === 'FRONT' ? 'front' : 'back'} of CCCD
-            </button>
-          ))}
-        </div>
-      )}
-      {downloadError && (
-        <p role="alert" className="text-destructive text-sm">
-          {downloadError}
-        </p>
-      )}
-      {!active &&
-        (pickup.isPending ? (
-          <p role="status" className="text-sm">
-            Checking GHN connection…
-          </p>
-        ) : pickup.isError ? (
-          <p role="alert" className="text-sm">
-            Could not check the pickup address.{' '}
-            <button
-              type="button"
-              className="font-semibold underline"
-              onClick={() => void pickup.refetch()}
-            >
-              Retry
-            </button>
-          </p>
-        ) : !pickupConnected ? (
-          <p className="text-sm">
-            Connect your pickup address to GHN before submitting KYC.{' '}
-            <Link
-              className="font-semibold underline"
-              href={'/selling/pickup?shopId=' + encodeURIComponent(shopId)}
-            >
-              Manage pickup address
-            </Link>
-          </p>
-        ) : awaitingReview && !editing ? (
-          <button
-            type="button"
-            className="min-h-11 text-sm font-semibold underline"
-            onClick={() => setEditing(true)}
-          >
-            Replace submission
-          </button>
-        ) : (
-          <SellerKycForm
-            key={detail?.updatedAt ?? 'new'}
-            shopId={shopId}
-            canSubmit={pickupConnected}
-            defaultDocumentNumber={detail?.identity?.documentNumber}
-            onSubmitted={handleSubmitted}
-          />
-        ))}
-    </section>
   );
 }

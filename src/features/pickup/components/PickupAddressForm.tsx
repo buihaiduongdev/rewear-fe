@@ -8,6 +8,7 @@ import type { PickupLocationControllerSaveShop200 } from '@/shared/api/models';
 import { BaseInputField } from '@/shared/components/ui/input/BaseInputField';
 
 import { usePickupAddressForm } from '../hooks/use-pickup-address-form';
+import { formatPickupSummary } from '../utils/pickup-form.util';
 import { GhnPickupProvider } from './GhnPickupProvider';
 
 type Props = {
@@ -70,6 +71,14 @@ export function PickupAddressForm({
     | (typeof initial & { ghnSyncStatus?: string; ghnShopId?: number | null })
     | null;
   const syncStatus = ghnStatus ?? connection?.ghnSyncStatus;
+  const summary = formatPickupSummary({
+    contactName,
+    phone,
+    addressLine1,
+    wardName,
+    districtName,
+    provinceName,
+  });
 
   return (
     <form
@@ -209,25 +218,14 @@ export function PickupAddressForm({
           </h2>
 
           <div className="text-rewear-muted space-y-2 text-sm leading-6">
-            {(contactName.trim() || phone.trim()) && (
+            {summary.contactLine && (
               <p className="text-rewear-text font-semibold">
-                {[contactName.trim(), phone.trim()].filter(Boolean).join(' · ')}
+                {summary.contactLine}
               </p>
             )}
-            {addressLine1.trim() && <p>{addressLine1.trim()}</p>}
-            {(wardName || districtName || provinceName) && (
-              <p>
-                {[wardName, districtName, provinceName]
-                  .filter(Boolean)
-                  .join(', ')}
-              </p>
-            )}
-            {!contactName.trim() &&
-              !phone.trim() &&
-              !addressLine1.trim() &&
-              !wardName &&
-              !districtName &&
-              !provinceName && <p>No pickup details yet.</p>}
+            {summary.streetLine && <p>{summary.streetLine}</p>}
+            {summary.areaLine && <p>{summary.areaLine}</p>}
+            {summary.isEmpty && <p>No pickup details yet.</p>}
           </div>
 
           <div className="border-rewear-border border-t pt-4">

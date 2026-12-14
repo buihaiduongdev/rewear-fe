@@ -7,6 +7,8 @@ import { getApiErrorMessage } from '@/shared/api/api-error';
 
 import { usePickupAddressPage } from '../hooks/use-pickup-address-page';
 import { PickupAddressForm } from './PickupAddressForm';
+import { PickupOnboardingStepper } from './PickupOnboardingStepper';
+import { PickupReadyView } from './PickupReadyView';
 
 export function PickupAddressPage() {
   const {
@@ -31,6 +33,7 @@ export function PickupAddressPage() {
   } = usePickupAddressPage();
   const isShopActive = currentShop?.status === 'ACTIVE';
   const isGhnConnected = activeAddress?.ghnSyncStatus === 'CONNECTED';
+  const showWorkspaceLink = isSettingsMode || isReady;
 
   return (
     <div className="bg-rewear-surface text-rewear-text min-h-dvh">
@@ -51,15 +54,13 @@ export function PickupAddressPage() {
           />
         </Link>
         <span className="text-rewear-muted hidden sm:block">
-          {isSettingsMode || isReady ? 'Seller workspace' : 'Shop setup'}
+          {showWorkspaceLink ? 'Seller workspace' : 'Shop setup'}
         </span>
         <Link
-          href={isSettingsMode || isReady ? '/selling' : '/'}
+          href={showWorkspaceLink ? '/selling' : '/'}
           className="inline-flex min-h-11 items-center"
         >
-          {isSettingsMode || isReady
-            ? 'Back to workspace'
-            : 'Back to marketplace'}
+          {showWorkspaceLink ? 'Back to workspace' : 'Back to marketplace'}
         </Link>
       </header>
 
@@ -68,155 +69,21 @@ export function PickupAddressPage() {
         className="mx-auto w-full max-w-[1280px] space-y-8 px-4 py-6 md:p-12"
       >
         {/* Stepper Timeline (Only during initial onboarding: Figma 63:2256 / 63:2291) */}
-        {!isSettingsMode && (
-          <div className="mx-auto max-w-[720px] py-2">
-            <div className="flex items-center">
-              {/* Step 1: Shop details (Completed) */}
-              <div className="flex flex-col items-center">
-                <div className="bg-rewear-text flex size-4 items-center justify-center rounded-full" />
-                <span className="text-rewear-text mt-2 text-xs font-semibold whitespace-nowrap">
-                  Shop details
-                </span>
-              </div>
-
-              {/* Line 1 */}
-              <div className="bg-rewear-text mx-2 h-0.5 flex-1" />
-
-              {/* Step 2: Pickup address */}
-              <div className="flex flex-col items-center">
-                <div
-                  className={
-                    isReady
-                      ? 'bg-rewear-text flex size-4 items-center justify-center rounded-full'
-                      : 'border-rewear-text bg-rewear-accent flex size-4 items-center justify-center rounded-full border-2'
-                  }
-                />
-                <span className="text-rewear-text mt-2 text-xs font-semibold whitespace-nowrap">
-                  Pickup address
-                </span>
-              </div>
-
-              {/* Line 2 */}
-              <div
-                className={
-                  isReady
-                    ? 'bg-rewear-text mx-2 h-0.5 flex-1'
-                    : 'bg-rewear-border mx-2 h-0.5 flex-1'
-                }
-              />
-
-              {/* Step 3: Pickup saved */}
-              <div className="flex flex-col items-center">
-                <div
-                  className={
-                    isReady
-                      ? 'border-rewear-text bg-rewear-accent flex size-4 items-center justify-center rounded-full border-2'
-                      : 'border-rewear-border bg-rewear-surface flex size-4 items-center justify-center rounded-full border'
-                  }
-                />
-                <span
-                  className={
-                    isReady
-                      ? 'text-rewear-text mt-2 text-xs font-semibold whitespace-nowrap'
-                      : 'text-rewear-muted mt-2 text-xs whitespace-nowrap'
-                  }
-                >
-                  Pickup saved
-                </span>
-              </div>
-            </div>
-          </div>
-        )}
+        {!isSettingsMode && <PickupOnboardingStepper isReady={isReady} />}
 
         {/* Pickup saved (Figma 63:2291) */}
         {isReady ? (
-          <div className="space-y-8">
-            <h1 className="text-[28px] leading-[34px] font-semibold tracking-[-0.02em] md:text-[40px] md:leading-[46px]">
-              {isShopActive ? 'Your shop is ready' : 'Pickup address saved'}
-            </h1>
-
-            <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:gap-12">
-              {/* Left Card: Shop Details & Action (Figma 63:2291) */}
-              <div className="bg-rewear-soft border-rewear-border space-y-6 border p-8 lg:col-span-7 xl:col-span-7">
-                <div className="flex items-center gap-4">
-                  <div className="bg-rewear-text text-rewear-accent flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-xl text-xl font-bold">
-                    <span>{shopInitials}</span>
-                  </div>
-                  <div className="min-w-0 space-y-1">
-                    <p className="text-rewear-text truncate text-xl font-semibold">
-                      {currentShop?.name || 'My shop'}
-                    </p>
-                    <span className="text-rewear-muted block truncate font-mono text-xs">
-                      rewear.vn/shops/{shopSlug}
-                    </span>
-                  </div>
-                </div>
-
-                <p className="text-rewear-muted text-sm leading-6">
-                  {currentShop?.description ||
-                    'Curated pre-owned clothing, based in Hanoi.'}
-                </p>
-
-                {activeAddress && (
-                  <div className="border-rewear-border border-t pt-4 text-xs leading-5">
-                    <p className="text-rewear-text font-semibold">
-                      {activeAddress.addressLine1}
-                    </p>
-                    <p className="text-rewear-muted">
-                      {activeAddress.contactName} · {activeAddress.phone}
-                    </p>
-                  </div>
-                )}
-
-                <div className="space-y-4 pt-2">
-                  <Link
-                    href={
-                      !isShopActive && isGhnConnected
-                        ? '/selling/kyc'
-                        : '/selling'
-                    }
-                    className="bg-rewear-accent text-rewear-text hover:bg-rewear-accent/90 flex min-h-12 w-full items-center justify-center text-sm font-semibold transition"
-                  >
-                    {!isShopActive && isGhnConnected
-                      ? 'Continue to identity verification'
-                      : 'Open seller workspace'}
-                  </Link>
-                  <Link
-                    href={`/selling/pickup?shopId=${encodeURIComponent(shopId)}`}
-                    onClick={openSettings}
-                    className="text-rewear-muted hover:text-rewear-text block text-center text-xs font-semibold underline"
-                  >
-                    Manage pickup address
-                  </Link>
-                </div>
-              </div>
-
-              {/* Right Card: Setup complete Checklist (Figma 63:2291) */}
-              <aside className="lg:col-span-5 xl:col-span-5">
-                <div className="bg-rewear-soft border-rewear-border space-y-6 border p-8">
-                  <h2 className="text-[24px] leading-[30px] font-semibold tracking-[-0.02em]">
-                    {isShopActive ? 'Setup complete' : 'Shop setup'}
-                  </h2>
-                  <ul className="text-rewear-text space-y-4 text-sm font-medium">
-                    <li className="flex items-center gap-3">
-                      <span className="text-rewear-accent font-bold">✓</span>
-                      <span>Shop profile saved</span>
-                    </li>
-                    <li className="flex items-center gap-3">
-                      <span className="text-rewear-accent font-bold">✓</span>
-                      <span>Pickup point registered</span>
-                    </li>
-                    {isGhnConnected && (
-                      <li className="flex items-center gap-3">
-                        <span className="text-rewear-accent font-bold">✓</span>
-                        <span>GHN connected</span>
-                      </li>
-                    )}
-                  </ul>
-                </div>
-              </aside>
-            </div>
-          </div>
+          <PickupReadyView
+            shopId={shopId}
+            shopName={currentShop?.name}
+            shopDescription={currentShop?.description}
+            shopInitials={shopInitials}
+            shopSlug={shopSlug}
+            isShopActive={isShopActive}
+            isGhnConnected={isGhnConnected}
+            activeAddress={activeAddress}
+            onManagePickup={openSettings}
+          />
         ) : (
           /* Set / Update pickup address Screen (Figma 63:2256 / 63:2315) */
           <div className="space-y-8">

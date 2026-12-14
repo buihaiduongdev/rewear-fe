@@ -168,10 +168,7 @@ export function isPendingPayment(state: string | undefined): boolean {
   return state === 'CREATING' || state === 'PENDING' || state === 'UNKNOWN';
 }
 
-export function trySavePaymentSession(
-  userId: string,
-  session: PaymentSession,
-) {
+export function trySavePaymentSession(userId: string, session: PaymentSession) {
   try {
     savePaymentSession(userId, session);
   } catch {

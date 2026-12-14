@@ -1,8 +1,5 @@
 'use client';
 
-import { useState } from 'react';
-
-import type { ModerationControllerFindAll200DataDataItem } from '@/shared/api/models';
 import { ProductPhoto } from '@/shared/components/marketplace/ProductPhoto';
 import {
   Pagination,
@@ -11,19 +8,14 @@ import {
   PaginationNext,
   PaginationPrevious,
 } from '@/shared/components/ui/pagination';
-import { useDebounce } from '@/shared/hooks';
 import { formatCondition, formatPrice } from '@/shared/utils/product';
-import { useQueryClient } from '@tanstack/react-query';
 import { CheckCircle2, Search } from 'lucide-react';
 
 import {
-  adminModerationQueueKey,
-  useAdminModerationQueue,
-} from '../hooks/use-admin-moderation';
+  useAdminProductModerationPage,
+  type ModerationStatusTab,
+} from '../hooks/use-admin-product-moderation-page';
 import { AdminReviewListingModal } from './AdminReviewListingModal';
-
-export type ModerationStatusTab =
-  'PENDING_REVIEW' | 'ACTIVE' | 'DRAFT' | 'INACTIVE' | 'SUSPENDED';
 
 const STATUS_TABS: Array<{ key: ModerationStatusTab; label: string }> = [
   { key: 'PENDING_REVIEW', label: 'Pending review' },
@@ -41,47 +33,27 @@ const STATUS_STYLE: Record<string, string> = {
   SUSPENDED: 'border-red-300 bg-red-50 text-[#BA1A1A]',
 };
 
-const PAGE_LIMIT = 10;
-
 export function AdminProductModerationPage() {
-  const queryClient = useQueryClient();
-  const [statusTab, setStatusTab] =
-    useState<ModerationStatusTab>('PENDING_REVIEW');
-  const [searchInput, setSearchInput] = useState('');
-  const [page, setPage] = useState(1);
-  const [selectedListing, setSelectedListing] =
-    useState<ModerationControllerFindAll200DataDataItem | null>(null);
-  const [feedback, setFeedback] = useState('');
-
-  const debouncedSearch = useDebounce(searchInput.trim(), 300);
-
-  const queueQuery = useAdminModerationQueue({
+  const {
+    statusTab,
+    searchInput,
     page,
-    limit: PAGE_LIMIT,
-    'filter.status': [statusTab],
-    ...(debouncedSearch ? { search: debouncedSearch } : {}),
-  });
-
-  const items = queueQuery.data?.data.data ?? [];
-  const meta = queueQuery.data?.data.meta;
-  const totalPages = meta?.totalPages ?? 1;
-
-  function handleTabChange(nextTab: ModerationStatusTab) {
-    setStatusTab(nextTab);
-    setPage(1);
-    setFeedback('');
-  }
-
-  function handleModerated(message: string) {
-    setFeedback(message);
-    void queryClient.invalidateQueries({
-      queryKey: adminModerationQueueKey,
-    });
-  }
+    selectedListing,
+    feedback,
+    queueQuery,
+    items,
+    meta,
+    totalPages,
+    setSelectedListing,
+    handleTabChange,
+    handleSearchChange,
+    handleModerated,
+    handlePreviousPage,
+    handleNextPage,
+  } = useAdminProductModerationPage();
 
   return (
     <div className="space-y-8">
-      {/* Header */}
       <div className="space-y-2">
         <h1 className="text-[28px] leading-[36px] font-semibold tracking-[-0.02em] sm:text-[40px] sm:leading-[46px]">
           Product moderation
@@ -92,7 +64,6 @@ export function AdminProductModerationPage() {
         </p>
       </div>
 
-      {/* Status Filter Tabs */}
       <div
         role="tablist"
         aria-label="Moderation status filter"
@@ -119,7 +90,6 @@ export function AdminProductModerationPage() {
         })}
       </div>
 
-      {/* Search & Count */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="bg-rewear-soft border-rewear-border focus-within:border-rewear-text flex h-11 w-full max-w-md items-center gap-2.5 rounded-[8px] border px-3.5 transition">
           <Search
@@ -131,10 +101,7 @@ export function AdminProductModerationPage() {
             type="search"
             aria-label="Search listings"
             value={searchInput}
-            onChange={(event) => {
-              setSearchInput(event.target.value);
-              setPage(1);
-            }}
+            onChange={(event) => handleSearchChange(event.target.value)}
             placeholder="Search by listing title or brand"
             className="text-rewear-text placeholder:text-rewear-muted w-full bg-transparent text-sm outline-none"
           />
@@ -158,7 +125,6 @@ export function AdminProductModerationPage() {
         </div>
       )}
 
-      {/* Queue Table */}
       <div className="border-rewear-border overflow-hidden rounded-[8px] border">
         {queueQuery.isPending ? (
           <div
@@ -262,7 +228,6 @@ export function AdminProductModerationPage() {
           </div>
         )}
 
-        {/* Pagination */}
         {meta && (meta.totalItems ?? 0) > 0 && (
           <div className="border-rewear-border flex items-center justify-between border-t px-4 py-3">
             <span className="text-rewear-muted font-mono text-xs">
@@ -273,17 +238,13 @@ export function AdminProductModerationPage() {
                 <PaginationItem>
                   <PaginationPrevious
                     disabled={page <= 1 || queueQuery.isFetching}
-                    onClick={() =>
-                      setPage((current) => Math.max(1, current - 1))
-                    }
+                    onClick={handlePreviousPage}
                   />
                 </PaginationItem>
                 <PaginationItem>
                   <PaginationNext
                     disabled={page >= totalPages || queueQuery.isFetching}
-                    onClick={() =>
-                      setPage((current) => Math.min(totalPages, current + 1))
-                    }
+                    onClick={handleNextPage}
                   />
                 </PaginationItem>
               </PaginationContent>

@@ -1,24 +1,9 @@
 'use client';
 
-import { useState } from 'react';
-
-import { useInvitationClock } from '@/modules/shop/hooks/use-invitation-clock';
-import { getApiErrorMessage } from '@/shared/api/api-error';
-import type { ShopControllerFindMembers200DataItem } from '@/shared/api/models';
-import { useShopRoleControllerList } from '@/shared/api/query-generated/shop-roles/shop-roles';
-import {
-  getShopControllerFindMembersQueryKey,
-  getShopControllerListQueryKey,
-  useShopControllerFindMembers,
-  useShopControllerList,
-  useShopControllerRemoveMember,
-  useShopControllerRevoke,
-} from '@/shared/api/query-generated/shops/shops';
 import { Badge } from '@/shared/components/ui/badge';
-import { useToastStore } from '@/shared/stores/toast.store';
-import { useQueryClient } from '@tanstack/react-query';
 import { Trash2, UserPlus } from 'lucide-react';
 
+import { useSellerTeam } from '../hooks/use-seller-team';
 import { SellerRolesSection } from './SellerRolesSection';
 import { InviteMemberDialog, MemberRolesDialog } from './SellerTeamModals';
 
@@ -31,44 +16,28 @@ export function SellerTeamSection({
   shopName: string;
   isOwner: boolean;
 }) {
-  const queryClient = useQueryClient();
-  const addToast = useToastStore((s) => s.addToast);
-
-  const [inviteOpen, setInviteOpen] = useState(false);
-  const [assignMember, setAssignMember] =
-    useState<ShopControllerFindMembers200DataItem | null>(null);
-  const [confirmRemoveId, setConfirmRemoveId] = useState<string | null>(null);
-  const [teamActionError, setTeamActionError] = useState('');
-
-  const membersQuery = useShopControllerFindMembers(shopId, {
-    query: {
-      enabled: Boolean(shopId && isOwner),
-      meta: { skipErrorToast: true },
-    },
-  });
-
-  const invitationsQuery = useShopControllerList(shopId, {
-    query: {
-      enabled: Boolean(shopId && isOwner),
-      meta: { skipErrorToast: true },
-    },
-  });
-
-  const rolesQuery = useShopRoleControllerList(shopId, {
-    query: {
-      enabled: Boolean(shopId && isOwner),
-      meta: { skipErrorToast: true },
-    },
-  });
-
-  const revokeMutation = useShopControllerRevoke({
-    mutation: { meta: { skipSuccessToast: true, skipErrorToast: true } },
-  });
-  const removeMemberMutation = useShopControllerRemoveMember({
-    mutation: { meta: { skipSuccessToast: true, skipErrorToast: true } },
-  });
-  const invitations = invitationsQuery.data?.data ?? [];
-  const now = useInvitationClock(invitations.length > 0);
+  const {
+    inviteOpen,
+    setInviteOpen,
+    assignMember,
+    setAssignMember,
+    confirmRemoveId,
+    setConfirmRemoveId,
+    teamActionError,
+    members,
+    isMembersPending,
+    isMembersError,
+    refetchMembers,
+    invitations,
+    roles,
+    isRolesPending,
+    isRolesError,
+    now,
+    isRemovingMember,
+    isRevokingInvitation,
+    handleRemoveMember,
+    handleRevokeInvitation,
+  } = useSellerTeam({ shopId, isOwner });
 
   if (!isOwner) {
     return (
@@ -80,50 +49,6 @@ export function SellerTeamSection({
       </section>
     );
   }
-
-  const members = membersQuery.data?.data ?? [];
-  const roles = rolesQuery.data?.data ?? [];
-
-  const handleRemoveMember = (memberId: string) => {
-    setTeamActionError('');
-    removeMemberMutation.mutate(
-      { shopId, memberId },
-      {
-        onSuccess: async () => {
-          setConfirmRemoveId(null);
-          await queryClient.invalidateQueries({
-            queryKey: getShopControllerFindMembersQueryKey(shopId),
-          });
-          addToast({
-            type: 'success',
-            title: 'Team member removed',
-            durationMs: 3000,
-          });
-        },
-        onError: (error) => setTeamActionError(getApiErrorMessage(error)),
-      },
-    );
-  };
-
-  const handleRevokeInvitation = (invitationId: string) => {
-    setTeamActionError('');
-    revokeMutation.mutate(
-      { shopId, invitationId },
-      {
-        onSuccess: async () => {
-          await queryClient.invalidateQueries({
-            queryKey: getShopControllerListQueryKey(shopId),
-          });
-          addToast({
-            type: 'success',
-            title: 'Invitation removed',
-            durationMs: 3000,
-          });
-        },
-        onError: (error) => setTeamActionError(getApiErrorMessage(error)),
-      },
-    );
-  };
 
   return (
     <div className="space-y-6">
@@ -157,16 +82,16 @@ export function SellerTeamSection({
           </p>
         )}
 
-        {membersQuery.isPending ? (
+        {isMembersPending ? (
           <p role="status" className="text-rewear-muted text-sm">
             Loading team members…
           </p>
-        ) : membersQuery.isError ? (
+        ) : isMembersError ? (
           <div role="alert" className="space-y-2 text-sm">
             <p>Could not load team members.</p>
             <button
               type="button"
-              onClick={() => void membersQuery.refetch()}
+              onClick={refetchMembers}
               className="min-h-11 cursor-pointer font-semibold underline"
             >
               Retry
@@ -227,7 +152,7 @@ export function SellerTeamSection({
                         <div className="flex items-center gap-2">
                           <button
                             type="button"
-                            disabled={removeMemberMutation.isPending}
+                            disabled={isRemovingMember}
                             onClick={() => void handleRemoveMember(member.id)}
                             className="text-destructive min-h-11 cursor-pointer underline underline-offset-4"
                           >
@@ -282,7 +207,7 @@ export function SellerTeamSection({
                   </div>
                   <button
                     type="button"
-                    disabled={revokeMutation.isPending}
+                    disabled={isRevokingInvitation}
                     onClick={() => void handleRevokeInvitation(inv.id)}
                     className="text-destructive min-h-11 cursor-pointer text-xs font-semibold underline underline-offset-4 disabled:opacity-50"
                   >
@@ -302,8 +227,8 @@ export function SellerTeamSection({
       <SellerRolesSection
         shopId={shopId}
         roles={roles}
-        isPending={rolesQuery.isPending}
-        isError={rolesQuery.isError}
+        isPending={isRolesPending}
+        isError={isRolesError}
       />
 
       {inviteOpen && (

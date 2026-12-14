@@ -1,82 +1,55 @@
 'use client';
 
-import { useState } from 'react';
-
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 
 import { CartLink } from '@/modules/cart/components/CartLink';
 import { ReportViolationDialog } from '@/modules/reports/components/ReportViolationDialog';
 import { FollowShopButton } from '@/modules/shop-follows/components/FollowShopButton';
-import { useProductControllerFindAll } from '@/shared/api/query-generated/products/products';
-import { useShopControllerFindOne } from '@/shared/api/query-generated/shops/shops';
 import { MarketplaceFooter } from '@/shared/components/marketplace/MarketplaceFooter';
 import { MarketplaceHeader } from '@/shared/components/marketplace/MarketplaceHeader';
 import { MobileNavigation } from '@/shared/components/marketplace/MobileNavigation';
 import { ProductCard } from '@/shared/components/marketplace/ProductCard';
 import { ShopAvatar } from '@/shared/components/marketplace/ShopAvatar';
-import { formatMonthYear } from '@/shared/utils/date';
-import { useQuery } from '@tanstack/react-query';
 import { Star, Store } from 'lucide-react';
 
-import { ratingsControllerShop } from '@/shared/api/generated/shop-ratings/shop-ratings';
-
-const PAGE_LIMIT = 12;
-
-function formatJoinedDate(iso: string) {
-  return formatMonthYear(iso);
-}
+import { useShopStorefront } from '../hooks/use-shop-storefront';
+import { ShopReviewsSection } from './ShopReviewsSection';
 
 export function ShopStorefrontPage({ shopId }: { shopId: string }) {
-  const router = useRouter();
-  const [page, setPage] = useState(1);
+  const {
+    page,
+    setPage,
+    shop,
+    shopLogo,
+    joinedLabel,
+    isShopPending,
+    isShopError,
+    products,
+    totalItems,
+    totalPages,
+    isProductsPending,
+    isProductsError,
+    isProductsFetching,
+    refetchProducts,
+    ratingSummary,
+    isRatingsError,
+    reviews,
+    handleSearch,
+  } = useShopStorefront(shopId);
 
-  const shopQuery = useShopControllerFindOne(shopId, {
-    query: { retry: false, meta: { skipErrorToast: true } },
-  });
-
-  const productsQuery = useProductControllerFindAll(
-    { 'filter.shopId': [shopId], page, limit: PAGE_LIMIT },
-    {
-      query: {
-        enabled: Boolean(shopQuery.data?.data.id),
-        meta: { skipErrorToast: true },
-      },
-    },
-  );
-
-  const ratingsQuery = useQuery({
-    queryKey: ['/api/ratings/shops', shopId],
-    queryFn: ({ signal }) =>
-      ratingsControllerShop(shopId, { offset: 0 }, { signal }),
-    enabled: Boolean(shopQuery.data?.data.id),
-    retry: false,
-    meta: { skipErrorToast: true },
-  });
-
-  const shop = shopQuery.data?.data;
-  const shopLogo = (shop as { logoUrl?: string | null } | undefined)?.logoUrl;
-  const products = productsQuery.data?.data.data ?? [];
-  const totalItems =
-    productsQuery.data?.data.meta.totalItems ?? products.length;
-  const totalPages = Math.max(1, productsQuery.data?.data.meta.totalPages ?? 1);
-  const ratingSummary = ratingsQuery.data?.data.summary;
-  const reviews = ratingsQuery.data?.data.ratings.slice(0, 4) ?? [];
   return (
     <div className="bg-rewear-surface text-rewear-text flex min-h-dvh flex-col">
       <MarketplaceHeader
         cartAction={<CartLink />}
         search=""
-        onSearch={(value) =>
-          router.push(`/products?search=${encodeURIComponent(value)}`)
-        }
+        onSearch={handleSearch}
       />
 
       <main
         id="main-content"
         className="mx-auto w-full max-w-[1536px] flex-1 space-y-12 px-4 py-8 md:px-12 md:py-12"
       >
-        {shopQuery.isPending ? (
+        {isShopPending ? (
           <div className="space-y-6" role="status">
             <div className="bg-rewear-soft h-36 w-full animate-pulse" />
             <div className="grid grid-cols-2 gap-6 md:grid-cols-4">
@@ -88,7 +61,7 @@ export function ShopStorefrontPage({ shopId }: { shopId: string }) {
               ))}
             </div>
           </div>
-        ) : shopQuery.isError || !shop ? (
+        ) : isShopError || !shop ? (
           <div className="mx-auto max-w-xl py-16 text-center">
             <div className="bg-rewear-soft text-rewear-muted mx-auto mb-4 inline-flex size-16 items-center justify-center rounded-full">
               <Store size={28} />
@@ -160,14 +133,12 @@ export function ShopStorefrontPage({ shopId }: { shopId: string }) {
                       <span>
                         {ratingSummary
                           ? `${ratingSummary.count} ${ratingSummary.count === 1 ? 'review' : 'reviews'}`
-                          : ratingsQuery.isError
+                          : isRatingsError
                             ? 'Reviews unavailable'
                             : 'Loading reviews...'}
                       </span>
                     )}
-                    {formatJoinedDate(shop.createdAt) && (
-                      <span>Joined {formatJoinedDate(shop.createdAt)}</span>
-                    )}
+                    {joinedLabel && <span>Joined {joinedLabel}</span>}
                   </div>
                 </div>
               </div>
@@ -199,7 +170,7 @@ export function ShopStorefrontPage({ shopId }: { shopId: string }) {
                 </span>
               </div>
 
-              {productsQuery.isPending ? (
+              {isProductsPending ? (
                 <div
                   className="grid grid-cols-2 gap-x-4 gap-y-6 md:grid-cols-4 md:gap-x-6 md:gap-y-8"
                   role="status"
@@ -211,7 +182,7 @@ export function ShopStorefrontPage({ shopId }: { shopId: string }) {
                     />
                   ))}
                 </div>
-              ) : productsQuery.isError ? (
+              ) : isProductsError ? (
                 <div
                   role="alert"
                   className="bg-rewear-soft space-y-3 p-8 text-center text-sm"
@@ -221,7 +192,7 @@ export function ShopStorefrontPage({ shopId }: { shopId: string }) {
                   </p>
                   <button
                     type="button"
-                    onClick={() => void productsQuery.refetch()}
+                    onClick={refetchProducts}
                     className="min-h-11 cursor-pointer font-semibold underline"
                   >
                     Retry
@@ -251,7 +222,7 @@ export function ShopStorefrontPage({ shopId }: { shopId: string }) {
                     >
                       <button
                         type="button"
-                        disabled={page <= 1 || productsQuery.isFetching}
+                        disabled={page <= 1 || isProductsFetching}
                         onClick={() => setPage((p) => Math.max(1, p - 1))}
                         className="min-h-11 cursor-pointer disabled:cursor-not-allowed disabled:opacity-40"
                       >
@@ -262,9 +233,7 @@ export function ShopStorefrontPage({ shopId }: { shopId: string }) {
                       </span>
                       <button
                         type="button"
-                        disabled={
-                          page >= totalPages || productsQuery.isFetching
-                        }
+                        disabled={page >= totalPages || isProductsFetching}
                         onClick={() =>
                           setPage((p) => Math.min(totalPages, p + 1))
                         }
@@ -278,65 +247,11 @@ export function ShopStorefrontPage({ shopId }: { shopId: string }) {
               )}
             </section>
 
-            {/* Buyer Reviews Section (shown when shop has public reviews) */}
-            {reviews.length > 0 && (
-              <section
-                aria-labelledby="shop-reviews-heading"
-                className="border-rewear-border space-y-6 border-t pt-10"
-              >
-                <div className="flex flex-wrap items-baseline justify-between gap-2">
-                  <h2
-                    id="shop-reviews-heading"
-                    className="text-[24px] leading-[30px] font-semibold tracking-[-0.02em]"
-                  >
-                    Verified buyer reviews
-                  </h2>
-                  {ratingSummary && (
-                    <span className="text-rewear-muted text-sm">
-                      {ratingSummary.average?.toFixed(1)} / 5 from{' '}
-                      {ratingSummary.count}{' '}
-                      {ratingSummary.count === 1 ? 'review' : 'reviews'}
-                    </span>
-                  )}
-                </div>
-
-                <div className="grid gap-4 md:grid-cols-2">
-                  {reviews.map((review) => (
-                    <article
-                      key={review.id}
-                      className="border-rewear-border space-y-3 border p-5"
-                    >
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="inline-flex items-center gap-1 font-mono text-xs font-semibold">
-                          <Star
-                            size={13}
-                            className="fill-rewear-text text-rewear-text"
-                            aria-hidden="true"
-                          />
-                          {review.stars}.0
-                        </span>
-                        <span className="text-rewear-muted text-xs">
-                          {review.verifiedTransaction
-                            ? 'Verified purchase'
-                            : 'Buyer review'}
-                        </span>
-                      </div>
-                      {review.comment && (
-                        <p className="text-sm leading-6">{review.comment}</p>
-                      )}
-                      {review.reply && (
-                        <div className="bg-rewear-soft space-y-1 p-3 text-xs leading-5">
-                          <span className="font-semibold">
-                            Reply from {shop.name}
-                          </span>
-                          <p className="text-rewear-muted">{review.reply}</p>
-                        </div>
-                      )}
-                    </article>
-                  ))}
-                </div>
-              </section>
-            )}
+            <ShopReviewsSection
+              shopName={shop.name}
+              reviews={reviews}
+              ratingSummary={ratingSummary}
+            />
           </>
         )}
       </main>

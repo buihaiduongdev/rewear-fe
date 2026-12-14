@@ -7,6 +7,7 @@ import { getPublicShopListItems } from '@/modules/shop/api/public-shop-list';
 import { useDebounce } from '@/shared/hooks';
 import { PRODUCT_CONDITION_LABELS } from '@/shared/utils/product';
 
+import { formatPriceFilterLabel } from '../utils/catalog-query.util';
 import { useHomeCatalog } from './use-home-catalog';
 
 export const SORT_OPTIONS = [
@@ -21,14 +22,6 @@ type ActiveFilterChip = {
   ariaLabel: string;
   onRemove: () => void;
 };
-
-function formatPriceFilterLabel(minPrice?: string, maxPrice?: string) {
-  if (minPrice && maxPrice) {
-    return `${Number(minPrice).toLocaleString('vi-VN')}₫ – ${Number(maxPrice).toLocaleString('vi-VN')}₫`;
-  }
-  if (minPrice) return `From ${Number(minPrice).toLocaleString('vi-VN')}₫`;
-  return `Up to ${Number(maxPrice).toLocaleString('vi-VN')}₫`;
-}
 
 export function useProductsPage() {
   const {

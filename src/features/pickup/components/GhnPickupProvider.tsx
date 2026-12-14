@@ -11,6 +11,14 @@ import {
 import { isAxiosError } from 'axios';
 
 import { useGhnConnection } from '../hooks/use-ghn-connection';
+import { getGhnConnectLabel } from '../utils/pickup-form.util';
+
+const GHN_STATUS_META: Record<string, { label: string; className: string }> = {
+  CONNECTED: { label: 'Connected', className: 'font-semibold text-emerald-700' },
+  STALE: { label: 'Update required', className: 'font-semibold text-amber-700' },
+  UNKNOWN: { label: 'Unconfirmed', className: 'font-semibold text-amber-700' },
+  CREATING: { label: 'Connecting…', className: 'text-rewear-muted' },
+};
 
 type Props = {
   ghn: ReturnType<typeof useGhnConnection>;
@@ -34,18 +42,21 @@ export function GhnPickupProvider({
   connecting,
 }: Props) {
   const [confirmDisconnect, setConfirmDisconnect] = useState(false);
-  const syncStatus = status;
-  const isConnected = syncStatus === 'CONNECTED';
+  const isConnected = status === 'CONNECTED';
   const detailError = ghn.shopDetails.error;
   const linkMissing =
     isAxiosError(detailError) && detailError.response?.status === 404;
-  const isStale = syncStatus === 'STALE';
-  const needsRetry = syncStatus === 'UNKNOWN';
-  const isCreating = syncStatus === 'CREATING';
+  const isStale = status === 'STALE';
+  const needsRetry = status === 'UNKNOWN';
   const canConnect =
-    !syncStatus ||
-    ['NOT_CONNECTED', 'STALE'].includes(syncStatus) ||
-    needsRetry;
+    !status || ['NOT_CONNECTED', 'STALE'].includes(status) || needsRetry;
+
+  const statusMeta = linkMissing
+    ? { label: 'Reconnect required', className: 'font-semibold text-amber-700' }
+    : (status && GHN_STATUS_META[status]) || {
+        label: 'Not connected',
+        className: 'text-rewear-muted',
+      };
 
   return (
     <div className="space-y-4">
@@ -53,27 +64,7 @@ export function GhnPickupProvider({
       <div className="flex items-center justify-between text-sm">
         <p>
           GHN connection:{' '}
-          <span
-            className={
-              isConnected && !linkMissing
-                ? 'font-semibold text-emerald-700'
-                : isStale || needsRetry || linkMissing
-                  ? 'font-semibold text-amber-700'
-                  : 'text-rewear-muted'
-            }
-          >
-            {linkMissing
-              ? 'Reconnect required'
-              : isConnected
-                ? 'Connected'
-                : isStale
-                  ? 'Update required'
-                  : needsRetry
-                    ? 'Unconfirmed'
-                    : isCreating
-                      ? 'Connecting…'
-                      : 'Not connected'}
-          </span>
+          <span className={statusMeta.className}>{statusMeta.label}</span>
         </p>
       </div>
 
@@ -193,13 +184,7 @@ export function GhnPickupProvider({
             onClick={() => void onConnect()}
             className="bg-rewear-accent text-rewear-text hover:bg-rewear-accent/90 min-h-10 px-4 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50"
           >
-            {connecting
-              ? 'Connecting…'
-              : isStale
-                ? 'Update GHN connection'
-                : needsRetry
-                  ? 'Retry GHN connection'
-                  : 'Connect GHN'}
+            {getGhnConnectLabel(connecting, status)}
           </button>
         </div>
       )}

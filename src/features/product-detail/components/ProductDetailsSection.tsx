@@ -27,6 +27,7 @@ export function ProductDetailsSection({
   const defects = product.defects || [];
   const shopLogo = (product.shop as { logoUrl?: string | null } | undefined)
     ?.logoUrl;
+  const shopName = product.shop?.name || 'Seller';
   return (
     <>
       {/* Product description and measurements */}
@@ -38,7 +39,7 @@ export function ProductDetailsSection({
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div className="flex items-center gap-4">
               <ShopAvatar
-                name={product.shop?.name || 'Seller'}
+                name={shopName}
                 logoUrl={shopLogo}
                 size="xl"
                 variant="light"
@@ -52,17 +53,17 @@ export function ProductDetailsSection({
                       href={`/shops/${encodeURIComponent(product.shopId)}`}
                       className="underline-offset-4 hover:underline"
                     >
-                      {product.shop?.name || 'Seller'}
+                      {shopName}
                     </Link>
                   ) : (
-                    product.shop?.name || 'Seller'
+                    shopName
                   )}
                 </h3>
                 {product.shopId && (
                   <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
                     <ShopRatingSummary
                       shopId={product.shopId}
-                      shopName={product.shop?.name || 'Seller'}
+                      shopName={shopName}
                     />
                     <span
                       aria-hidden="true"
@@ -83,7 +84,7 @@ export function ProductDetailsSection({
               <div className="grid w-full grid-cols-2 items-center gap-2 sm:flex sm:w-auto sm:gap-3">
                 <FollowShopButton
                   shopId={product.shopId}
-                  shopName={product.shop?.name || 'Seller'}
+                  shopName={shopName}
                   className="min-h-11 justify-center"
                 />
                 <Link

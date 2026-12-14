@@ -1,16 +1,9 @@
 'use client';
 
-import { useState } from 'react';
-
-import { getApiErrorMessage } from '@/shared/api/api-error';
-import {
-  ratingsControllerMine,
-  ratingsControllerUpsert,
-} from '@/shared/api/generated/shop-ratings/shop-ratings';
 import { Dialog, DialogContent } from '@/shared/components/ui/dialog';
-import { useToastStore } from '@/shared/stores/toast.store';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Star } from 'lucide-react';
+
+import { useRateShop } from '../hooks/use-rate-shop';
 
 export function RateShopDialog({
   orderId,
@@ -21,51 +14,19 @@ export function RateShopDialog({
   shopName: string;
   enabled: boolean;
 }) {
-  const queryClient = useQueryClient();
-  const addToast = useToastStore((s) => s.addToast);
-
-  const [open, setOpen] = useState(false);
-  const [stars, setStars] = useState(5);
-  const [comment, setComment] = useState('');
-  const [error, setError] = useState<string | null>(null);
-
-  const myRatingsQuery = useQuery({
-    queryKey: ['ratings', 'mine'],
-    queryFn: () => ratingsControllerMine({ offset: 0 }),
-    enabled,
-  });
-
-  const existing = (myRatingsQuery.data?.data ?? []).find(
-    (item) => item.orderId === orderId,
-  );
-
-  const submitMutation = useMutation({
-    mutationFn: () =>
-      ratingsControllerUpsert({
-        orderId,
-        stars,
-        comment: comment.trim() ? comment.trim() : null,
-        mediaIds: [],
-      }),
-    onSuccess: () => {
-      setOpen(false);
-      setError(null);
-      addToast({
-        type: 'success',
-        title: existing ? 'Rating updated' : 'Thank you for rating the shop',
-        durationMs: 3500,
-      });
-      void queryClient.invalidateQueries({ queryKey: ['ratings'] });
-    },
-    onError: (err) => setError(getApiErrorMessage(err)),
-  });
-
-  const handleOpen = () => {
-    setStars(existing?.stars ?? 5);
-    setComment(existing?.comment ?? '');
-    setError(null);
-    setOpen(true);
-  };
+  const {
+    open,
+    setOpen,
+    handleOpen,
+    stars,
+    setStars,
+    comment,
+    setComment,
+    error,
+    existing,
+    isPending,
+    submit,
+  } = useRateShop({ orderId, enabled });
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -85,7 +46,7 @@ export function RateShopDialog({
         <form
           onSubmit={(e) => {
             e.preventDefault();
-            submitMutation.mutate();
+            submit();
           }}
           className="space-y-6"
         >
@@ -163,10 +124,10 @@ export function RateShopDialog({
 
           <button
             type="submit"
-            disabled={submitMutation.isPending}
+            disabled={isPending}
             className="bg-rewear-accent text-rewear-text hover:bg-rewear-accent/90 h-12 w-full text-sm font-semibold transition disabled:opacity-50"
           >
-            {submitMutation.isPending
+            {isPending
               ? 'Saving rating…'
               : existing
                 ? 'Update rating'

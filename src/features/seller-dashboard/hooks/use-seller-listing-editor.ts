@@ -28,10 +28,8 @@ import {
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { isAxiosError } from 'axios';
 
-import {
-  getListingBody,
-  listingMeasurementFields,
-} from '../utils/listing-form';
+import { buildSuggestDescriptionPayload } from '../utils/listing-ai.util';
+import { getListingBody } from '../utils/listing-form';
 
 type SuggestDescriptionResponseEnvelope = {
   data?: {
@@ -166,59 +164,26 @@ export function useSellerListingEditor(shopId: string) {
     notes = '',
   ): Promise<string | null> {
     setAiError('');
-    const data = new FormData(form);
-    const readText = (key: string) => String(data.get(key) ?? '').trim();
-
-    const title = readText('title');
-    if (!title) {
+    const payload = buildSuggestDescriptionPayload({
+      form,
+      notes,
+      categories: categories.data?.data,
+      defects: product.data?.data.defects,
+    });
+    if (!payload) {
       setAiError('Enter a listing title before requesting an AI description.');
       return null;
     }
 
-    const categoryId = readText('categoryId');
-    const categoryName = categories.data?.data.find(
-      (cat) => cat.id === categoryId,
-    )?.name;
-    const condition = readText('condition') as
-      SuggestDescriptionPayload['condition'] | '';
-    const brand = readText('brand');
-    const size = readText('size');
-    const color = readText('color');
-    const repairs = readText('repairs');
-    const trimmedNotes = notes.trim();
-
-    const measurements: Record<string, number> = {};
-    for (const field of listingMeasurementFields) {
-      const raw = readText(field);
-      const parsed = raw ? Number(raw) : NaN;
-      if (Number.isFinite(parsed) && parsed > 0) {
-        measurements[field] = parsed;
-      }
-    }
-
-    const existingDefects = (product.data?.data.defects ?? [])
-      .map((defect) => defect.description.trim())
-      .filter(Boolean);
-
-    const payload: SuggestDescriptionPayload = {
-      title,
-      ...(categoryName ? { categoryName } : {}),
-      ...(brand ? { brand } : {}),
-      ...(condition ? { condition } : {}),
-      ...(size ? { size } : {}),
-      ...(color ? { color } : {}),
-      ...(Object.keys(measurements).length > 0 ? { measurements } : {}),
-      ...(repairs ? { repairs } : {}),
-      ...(existingDefects.length > 0 ? { defects: existingDefects } : {}),
-      ...(trimmedNotes ? { notes: trimmedNotes } : {}),
-    };
-
     setAiSuggesting(true);
     try {
-      const response = (await productControllerSuggestDescription(payload, {
-        headers: { 'x-shop-id': shopId },
-        timeout: 20_000,
-      })) as SuggestDescriptionResponseEnvelope;
+      const response = (await productControllerSuggestDescription(
+        payload as SuggestDescriptionPayload,
+        {
+          headers: { 'x-shop-id': shopId },
+          timeout: 20_000,
+        },
+      )) as SuggestDescriptionResponseEnvelope;
 
       const suggested = response?.data?.description?.trim();
       if (!suggested) {

@@ -1,30 +1,15 @@
 'use client';
 
-import { useState } from 'react';
-
 import {
-  attachDisputeEvidence,
   canRequestDisputeAppeal,
-  type DisputeDecisionView,
   type DisputeIssueView,
-  openDisputeEvidenceDownload,
-  type ReturnView,
 } from '@/modules/disputes/api';
-import { getApiErrorMessage } from '@/shared/api/api-error';
-import {
-  disputeControllerDetail,
-  disputeControllerHandoverReturn,
-  disputeControllerReply,
-} from '@/shared/api/generated/disputes/disputes';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { isAxiosError } from 'axios';
 import { FileText } from 'lucide-react';
 
+import { useBuyerDisputePanel } from '../hooks/use-buyer-dispute-panel';
+import { AppealDecisionDialog } from './AppealDecisionDialog';
 import { BuyerDisputeConversation } from './BuyerDisputeConversation';
-import {
-  AppealDecisionDialog,
-  BuyerReturnLabelDialog,
-} from './BuyerDisputeDialogs';
+import { BuyerReturnLabelDialog } from './BuyerDisputeDialogs';
 import { BuyerDisputeFrame } from './BuyerDisputeFrame';
 import { BuyerDisputeIssueSummary } from './BuyerDisputeIssueSummary';
 import { BuyerDisputeReturn } from './BuyerDisputeReturn';
@@ -45,97 +30,48 @@ export function BuyerDisputePanel({
   active,
   onUpdated,
 }: BuyerDisputePanelProps) {
-  const queryClient = useQueryClient();
-  const [appealTarget, setAppealTarget] = useState<DisputeDecisionView | null>(
-    null,
-  );
-  const [labelTarget, setLabelTarget] = useState<ReturnView | null>(null);
-  const [replyIssueId, setReplyIssueId] = useState<string | null>(null);
-  const [replyText, setReplyText] = useState('');
-  const [replyFiles, setReplyFiles] = useState<File[]>([]);
-  const [replyError, setReplyError] = useState('');
-  const [downloadError, setDownloadError] = useState('');
-  const [renderedAt] = useState(() => Date.now());
+  const {
+    detail,
+    isHidden,
+    isPending,
+    isError,
+    retryDispute,
+    refreshDispute,
+    appealTarget,
+    setAppealTarget,
+    labelTarget,
+    setLabelTarget,
+    replyIssueId,
+    setReplyIssueId,
+    replyText,
+    setReplyText,
+    setReplyFiles,
+    replyError,
+    replyPending,
+    handoverPending,
+    handoverError,
+    handoverReturn,
+    downloadError,
+    renderedAt,
+    handleDownload,
+    submitReply,
+  } = useBuyerDisputePanel({ orderId, enabled, active, onUpdated });
 
-  const disputeQuery = useQuery({
-    queryKey: ['buyer-order-dispute', orderId],
-    queryFn: () => disputeControllerDetail(orderId),
-    enabled: enabled && Boolean(orderId),
-    retry: false,
-    meta: { skipErrorToast: true },
-  });
-
-  const refreshDispute = async () => {
-    await Promise.all([
-      disputeQuery.refetch(),
-      queryClient.invalidateQueries({ queryKey: ['buyer-orders'] }),
-      onUpdated?.(),
-    ]);
-  };
-
-  const replyMutation = useMutation({
-    mutationFn: async (input: {
-      issueId: string;
-      text: string;
-      files: File[];
-    }) => {
-      const evidenceIds: string[] = [];
-      for (const file of input.files) {
-        const uploaded = await attachDisputeEvidence(orderId, file, ['ISSUE']);
-        evidenceIds.push(uploaded.id);
-      }
-      return disputeControllerReply(input.issueId, {
-        text: input.text.trim(),
-        evidenceIds,
-      });
-    },
-    onSuccess: async () => {
-      setReplyIssueId(null);
-      setReplyText('');
-      setReplyFiles([]);
-      setReplyError('');
-      await refreshDispute();
-    },
-    onError: (err) => setReplyError(getApiErrorMessage(err)),
-  });
-
-  const handoverMutation = useMutation({
-    mutationFn: (returnId: string) => disputeControllerHandoverReturn(returnId),
-    onSuccess: () => refreshDispute(),
-  });
-
-  const handleDownload = (evidenceId: string) => {
-    setDownloadError('');
-    void openDisputeEvidenceDownload(evidenceId, false).catch((err) => {
-      setDownloadError(getApiErrorMessage(err));
-    });
-  };
-
-  const submitReply = (issueId: string) => {
-    if (!replyText.trim()) return;
-    setReplyError('');
-    replyMutation.mutate({ issueId, text: replyText, files: replyFiles });
-  };
-
-  const detail = disputeQuery.data?.data;
-  const noCase =
-    isAxiosError(disputeQuery.error) &&
-    disputeQuery.error.response?.status === 404;
-  if (!active && !detail && (!disputeQuery.isError || noCase)) return null;
+  if (isHidden) return null;
 
   return (
     <BuyerDisputeFrame state={detail?.state} downloadError={downloadError}>
-      {disputeQuery.isPending ? (
+      {isPending ? (
         <p role="status" className="text-rewear-muted text-sm">
           Loading dispute details…
         </p>
-      ) : disputeQuery.isError ? (
+      ) : isError ? (
         <div role="alert" className="space-y-2 text-sm">
           <p>Could not load dispute details for this order.</p>
           <button
             type="button"
             className="min-h-11 font-semibold underline"
-            onClick={() => void disputeQuery.refetch()}
+            onClick={retryDispute}
           >
             Retry
           </button>
@@ -179,7 +115,6 @@ export function BuyerDisputePanel({
               >
                 <BuyerDisputeIssueSummary issue={issue} caseId={detail.id} />
 
-                {/* Submitted Evidence */}
                 {issueEvidence.length > 0 && (
                   <div className="space-y-2">
                     <p className="text-sm font-semibold">Submitted evidence</p>
@@ -211,10 +146,10 @@ export function BuyerDisputePanel({
                 {returnCase && (
                   <BuyerDisputeReturn
                     returnCase={returnCase}
-                    handoverPending={handoverMutation.isPending}
-                    handoverError={handoverMutation.error}
+                    handoverPending={handoverPending}
+                    handoverError={handoverError}
                     onViewLabel={() => setLabelTarget(returnCase)}
-                    onHandover={() => handoverMutation.mutate(returnCase.id)}
+                    onHandover={() => handoverReturn(returnCase.id)}
                   />
                 )}
 
@@ -224,7 +159,7 @@ export function BuyerDisputePanel({
                   replyOpen={replyIssueId === issue.id}
                   replyText={replyText}
                   replyError={replyError}
-                  replyPending={replyMutation.isPending}
+                  replyPending={replyPending}
                   onToggleReply={() =>
                     setReplyIssueId(replyIssueId === issue.id ? null : issue.id)
                   }
@@ -239,7 +174,6 @@ export function BuyerDisputePanel({
         </div>
       )}
 
-      {/* One-time Appeal / Reconsideration Dialog */}
       {appealTarget && (
         <AppealDecisionDialog
           orderId={orderId}
@@ -252,7 +186,6 @@ export function BuyerDisputePanel({
         />
       )}
 
-      {/* Return Label Dialog matching Figma 48:716 */}
       <BuyerReturnLabelDialog
         labelTarget={labelTarget}
         shopName={shopName}

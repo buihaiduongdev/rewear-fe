@@ -1,6 +1,7 @@
 import type { ShopFinanceControllerViewPayouts200DataPayoutsItem } from '@/shared/api/models';
 
-type PayoutStatus = ShopFinanceControllerViewPayouts200DataPayoutsItem['status'];
+type PayoutStatus =
+  ShopFinanceControllerViewPayouts200DataPayoutsItem['status'];
 
 const PAYOUT_STATUS_STYLES: Record<PayoutStatus, string> = {
   PENDING: 'bg-amber-50 text-amber-800',
