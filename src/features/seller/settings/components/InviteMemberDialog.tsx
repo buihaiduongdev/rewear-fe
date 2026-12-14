@@ -1,16 +1,8 @@
 'use client';
 
-import { type FormEvent, useState } from 'react';
-
 import type { ShopRoleControllerList200DataItem } from '@/shared/api/models';
-import {
-  getShopControllerListQueryKey,
-  useShopControllerInvite,
-} from '@/shared/api/query-generated/shops/shops';
-import { useToastStore } from '@/shared/stores/toast.store';
-import { useQueryClient } from '@tanstack/react-query';
 
-import { toggleStringId } from '../utils/seller-permissions.util';
+import { useInviteMemberDialog } from '../hooks/use-invite-member-dialog';
 import { TeamAccessDialogShell } from './TeamAccessDialogShell';
 
 export function InviteMemberDialog({
@@ -22,56 +14,23 @@ export function InviteMemberDialog({
   roles: ShopRoleControllerList200DataItem[];
   onClose: () => void;
 }) {
-  const queryClient = useQueryClient();
-  const addToast = useToastStore((s) => s.addToast);
-
-  const [email, setEmail] = useState('');
-  const [roleIds, setRoleIds] = useState<string[]>(
-    roles[0] ? [roles[0].id] : [],
-  );
-  const [validationError, setValidationError] = useState('');
-
-  const inviteMutation = useShopControllerInvite({
-    mutation: { meta: { skipSuccessToast: true, skipErrorToast: true } },
-  });
-
-  const handleSubmit = (event: FormEvent) => {
-    event.preventDefault();
-    const normalized = email.trim().toLowerCase();
-    if (!normalized || !normalized.includes('@')) {
-      setValidationError('Enter a valid team member email address.');
-      return;
-    }
-    setValidationError('');
-
-    inviteMutation.mutate(
-      {
-        shopId,
-        data: { email: normalized, roleIds },
-      },
-      {
-        onSuccess: async () => {
-          await queryClient.invalidateQueries({
-            queryKey: getShopControllerListQueryKey(shopId),
-          });
-          addToast({
-            type: 'success',
-            title: 'Invitation sent',
-            description: `Sent a team invite to ${normalized}.`,
-            durationMs: 3000,
-          });
-          onClose();
-        },
-      },
-    );
-  };
+  const {
+    register,
+    clearEmailError,
+    roleIds,
+    toggleRole,
+    validationError,
+    mutationError,
+    isPending,
+    handleSubmit,
+  } = useInviteMemberDialog({ shopId, roles, onClose });
 
   return (
     <TeamAccessDialogShell
       title="Team access"
       description="Owner: shop settings, funds and team. Staff: assigned roles only."
-      error={inviteMutation.error}
-      isPending={inviteMutation.isPending}
+      error={mutationError}
+      isPending={isPending}
       pendingLabel="Sending…"
       submitLabel="Send invitation"
       noValidate
@@ -89,12 +48,7 @@ export function InviteMemberDialog({
           <input
             id="invite-member-email"
             type="email"
-            required
-            value={email}
-            onChange={(e) => {
-              setEmail(e.target.value);
-              if (validationError) setValidationError('');
-            }}
+            {...register('email', { onChange: clearEmailError })}
             placeholder="staff@example.com"
             className="h-6 w-full bg-transparent text-base focus:outline-none"
           />
@@ -118,9 +72,7 @@ export function InviteMemberDialog({
                 <input
                   type="checkbox"
                   checked={roleIds.includes(role.id)}
-                  onChange={() =>
-                    setRoleIds((prev) => toggleStringId(prev, role.id))
-                  }
+                  onChange={() => toggleRole(role.id)}
                   className="border-rewear-border size-4"
                 />
                 <span>{role.name}</span>

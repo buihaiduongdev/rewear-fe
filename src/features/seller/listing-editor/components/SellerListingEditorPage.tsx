@@ -70,13 +70,10 @@ export function SellerListingEditorPage({ shopId }: { shopId: string }) {
     product,
     categories,
     media,
-    save,
     cancelSubmission,
     upload,
     updatePhoto,
-    formRef,
-    current,
-    currentSyncKey,
+    register,
     currentStatus,
     isPublished,
     isPendingReview,
@@ -84,18 +81,14 @@ export function SellerListingEditorPage({ shopId }: { shopId: string }) {
     isLocked,
     activeCategories,
     mediaItems,
-    defaultTitle,
-    defaultCategoryId,
-    defaultCondition,
-    defaultPrice,
     moderationReason,
-    descriptionValue,
-    setDraftDescription,
     checklistOpen,
     setChecklistOpen,
     aiNotes,
     setAiNotes,
     handleSuggestDescription,
+    handleSaveDraft,
+    handleSubmitForReview,
   } = useSellerListingEditorView(shopId);
 
   if (!shopId) {
@@ -195,15 +188,7 @@ export function SellerListingEditorPage({ shopId }: { shopId: string }) {
       />
 
       {/* Listing Form */}
-      <form
-        ref={formRef}
-        key={currentSyncKey}
-        onSubmit={(event) => {
-          event.preventDefault();
-          void save(event.currentTarget, false);
-        }}
-        className="space-y-6"
-      >
+      <form onSubmit={handleSaveDraft} noValidate className="space-y-6">
         <section className="border-rewear-border bg-rewear-surface space-y-5 rounded-[8px] border p-6">
           <h2 className="text-rewear-text text-lg font-semibold">
             Item details
@@ -213,10 +198,9 @@ export function SellerListingEditorPage({ shopId }: { shopId: string }) {
             <label className="text-rewear-text block text-sm font-semibold sm:col-span-2">
               Title
               <input
-                name="title"
-                defaultValue={defaultTitle}
                 maxLength={150}
                 disabled={isLocked}
+                {...register('title')}
                 placeholder="e.g., Uniqlo U wool blend tailored coat"
                 className={FIELD_CLASS_NAME}
               />
@@ -226,10 +210,9 @@ export function SellerListingEditorPage({ shopId }: { shopId: string }) {
               Category
               <select
                 key={String(categories.isPending)}
-                name="categoryId"
-                defaultValue={defaultCategoryId}
                 disabled={isLocked}
                 required
+                {...register('categoryId')}
                 className={FIELD_CLASS_NAME}
               >
                 <option value="">Select category</option>
@@ -244,9 +227,8 @@ export function SellerListingEditorPage({ shopId }: { shopId: string }) {
             <label className="text-rewear-text block text-sm font-semibold">
               Condition
               <select
-                name="condition"
-                defaultValue={defaultCondition}
                 disabled={isLocked}
+                {...register('condition')}
                 className={FIELD_CLASS_NAME}
               >
                 <option value="">Select condition</option>
@@ -282,10 +264,9 @@ export function SellerListingEditorPage({ shopId }: { shopId: string }) {
               >
                 {label}
                 <input
-                  name={name}
-                  defaultValue={current?.[name] ?? ''}
                   disabled={isLocked}
                   placeholder={placeholder}
+                  {...register(name)}
                   className={FIELD_CLASS_NAME}
                 />
               </label>
@@ -294,8 +275,7 @@ export function SellerListingEditorPage({ shopId }: { shopId: string }) {
 
           <SellerListingDescriptionField
             fieldClassName={FIELD_CLASS_NAME}
-            descriptionValue={descriptionValue}
-            onDescriptionChange={setDraftDescription}
+            register={register}
             aiNotes={aiNotes}
             onAiNotesChange={setAiNotes}
             aiSuggesting={aiSuggesting}
@@ -310,12 +290,11 @@ export function SellerListingEditorPage({ shopId }: { shopId: string }) {
             <label className="text-rewear-text block text-sm font-semibold">
               Price (VND)
               <input
-                name="price"
                 type="number"
                 min="0"
                 step="1"
                 disabled={isLocked}
-                defaultValue={defaultPrice}
+                {...register('price')}
                 placeholder="350000"
                 className={`${FIELD_CLASS_NAME} font-mono tabular-nums`}
               />
@@ -324,7 +303,7 @@ export function SellerListingEditorPage({ shopId }: { shopId: string }) {
         </section>
 
         <SellerListingSpecsFieldsets
-          current={current}
+          register={register}
           isLocked={isLocked}
           fieldClassName={FIELD_CLASS_NAME}
         />
@@ -341,10 +320,7 @@ export function SellerListingEditorPage({ shopId }: { shopId: string }) {
             <button
               type="button"
               disabled={busy || isLocked}
-              onClick={(event) => {
-                const form = event.currentTarget.form;
-                if (form && form.reportValidity()) void save(form, true);
-              }}
+              onClick={handleSubmitForReview}
               className="border-rewear-border bg-rewear-surface text-rewear-text hover:bg-rewear-soft inline-flex min-h-12 cursor-pointer items-center justify-center rounded-[8px] border px-6 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50"
             >
               Submit for review

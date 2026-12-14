@@ -1,8 +1,11 @@
 'use client';
 
-import type { ProductControllerFindManaged200Data } from '@/shared/api/models';
+import type { UseFormRegister } from 'react-hook-form';
 
-import { listingMeasurementFields } from '../utils/listing-form';
+import {
+  type ListingFormValues,
+  listingMeasurementFields,
+} from '../utils/listing-form';
 
 const SHIPPING_PACKAGE_FIELDS = [
   { name: 'weightGrams', label: 'Weight (g)' },
@@ -12,11 +15,11 @@ const SHIPPING_PACKAGE_FIELDS = [
 ] as const;
 
 export function SellerListingSpecsFieldsets({
-  current,
+  register,
   isLocked,
   fieldClassName,
 }: {
-  current?: ProductControllerFindManaged200Data;
+  register: UseFormRegister<ListingFormValues>;
   isLocked: boolean;
   fieldClassName: string;
 }) {
@@ -38,13 +41,12 @@ export function SellerListingSpecsFieldsets({
             >
               {name}
               <input
-                name={name}
                 type="number"
                 min="0.1"
                 max="500"
                 step="0.1"
                 disabled={isLocked}
-                defaultValue={current?.measurements?.[name] ?? ''}
+                {...register(name)}
                 className={`${fieldClassName} font-mono tabular-nums`}
               />
             </label>
@@ -68,12 +70,11 @@ export function SellerListingSpecsFieldsets({
             >
               {label}
               <input
-                name={name}
                 type="number"
                 min="1"
                 step="1"
                 disabled={isLocked}
-                defaultValue={current?.shippingPackage?.[name] ?? ''}
+                {...register(name)}
                 className={`${fieldClassName} font-mono tabular-nums`}
               />
             </label>

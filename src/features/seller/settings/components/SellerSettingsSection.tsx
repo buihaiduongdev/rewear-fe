@@ -27,14 +27,12 @@ export function SellerSettingsSection({
   isOwner,
 }: SellerSettingsSectionProps) {
   const {
+    register,
     name,
-    setName,
-    description,
-    setDescription,
+    clearProfileErrors,
     logoError,
     logoUploading,
     validationError,
-    setValidationError,
     updateError,
     isSavingProfile,
     handleSaveProfile,
@@ -111,12 +109,8 @@ export function SellerSettingsSection({
                 id="shop-settings-name"
                 type="text"
                 maxLength={100}
-                value={name}
                 disabled={isSavingProfile}
-                onChange={(e) => {
-                  setName(e.target.value);
-                  if (validationError) setValidationError('');
-                }}
+                {...register('name', { onChange: clearProfileErrors })}
                 className="h-6 w-full bg-transparent text-base focus:outline-none"
               />
             </div>
@@ -138,9 +132,8 @@ export function SellerSettingsSection({
               id="shop-settings-description"
               rows={3}
               maxLength={1000}
-              value={description}
               disabled={isSavingProfile}
-              onChange={(e) => setDescription(e.target.value)}
+              {...register('description')}
               placeholder="Tell buyers what you curate and where you ship from."
               className="w-full resize-y bg-transparent text-base focus:outline-none"
             />

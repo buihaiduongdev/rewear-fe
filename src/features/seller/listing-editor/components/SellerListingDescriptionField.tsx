@@ -1,11 +1,13 @@
 'use client';
 
+import type { UseFormRegister } from 'react-hook-form';
 import { Loader2, Sparkles } from 'lucide-react';
+
+import type { ListingFormValues } from '../utils/listing-form';
 
 export function SellerListingDescriptionField({
   fieldClassName,
-  descriptionValue,
-  onDescriptionChange,
+  register,
   aiNotes,
   onAiNotesChange,
   aiSuggesting,
@@ -16,8 +18,7 @@ export function SellerListingDescriptionField({
   onSuggest,
 }: {
   fieldClassName: string;
-  descriptionValue: string;
-  onDescriptionChange: (value: string) => void;
+  register: UseFormRegister<ListingFormValues>;
   aiNotes: string;
   onAiNotesChange: (value: string) => void;
   aiSuggesting: boolean;
@@ -58,12 +59,10 @@ export function SellerListingDescriptionField({
 
       <textarea
         id="listing-description"
-        name="description"
         rows={5}
         maxLength={5000}
         disabled={isLocked}
-        value={descriptionValue}
-        onChange={(event) => onDescriptionChange(event.target.value)}
+        {...register('description')}
         placeholder="Describe fabric feel, fit, wear history, and any visible flaws..."
         className={`${fieldClassName} mt-0 min-h-32 resize-y`}
       />

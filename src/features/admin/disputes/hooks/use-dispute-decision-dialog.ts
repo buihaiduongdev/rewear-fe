@@ -1,7 +1,5 @@
 'use client';
 
-import { useState } from 'react';
-
 import {
   type DisputeDecisionOutcome,
   type DisputeDecisionView,
@@ -13,13 +11,49 @@ import {
   disputeControllerConcludeAppeal,
   disputeControllerDecide,
 } from '@/shared/api/generated/disputes/disputes';
+import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation } from '@tanstack/react-query';
+import { useForm, useWatch } from 'react-hook-form';
+import { z } from 'zod';
 
 export interface DisputeRulingTarget {
   issue: DisputeIssueView;
   mode: 'INITIAL' | 'APPEAL';
   decision?: DisputeDecisionView;
 }
+
+const disputeDecisionSchema = z
+  .object({
+    outcome: z.custom<DisputeDecisionOutcome>(),
+    responsibility: z.custom<DisputeResponsibility>(),
+    refundAmount: z.string(),
+    reason: z
+      .string()
+      .max(2000, 'Ruling reason must be 2000 characters or less.')
+      .transform((v) => v.trim())
+      .refine((v) => v.length > 0, {
+        message: 'Enter a ruling reason.',
+      }),
+  })
+  .superRefine((data, ctx) => {
+    const amount = data.refundAmount.trim();
+    if (
+      data.outcome !== 'REJECT_CLAIM' &&
+      amount &&
+      (!/^\d+$/.test(amount) ||
+        !Number.isSafeInteger(Number(amount)) ||
+        Number(amount) < 1)
+    ) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['refundAmount'],
+        message:
+          'Enter a positive whole amount in VND using digits only, for example 40000.',
+      });
+    }
+  });
+
+type DisputeDecisionFormValues = z.input<typeof disputeDecisionSchema>;
 
 export function useDisputeDecisionDialog({
   target,
@@ -28,29 +62,43 @@ export function useDisputeDecisionDialog({
   target: DisputeRulingTarget;
   onDone: () => Promise<void>;
 }) {
-  const [outcome, setOutcome] = useState<DisputeDecisionOutcome>(
-    target.decision?.outcome ?? 'UPHOLD_CLAIM',
-  );
-  const [responsibility, setResponsibility] = useState<DisputeResponsibility>(
-    target.decision?.responsibility ?? 'SELLER',
-  );
-  const [refundAmount, setRefundAmount] = useState(
-    target.decision?.refundAmount ? String(target.decision.refundAmount) : '',
-  );
-  const [reason, setReason] = useState('');
-  const [error, setError] = useState('');
+  const {
+    register,
+    control,
+    clearErrors,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<
+    DisputeDecisionFormValues,
+    unknown,
+    z.output<typeof disputeDecisionSchema>
+  >({
+    resolver: zodResolver(disputeDecisionSchema),
+    defaultValues: {
+      outcome: target.decision?.outcome ?? 'UPHOLD_CLAIM',
+      responsibility: target.decision?.responsibility ?? 'SELLER',
+      refundAmount: target.decision?.refundAmount
+        ? String(target.decision.refundAmount)
+        : '',
+      reason: '',
+    },
+  });
+
+  const outcome = useWatch({ control, name: 'outcome' });
+  const reasonValue = useWatch({ control, name: 'reason' }) ?? '';
 
   const mutation = useMutation({
-    mutationFn: () => {
+    mutationFn: (values: z.output<typeof disputeDecisionSchema>) => {
+      const amount = values.refundAmount.trim();
       const payload = {
-        outcome,
-        responsibility,
-        reason: reason.trim(),
+        outcome: values.outcome,
+        responsibility: values.responsibility,
+        reason: values.reason,
         refundAmount:
-          outcome === 'REJECT_CLAIM'
+          values.outcome === 'REJECT_CLAIM'
             ? null
-            : refundAmount.trim()
-              ? Number(refundAmount)
+            : amount
+              ? Number(amount)
               : null,
       };
       return target.mode === 'APPEAL' && target.decision
@@ -58,45 +106,29 @@ export function useDisputeDecisionDialog({
         : disputeControllerDecide(target.issue.id, payload);
     },
     onSuccess: () => void onDone(),
-    onError: (err) => setError(getApiErrorMessage(err)),
   });
 
-  function handleRefundAmountChange(value: string) {
-    setRefundAmount(value);
-    setError('');
-  }
+  const onSubmit = handleSubmit((values) => {
+    mutation.mutate(values);
+  });
 
-  function handleSubmit(event: React.FormEvent) {
-    event.preventDefault();
-    if (!reason.trim()) return;
-    const amount = refundAmount.trim();
-    if (
-      outcome !== 'REJECT_CLAIM' &&
-      amount &&
-      (!/^\d+$/.test(amount) ||
-        !Number.isSafeInteger(Number(amount)) ||
-        Number(amount) < 1)
-    ) {
-      setError(
-        'Enter a positive whole amount in VND using digits only, for example 40000.',
-      );
-      return;
-    }
-    setError('');
-    mutation.mutate();
-  }
+  const clearRefundError = () => {
+    clearErrors('refundAmount');
+    mutation.reset();
+  };
+
+  const error =
+    errors.refundAmount?.message ??
+    errors.reason?.message ??
+    (mutation.error ? getApiErrorMessage(mutation.error) : '');
 
   return {
+    register,
     outcome,
-    setOutcome,
-    responsibility,
-    setResponsibility,
-    refundAmount,
-    reason,
-    setReason,
+    isSubmitDisabled: mutation.isPending || !reasonValue.trim(),
+    isPending: mutation.isPending,
     error,
-    mutation,
-    handleRefundAmountChange,
-    handleSubmit,
+    clearRefundError,
+    handleSubmit: onSubmit,
   };
 }

@@ -1,14 +1,11 @@
 'use client';
 
-import { type FormEvent, useState } from 'react';
-
-import { getApiErrorMessage } from '@/shared/api/api-error';
 import type { CodControllerRecordReceiptBody as CodReceiptInput } from '@/shared/api/models';
 import { Button } from '@/shared/components/ui/button';
 import { Input } from '@/shared/components/ui/input';
 import { Textarea } from '@/shared/components/ui/textarea';
 
-import { parseCodReceiptForm } from '../utils/parse-cod-receipt-form';
+import { useReceiptForm } from '../hooks/use-receipt-form';
 
 export function ReceiptForm({
   remaining,
@@ -23,48 +20,31 @@ export function ReceiptForm({
   onCancel: () => void;
   onSave: (input: CodReceiptInput, image?: File) => void;
 }) {
-  const [validationError, setValidationError] = useState('');
-
-  function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (isPending) return;
-
-    const result = parseCodReceiptForm(
-      new FormData(event.currentTarget),
-      remaining,
-    );
-    if (!result.ok) {
-      setValidationError(result.error);
-      return;
-    }
-    setValidationError('');
-    onSave(result.input, result.image);
-  }
-
-  const error =
-    validationError || (serverError && getApiErrorMessage(serverError));
+  const { register, setEvidenceImage, error, handleSubmit } = useReceiptForm({
+    remaining,
+    isPending,
+    serverError,
+    onSave,
+  });
 
   return (
-    <form onSubmit={submit} className="space-y-4">
+    <form onSubmit={handleSubmit} noValidate className="space-y-4">
       <fieldset disabled={isPending} className="space-y-3">
         <div className="grid gap-3 sm:grid-cols-2">
           <label className="grid gap-1.5 text-sm font-medium">
             Cash received (VND)
             <Input
               className="min-h-10"
-              name="cashAmount"
               inputMode="numeric"
-              required
+              {...register('cashAmount')}
             />
           </label>
           <label className="grid gap-1.5 text-sm font-medium">
             Carrier fee deducted (VND)
             <Input
               className="min-h-10"
-              name="feeDeducted"
               inputMode="numeric"
-              defaultValue="0"
-              required
+              {...register('feeDeducted')}
             />
           </label>
         </div>
@@ -72,21 +52,23 @@ export function ReceiptForm({
           Bank reference
           <Input
             className="min-h-10"
-            name="bankReference"
             maxLength={200}
-            required
+            {...register('bankReference')}
           />
         </label>
         <label className="grid gap-1.5 text-sm font-medium">
           Evidence
-          <Textarea name="evidence" maxLength={2000} required />
+          <Textarea maxLength={2000} {...register('evidence')} />
         </label>
         <label className="grid gap-1.5 text-sm font-medium">
           Evidence image (optional)
           <Input
-            name="evidenceImage"
             type="file"
             accept="image/jpeg,image/png,image/webp,image/avif"
+            onChange={(e) => {
+              const file = e.target.files?.[0];
+              setEvidenceImage(file?.name ? file : undefined);
+            }}
           />
         </label>
       </fieldset>

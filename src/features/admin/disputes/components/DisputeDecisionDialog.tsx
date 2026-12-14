@@ -1,9 +1,5 @@
 'use client';
 
-import type {
-  DisputeDecisionOutcome,
-  DisputeResponsibility,
-} from '@/modules/disputes/api';
 import {
   Dialog,
   DialogContent,
@@ -26,16 +22,12 @@ export function DisputeDecisionDialog({
   onDone: () => Promise<void>;
 }) {
   const {
+    register,
     outcome,
-    setOutcome,
-    responsibility,
-    setResponsibility,
-    refundAmount,
-    reason,
-    setReason,
+    isSubmitDisabled,
+    isPending,
     error,
-    mutation,
-    handleRefundAmountChange,
+    clearRefundError,
     handleSubmit,
   } = useDisputeDecisionDialog({ target, onDone });
 
@@ -51,14 +43,11 @@ export function DisputeDecisionDialog({
           Select the adjudication outcome, responsible party, and concise ruling
           reason visible to buyer and seller.
         </DialogDescription>
-        <form className="space-y-4" onSubmit={handleSubmit}>
+        <form className="space-y-4" onSubmit={handleSubmit} noValidate>
           <label className="grid gap-1.5 text-sm font-semibold">
             Outcome
             <select
-              value={outcome}
-              onChange={(e) =>
-                setOutcome(e.target.value as DisputeDecisionOutcome)
-              }
+              {...register('outcome')}
               className="border-rewear-border min-h-11 rounded-lg border bg-white px-3 font-normal"
             >
               <option value="UPHOLD_CLAIM">Approve refund (no return)</option>
@@ -71,10 +60,7 @@ export function DisputeDecisionDialog({
           <label className="grid gap-1.5 text-sm font-semibold">
             Fault / responsibility
             <select
-              value={responsibility}
-              onChange={(e) =>
-                setResponsibility(e.target.value as DisputeResponsibility)
-              }
+              {...register('responsibility')}
               className="border-rewear-border min-h-11 rounded-lg border bg-white px-3 font-normal"
             >
               <option value="SELLER">Seller</option>
@@ -88,8 +74,7 @@ export function DisputeDecisionDialog({
               Refund amount in VND (leave blank for full item price)
               <input
                 inputMode="numeric"
-                value={refundAmount}
-                onChange={(e) => handleRefundAmountChange(e.target.value)}
+                {...register('refundAmount', { onChange: clearRefundError })}
                 placeholder="e.g. 40000"
                 className="border-rewear-border min-h-11 rounded-lg border px-3 font-mono font-normal"
               />
@@ -98,11 +83,9 @@ export function DisputeDecisionDialog({
           <label className="grid gap-1.5 text-sm font-semibold">
             Ruling reason
             <textarea
-              required
               rows={4}
               maxLength={2000}
-              value={reason}
-              onChange={(e) => setReason(e.target.value)}
+              {...register('reason')}
               placeholder="Document evidence findings and refund/return terms…"
               className="border-rewear-border rounded-lg border p-3 font-normal"
             />
@@ -122,10 +105,10 @@ export function DisputeDecisionDialog({
             </button>
             <button
               type="submit"
-              disabled={mutation.isPending || !reason.trim()}
+              disabled={isSubmitDisabled}
               className="bg-rewear-accent text-rewear-text min-h-11 rounded-lg px-5 text-sm font-semibold disabled:opacity-50"
             >
-              {mutation.isPending ? 'Saving…' : 'Confirm ruling'}
+              {isPending ? 'Saving…' : 'Confirm ruling'}
             </button>
           </div>
         </form>

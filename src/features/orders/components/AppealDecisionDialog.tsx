@@ -25,7 +25,7 @@ export function AppealDecisionDialog({
   onClose: () => void;
   onSubmitted: () => Promise<void>;
 }) {
-  const { reason, setReason, setFiles, error, isPending, handleSubmit } =
+  const { register, setFiles, isSubmitDisabled, error, isPending, handleSubmit } =
     useAppealDecision({ orderId, decision, onSubmitted });
 
   return (
@@ -37,15 +37,13 @@ export function AppealDecisionDialog({
           {formatIctDateTime(decision.appealUntil)}). Explain what was missed or
           attach new evidence.
         </DialogDescription>
-        <form className="space-y-4" onSubmit={handleSubmit}>
+        <form className="space-y-4" onSubmit={handleSubmit} noValidate>
           <label className="grid gap-1.5 text-sm font-semibold">
             Appeal reason
             <textarea
-              required
               rows={4}
               maxLength={2000}
-              value={reason}
-              onChange={(e) => setReason(e.target.value)}
+              {...register('reason')}
               placeholder="Explain why the ruling should be reconsidered…"
               className="border-rewear-border rounded-lg border p-3 font-normal"
             />
@@ -80,7 +78,7 @@ export function AppealDecisionDialog({
             </button>
             <button
               type="submit"
-              disabled={isPending || !reason.trim()}
+              disabled={isSubmitDisabled}
               className="bg-rewear-accent text-rewear-text min-h-11 rounded-lg px-5 text-sm font-semibold disabled:opacity-50"
             >
               {isPending ? 'Submitting…' : 'Submit appeal'}
