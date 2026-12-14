@@ -1,18 +1,46 @@
 'use client';
 
-import { type FormEvent, useState } from 'react';
-
 import {
   shopFinanceControllerAddBank,
   shopFinanceControllerEditBank,
 } from '@/shared/api/generated/shop-finance/shop-finance';
+import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation } from '@tanstack/react-query';
+import { useForm } from 'react-hook-form';
+import { z } from 'zod';
 
-import {
-  type BankAccountValidationErrors,
-  type ShopBankAccount,
-  validateBankAccountFields,
-} from '../api/shop-bank-accounts';
+import type { ShopBankAccount } from '../api/shop-bank-accounts';
+
+const BANK_CODE_REGEX = /^[A-Z0-9_-]{2,40}$/;
+const ACCOUNT_NUMBER_REGEX = /^[0-9]{4,40}$/;
+
+const shopBankAccountSchema = z.object({
+  bankCode: z
+    .string()
+    .transform((v) => v.trim().toUpperCase())
+    .refine((v) => BANK_CODE_REGEX.test(v), {
+      message:
+        'Enter a valid bank code (2–40 uppercase letters, digits, _ or -).',
+    }),
+  accountNumber: z
+    .string()
+    .transform((v) => v.replace(/\s+/g, ''))
+    .refine((v) => ACCOUNT_NUMBER_REGEX.test(v), {
+      message: 'Enter a valid account number (4–40 digits).',
+    }),
+  accountName: z
+    .string()
+    .transform((v) => v.trim())
+    .refine((v) => v.length >= 2 && v.length <= 150, {
+      message: 'Account holder name must be 2–150 characters.',
+    }),
+  isDefault: z.boolean(),
+  ownerConfirmed: z.boolean().refine((v) => v, {
+    message: 'Please confirm this payout account belongs to the shop owner.',
+  }),
+});
+
+export type ShopBankAccountFormValues = z.input<typeof shopBankAccountSchema>;
 
 export function useShopBankAccountForm({
   shopId,
@@ -25,25 +53,33 @@ export function useShopBankAccountForm({
   defaultIsDefault: boolean;
   onSuccess: () => void | Promise<void>;
 }) {
-  const [bankCode, setBankCode] = useState(editing?.bankCode ?? '');
-  const [accountNumber, setAccountNumber] = useState(
-    editing?.accountNumber ?? '',
-  );
-  const [accountName, setAccountName] = useState(editing?.accountName ?? '');
-  const [isDefault, setIsDefault] = useState(
-    editing ? editing.isDefault : defaultIsDefault,
-  );
-  const [ownerConfirmed, setOwnerConfirmed] = useState(Boolean(editing));
-  const [errors, setErrors] = useState<BankAccountValidationErrors>({});
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<
+    ShopBankAccountFormValues,
+    unknown,
+    z.output<typeof shopBankAccountSchema>
+  >({
+    resolver: zodResolver(shopBankAccountSchema),
+    defaultValues: {
+      bankCode: editing?.bankCode ?? '',
+      accountNumber: editing?.accountNumber ?? '',
+      accountName: editing?.accountName ?? '',
+      isDefault: editing ? editing.isDefault : defaultIsDefault,
+      ownerConfirmed: Boolean(editing),
+    },
+  });
 
   const saveMutation = useMutation({
-    mutationFn: () => {
+    mutationFn: (values: z.output<typeof shopBankAccountSchema>) => {
       const payload = {
-        bankCode: bankCode.trim().toUpperCase(),
-        accountNumber: accountNumber.replace(/\s+/g, ''),
-        accountName: accountName.trim(),
+        bankCode: values.bankCode,
+        accountNumber: values.accountNumber,
+        accountName: values.accountName,
         ownerConfirmed: true as const,
-        isDefault,
+        isDefault: values.isDefault,
       };
       return editing
         ? shopFinanceControllerEditBank(shopId, editing.id, payload)
@@ -55,33 +91,15 @@ export function useShopBankAccountForm({
     meta: { skipSuccessToast: true, skipErrorToast: true },
   });
 
-  const handleSubmit = (event: FormEvent) => {
-    event.preventDefault();
-    const validation = validateBankAccountFields({
-      bankCode,
-      accountNumber,
-      accountName,
-      ownerConfirmed,
-    });
-    setErrors(validation);
-    if (Object.keys(validation).length > 0) return;
-    saveMutation.mutate();
-  };
+  const onSubmit = handleSubmit((values) => {
+    saveMutation.mutate(values);
+  });
 
   return {
-    bankCode,
-    accountNumber,
-    accountName,
-    isDefault,
-    ownerConfirmed,
-    setBankCode,
-    setAccountNumber,
-    setAccountName,
-    setIsDefault,
-    setOwnerConfirmed,
+    register,
     errors,
     saveError: saveMutation.error,
     isPending: saveMutation.isPending,
-    handleSubmit,
+    handleSubmit: onSubmit,
   };
 }

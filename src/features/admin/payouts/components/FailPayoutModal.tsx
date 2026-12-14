@@ -14,15 +14,10 @@ export function FailPayoutModal({
   onClose: () => void;
   onSuccess: () => void;
 }) {
-  const {
-    reason,
-    setReason,
-    evidence,
-    setEvidence,
-    error,
-    isPending,
-    handleSubmit,
-  } = useFailPayoutModal({ payoutId: payout.id, onSuccess });
+  const { register, error, isPending, handleSubmit } = useFailPayoutModal({
+    payoutId: payout.id,
+    onSuccess,
+  });
 
   return (
     <PayoutDangerDialog
@@ -45,9 +40,7 @@ export function FailPayoutModal({
           <input
             id="fail-reason"
             type="text"
-            required
-            value={reason}
-            onChange={(e) => setReason(e.target.value)}
+            {...register('reason')}
             placeholder="Bank rejected beneficiary account"
             className="w-full bg-transparent text-sm outline-none"
           />
@@ -62,9 +55,7 @@ export function FailPayoutModal({
           <textarea
             id="fail-evidence"
             rows={3}
-            required
-            value={evidence}
-            onChange={(e) => setEvidence(e.target.value)}
+            {...register('evidence')}
             placeholder="Bank statement reversal reference…"
             className="w-full resize-none bg-transparent text-sm outline-none"
           />

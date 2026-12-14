@@ -12,6 +12,7 @@ import {
 
 import { useRouter } from 'next/navigation';
 
+import { shopProfileSchema } from '@/modules/shop/utils/shop-profile-schema';
 import { uploadShopLogo } from '@/modules/shop/api/shop-logo';
 import {
   shopMembershipsQueryKey,
@@ -23,10 +24,24 @@ import {
   IMAGE_UPLOAD_FILE_ERROR,
   isImageUploadFile,
 } from '@/shared/api/media-upload';
+import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useSession } from 'next-auth/react';
+import { useForm, useWatch } from 'react-hook-form';
+import { z } from 'zod';
 
 import { slugify } from '../utils/shop-slug.util';
+
+const openShopSchema = shopProfileSchema.extend({
+  logoFile: z
+    .custom<File | null>()
+    .nullable()
+    .refine((f): f is File => Boolean(f && isImageUploadFile(f)), {
+      message: IMAGE_UPLOAD_FILE_ERROR,
+    }),
+});
+
+type OpenShopFormValues = z.input<typeof openShopSchema>;
 
 export function useOpenShop() {
   const router = useRouter();
@@ -34,13 +49,34 @@ export function useOpenShop() {
   const { data: session, status } = useSession();
   const shopNameInputId = useId();
   const shopAboutInputId = useId();
-  const [name, setName] = useState('');
-  const [description, setDescription] = useState('');
 
   const [copied, setCopied] = useState(false);
-  const [logoFile, setLogoFile] = useState<File | null>(null);
   const [logoPreview, setLogoPreview] = useState('');
-  const [logoError, setLogoError] = useState('');
+
+  const {
+    register,
+    control,
+    setValue,
+    setError,
+    clearErrors,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<
+    OpenShopFormValues,
+    unknown,
+    z.output<typeof openShopSchema>
+  >({
+    resolver: zodResolver(openShopSchema),
+    defaultValues: {
+      name: '',
+      description: '',
+      logoFile: null,
+    },
+  });
+
+  const name = useWatch({ control, name: 'name' }) ?? '';
+  const description = useWatch({ control, name: 'description' }) ?? '';
+  const logoFile = useWatch({ control, name: 'logoFile' }) ?? null;
 
   useEffect(() => {
     return () => {
@@ -49,9 +85,9 @@ export function useOpenShop() {
   }, [logoPreview]);
 
   const removeLogo = () => {
-    setLogoFile(null);
+    setValue('logoFile', null);
     setLogoPreview('');
-    setLogoError('');
+    clearErrors('logoFile');
   };
 
   const handleLogoChange = (event: ChangeEvent<HTMLInputElement>) => {
@@ -59,18 +95,16 @@ export function useOpenShop() {
     event.target.value = '';
     if (!file) return;
     if (!isImageUploadFile(file)) {
-      setLogoError(IMAGE_UPLOAD_FILE_ERROR);
+      setError('logoFile', { message: IMAGE_UPLOAD_FILE_ERROR });
       return;
     }
-    setLogoError('');
-    setLogoFile(file);
+    clearErrors('logoFile');
+    setValue('logoFile', file);
     setLogoPreview(URL.createObjectURL(file));
   };
 
   const isAuthenticated = status === 'authenticated' && !session?.error;
-
   const memberships = useShopMemberships(isAuthenticated, session?.user.id);
-
   const membership = memberships.data?.data;
   const existingShop =
     membership?.memberRole === 'OWNER' ? membership : undefined;
@@ -128,31 +162,36 @@ export function useOpenShop() {
     }
   };
 
-  const handleSubmit = (e: FormEvent) => {
-    e.preventDefault();
-    if (!name.trim() || !logoFile || inFlightRef.current) return;
-
+  const onSubmit = (event: FormEvent) => {
+    event.preventDefault();
+    if (inFlightRef.current || openShopMutation.isPending) return;
     inFlightRef.current = true;
-    setLogoError('');
-    openShopMutation.mutate({
-      name: name.trim(),
-      description: description.trim() || null,
-      logoFile,
-    });
+    void handleSubmit(
+      (values) => {
+        openShopMutation.mutate({
+          name: values.name,
+          description: values.description || null,
+          logoFile: values.logoFile,
+        });
+      },
+      () => {
+        inFlightRef.current = false;
+      },
+    )(event);
   };
 
   const stepError = openShopMutation.error
     ? getApiErrorMessage(openShopMutation.error)
-    : '';
+    : (errors.name?.message ?? errors.description?.message ?? '');
+  const logoError = errors.logoFile?.message ?? '';
   const submitting = openShopMutation.isPending;
 
   return {
     shopNameInputId,
     shopAboutInputId,
+    register,
     name,
-    setName,
     description,
-    setDescription,
     stepError,
     copied,
     logoPreview,
@@ -161,10 +200,11 @@ export function useOpenShop() {
     removeLogo,
     handleLogoChange,
     submitting,
+    isSubmitDisabled: !name.trim() || !logoFile || submitting,
     existingShop,
     slug,
     initials,
     handleCopyUrl,
-    handleSubmit,
+    handleSubmit: onSubmit,
   };
 }

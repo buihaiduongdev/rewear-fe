@@ -1,6 +1,6 @@
 'use client';
 
-import { type FormEvent, useState } from 'react';
+import { type FormEvent, useRef } from 'react';
 
 import { type ShopKycDetail, submitShopKyc } from '@/modules/kyc/api';
 import { getApiErrorMessage } from '@/shared/api/api-error';
@@ -8,9 +8,35 @@ import {
   IMAGE_UPLOAD_FILE_ERROR,
   isImageUploadFile,
 } from '@/shared/api/media-upload';
+import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation } from '@tanstack/react-query';
+import { useForm, useWatch } from 'react-hook-form';
+import { z } from 'zod';
 
 const CCCD_NUMBER = /^\d{12}$/;
+
+const sellerKycSchema = z.object({
+  documentNumber: z
+    .string()
+    .transform((v) => v.trim())
+    .refine((v) => CCCD_NUMBER.test(v), {
+      message: 'CCCD number must be 12 digits.',
+    }),
+  front: z
+    .custom<File | null>()
+    .nullable()
+    .refine((f): f is File => Boolean(f && isImageUploadFile(f)), {
+      message: IMAGE_UPLOAD_FILE_ERROR,
+    }),
+  back: z
+    .custom<File | null>()
+    .nullable()
+    .refine((f): f is File => Boolean(f && isImageUploadFile(f)), {
+      message: IMAGE_UPLOAD_FILE_ERROR,
+    }),
+});
+
+type SellerKycFormValues = z.input<typeof sellerKycSchema>;
 
 export function useSellerKycForm({
   shopId,
@@ -23,11 +49,32 @@ export function useSellerKycForm({
   canSubmit: boolean;
   onSubmitted: (application: ShopKycDetail) => void;
 }) {
-  const [documentNumber, setDocumentNumber] = useState(defaultDocumentNumber);
-  const [front, setFront] = useState<File | null>(null);
-  const [back, setBack] = useState<File | null>(null);
-  const [error, setError] = useState('');
+  const {
+    register,
+    control,
+    setValue,
+    setError,
+    clearErrors,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<
+    SellerKycFormValues,
+    unknown,
+    z.output<typeof sellerKycSchema>
+  >({
+    resolver: zodResolver(sellerKycSchema),
+    defaultValues: {
+      documentNumber: defaultDocumentNumber,
+      front: null,
+      back: null,
+    },
+  });
 
+  const documentNumber = useWatch({ control, name: 'documentNumber' }) ?? '';
+  const front = useWatch({ control, name: 'front' }) ?? null;
+  const back = useWatch({ control, name: 'back' }) ?? null;
+
+  const inFlightRef = useRef(false);
   const submitMutation = useMutation({
     mutationFn: (input: { documentNumber: string; front: File; back: File }) =>
       submitShopKyc(
@@ -38,39 +85,55 @@ export function useSellerKycForm({
       ),
     meta: { skipSuccessToast: true, skipErrorToast: true },
     onSuccess: ({ data }) => onSubmitted(data),
-    onError: (cause) => setError(getApiErrorMessage(cause)),
+    onSettled: () => {
+      inFlightRef.current = false;
+    },
   });
 
-  const validNumber = CCCD_NUMBER.test(documentNumber);
+  const validNumber = CCCD_NUMBER.test(documentNumber.trim());
   const ready = Boolean(canSubmit && validNumber && front && back);
 
-  const selectFile = (
-    file: File | null,
-    select: (file: File | null) => void,
-  ) => {
+  const selectFile = (field: 'front' | 'back', file: File | null) => {
     const valid = !file || isImageUploadFile(file);
-    select(valid ? file : null);
-    setError(valid ? '' : IMAGE_UPLOAD_FILE_ERROR);
+    setValue(field, valid ? file : null);
+    if (!valid) {
+      setError(field, { message: IMAGE_UPLOAD_FILE_ERROR });
+    } else {
+      clearErrors(field);
+    }
     return valid;
   };
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const onSubmit = (event: FormEvent) => {
     event.preventDefault();
-    if (!ready || !front || !back || submitMutation.isPending) return;
-
-    setError('');
-    submitMutation.mutate({ documentNumber, front, back });
+    if (!canSubmit || inFlightRef.current || submitMutation.isPending) return;
+    inFlightRef.current = true;
+    void handleSubmit(
+      (values) => {
+        submitMutation.mutate({
+          documentNumber: values.documentNumber,
+          front: values.front,
+          back: values.back,
+        });
+      },
+      () => {
+        inFlightRef.current = false;
+      },
+    )(event);
   };
 
+  const error =
+    errors.front?.message ??
+    errors.back?.message ??
+    errors.documentNumber?.message ??
+    (submitMutation.error ? getApiErrorMessage(submitMutation.error) : '');
+
   return {
-    documentNumber,
-    setDocumentNumber,
-    setFront,
-    setBack,
+    register,
     error,
     submitting: submitMutation.isPending,
     ready,
     selectFile,
-    handleSubmit,
+    handleSubmit: onSubmit,
   };
 }

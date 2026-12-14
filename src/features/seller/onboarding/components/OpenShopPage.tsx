@@ -13,10 +13,9 @@ export function OpenShopPage() {
   const {
     shopNameInputId,
     shopAboutInputId,
+    register,
     name,
-    setName,
     description,
-    setDescription,
     stepError,
     copied,
     logoPreview,
@@ -25,6 +24,7 @@ export function OpenShopPage() {
     removeLogo,
     handleLogoChange,
     submitting,
+    isSubmitDisabled,
     existingShop,
     slug,
     handleCopyUrl,
@@ -188,12 +188,10 @@ export function OpenShopPage() {
               <input
                 id={shopNameInputId}
                 type="text"
-                required
                 maxLength={100}
                 disabled={submitting}
                 placeholder="e.g. Hanoi Archive"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
+                {...register('name')}
                 className="text-rewear-text placeholder:text-rewear-muted/60 min-h-11 w-full border-none bg-transparent text-base focus:outline-none"
               />
             </div>
@@ -212,8 +210,7 @@ export function OpenShopPage() {
                 disabled={submitting}
                 maxLength={1000}
                 placeholder="Curated pre-owned clothing, based in Hanoi."
-                value={description}
-                onChange={(e) => setDescription(e.target.value)}
+                {...register('description')}
                 className="text-rewear-text placeholder:text-rewear-muted/60 w-full resize-y border-none bg-transparent text-base focus:outline-none"
               />
             </div>
@@ -317,7 +314,7 @@ export function OpenShopPage() {
                 <button
                   type="submit"
                   form="open-shop-form"
-                  disabled={!name.trim() || !logoFile || submitting}
+                  disabled={isSubmitDisabled}
                   className="bg-rewear-accent text-rewear-text hover:bg-rewear-accent/90 disabled:bg-rewear-border disabled:text-rewear-muted flex min-h-12 w-full cursor-pointer items-center justify-center text-sm font-semibold transition disabled:cursor-not-allowed"
                 >
                   {submitting ? 'Creating shop…' : 'Continue to pickup address'}

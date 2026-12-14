@@ -1,7 +1,5 @@
 'use client';
 
-import { type FormEvent, useState } from 'react';
-
 import type {
   ShopRoleControllerCreateBodyPermissionsItem,
   ShopRoleControllerList200DataItem,
@@ -13,9 +11,23 @@ import {
 } from '@/shared/api/query-generated/shop-roles/shop-roles';
 import { getShopControllerFindMembersQueryKey } from '@/shared/api/query-generated/shops/shops';
 import { useToastStore } from '@/shared/stores/toast.store';
+import { zodResolver } from '@hookform/resolvers/zod';
 import { useQueryClient } from '@tanstack/react-query';
+import { useForm, useWatch } from 'react-hook-form';
+import { z } from 'zod';
 
 import { toggleStringId } from '../utils/seller-permissions.util';
+
+const shopRoleSchema = z.object({
+  name: z
+    .string()
+    .max(80, 'Role name must be 80 characters or less.')
+    .transform((v) => v.trim())
+    .refine((v) => v.length > 0, { message: 'Role name is required.' }),
+  permissions: z.array(z.string()),
+});
+
+type ShopRoleFormValues = z.input<typeof shopRoleSchema>;
 
 export function useShopRoleDialog({
   shopId,
@@ -29,11 +41,28 @@ export function useShopRoleDialog({
   const queryClient = useQueryClient();
   const addToast = useToastStore((s) => s.addToast);
 
-  const [roleName, setRoleName] = useState(editingRole?.name ?? '');
-  const [rolePermissions, setRolePermissions] = useState<string[]>(
-    editingRole ? [...editingRole.permissions] : ['product.view', 'order.view'],
-  );
-  const [validationError, setValidationError] = useState('');
+  const {
+    register,
+    control,
+    setValue,
+    clearErrors,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<
+    ShopRoleFormValues,
+    unknown,
+    z.output<typeof shopRoleSchema>
+  >({
+    resolver: zodResolver(shopRoleSchema),
+    defaultValues: {
+      name: editingRole?.name ?? '',
+      permissions: editingRole
+        ? [...editingRole.permissions]
+        : ['product.view', 'order.view'],
+    },
+  });
+
+  const rolePermissions = useWatch({ control, name: 'permissions' }) ?? [];
 
   const createRoleMutation = useShopRoleControllerCreate({
     mutation: { meta: { skipSuccessToast: true, skipErrorToast: true } },
@@ -47,20 +76,12 @@ export function useShopRoleDialog({
   const mutationError = createRoleMutation.error || updateRoleMutation.error;
 
   const togglePermission = (permission: string) => {
-    setRolePermissions((prev) => toggleStringId(prev, permission));
+    setValue('permissions', toggleStringId(rolePermissions, permission));
   };
 
-  const handleSubmit = (event: FormEvent) => {
-    event.preventDefault();
-    const trimmed = roleName.trim();
-    if (!trimmed) {
-      setValidationError('Role name is required.');
-      return;
-    }
-    setValidationError('');
-
+  const onSubmit = handleSubmit((values) => {
     const permissions =
-      rolePermissions as ShopRoleControllerCreateBodyPermissionsItem[];
+      values.permissions as ShopRoleControllerCreateBodyPermissionsItem[];
 
     const onSuccess = async () => {
       await queryClient.invalidateQueries({
@@ -82,7 +103,7 @@ export function useShopRoleDialog({
         {
           shopId,
           roleId: editingRole.id,
-          data: { name: trimmed, permissions },
+          data: { name: values.name, permissions },
         },
         { onSuccess },
       );
@@ -91,21 +112,20 @@ export function useShopRoleDialog({
     createRoleMutation.mutate(
       {
         shopId,
-        data: { name: trimmed, permissions },
+        data: { name: values.name, permissions },
       },
       { onSuccess },
     );
-  };
+  });
 
   return {
-    roleName,
-    setRoleName,
+    register,
+    clearNameError: () => clearErrors('name'),
     rolePermissions,
-    validationError,
-    setValidationError,
+    validationError: errors.name?.message ?? '',
     isPending,
     mutationError,
     togglePermission,
-    handleSubmit,
+    handleSubmit: onSubmit,
   };
 }

@@ -28,22 +28,8 @@ export function ShopBankAccountDialog({
   onClose: () => void;
   onSuccess: () => void | Promise<void>;
 }) {
-  const {
-    bankCode,
-    accountNumber,
-    accountName,
-    isDefault,
-    ownerConfirmed,
-    setBankCode,
-    setAccountNumber,
-    setAccountName,
-    setIsDefault,
-    setOwnerConfirmed,
-    errors,
-    saveError,
-    isPending,
-    handleSubmit,
-  } = useShopBankAccountForm({ shopId, editing, defaultIsDefault, onSuccess });
+  const { register, errors, saveError, isPending, handleSubmit } =
+    useShopBankAccountForm({ shopId, editing, defaultIsDefault, onSuccess });
 
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
@@ -82,8 +68,11 @@ export function ShopBankAccountDialog({
                 id="settings-bank-code"
                 type="text"
                 list="settings-vn-banks"
-                value={bankCode}
-                onChange={(e) => setBankCode(e.target.value.toUpperCase())}
+                {...register('bankCode', {
+                  onChange: (e) => {
+                    e.target.value = e.target.value.toUpperCase();
+                  },
+                })}
                 placeholder="e.g. VCB, TCB, MB"
                 className="h-6 w-full bg-transparent font-mono text-sm uppercase focus:outline-none"
               />
@@ -95,9 +84,9 @@ export function ShopBankAccountDialog({
                 ))}
               </datalist>
             </div>
-            {errors.bankCode && (
+            {errors.bankCode?.message && (
               <p role="alert" className="text-destructive text-xs">
-                {errors.bankCode}
+                {errors.bankCode.message}
               </p>
             )}
           </div>
@@ -114,17 +103,18 @@ export function ShopBankAccountDialog({
                 id="settings-account-number"
                 type="text"
                 inputMode="numeric"
-                value={accountNumber}
-                onChange={(e) =>
-                  setAccountNumber(e.target.value.replace(/[^0-9\s]/g, ''))
-                }
+                {...register('accountNumber', {
+                  onChange: (e) => {
+                    e.target.value = e.target.value.replace(/[^0-9\s]/g, '');
+                  },
+                })}
                 placeholder="e.g. 0123456789"
                 className="h-6 w-full bg-transparent font-mono text-sm focus:outline-none"
               />
             </div>
-            {errors.accountNumber && (
+            {errors.accountNumber?.message && (
               <p role="alert" className="text-destructive text-xs">
-                {errors.accountNumber}
+                {errors.accountNumber.message}
               </p>
             )}
           </div>
@@ -140,15 +130,14 @@ export function ShopBankAccountDialog({
               <input
                 id="settings-account-name"
                 type="text"
-                value={accountName}
-                onChange={(e) => setAccountName(e.target.value)}
+                {...register('accountName')}
                 placeholder="e.g. NGUYEN MINH ANH"
                 className="h-6 w-full bg-transparent text-base focus:outline-none"
               />
             </div>
-            {errors.accountName && (
+            {errors.accountName?.message && (
               <p role="alert" className="text-destructive text-xs">
-                {errors.accountName}
+                {errors.accountName.message}
               </p>
             )}
           </div>
@@ -156,8 +145,7 @@ export function ShopBankAccountDialog({
           <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm">
             <input
               type="checkbox"
-              checked={isDefault}
-              onChange={(e) => setIsDefault(e.target.checked)}
+              {...register('isDefault')}
               className="border-rewear-border size-4"
             />
             <span>Set as default payout account</span>
@@ -167,15 +155,14 @@ export function ShopBankAccountDialog({
             <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm">
               <input
                 type="checkbox"
-                checked={ownerConfirmed}
-                onChange={(e) => setOwnerConfirmed(e.target.checked)}
+                {...register('ownerConfirmed')}
                 className="border-rewear-border size-4"
               />
               <span>I confirm this account belongs to the shop owner.</span>
             </label>
-            {errors.ownerConfirmed && (
+            {errors.ownerConfirmed?.message && (
               <p role="alert" className="text-destructive text-xs">
-                {errors.ownerConfirmed}
+                {errors.ownerConfirmed.message}
               </p>
             )}
           </div>

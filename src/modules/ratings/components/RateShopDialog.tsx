@@ -20,12 +20,11 @@ export function RateShopDialog({
     handleOpen,
     stars,
     setStars,
-    comment,
-    setComment,
+    register,
     error,
     existing,
     isPending,
-    submit,
+    handleSubmit,
   } = useRateShop({ orderId, enabled });
 
   return (
@@ -43,13 +42,7 @@ export function RateShopDialog({
         showCloseButton={false}
         className="bg-rewear-surface text-rewear-text border-rewear-border max-w-[480px] rounded-none border p-8 shadow-xl outline-none"
       >
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            submit();
-          }}
-          className="space-y-6"
-        >
+        <form onSubmit={handleSubmit} noValidate className="space-y-6">
           <button
             type="button"
             onClick={() => setOpen(false)}
@@ -109,8 +102,7 @@ export function RateShopDialog({
               id="shop-review-comment"
               rows={3}
               maxLength={5000}
-              value={comment}
-              onChange={(e) => setComment(e.target.value)}
+              {...register('comment')}
               placeholder="Accurate measurements, clean condition, fast dispatch…"
               className="w-full resize-none bg-transparent text-sm outline-none"
             />

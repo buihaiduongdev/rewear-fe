@@ -12,8 +12,23 @@ import {
   shopKycControllerDecide,
 } from '@/shared/api/generated/shop-kyc/shop-kyc';
 import type { ShopKycControllerDecideBody } from '@/shared/api/models';
+import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { isAxiosError } from 'axios';
+import { useForm, useWatch } from 'react-hook-form';
+import { z } from 'zod';
+
+const kycReviewSchema = z.object({
+  outcome: z.enum(['APPROVED', 'REJECTED']),
+  reason: z
+    .string()
+    .transform((v) => v.trim())
+    .refine((v) => v.length >= 3 && v.length <= 2000, {
+      message: 'Reason must be between 3 and 2000 characters.',
+    }),
+});
+
+type KycReviewFormValues = z.input<typeof kycReviewSchema>;
 
 export function useKycReviewModal({
   applicationId,
@@ -22,11 +37,27 @@ export function useKycReviewModal({
   applicationId: string;
   onDecided: () => Promise<void>;
 }) {
-  const [outcome, setOutcome] =
-    useState<ShopKycControllerDecideBody['outcome']>('APPROVED');
-  const [reason, setReason] = useState('');
-  const [error, setError] = useState('');
+  const [downloadError, setDownloadError] = useState('');
   const [stale, setStale] = useState(false);
+
+  const {
+    register,
+    control,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<
+    KycReviewFormValues,
+    unknown,
+    z.output<typeof kycReviewSchema>
+  >({
+    resolver: zodResolver(kycReviewSchema),
+    defaultValues: {
+      outcome: 'APPROVED',
+      reason: '',
+    },
+  });
+
+  const reasonValue = useWatch({ control, name: 'reason' }) ?? '';
 
   const detailQuery = useQuery({
     queryKey: ['admin-kyc-detail', applicationId],
@@ -43,9 +74,7 @@ export function useKycReviewModal({
     onError: (cause) => {
       if (isAxiosError(cause) && cause.response?.status === 404) {
         setStale(true);
-        return;
       }
-      setError(getApiErrorMessage(cause));
     },
   });
 
@@ -56,31 +85,35 @@ export function useKycReviewModal({
       detailQuery.error.response?.status === 404);
 
   const handleDownload = (documentId: string) => {
-    setError('');
+    setDownloadError('');
     void downloadAdminKycDocument(documentId).catch((cause) =>
-      setError(getApiErrorMessage(cause)),
+      setDownloadError(getApiErrorMessage(cause)),
     );
   };
 
-  const handleSubmit = (event: React.FormEvent) => {
-    event.preventDefault();
-    const trimmedReason = reason.trim();
-    if (
-      decideMutation.isPending ||
-      trimmedReason.length < 3 ||
-      trimmedReason.length > 2000
-    ) {
-      return;
-    }
-    setError('');
-    decideMutation.mutate({ outcome, reason: trimmedReason });
-  };
+  const onSubmit = handleSubmit((values) => {
+    if (decideMutation.isPending) return;
+    setDownloadError('');
+    decideMutation.mutate({
+      outcome: values.outcome,
+      reason: values.reason,
+    });
+  });
+
+  const mutationError =
+    decideMutation.error &&
+    !(
+      isAxiosError(decideMutation.error) &&
+      decideMutation.error.response?.status === 404
+    )
+      ? getApiErrorMessage(decideMutation.error)
+      : '';
+
+  const error = errors.reason?.message ?? (downloadError || mutationError);
 
   return {
-    outcome,
-    setOutcome,
-    reason,
-    setReason,
+    register,
+    isSubmitDisabled: decideMutation.isPending || reasonValue.trim().length < 3,
     error,
     detail,
     unavailable,
@@ -90,6 +123,6 @@ export function useKycReviewModal({
     refetchDetail: () => void detailQuery.refetch(),
     isDeciding: decideMutation.isPending,
     handleDownload,
-    handleSubmit,
+    handleSubmit: onSubmit,
   };
 }

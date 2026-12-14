@@ -1,52 +1,82 @@
-import { getApiErrorMessage } from '@/shared/api/api-error';
 import { isImageUploadFile } from '@/shared/api/media-upload';
-import z from 'zod';
+import type { CodControllerRecordReceiptBody as CodReceiptInput } from '@/shared/api/models';
+import { z } from 'zod';
 
-const codReceiptInputSchema = z.object({
-  cashAmount: z.int().positive(),
-  feeDeducted: z.int().nonnegative(),
-  bankReference: z.string().trim().min(1, 'Enter the bank reference.').max(200),
-  evidence: z.string().trim().min(1, 'Enter the receipt evidence.').max(2000),
-  evidenceMediaId: z.uuid().optional(),
-});
+const WHOLE_DIGITS_MSG =
+  'Enter cash and carrier fees in whole VND using digits only. Enter 0 if there was no fee.';
 
-export function parseCodReceiptForm(fields: FormData, remaining: number) {
-  const cash = String(fields.get('cashAmount') ?? '').trim();
-  const fee = String(fields.get('feeDeducted') ?? '').trim();
-  if (!/^\d+$/.test(cash) || !/^\d+$/.test(fee)) {
-    return {
-      ok: false,
-      error:
-        'Enter cash and carrier fees in whole VND using digits only. Enter 0 if there was no fee.',
-    } as const;
-  }
+export function createCodReceiptFormSchema(remaining: number) {
+  return z
+    .object({
+      cashAmount: z.string().trim(),
+      feeDeducted: z.string().trim(),
+      bankReference: z
+        .string()
+        .trim()
+        .min(1, 'Enter the bank reference.')
+        .max(200, 'Bank reference must be 200 characters or less.'),
+      evidence: z
+        .string()
+        .trim()
+        .min(1, 'Enter the receipt evidence.')
+        .max(2000, 'Evidence must be 2000 characters or less.'),
+      evidenceImage: z.custom<File | undefined>().optional(),
+    })
+    .superRefine((data, ctx) => {
+      if (!/^\d+$/.test(data.cashAmount) || !/^\d+$/.test(data.feeDeducted)) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ['cashAmount'],
+          message: WHOLE_DIGITS_MSG,
+        });
+        return;
+      }
 
-  const parsed = codReceiptInputSchema.safeParse({
-    cashAmount: Number(cash),
-    feeDeducted: Number(fee),
-    bankReference: fields.get('bankReference'),
-    evidence: fields.get('evidence'),
-  });
-  if (!parsed.success) {
-    return { ok: false, error: getApiErrorMessage(parsed.error) } as const;
-  }
-  if (parsed.data.cashAmount + parsed.data.feeDeducted > remaining) {
-    return {
-      ok: false,
-      error:
-        'Cash and carrier fee together cannot exceed the remaining balance.',
-    } as const;
-  }
+      const cash = Number(data.cashAmount);
+      const fee = Number(data.feeDeducted);
+      if (cash <= 0) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ['cashAmount'],
+          message: 'Cash received must be greater than 0.',
+        });
+        return;
+      }
 
-  const attachment = fields.get('evidenceImage');
-  const image =
-    attachment instanceof File && attachment.name ? attachment : undefined;
-  if (image && !isImageUploadFile(image)) {
-    return {
-      ok: false,
-      error: 'Choose a JPG, PNG, WebP or AVIF image for receipt evidence.',
-    } as const;
-  }
+      if (cash + fee > remaining) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ['cashAmount'],
+          message:
+            'Cash and carrier fee together cannot exceed the remaining balance.',
+        });
+        return;
+      }
 
-  return { ok: true, input: parsed.data, image } as const;
+      if (data.evidenceImage && !isImageUploadFile(data.evidenceImage)) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ['evidenceImage'],
+          message:
+            'Choose a JPG, PNG, WebP or AVIF image for receipt evidence.',
+        });
+      }
+    })
+    .transform((data) => ({
+      input: {
+        cashAmount: Number(data.cashAmount),
+        feeDeducted: Number(data.feeDeducted),
+        bankReference: data.bankReference,
+        evidence: data.evidence,
+      } satisfies CodReceiptInput,
+      image: data.evidenceImage,
+    }));
 }
+
+export type CodReceiptFormValues = {
+  cashAmount: string;
+  feeDeducted: string;
+  bankReference: string;
+  evidence: string;
+  evidenceImage?: File;
+};

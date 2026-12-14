@@ -9,10 +9,49 @@ import {
   shopFinanceControllerSucceedPayout,
 } from '@/shared/api/generated/shop-finance/shop-finance';
 import type { ShopFinanceControllerAdminViewPayouts200DataPayoutsItem as AdminShopPayout } from '@/shared/api/models';
+import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation } from '@tanstack/react-query';
+import { useForm, useWatch } from 'react-hook-form';
+import { z } from 'zod';
 
 import { uploadPayoutReceipt } from '../api/upload-payout-receipt';
 import { toDateTimeLocalInput } from '../utils/admin-payouts.util';
+
+const recordTransferSchema = z.object({
+  bankReference: z
+    .string()
+    .transform((v) => v.trim())
+    .refine((v) => v.length > 0, {
+      message: 'Enter the bank transfer reference number.',
+    }),
+  transferredAt: z.string().min(1, 'Enter the transfer date & time.'),
+  evidenceNote: z
+    .string()
+    .transform((v) => v.trim())
+    .refine((v) => v.length > 0, {
+      message: 'Enter a transfer note or reconciliation reference.',
+    }),
+  receiptFile: z.custom<File | null>().nullable(),
+});
+
+type RecordTransferFormValues = z.input<typeof recordTransferSchema>;
+
+const failPayoutSchema = z.object({
+  reason: z
+    .string()
+    .transform((v) => v.trim())
+    .refine((v) => v.length > 0, {
+      message: 'Provide both failure reason and bank evidence.',
+    }),
+  evidence: z
+    .string()
+    .transform((v) => v.trim())
+    .refine((v) => v.length > 0, {
+      message: 'Provide both failure reason and bank evidence.',
+    }),
+});
+
+type FailPayoutFormValues = z.input<typeof failPayoutSchema>;
 
 export function useRecordTransferModal({
   payout,
@@ -21,22 +60,38 @@ export function useRecordTransferModal({
   payout: AdminShopPayout;
   onSuccess: () => void;
 }) {
-  const [bankReference, setBankReference] = useState('');
-  const [transferredAt, setTransferredAt] = useState(() =>
+  const [uploadedMediaId, setUploadedMediaId] = useState<string | null>(null);
+  const [initialTransferredAt] = useState(() =>
     toDateTimeLocalInput(new Date()),
   );
-  const [evidenceNote, setEvidenceNote] = useState(
-    `Bank transfer to ${payout.recipientSnapshot.bankCode} ${payout.recipientSnapshot.accountNumber}`,
-  );
-  const [receiptFile, setReceiptFile] = useState<File | null>(null);
-  const [uploadedMediaId, setUploadedMediaId] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
+
+  const {
+    register,
+    control,
+    setValue,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<
+    RecordTransferFormValues,
+    unknown,
+    z.output<typeof recordTransferSchema>
+  >({
+    resolver: zodResolver(recordTransferSchema),
+    defaultValues: {
+      bankReference: '',
+      transferredAt: initialTransferredAt,
+      evidenceNote: `Bank transfer to ${payout.recipientSnapshot.bankCode} ${payout.recipientSnapshot.accountNumber}`,
+      receiptFile: null,
+    },
+  });
+
+  const receiptFile = useWatch({ control, name: 'receiptFile' });
 
   const succeedMutation = useMutation({
-    mutationFn: async () => {
+    mutationFn: async (values: z.output<typeof recordTransferSchema>) => {
       let mediaId = uploadedMediaId;
-      if (receiptFile && !mediaId) {
-        mediaId = await uploadPayoutReceipt(receiptFile);
+      if (values.receiptFile && !mediaId) {
+        mediaId = await uploadPayoutReceipt(values.receiptFile);
         setUploadedMediaId(mediaId);
       }
 
@@ -45,46 +100,36 @@ export function useRecordTransferModal({
         accountNumber: payout.recipientSnapshot.accountNumber,
         accountName: payout.recipientSnapshot.accountName,
         amount: payout.amount,
-        bankReference: bankReference.trim(),
-        transferredAt: new Date(transferredAt).toISOString(),
-        evidence: evidenceNote.trim(),
+        bankReference: values.bankReference,
+        transferredAt: new Date(values.transferredAt).toISOString(),
+        evidence: values.evidenceNote,
         ...(mediaId ? { transferEvidenceMediaId: mediaId } : {}),
       });
     },
     onSuccess: () => onSuccess(),
-    onError: (err) => setError(getApiErrorMessage(err)),
   });
 
-  const handleSubmit = (event: React.FormEvent) => {
-    event.preventDefault();
-    setError(null);
-    if (!bankReference.trim()) {
-      setError('Enter the bank transfer reference number.');
-      return;
-    }
-    if (!evidenceNote.trim()) {
-      setError('Enter a transfer note or reconciliation reference.');
-      return;
-    }
-    succeedMutation.mutate();
-  };
+  const onSubmit = handleSubmit((values) => {
+    succeedMutation.mutate(values);
+  });
 
   const handleFileChange = (file: File | null) => {
-    setReceiptFile(file);
+    setValue('receiptFile', file);
     setUploadedMediaId(null);
   };
 
+  const error =
+    errors.bankReference?.message ??
+    errors.transferredAt?.message ??
+    errors.evidenceNote?.message ??
+    (succeedMutation.error ? getApiErrorMessage(succeedMutation.error) : null);
+
   return {
-    bankReference,
-    setBankReference,
-    transferredAt,
-    setTransferredAt,
-    evidenceNote,
-    setEvidenceNote,
+    register,
     receiptFile,
     error,
     isPending: succeedMutation.isPending,
-    handleSubmit,
+    handleSubmit: onSubmit,
     handleFileChange,
   };
 }
@@ -132,37 +177,44 @@ export function useFailPayoutModal({
   payoutId: string;
   onSuccess: () => void;
 }) {
-  const [reason, setReason] = useState('');
-  const [evidence, setEvidence] = useState('');
-  const [error, setError] = useState<string | null>(null);
-
-  const mutation = useMutation({
-    mutationFn: () =>
-      shopFinanceControllerFailPayout(payoutId, {
-        reason: reason.trim(),
-        evidence: evidence.trim(),
-      }),
-    onSuccess: () => onSuccess(),
-    onError: (err) => setError(getApiErrorMessage(err)),
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<
+    FailPayoutFormValues,
+    unknown,
+    z.output<typeof failPayoutSchema>
+  >({
+    resolver: zodResolver(failPayoutSchema),
+    defaultValues: {
+      reason: '',
+      evidence: '',
+    },
   });
 
-  const handleSubmit = (event: React.FormEvent) => {
-    event.preventDefault();
-    if (!reason.trim() || !evidence.trim()) {
-      setError('Provide both failure reason and bank evidence.');
-      return;
-    }
-    setError(null);
-    mutation.mutate();
-  };
+  const mutation = useMutation({
+    mutationFn: (values: z.output<typeof failPayoutSchema>) =>
+      shopFinanceControllerFailPayout(payoutId, {
+        reason: values.reason,
+        evidence: values.evidence,
+      }),
+    onSuccess: () => onSuccess(),
+  });
+
+  const onSubmit = handleSubmit((values) => {
+    mutation.mutate(values);
+  });
+
+  const error =
+    errors.reason?.message ??
+    errors.evidence?.message ??
+    (mutation.error ? getApiErrorMessage(mutation.error) : null);
 
   return {
-    reason,
-    setReason,
-    evidence,
-    setEvidence,
+    register,
     error,
     isPending: mutation.isPending,
-    handleSubmit,
+    handleSubmit: onSubmit,
   };
 }

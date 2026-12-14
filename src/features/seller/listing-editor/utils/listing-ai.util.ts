@@ -1,4 +1,7 @@
-import { listingMeasurementFields } from './listing-form';
+import {
+  type ListingFormValues,
+  listingMeasurementFields,
+} from './listing-form';
 
 export type SuggestDescriptionInput = {
   title: string;
@@ -14,18 +17,17 @@ export type SuggestDescriptionInput = {
 };
 
 export function buildSuggestDescriptionPayload({
-  form,
+  values,
   notes,
   categories,
   defects,
 }: {
-  form: HTMLFormElement;
+  values: ListingFormValues;
   notes: string;
   categories?: Array<{ id: string; name: string }>;
   defects?: Array<{ description: string }>;
 }): SuggestDescriptionInput | null {
-  const data = new FormData(form);
-  const readText = (key: string) => String(data.get(key) ?? '').trim();
+  const readText = (key: keyof ListingFormValues) => values[key].trim();
 
   const title = readText('title');
   if (!title) return null;
@@ -33,7 +35,8 @@ export function buildSuggestDescriptionPayload({
   const categoryId = readText('categoryId');
   const categoryName = categories?.find((cat) => cat.id === categoryId)?.name;
   const condition = readText('condition') as
-    SuggestDescriptionInput['condition'] | '';
+    | SuggestDescriptionInput['condition']
+    | '';
   const brand = readText('brand');
   const size = readText('size');
   const color = readText('color');

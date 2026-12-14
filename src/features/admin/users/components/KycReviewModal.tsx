@@ -23,10 +23,8 @@ export function KycReviewModal({
   onStale: () => Promise<void>;
 }) {
   const {
-    outcome,
-    setOutcome,
-    reason,
-    setReason,
+    register,
+    isSubmitDisabled,
     error,
     detail,
     unavailable,
@@ -112,18 +110,12 @@ export function KycReviewModal({
               <form
                 className="border-rewear-border space-y-4 border-t pt-4"
                 onSubmit={handleSubmit}
+                noValidate
               >
                 <label className="grid gap-1.5 font-semibold">
                   Decision
                   <select
-                    value={outcome}
-                    onChange={(event) =>
-                      setOutcome(
-                        event.target.value === 'APPROVED'
-                          ? 'APPROVED'
-                          : 'REJECTED',
-                      )
-                    }
+                    {...register('outcome')}
                     className="border-rewear-border min-h-11 rounded-lg border bg-white px-3 font-normal"
                   >
                     <option value="APPROVED">Approve KYC</option>
@@ -133,12 +125,9 @@ export function KycReviewModal({
                 <label className="grid gap-1.5 font-semibold">
                   Reason shown to the seller
                   <textarea
-                    required
-                    minLength={3}
                     maxLength={2000}
                     rows={2}
-                    value={reason}
-                    onChange={(event) => setReason(event.target.value)}
+                    {...register('reason')}
                     placeholder="Reason shown to the seller"
                     className="border-rewear-border rounded-lg border p-2.5 font-normal"
                   />
@@ -153,7 +142,7 @@ export function KycReviewModal({
                   </button>
                   <button
                     type="submit"
-                    disabled={isDeciding || reason.trim().length < 3}
+                    disabled={isSubmitDisabled}
                     className="bg-rewear-accent text-rewear-text min-h-11 rounded-lg px-5 font-semibold disabled:opacity-50"
                   >
                     {isDeciding ? 'Saving…' : 'Submit decision'}

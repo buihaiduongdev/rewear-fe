@@ -1,14 +1,18 @@
 'use client';
 
-import { type ChangeEvent, type FormEvent, useState } from 'react';
-
 import type {
   ProductControllerFindManaged200Data,
   ShippingControllerUpdatePackage200,
+  ShippingControllerUpdatePackageBody as PackageUpdateInput,
 } from '@/shared/api/models';
 import { useShippingControllerUpdatePackage } from '@/shared/api/query-generated/shipping/shipping';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useForm, useWatch } from 'react-hook-form';
 
-import { parsePackageForm } from '../utils/parse-package-form';
+import {
+  packageFormSchema,
+  type PackageFormValues,
+} from '../utils/parse-package-form';
 
 export function usePackageForm({
   product,
@@ -29,13 +33,23 @@ export function usePackageForm({
   onSaved: (response: ShippingControllerUpdatePackage200) => void;
   onRefresh: () => void;
 }) {
-  const [error, setError] = useState('');
-  const [packageValues, setPackageValues] = useState({
-    weightGrams: product.shippingPackage?.weightGrams ?? '',
-    lengthCm: product.shippingPackage?.lengthCm ?? '',
-    widthCm: product.shippingPackage?.widthCm ?? '',
-    heightCm: product.shippingPackage?.heightCm ?? '',
+  const {
+    register,
+    control,
+    clearErrors,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<PackageFormValues, unknown, PackageUpdateInput>({
+    resolver: zodResolver(packageFormSchema),
+    defaultValues: {
+      weightGrams: product.shippingPackage?.weightGrams ?? '',
+      lengthCm: product.shippingPackage?.lengthCm ?? '',
+      widthCm: product.shippingPackage?.widthCm ?? '',
+      heightCm: product.shippingPackage?.heightCm ?? '',
+    },
   });
+
+  const packageValues = useWatch({ control });
 
   const save = useShippingControllerUpdatePackage({
     request: { headers: { 'X-Shop-Id': shopId } },
@@ -47,37 +61,33 @@ export function usePackageForm({
 
   const editable = ['DRAFT', 'ACTIVE', 'INACTIVE'].includes(product.status);
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
+  const onSubmit = handleSubmit((data) => {
     if (!editable || disabled || save.isPending) return;
-    const result = parsePackageForm(new FormData(event.currentTarget));
-    if (!result.success) {
-      setError('Enter a valid positive weight and package dimensions.');
-      return;
-    }
-    setError('');
     onSaving(true);
     save.mutate(
-      { productId: product.id, data: result.data },
+      { productId: product.id, data },
       {
         onSuccess: onSaved,
         onError: onRefresh,
         onSettled: () => onSaving(false),
       },
     );
+  });
+
+  const handleFieldChange = () => {
+    onDirty();
+    clearErrors();
   };
 
-  const handleChange = (event: ChangeEvent<HTMLFormElement>) => {
-    onDirty();
-    setError('');
-    const formData = new FormData(event.currentTarget);
-    setPackageValues({
-      weightGrams: (formData.get('weightGrams') as string) ?? '',
-      lengthCm: (formData.get('lengthCm') as string) ?? '',
-      widthCm: (formData.get('widthCm') as string) ?? '',
-      heightCm: (formData.get('heightCm') as string) ?? '',
-    });
-  };
+  const hasValidationError = Boolean(
+    errors.weightGrams ||
+      errors.lengthCm ||
+      errors.widthCm ||
+      errors.heightCm,
+  );
+  const error = hasValidationError
+    ? 'Enter a valid positive weight and package dimensions.'
+    : '';
 
   const currentWeight = Number(packageValues.weightGrams) || 350;
   const currentL = Number(packageValues.lengthCm) || 25;
@@ -88,6 +98,7 @@ export function usePackageForm({
   );
 
   return {
+    register,
     error,
     saveError: save.isError ? save.error : null,
     isSaving: save.isPending,
@@ -98,7 +109,7 @@ export function usePackageForm({
     currentW,
     currentH,
     volumetricWeightGrams,
-    handleSubmit,
-    handleChange,
+    handleSubmit: onSubmit,
+    handleFieldChange,
   };
 }

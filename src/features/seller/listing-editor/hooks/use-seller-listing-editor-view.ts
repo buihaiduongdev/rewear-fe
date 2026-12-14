@@ -1,7 +1,16 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useForm } from 'react-hook-form';
+
+import {
+  listingEditorSchema,
+  type ListingFormValues,
+  toListingBody,
+  toListingFormValues,
+} from '../utils/listing-form';
 import { useSellerListingEditor } from './use-seller-listing-editor';
 
 const LOCKED_STATUSES = new Set([
@@ -13,18 +22,29 @@ const LOCKED_STATUSES = new Set([
 
 export function useSellerListingEditorView(shopId: string) {
   const editor = useSellerListingEditor(shopId);
-  const formRef = useRef<HTMLFormElement>(null);
   const [checklistOpen, setChecklistOpen] = useState(false);
   const [aiNotes, setAiNotes] = useState('');
-  const [draftDescription, setDraftDescription] = useState<string | null>(null);
-  const [syncedProductKey, setSyncedProductKey] = useState('');
 
   const current = editor.product.data?.data;
-  const currentSyncKey = `${editor.productId}:${current?.updatedAt ?? ''}`;
-  if (syncedProductKey !== currentSyncKey) {
-    setSyncedProductKey(currentSyncKey);
-    setDraftDescription(null);
-  }
+
+  const {
+    register,
+    getValues,
+    setValue,
+    reset,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<ListingFormValues>({
+    resolver: zodResolver(listingEditorSchema),
+    defaultValues: toListingFormValues(current),
+  });
+
+  useEffect(() => {
+    if (current) {
+      reset(toListingFormValues(current));
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [editor.productId, current]);
 
   const currentStatus = current?.status;
   const isPublished =
@@ -32,28 +52,33 @@ export function useSellerListingEditorView(shopId: string) {
   const isPendingReview = currentStatus === 'PENDING_REVIEW';
   const canSubmit = currentStatus === 'DRAFT';
   const isLocked = Boolean(currentStatus && LOCKED_STATUSES.has(currentStatus));
-  const descriptionValue = draftDescription ?? current?.description ?? '';
   const activeCategories =
     editor.categories.data?.data.filter((c) => c.isActive) ?? [];
   const mediaItems = editor.media.data?.data ?? [];
-  const defaultTitle = current?.title ?? '';
-  const defaultCategoryId = current?.categoryId ?? '';
-  const defaultCondition = current?.condition ?? '';
-  const defaultPrice = current?.price ?? '';
 
   const handleSuggestDescription = async () => {
-    if (!formRef.current) return;
-    const generated = await editor.suggestDescription(formRef.current, aiNotes);
+    const generated = await editor.suggestDescription(getValues(), aiNotes);
     if (generated) {
-      setDraftDescription(generated);
+      setValue('description', generated, { shouldDirty: true });
     }
   };
 
+  const handleSaveDraft = handleSubmit((values) => {
+    void editor.save(toListingBody(values), false);
+  });
+
+  const handleSubmitForReview = handleSubmit((values) => {
+    void editor.save(toListingBody(values), true);
+  });
+
+  const validationError =
+    errors.categoryId?.message ?? errors.weightGrams?.message ?? '';
+
   return {
     ...editor,
-    formRef,
+    error: editor.error || validationError,
+    register,
     current,
-    currentSyncKey,
     currentStatus,
     isPublished,
     isPendingReview,
@@ -61,17 +86,13 @@ export function useSellerListingEditorView(shopId: string) {
     isLocked,
     activeCategories,
     mediaItems,
-    defaultTitle,
-    defaultCategoryId,
-    defaultCondition,
-    defaultPrice,
     moderationReason: editor.moderation.data?.data.reason,
-    descriptionValue,
-    setDraftDescription,
     checklistOpen,
     setChecklistOpen,
     aiNotes,
     setAiNotes,
     handleSuggestDescription,
+    handleSaveDraft,
+    handleSubmitForReview,
   };
 }

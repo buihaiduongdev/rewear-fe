@@ -457,7 +457,9 @@ describe('Admin workspace, disputes, KYC & COD reconciliation', () => {
     );
     fireEvent.change(refundAmount, { target: { value: '40.000' } });
     fireEvent.click(screen.getByRole('button', { name: 'Confirm ruling' }));
-    expect(screen.getByRole('alert')).toHaveTextContent('using digits only');
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'using digits only',
+    );
     expect(mocks.decideDisputeIssue).not.toHaveBeenCalled();
     fireEvent.change(refundAmount, { target: { value: '40000' } });
     fireEvent.click(screen.getByRole('button', { name: 'Confirm ruling' }));
@@ -700,7 +702,7 @@ it('creates a GHN return with parcel data and retries against the same return', 
     target: { value: '30.5' },
   });
   fireEvent.click(submit);
-  expect(screen.getByRole('alert')).toHaveTextContent(
+  expect(await screen.findByRole('alert')).toHaveTextContent(
     'Length (cm) must be a whole number between 1 and 200.',
   );
   expect(mocks.createReturnLabel).not.toHaveBeenCalled();

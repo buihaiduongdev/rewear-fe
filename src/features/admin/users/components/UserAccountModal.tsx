@@ -1,20 +1,14 @@
 'use client';
 
-import { useState } from 'react';
-
-import { getApiErrorMessage } from '@/shared/api/api-error';
-import type {
-  UserControllerFindAll200DataDataItem,
-  UserControllerUpdateBodyRole,
-  UserControllerUpdateBodyStatus,
-} from '@/shared/api/models';
-import { useUserControllerUpdate } from '@/shared/api/query-generated/users/users';
+import type { UserControllerFindAll200DataDataItem } from '@/shared/api/models';
 import {
   Dialog,
   DialogContent,
   DialogDescription,
   DialogTitle,
 } from '@/shared/components/ui/dialog';
+
+import { useUserAccountModal } from '../hooks/use-user-account-modal';
 
 export function UserAccountModal({
   user,
@@ -25,18 +19,9 @@ export function UserAccountModal({
   onClose: () => void;
   onSaved: () => Promise<void>;
 }) {
-  const [role, setRole] = useState<UserControllerUpdateBodyRole>(user.role);
-  const [status, setStatus] = useState<UserControllerUpdateBodyStatus>(
-    user.status,
-  );
-  const [error, setError] = useState('');
-
-  const updateMutation = useUserControllerUpdate({
-    mutation: {
-      meta: { skipSuccessToast: true, skipErrorToast: true },
-      onSuccess: () => void onSaved(),
-      onError: (err) => setError(getApiErrorMessage(err)),
-    },
+  const { register, error, isPending, handleSubmit } = useUserAccountModal({
+    user,
+    onSaved,
   });
 
   return (
@@ -46,24 +31,11 @@ export function UserAccountModal({
         <DialogDescription>
           {user.fullName} ({user.email})
         </DialogDescription>
-        <form
-          className="space-y-4"
-          onSubmit={(e) => {
-            e.preventDefault();
-            setError('');
-            updateMutation.mutate({
-              id: user.id,
-              data: { role, status },
-            });
-          }}
-        >
+        <form className="space-y-4" onSubmit={handleSubmit} noValidate>
           <label className="grid gap-1.5 text-sm font-semibold">
             Account status
             <select
-              value={status ?? 'ACTIVE'}
-              onChange={(e) =>
-                setStatus(e.target.value as UserControllerUpdateBodyStatus)
-              }
+              {...register('status')}
               className="border-rewear-border min-h-11 rounded-lg border bg-white px-3 font-normal"
             >
               <option value="ACTIVE">Active</option>
@@ -73,10 +45,7 @@ export function UserAccountModal({
           <label className="grid gap-1.5 text-sm font-semibold">
             Role
             <select
-              value={role ?? 'USER'}
-              onChange={(e) =>
-                setRole(e.target.value as UserControllerUpdateBodyRole)
-              }
+              {...register('role')}
               className="border-rewear-border min-h-11 rounded-lg border bg-white px-3 font-normal"
             >
               <option value="USER">User</option>
@@ -98,10 +67,10 @@ export function UserAccountModal({
             </button>
             <button
               type="submit"
-              disabled={updateMutation.isPending}
+              disabled={isPending}
               className="bg-rewear-accent text-rewear-text min-h-11 rounded-lg px-5 text-sm font-semibold disabled:opacity-50"
             >
-              {updateMutation.isPending ? 'Saving…' : 'Save changes'}
+              {isPending ? 'Saving…' : 'Save changes'}
             </button>
           </div>
         </form>

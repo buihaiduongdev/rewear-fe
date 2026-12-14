@@ -4,7 +4,16 @@ import { useState } from 'react';
 
 import { getApiErrorMessage } from '@/shared/api/api-error';
 import { shopFinanceControllerRequestPayout } from '@/shared/api/generated/shop-finance/shop-finance';
+import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation } from '@tanstack/react-query';
+import { useForm } from 'react-hook-form';
+
+import { createWithdrawalSchema } from '../utils/seller-funds.util';
+
+type WithdrawalFormValues = {
+  amountText: string;
+  bankAccountId: string;
+};
 
 export function useRequestWithdrawal({
   shopId,
@@ -17,54 +26,48 @@ export function useRequestWithdrawal({
   defaultBankId: string;
   onSuccess: () => void;
 }) {
-  const [amountText, setAmountText] = useState(
-    available > 0 ? String(available) : '',
-  );
-  const [bankAccountId, setBankAccountId] = useState(defaultBankId);
-  const [error, setError] = useState<string | null>(null);
   const [requestId] = useState(() => `WD-${crypto.randomUUID()}`);
 
-  const mutation = useMutation({
-    mutationFn: (amount: number) =>
-      shopFinanceControllerRequestPayout(shopId, {
-        requestId,
-        amount,
-        bankAccountId,
-      }),
-    onSuccess: () => onSuccess(),
-    onError: (err) => setError(getApiErrorMessage(err)),
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<
+    WithdrawalFormValues,
+    unknown,
+    { amount: number; bankAccountId: string }
+  >({
+    resolver: zodResolver(createWithdrawalSchema(available)),
+    defaultValues: {
+      amountText: available > 0 ? String(available) : '',
+      bankAccountId: defaultBankId,
+    },
   });
 
-  const handleSubmit = (event: React.FormEvent) => {
-    event.preventDefault();
-    setError(null);
+  const mutation = useMutation({
+    mutationFn: (values: { amount: number; bankAccountId: string }) =>
+      shopFinanceControllerRequestPayout(shopId, {
+        requestId,
+        amount: values.amount,
+        bankAccountId: values.bankAccountId,
+      }),
+    onSuccess: () => onSuccess(),
+  });
+
+  const onSubmit = handleSubmit((values) => {
     if (mutation.isPending) return;
-    const input = amountText.trim();
-    const amount = Number(input);
-    if (!/^\d+$/.test(input) || !Number.isSafeInteger(amount) || amount <= 0) {
-      setError(
-        'Enter a positive whole amount in VND using digits only, for example 50000.',
-      );
-      return;
-    }
-    if (amount > available) {
-      setError('Amount exceeds your available balance.');
-      return;
-    }
-    if (!bankAccountId) {
-      setError('Select a receiving bank account first.');
-      return;
-    }
-    mutation.mutate(amount);
-  };
+    mutation.mutate(values);
+  });
+
+  const error =
+    errors.amountText?.message ??
+    errors.bankAccountId?.message ??
+    (mutation.error ? getApiErrorMessage(mutation.error) : null);
 
   return {
-    amountText,
-    setAmountText,
-    bankAccountId,
-    setBankAccountId,
+    register,
     error,
     isPending: mutation.isPending,
-    handleSubmit,
+    handleSubmit: onSubmit,
   };
 }

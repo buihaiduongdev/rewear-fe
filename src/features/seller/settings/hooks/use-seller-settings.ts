@@ -1,7 +1,11 @@
 'use client';
 
-import { type ChangeEvent, type FormEvent, useState } from 'react';
+import { type ChangeEvent, useState } from 'react';
 
+import {
+  type ShopProfileFormValues,
+  shopProfileSchema,
+} from '@/modules/shop/utils/shop-profile-schema';
 import { uploadShopLogo } from '@/modules/shop/api/shop-logo';
 import { shopMembershipsQueryKey } from '@/modules/shop/hooks/use-shop-memberships';
 import { getApiErrorMessage } from '@/shared/api/api-error';
@@ -15,7 +19,10 @@ import {
   useShopControllerUpdate,
 } from '@/shared/api/query-generated/shops/shops';
 import { useToastStore } from '@/shared/stores/toast.store';
+import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useForm, useWatch } from 'react-hook-form';
+import type { z } from 'zod';
 
 export function useSellerSettings({
   shopId,
@@ -28,11 +35,27 @@ export function useSellerSettings({
 }) {
   const queryClient = useQueryClient();
   const addToast = useToastStore((s) => s.addToast);
-
-  const [name, setName] = useState(initialName);
-  const [description, setDescription] = useState(initialDescription);
   const [logoError, setLogoError] = useState('');
-  const [validationError, setValidationError] = useState('');
+
+  const {
+    register,
+    control,
+    clearErrors,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<
+    ShopProfileFormValues,
+    unknown,
+    z.output<typeof shopProfileSchema>
+  >({
+    resolver: zodResolver(shopProfileSchema),
+    defaultValues: {
+      name: initialName,
+      description: initialDescription,
+    },
+  });
+
+  const name = useWatch({ control, name: 'name' }) ?? initialName;
 
   const updateShop = useShopControllerUpdate({
     mutation: { meta: { skipSuccessToast: true, skipErrorToast: true } },
@@ -63,21 +86,13 @@ export function useSellerSettings({
     onError: (error) => setLogoError(getApiErrorMessage(error)),
   });
 
-  const handleSaveProfile = (event: FormEvent) => {
-    event.preventDefault();
-    const trimmedName = name.trim();
-    if (!trimmedName) {
-      setValidationError('Shop name is required.');
-      return;
-    }
-    setValidationError('');
-
+  const handleSaveProfile = handleSubmit((values) => {
     updateShop.mutate(
       {
         shopId,
         data: {
-          name: trimmedName,
-          description: description.trim() || null,
+          name: values.name,
+          description: values.description || null,
         },
       },
       {
@@ -91,7 +106,7 @@ export function useSellerSettings({
         },
       },
     );
-  };
+  });
 
   const handleLogoChange = (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -107,15 +122,16 @@ export function useSellerSettings({
     updateLogo.mutate(file);
   };
 
+  const validationError =
+    errors.name?.message ?? errors.description?.message ?? '';
+
   return {
+    register,
     name,
-    setName,
-    description,
-    setDescription,
+    clearProfileErrors: () => clearErrors(),
     logoError,
     logoUploading: updateLogo.isPending,
     validationError,
-    setValidationError,
     updateError: updateShop.error,
     isSavingProfile: updateShop.isPending,
     handleSaveProfile,
