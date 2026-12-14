@@ -15,7 +15,6 @@ import {
   type PaymentSession,
   type PendingPaymentRequest,
   readPaymentSession,
-  readPendingPaymentRequest,
   redirectToExternalUrl,
   safeGatewayUrl,
   savePaymentSession,
@@ -29,20 +28,21 @@ import {
   paymentControllerReconcile,
 } from '@/shared/api/query-generated/payments/payments';
 import { clearActiveCheckout } from '@/shared/utils/checkout-session';
-import { formatPrice } from '@/shared/utils/product';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import ms from 'ms';
 
+import {
+  buildPaymentActionLabel,
+  isValidCreatedPayment,
+  type PaymentRecord,
+  readStoredPaymentRecord,
+} from '../utils/online-payment.util';
 import { isDefinitivePaymentRejection } from '../utils/payment-rejection';
 
 const GATEWAY_REQUEST_TIMEOUT = ms('45s');
 
-type PaymentRecord = {
-  userId: string;
-  checkoutId: string;
-  session: PaymentSession | null;
-  request: PendingPaymentRequest | null;
-};
+const resultUrl = (id: string) =>
+  `/payment-result?paymentId=${encodeURIComponent(id)}`;
 
 export function useOnlineCheckoutPayment({
   userId,
@@ -68,26 +68,16 @@ export function useOnlineCheckoutPayment({
   useEffect(() => {
     identityRef.current = { userId, checkoutId, authenticated };
   }, [userId, checkoutId, authenticated]);
+
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [memory, setMemory] = useState<PaymentRecord | null>(null);
-  const stored = useMemo(() => {
-    try {
-      return {
-        session: readPaymentSession(userId, checkoutId),
-        request: readPendingPaymentRequest(userId, checkoutId),
-        error: '',
-      };
-    } catch {
-      return {
-        session: null,
-        request: null,
-        error:
-          'Payment session cannot be read. Restore browser storage before paying.',
-      };
-    }
-  }, [userId, checkoutId]);
+
+  const stored = useMemo(
+    () => readStoredPaymentRecord(userId, checkoutId),
+    [userId, checkoutId],
+  );
   const record =
     memory && memory.userId === userId && memory.checkoutId === checkoutId
       ? memory
@@ -97,8 +87,8 @@ export function useOnlineCheckoutPayment({
   const paymentId = pointer?.paymentId ?? '';
   const verificationRequired = Boolean(
     pointer &&
-    (pointer.verifyBeforeResume === true ||
-      checkPaymentId === pointer.paymentId),
+      (pointer.verifyBeforeResume === true ||
+        checkPaymentId === pointer.paymentId),
   );
   const queryKey = ['payment-status', userId, paymentId];
   const query = useQuery({
@@ -134,8 +124,14 @@ export function useOnlineCheckoutPayment({
     void client.invalidateQueries({ queryKey: ['/api/coins/balance', userId] });
   }, [attempt?.checkoutId, attempt?.state, checkoutId, client, userId]);
 
-  const resultUrl = (id: string) =>
-    `/payment-result?paymentId=${encodeURIComponent(id)}`;
+  const isSameIdentity = (targetUserId: string) => {
+    const current = identityRef.current;
+    return (
+      current.authenticated &&
+      current.userId === targetUserId &&
+      current.checkoutId === checkoutId
+    );
+  };
 
   const continueAttempt = (
     payment: PaymentAttempt,
@@ -147,15 +143,102 @@ export function useOnlineCheckoutPayment({
       return;
     }
     const url = safeGatewayUrl(payment.payUrl, session.provider);
-    if (!url)
+    if (!url) {
       throw new Error(
         'Payment gateway URL is unavailable or invalid. Check payment status before trying again.',
       );
-    // Fail closed even when the previous create response was already kept in memory.
+    }
     savePaymentSession(userId, session);
     clearPendingPaymentRequest(userId, checkoutId);
     setMemory({ userId, checkoutId, session, request: null });
     redirectToExternalUrl(url);
+  };
+
+  const handleExistingAttempt = async (
+    activeUserId: string,
+    activePointer: PaymentSession,
+  ) => {
+    const saved = readPaymentSession(activeUserId, checkoutId);
+    const verify =
+      verificationRequired ||
+      (saved?.paymentId === activePointer.paymentId &&
+        saved.verifyBeforeResume === true);
+
+    if (verify) {
+      const response = await paymentControllerReconcile(activePointer.paymentId);
+      await client.cancelQueries({ queryKey, exact: true });
+      client.setQueryData(queryKey, response);
+      if (!isSameIdentity(activeUserId)) return;
+      if (response.data.state === 'FAILED') {
+        setNotice(
+          'The previous payment ended. You can try again if your reservation is still active.',
+        );
+      } else if (isPendingPayment(response.data.state)) {
+        setNotice(
+          'PayOS has not confirmed the cancellation yet. Check the payment status again shortly.',
+        );
+      } else {
+        router.push(resultUrl(activePointer.paymentId));
+      }
+      return;
+    }
+
+    if (!attempt || query.isError || query.isFetching || !reservationActive) {
+      router.push(resultUrl(activePointer.paymentId));
+      return;
+    }
+    continueAttempt(attempt, activePointer);
+  };
+
+  const createNewAttempt = async (
+    activeUserId: string,
+    selectedProvider: OnlinePaymentProvider,
+  ) => {
+    if (!pendingRequest && !canCreate) return;
+    const request: PendingPaymentRequest = pendingRequest ?? {
+      provider: selectedProvider,
+      ...(attempt?.state === 'FAILED' ? { failedPaymentId: attempt.id } : {}),
+    };
+    const requestId = getPaymentRequestId(
+      activeUserId,
+      checkoutId,
+      request.provider,
+      request.failedPaymentId,
+    );
+    savePendingPaymentRequest(activeUserId, checkoutId, request);
+    setMemory({ userId: activeUserId, checkoutId, session: pointer, request });
+
+    const response = await paymentControllerCreate(
+      checkoutId,
+      { requestId },
+      { timeout: GATEWAY_REQUEST_TIMEOUT },
+    );
+    const payment = response.data;
+    if (!isValidCreatedPayment(payment, checkoutId)) {
+      throw new Error(
+        'Payment response requires review. Retry the same request to check its status.',
+      );
+    }
+    const session: PaymentSession = {
+      paymentId: payment.id,
+      checkoutId,
+      provider: request.provider,
+      amount: payment.amount,
+    };
+    client.setQueryData(['payment-status', activeUserId, payment.id], response);
+    setMemory({ userId: activeUserId, checkoutId, session, request });
+    savePaymentSession(activeUserId, session);
+    clearPendingPaymentRequest(activeUserId, checkoutId);
+    setMemory({ userId: activeUserId, checkoutId, session, request: null });
+
+    if (!isSameIdentity(activeUserId)) return;
+    if (payment.state === 'PENDING' && payment.amount !== expectedTotal) {
+      setNotice(
+        'The payment amount changed. Review the server amount below before continuing.',
+      );
+      return;
+    }
+    continueAttempt(payment, session);
   };
 
   const submit = async (selectedProvider: OnlinePaymentProvider) => {
@@ -166,99 +249,10 @@ export function useOnlineCheckoutPayment({
     setNotice('');
     try {
       if (pointer && attempt?.state !== 'FAILED') {
-        const saved = readPaymentSession(userId, checkoutId);
-        const verify =
-          verificationRequired ||
-          (saved?.paymentId === pointer.paymentId &&
-            saved.verifyBeforeResume === true);
-        if (verify) {
-          const response = await paymentControllerReconcile(pointer.paymentId);
-          await client.cancelQueries({ queryKey, exact: true });
-          client.setQueryData(queryKey, response);
-          const current = identityRef.current;
-          if (
-            current.userId !== userId ||
-            current.checkoutId !== checkoutId ||
-            !current.authenticated
-          )
-            return;
-          if (response.data.state === 'FAILED') {
-            setNotice(
-              'The previous payment ended. You can try again if your reservation is still active.',
-            );
-          } else if (isPendingPayment(response.data.state)) {
-            setNotice(
-              'PayOS has not confirmed the cancellation yet. Check the payment status again shortly.',
-            );
-          } else {
-            router.push(resultUrl(pointer.paymentId));
-          }
-          return;
-        }
-        if (!attempt || query.isError || query.isFetching) {
-          router.push(resultUrl(pointer.paymentId));
-          return;
-        }
-        if (!reservationActive) {
-          router.push(resultUrl(pointer.paymentId));
-          return;
-        }
-        continueAttempt(attempt, pointer);
+        await handleExistingAttempt(userId, pointer);
         return;
       }
-      if (!pendingRequest && !canCreate) return;
-      const request: PendingPaymentRequest = pendingRequest ?? {
-        provider: selectedProvider,
-        ...(attempt?.state === 'FAILED' ? { failedPaymentId: attempt.id } : {}),
-      };
-      const requestId = getPaymentRequestId(
-        userId,
-        checkoutId,
-        request.provider,
-        request.failedPaymentId,
-      );
-      savePendingPaymentRequest(userId, checkoutId, request);
-      setMemory({ userId, checkoutId, session: pointer, request });
-      const response = await paymentControllerCreate(
-        checkoutId,
-        { requestId },
-        { timeout: GATEWAY_REQUEST_TIMEOUT },
-      );
-      const payment = response.data;
-      const validPayment =
-        payment.id &&
-        payment.checkoutId === checkoutId &&
-        Number.isSafeInteger(payment.amount) &&
-        payment.amount > 0;
-      if (!validPayment)
-        throw new Error(
-          'Payment response requires review. Retry the same request to check its status.',
-        );
-      const session: PaymentSession = {
-        paymentId: payment.id,
-        checkoutId,
-        provider: request.provider,
-        amount: payment.amount,
-      };
-      client.setQueryData(['payment-status', userId, payment.id], response);
-      setMemory({ userId, checkoutId, session, request });
-      savePaymentSession(userId, session);
-      clearPendingPaymentRequest(userId, checkoutId);
-      setMemory({ userId, checkoutId, session, request: null });
-      const identity = identityRef.current;
-      if (
-        !identity.authenticated ||
-        identity.userId !== userId ||
-        identity.checkoutId !== checkoutId
-      )
-        return;
-      if (payment.state === 'PENDING' && payment.amount !== expectedTotal) {
-        setNotice(
-          'The payment amount changed. Review the server amount below before continuing.',
-        );
-        return;
-      }
-      continueAttempt(payment, session);
+      await createNewAttempt(userId, selectedProvider);
     } catch (cause) {
       if (!pendingRequest && isDefinitivePaymentRejection(cause)) {
         try {
@@ -275,23 +269,19 @@ export function useOnlineCheckoutPayment({
     }
   };
 
-  const actionLabel = locked
-    ? pendingRequest && !pointer
-      ? `Check existing ${pendingRequest.provider} payment`
-      : attempt?.state === 'PENDING' &&
-          pointer &&
-          reservationActive &&
-          !verificationRequired
-        ? `Continue via ${pointer.provider} · ${formatPrice(attempt.amount)}`
-        : 'Check payment status'
-    : undefined;
-
   return {
     submit,
     busy,
     locked,
     hasExisting,
-    actionLabel,
+    actionLabel: buildPaymentActionLabel({
+      locked,
+      pendingRequest,
+      pointer,
+      attempt,
+      reservationActive,
+      verificationRequired,
+    }),
     canSubmit: authenticated && !busy && !stored.error && !query.isFetching,
     error: error || stored.error,
     notice,

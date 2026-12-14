@@ -1,132 +1,43 @@
 'use client';
 
-import { useMemo, useState } from 'react';
-
 import { PayoutStatusBadge } from '@/modules/shop';
-import { getApiErrorMessage } from '@/shared/api/api-error';
-import {
-  shopFinanceControllerAdminViewPayouts,
-  shopFinanceControllerGetPayoutReceipt,
-  shopFinanceControllerStartPayout,
-} from '@/shared/api/generated/shop-finance/shop-finance';
-import type { ShopFinanceControllerAdminViewPayouts200DataPayoutsItem as AdminShopPayout } from '@/shared/api/models';
-import { useToastStore } from '@/shared/stores/toast.store';
 import { formatVietnamDateTime } from '@/shared/utils/date';
 import { formatPrice } from '@/shared/utils/product';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { FileImage } from 'lucide-react';
-import { useSession } from 'next-auth/react';
 
-import {
-  FailPayoutModal,
-  ReceiptPreviewModal,
-  RecordTransferModal,
-  RejectPayoutModal,
-} from './AdminPayoutModals';
-
-type StatusFilter = 'ALL' | 'PENDING' | 'PROCESSING' | 'SUCCEEDED' | 'CLOSED';
-
-const FILTER_TABS: { key: StatusFilter; label: string }[] = [
-  { key: 'ALL', label: 'All' },
-  { key: 'PENDING', label: 'Pending' },
-  { key: 'PROCESSING', label: 'Processing' },
-  { key: 'SUCCEEDED', label: 'Completed' },
-  { key: 'CLOSED', label: 'Failed / Rejected' },
-];
-
-function formatDate(value: string | null) {
-  return formatVietnamDateTime(value);
-}
+import { useAdminPayoutsPage } from '../hooks/use-admin-payouts-page';
+import { PAYOUT_FILTER_TABS } from '../utils/admin-payouts.util';
+import { FailPayoutModal } from './FailPayoutModal';
+import { ReceiptPreviewModal } from './ReceiptPreviewModal';
+import { RecordTransferModal } from './RecordTransferModal';
+import { RejectPayoutModal } from './RejectPayoutModal';
 
 export function AdminPayoutsPage() {
-  const { data: session, status } = useSession();
-  const queryClient = useQueryClient();
-  const addToast = useToastStore((s) => s.addToast);
-
-  const isAuthenticated = status === 'authenticated' && !session?.error;
-  const isAdmin = isAuthenticated && session?.user?.role === 'ADMIN';
-
-  const [filter, setFilter] = useState<StatusFilter>('ALL');
-  const [transferTarget, setTransferTarget] = useState<AdminShopPayout | null>(
-    null,
-  );
-  const [rejectTarget, setRejectTarget] = useState<AdminShopPayout | null>(
-    null,
-  );
-  const [failTarget, setFailTarget] = useState<AdminShopPayout | null>(null);
-
-  const [previewPayout, setPreviewPayout] = useState<AdminShopPayout | null>(
-    null,
-  );
-  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
-  const [previewError, setPreviewError] = useState<string | null>(null);
-
-  const receiptMutation = useMutation({
-    mutationFn: (payout: AdminShopPayout) =>
-      shopFinanceControllerGetPayoutReceipt(payout.id),
-    meta: { skipErrorToast: true, skipSuccessToast: true },
-    onSuccess: (res) => setPreviewUrl(res.data.url),
-    onError: (err, payout) => {
-      if (!payout.transferEvidenceUrl) {
-        setPreviewError(getApiErrorMessage(err));
-      }
-    },
-  });
-  const previewLoading = receiptMutation.isPending;
-
-  const payoutsQuery = useQuery({
-    queryKey: ['admin-shop-payouts'],
-    queryFn: () => shopFinanceControllerAdminViewPayouts(),
-    enabled: isAdmin,
-  });
-
-  const refreshPayouts = () => {
-    void queryClient.invalidateQueries({ queryKey: ['admin-shop-payouts'] });
-  };
-
-  const startMutation = useMutation({
-    mutationFn: (payoutId: string) =>
-      shopFinanceControllerStartPayout(payoutId, {}),
-    onSuccess: () => {
-      addToast({
-        type: 'success',
-        title: 'Payout moved to processing',
-        durationMs: 3500,
-      });
-      refreshPayouts();
-    },
-    onError: (err) => {
-      addToast({
-        type: 'error',
-        title: 'Could not start processing',
-        description: getApiErrorMessage(err),
-        durationMs: 5000,
-      });
-    },
-  });
-
-  const payouts = useMemo(
-    () => payoutsQuery.data?.data.payouts ?? [],
-    [payoutsQuery.data?.data.payouts],
-  );
-
-  const filteredPayouts = useMemo(() => {
-    if (filter === 'ALL') return payouts;
-    if (filter === 'CLOSED') {
-      return payouts.filter((p) =>
-        ['FAILED', 'REJECTED', 'CANCELLED'].includes(p.status),
-      );
-    }
-    return payouts.filter((p) => p.status === filter);
-  }, [payouts, filter]);
-
-  const openReceiptPreview = (payout: AdminShopPayout) => {
-    setPreviewPayout(payout);
-    setPreviewError(null);
-    setPreviewUrl(payout.transferEvidenceUrl ?? null);
-    if (!payout.transferEvidenceMediaId) return;
-    receiptMutation.mutate(payout);
-  };
+  const {
+    filter,
+    setFilter,
+    filteredPayouts,
+    isPending,
+    isError,
+    retryPayouts,
+    startPayout,
+    isStarting,
+    transferTarget,
+    setTransferTarget,
+    rejectTarget,
+    setRejectTarget,
+    failTarget,
+    setFailTarget,
+    previewPayout,
+    previewUrl,
+    previewLoading,
+    previewError,
+    openReceiptPreview,
+    closeReceiptPreview,
+    handleTransferSuccess,
+    handleRejectSuccess,
+    handleFailSuccess,
+  } = useAdminPayoutsPage();
 
   return (
     <>
@@ -146,7 +57,7 @@ export function AdminPayoutsPage() {
           aria-label="Filter withdrawals by status"
           className="border-rewear-border flex flex-wrap gap-2 border-b"
         >
-          {FILTER_TABS.map((tab) => (
+          {PAYOUT_FILTER_TABS.map((tab) => (
             <button
               key={tab.key}
               type="button"
@@ -164,11 +75,11 @@ export function AdminPayoutsPage() {
           ))}
         </div>
 
-        {payoutsQuery.isPending ? (
+        {isPending ? (
           <p role="status" className="text-rewear-muted text-sm">
             Loading withdrawal requests…
           </p>
-        ) : payoutsQuery.isError ? (
+        ) : isError ? (
           <div
             role="alert"
             className="border-rewear-border space-y-3 border p-6"
@@ -176,7 +87,7 @@ export function AdminPayoutsPage() {
             <p className="text-sm">Could not load withdrawal requests.</p>
             <button
               type="button"
-              onClick={() => void payoutsQuery.refetch()}
+              onClick={retryPayouts}
               className="bg-rewear-text min-h-11 px-4 text-sm font-semibold text-white"
             >
               Retry
@@ -203,7 +114,7 @@ export function AdminPayoutsPage() {
                     </div>
                     <p className="text-rewear-muted text-xs">
                       Shop {payout.shopId.slice(0, 8)} · Requested{' '}
-                      {formatDate(payout.createdAt)}
+                      {formatVietnamDateTime(payout.createdAt)}
                     </p>
                   </div>
                   <p className="font-mono text-2xl font-semibold tabular-nums">
@@ -244,8 +155,8 @@ export function AdminPayoutsPage() {
                     <>
                       <button
                         type="button"
-                        disabled={startMutation.isPending}
-                        onClick={() => startMutation.mutate(payout.id)}
+                        disabled={isStarting}
+                        onClick={() => startPayout(payout.id)}
                         className="bg-rewear-accent text-rewear-text hover:bg-rewear-accent/90 min-h-11 px-4 text-sm font-semibold disabled:opacity-50"
                       >
                         Start processing
@@ -283,7 +194,7 @@ export function AdminPayoutsPage() {
                     payout.transferEvidenceUrl) && (
                     <button
                       type="button"
-                      onClick={() => void openReceiptPreview(payout)}
+                      onClick={() => openReceiptPreview(payout)}
                       className="border-rewear-border hover:bg-rewear-soft inline-flex min-h-11 items-center gap-2 border px-4 text-sm font-semibold"
                     >
                       <FileImage size={16} aria-hidden="true" />
@@ -301,16 +212,7 @@ export function AdminPayoutsPage() {
         <RecordTransferModal
           payout={transferTarget}
           onClose={() => setTransferTarget(null)}
-          onSuccess={() => {
-            setTransferTarget(null);
-            addToast({
-              type: 'success',
-              title: 'Transfer recorded',
-              description: 'Seller payout has been marked as completed.',
-              durationMs: 4000,
-            });
-            refreshPayouts();
-          }}
+          onSuccess={handleTransferSuccess}
         />
       )}
 
@@ -318,15 +220,7 @@ export function AdminPayoutsPage() {
         <RejectPayoutModal
           payout={rejectTarget}
           onClose={() => setRejectTarget(null)}
-          onSuccess={() => {
-            setRejectTarget(null);
-            addToast({
-              type: 'info',
-              title: 'Payout rejected',
-              durationMs: 3500,
-            });
-            refreshPayouts();
-          }}
+          onSuccess={handleRejectSuccess}
         />
       )}
 
@@ -334,15 +228,7 @@ export function AdminPayoutsPage() {
         <FailPayoutModal
           payout={failTarget}
           onClose={() => setFailTarget(null)}
-          onSuccess={() => {
-            setFailTarget(null);
-            addToast({
-              type: 'info',
-              title: 'Payout marked as failed',
-              durationMs: 3500,
-            });
-            refreshPayouts();
-          }}
+          onSuccess={handleFailSuccess}
         />
       )}
 
@@ -352,11 +238,7 @@ export function AdminPayoutsPage() {
           url={previewUrl}
           loading={previewLoading}
           error={previewError}
-          onClose={() => {
-            setPreviewPayout(null);
-            setPreviewUrl(null);
-            setPreviewError(null);
-          }}
+          onClose={closeReceiptPreview}
         />
       )}
     </>
