@@ -901,3 +901,15 @@ Ghi một mục cho mỗi task có dùng AI. Cập nhật liên kết PR/commit 
 - **Cách kiểm chứng:** `pnpm check` pass 100%, `pnpm test` pass kiểm thử bảng điều khiển đơn hàng người bán (4/4 tests) và xác nhận không còn lời gọi `axiosClient`/`orvalRequest` thủ công trong toàn bộ module và feature.
 - **Lỗi hoặc đề xuất sai của AI đã phát hiện:** Không phát hiện.
 - **Minh chứng:** PR #72, branch `refactor/remove-unused-cod-cancel-ui`, commit `5c035e4`.
+
+### 2026-12-14 — Dọn quick-win lint rules, bỏ state dư và xoá các hàm bọc API 1 dòng
+
+- **Người thực hiện:** Bùi Hải Dương
+- **Công cụ:** Antigravity
+- **Mục đích và phạm vi:** Khắc phục toàn bộ các lỗi quick-win của bộ kiểm tra chất lượng mã nguồn, bỏ `try/catch` quanh mutation và state loading/error trùng lặp trong component/hook, đồng thời xoá nốt các hàm bọc API 1 dòng còn sót lại trong các phân hệ frontend.
+- **Prompt chính:** Dọn các lỗi quick-win và dead state từ kết quả quét quy tắc, bỏ `try/catch` thừa quanh mutation trong component/hook, đồng thời xoá nốt các hàm bọc API 1 dòng ở tầng nghiệp vụ để gọi thẳng client sinh tự động rồi mở PR.
+- **Đầu ra AI được sử dụng:** Làm phẳng interceptor và sửa lỗi optional chaining/link điều hướng trong kiểm thử; tách xử lý parse form và upload biên lai ra khỏi component; chuyển các thao tác mutation sang callback `onSuccess`/`onError` thay cho `try/catch` và state trùng; xoá tệp bọc API thanh toán checkout cùng các hàm bọc 1 dòng ở tài khoản ngân hàng shop, KYC và tranh chấp.
+- **Phần tự làm hoặc đã chỉnh sửa:** Quyết định tách riêng PR này khỏi phần tái cấu trúc component lớn để giữ diff gọn, rà soát lại các hàm helper đa bước cần giữ lại và kiểm tra kết quả bộ kiểm thử.
+- **Cách kiểm chứng:** Quét lại `slop-lint` giảm từ 177 xuống 140 issues (giảm từ 13 xuống 6 rules), `pnpm check` pass 100% (0 lỗi, 0 cảnh báo), `pnpm test` pass 48/48 files (244/244 tests).
+- **Lỗi hoặc đề xuất sai của AI đã phát hiện:** Phát hiện và cập nhật lại chữ ký mock `mutate` tại 4 tệp kiểm thử bị lệch khi chuyển từ `mutateAsync` sang `mutate`.
+- **Minh chứng:** PR #TBD, branch `refactor/fe-quick-wins-and-dead-state`, commit `804a897`.
