@@ -995,4 +995,4 @@ Ghi một mục cho mỗi task có dùng AI. Cập nhật liên kết PR/commit 
 - **Phần tự làm hoặc đã chỉnh sửa:** Kiểm tra trực tiếp từng màn hình trên trình duyệt, phát hiện lỗi gửi báo cáo không hiện log ở backend, yêu cầu sinh lại client API bằng Orval thay vì sửa tay và nghiệm thu trước khi mở PR.
 - **Cách kiểm chứng:** `pnpm check` pass 100% (TypeScript và ESLint, 0 lỗi, 0 cảnh báo), 5 tệp kiểm thử liên quan pass 22/22 tests; toàn bộ bộ kiểm thử tiếp tục chạy trên GitHub CI.
 - **Lỗi hoặc đề xuất sai của AI đã phát hiện:** Lần đầu worker sửa tay trường `shopLogoUrl` trong tệp model generated thay vì chạy Orval; đã tải OpenAPI mới nhất từ backend và chạy lại `pnpm api:generate` cho chuẩn đồng bộ.
-- **Minh chứng:** Branch `fix/ui-feedback-and-report-cors`, commit `90dcc64`.
+- **Minh chứng:** PR #82, branch `fix/ui-feedback-and-report-cors`, commit `90dcc64`.
