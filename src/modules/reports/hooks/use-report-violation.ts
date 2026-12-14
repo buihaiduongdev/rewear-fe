@@ -9,8 +9,27 @@ import type {
   ReportControllerCreateBodyTargetType as ReportTargetType,
 } from '@/shared/api/models';
 import { useToastStore } from '@/shared/stores/toast.store';
+import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation } from '@tanstack/react-query';
 import { useSession } from 'next-auth/react';
+import { useForm, useWatch } from 'react-hook-form';
+import { z } from 'zod';
+
+const reportViolationSchema = z.object({
+  targetType: z.enum(['PRODUCT', 'SHOP']),
+  reason: z.custom<ReportReason>(),
+  description: z
+    .string()
+    .transform((v) => v.trim())
+    .refine((v) => v.length >= 10, {
+      message: 'Please describe the issue in at least 10 characters.',
+    })
+    .refine((v) => v.length <= 4000, {
+      message: 'Description must be 4000 characters or less.',
+    }),
+});
+
+type ReportViolationFormValues = z.input<typeof reportViolationSchema>;
 
 export function useReportViolation({
   productId,
@@ -24,16 +43,29 @@ export function useReportViolation({
   const addToast = useToastStore((s) => s.addToast);
 
   const [open, setOpen] = useState(false);
-  const [targetType, setTargetType] = useState<ReportTargetType>(
-    productId ? 'PRODUCT' : 'SHOP',
-  );
-  const [reason, setReason] = useState<ReportReason>('MISLEADING_CONTENT');
-  const [description, setDescription] = useState('');
   const [requestId, setRequestId] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
 
-  const effectiveTargetType = productId ? targetType : 'SHOP';
-  const targetId = effectiveTargetType === 'SHOP' ? shopId : productId;
+  const {
+    register,
+    control,
+    handleSubmit,
+    setValue,
+    reset,
+    formState: { errors },
+  } = useForm<
+    ReportViolationFormValues,
+    unknown,
+    z.output<typeof reportViolationSchema>
+  >({
+    resolver: zodResolver(reportViolationSchema),
+    defaultValues: {
+      targetType: productId ? 'PRODUCT' : 'SHOP',
+      reason: 'MISLEADING_CONTENT',
+      description: '',
+    },
+  });
+
+  const targetType = useWatch({ control, name: 'targetType' });
   const reportLabel = productId ? 'Report listing / shop' : 'Report shop';
   const callbackUrl = productId
     ? `/products/${encodeURIComponent(productId)}`
@@ -41,22 +73,34 @@ export function useReportViolation({
 
   const submitMutation = useMutation({
     meta: { skipSuccessToast: true, skipErrorToast: true },
-    mutationFn: (idempotencyId: string) =>
-      reportControllerCreate(
+    mutationFn: ({
+      values,
+      idempotencyId,
+    }: {
+      values: z.output<typeof reportViolationSchema>;
+      idempotencyId: string;
+    }) => {
+      const effectiveTargetType = productId ? values.targetType : 'SHOP';
+      const targetId = effectiveTargetType === 'SHOP' ? shopId : productId;
+      return reportControllerCreate(
         {
           targetType: effectiveTargetType,
           targetId: targetId!,
-          reason,
-          description: description.trim(),
+          reason: values.reason,
+          description: values.description,
           mediaIds: [],
         },
         { headers: { 'Idempotency-Key': idempotencyId } },
-      ),
+      );
+    },
     onSuccess: () => {
       setOpen(false);
-      setDescription('');
+      reset({
+        targetType: productId ? 'PRODUCT' : 'SHOP',
+        reason: 'MISLEADING_CONTENT',
+        description: '',
+      });
       setRequestId(null);
-      setError(null);
       addToast({
         type: 'success',
         title: 'Report submitted',
@@ -64,41 +108,37 @@ export function useReportViolation({
         durationMs: 4000,
       });
     },
-    onError: (err) => setError(getApiErrorMessage(err)),
   });
 
-  const handleSubmit = (event: React.FormEvent) => {
-    event.preventDefault();
-    setError(null);
-    if (description.trim().length < 10) {
-      setError('Please describe the issue in at least 10 characters.');
-      return;
-    }
-    const id = requestId ?? crypto.randomUUID();
-    setRequestId(id);
-    submitMutation.mutate(id);
-  };
+  const onSubmit = handleSubmit((values) => {
+    const idempotencyId = requestId ?? crypto.randomUUID();
+    setRequestId(idempotencyId);
+    submitMutation.mutate({ values, idempotencyId });
+  });
 
   const openDialog = () => {
-    setError(null);
+    submitMutation.reset();
     setRequestId(null);
+    reset({
+      targetType: productId ? 'PRODUCT' : 'SHOP',
+      reason: 'MISLEADING_CONTENT',
+      description: '',
+    });
     setOpen(true);
   };
 
   const selectTarget = (type: ReportTargetType) => {
-    setTargetType(type);
+    setValue('targetType', type);
     setRequestId(null);
   };
 
-  const changeReason = (value: ReportReason) => {
-    setReason(value);
+  const resetIdempotency = () => {
     setRequestId(null);
   };
 
-  const changeDescription = (value: string) => {
-    setDescription(value);
-    setRequestId(null);
-  };
+  const error =
+    errors.description?.message ??
+    (submitMutation.error ? getApiErrorMessage(submitMutation.error) : null);
 
   return {
     enabled,
@@ -107,14 +147,12 @@ export function useReportViolation({
     openDialog,
     targetType,
     selectTarget,
-    reason,
-    changeReason,
-    description,
-    changeDescription,
+    register,
+    resetIdempotency,
     error,
     reportLabel,
     callbackUrl,
     isPending: submitMutation.isPending,
-    handleSubmit,
+    handleSubmit: onSubmit,
   };
 }

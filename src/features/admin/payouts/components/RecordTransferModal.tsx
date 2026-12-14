@@ -17,12 +17,7 @@ export function RecordTransferModal({
   onSuccess: () => void;
 }) {
   const {
-    bankReference,
-    setBankReference,
-    transferredAt,
-    setTransferredAt,
-    evidenceNote,
-    setEvidenceNote,
+    register,
     receiptFile,
     error,
     isPending,
@@ -36,7 +31,7 @@ export function RecordTransferModal({
         showCloseButton={false}
         className="bg-rewear-surface text-rewear-text border-rewear-border max-h-[90dvh] max-w-[560px] overflow-y-auto rounded-none border p-8 shadow-xl outline-none"
       >
-        <form onSubmit={handleSubmit} className="space-y-5">
+        <form onSubmit={handleSubmit} noValidate className="space-y-5">
           <button
             type="button"
             onClick={onClose}
@@ -68,10 +63,8 @@ export function RecordTransferModal({
               <input
                 id="payout-bank-ref"
                 type="text"
-                required
                 placeholder="FT26112600012345"
-                value={bankReference}
-                onChange={(e) => setBankReference(e.target.value)}
+                {...register('bankReference')}
                 className="w-full bg-transparent font-mono text-sm font-semibold outline-none"
               />
             </div>
@@ -86,9 +79,7 @@ export function RecordTransferModal({
               <input
                 id="payout-transferred-at"
                 type="datetime-local"
-                required
-                value={transferredAt}
-                onChange={(e) => setTransferredAt(e.target.value)}
+                {...register('transferredAt')}
                 className="w-full bg-transparent text-sm font-semibold outline-none"
               />
             </div>
@@ -103,9 +94,7 @@ export function RecordTransferModal({
               <textarea
                 id="payout-evidence"
                 rows={2}
-                required
-                value={evidenceNote}
-                onChange={(e) => setEvidenceNote(e.target.value)}
+                {...register('evidenceNote')}
                 className="w-full resize-none bg-transparent text-sm outline-none"
               />
             </div>

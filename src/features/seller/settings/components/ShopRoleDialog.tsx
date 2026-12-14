@@ -25,11 +25,10 @@ export function ShopRoleDialog({
   onClose: () => void;
 }) {
   const {
-    roleName,
-    setRoleName,
+    register,
+    clearNameError,
     rolePermissions,
     validationError,
-    setValidationError,
     isPending,
     mutationError,
     togglePermission,
@@ -78,11 +77,7 @@ export function ShopRoleDialog({
                 id="shop-role-name"
                 type="text"
                 maxLength={80}
-                value={roleName}
-                onChange={(e) => {
-                  setRoleName(e.target.value);
-                  if (validationError) setValidationError('');
-                }}
+                {...register('name', { onChange: clearNameError })}
                 placeholder="e.g. Catalog manager"
                 className="h-6 w-full bg-transparent text-base focus:outline-none"
               />

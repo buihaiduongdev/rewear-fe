@@ -42,6 +42,7 @@ export function PackageForm({
   onRefresh,
 }: Props) {
   const {
+    register,
     error,
     saveError,
     isSaving,
@@ -53,7 +54,7 @@ export function PackageForm({
     currentH,
     volumetricWeightGrams,
     handleSubmit,
-    handleChange,
+    handleFieldChange,
   } = usePackageForm({
     product,
     shopId,
@@ -72,7 +73,6 @@ export function PackageForm({
       onSubmit={handleSubmit}
       noValidate
       className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:gap-12"
-      onChange={handleChange}
     >
       {/* Left Column: Form Fields (7 cols) */}
       <fieldset
@@ -92,15 +92,13 @@ export function PackageForm({
           <BaseInputField
             key={name}
             id={`package-${name}`}
-            name={name}
             label={label}
             placeholder={placeholder}
             appearance="filled"
             type="number"
             min={1}
             step={1}
-            defaultValue={product.shippingPackage?.[name] ?? ''}
-            required
+            {...register(name, { onChange: handleFieldChange })}
           />
         ))}
 

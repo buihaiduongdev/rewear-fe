@@ -32,10 +32,7 @@ export function AdminCategoryModal({
   onSaved,
 }: AdminCategoryModalProps) {
   const {
-    name,
-    setName,
-    isActive,
-    setIsActive,
+    register,
     requiredMeasurements,
     error,
     busy,
@@ -71,7 +68,7 @@ export function AdminCategoryModal({
           </DialogDescription>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit} className="space-y-5 pt-2">
+        <form onSubmit={handleSubmit} noValidate className="space-y-5 pt-2">
           {error && (
             <div
               role="alert"
@@ -95,8 +92,7 @@ export function AdminCategoryModal({
               type="text"
               maxLength={100}
               disabled={busy}
-              value={name}
-              onChange={(event) => setName(event.target.value)}
+              {...register('name')}
               placeholder="e.g., Outerwear"
               className="text-rewear-text placeholder:text-rewear-muted w-full bg-transparent text-base outline-none"
             />
@@ -134,9 +130,8 @@ export function AdminCategoryModal({
             <input
               type="checkbox"
               aria-label="Active"
-              checked={isActive}
               disabled={busy}
-              onChange={(event) => setIsActive(event.target.checked)}
+              {...register('isActive')}
               className="accent-rewear-text size-5 cursor-pointer"
             />
           </label>

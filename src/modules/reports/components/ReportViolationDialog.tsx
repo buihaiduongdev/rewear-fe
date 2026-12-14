@@ -2,7 +2,6 @@
 
 import Link from 'next/link';
 
-import type { ReportControllerCreateBodyReason as ReportReason } from '@/shared/api/models';
 import {
   Dialog,
   DialogContent,
@@ -28,10 +27,8 @@ export function ReportViolationDialog({
     openDialog,
     targetType,
     selectTarget,
-    reason,
-    changeReason,
-    description,
-    changeDescription,
+    register,
+    resetIdempotency,
     error,
     reportLabel,
     callbackUrl,
@@ -69,7 +66,7 @@ export function ReportViolationDialog({
         showCloseButton={false}
         className="bg-rewear-surface text-rewear-text border-rewear-border max-w-[500px] rounded-none border p-8 shadow-xl outline-none"
       >
-        <form onSubmit={handleSubmit} className="space-y-5">
+        <form onSubmit={handleSubmit} noValidate className="space-y-5">
           <button
             type="button"
             onClick={() => setOpen(false)}
@@ -126,8 +123,7 @@ export function ReportViolationDialog({
             </label>
             <select
               id="report-reason"
-              value={reason}
-              onChange={(e) => changeReason(e.target.value as ReportReason)}
+              {...register('reason', { onChange: resetIdempotency })}
               className="w-full bg-transparent text-sm font-semibold outline-none"
             >
               {REPORT_REASON_OPTIONS.map((option) => (
@@ -148,11 +144,8 @@ export function ReportViolationDialog({
             <textarea
               id="report-description"
               rows={3}
-              required
-              minLength={10}
               maxLength={4000}
-              value={description}
-              onChange={(e) => changeDescription(e.target.value)}
+              {...register('description', { onChange: resetIdempotency })}
               placeholder="Explain what looks counterfeit, misleading, or violates policy…"
               className="w-full resize-none bg-transparent text-sm outline-none"
             />

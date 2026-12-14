@@ -6,7 +6,10 @@ import { useRouter, useSearchParams } from 'next/navigation';
 
 import { getApiErrorMessage } from '@/shared/api/api-error';
 import { uploadMedia } from '@/shared/api/media-upload';
-import type { ProductMediaControllerConfirmUploadBodyAngle } from '@/shared/api/models';
+import type {
+  ProductControllerUpdateBody,
+  ProductMediaControllerConfirmUploadBodyAngle,
+} from '@/shared/api/models';
 import { categoryControllerFindAll } from '@/shared/api/query-generated/categories/categories';
 import {
   moderationControllerCancelSubmission,
@@ -29,7 +32,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { isAxiosError } from 'axios';
 
 import { buildSuggestDescriptionPayload } from '../utils/listing-ai.util';
-import { getListingBody } from '../utils/listing-form';
+import type { ListingFormValues } from '../utils/listing-form';
 
 type SuggestDescriptionResponseEnvelope = {
   data?: {
@@ -104,12 +107,14 @@ export function useSellerListingEditor(shopId: string) {
     ]);
   }
 
-  async function save(form: HTMLFormElement, submit: boolean) {
+  async function save(
+    body: ProductControllerUpdateBody & { categoryId: string },
+    submit: boolean,
+  ) {
     setBusy(true);
     setError('');
     setMessage('');
     try {
-      const body = getListingBody(form);
       let id = productId;
       if (id) {
         await productControllerUpdate(id, body, request);
@@ -160,12 +165,12 @@ export function useSellerListingEditor(shopId: string) {
   }
 
   async function suggestDescription(
-    form: HTMLFormElement,
+    values: ListingFormValues,
     notes = '',
   ): Promise<string | null> {
     setAiError('');
     const payload = buildSuggestDescriptionPayload({
-      form,
+      values,
       notes,
       categories: categories.data?.data,
       defects: product.data?.data.defects,

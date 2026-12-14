@@ -949,3 +949,15 @@ Ghi một mục cho mỗi task có dùng AI. Cập nhật liên kết PR/commit 
 - **Cách kiểm chứng:** `slop-lint --preset nextjs` đạt 0 issues trên 464 tệp, `pnpm check` pass 100% (0 lỗi, 0 cảnh báo), `pnpm test` pass 46/46 files (243/243 tests), `pnpm build` pass 39/39 routes, `git diff --check` pass 0 lỗi.
 - **Lỗi hoặc đề xuất sai của AI đã phát hiện:** Không phát hiện.
 - **Minh chứng:** PR #78, branch `refactor/reorganize-fe-folders`, commit `8148640`.
+
+### 2026-12-14 — Chuẩn hoá các form nhiều trường sang React Hook Form và Zod
+
+- **Người thực hiện:** Bùi Hải Dương
+- **Công cụ:** Antigravity
+- **Mục đích và phạm vi:** Chuyển toàn bộ 21 biểu mẫu nhiều trường đang quản lý trạng thái thủ công ở các phân hệ quản trị, người bán, người mua và module dùng chung sang chuẩn `react-hook-form` kết hợp `zodResolver` đặt trong custom hook, giữ component giao diện thuần hiển thị.
+- **Prompt chính:** Rà soát và chuyển các form nhiều trường còn đang dùng `useState` hoặc `FormData` thủ công trên frontend sang `react-hook-form` cùng `zodResolver` trong tầng hook, giữ nguyên hành vi nghiệp vụ và cập nhật kiểm thử liên quan rồi mở PR.
+- **Đầu ra AI được sử dụng:** Chuyển đổi 8 form quản trị (đối soát COD, ghi nhận/đánh dấu lỗi chi trả, quyết định tranh chấp, nhãn hoàn hàng, danh mục, tài khoản người dùng, duyệt KYC), 8 form người bán (gói vận chuyển, soạn tin đăng, mở cửa hàng, KYC, cài đặt shop, vai trò, mời thành viên, rút tiền) và 5 form người mua/module dùng chung (tài khoản ngân hàng shop, báo cáo vi phạm, đánh giá shop, kháng cáo, báo lỗi đơn hàng) sang `useForm` + `zodResolver` trong hook tương ứng.
+- **Phần tự làm hoặc đã chỉnh sửa:** Khảo sát phạm vi form nhiều trường cần chuẩn hoá, tách ranh giới không xung đột với nhánh đồng bộ URL state, rà soát quy ước tách lớp component/hook và nghiệm thu kết quả kiểm thử.
+- **Cách kiểm chứng:** `slop-lint --preset nextjs` đạt 0 issues trên 469 tệp, `pnpm check` pass 100% (0 lỗi, 0 cảnh báo), `pnpm test` pass 46/46 files (243/243 tests), `pnpm build` pass 39/39 routes, `git diff --check` pass 0 lỗi.
+- **Lỗi hoặc đề xuất sai của AI đã phát hiện:** Không phát hiện.
+- **Minh chứng:** PR #79, branch `buihaiduongdev/rhf-forms`, commit `8f49380`.

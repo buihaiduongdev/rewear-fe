@@ -26,15 +26,12 @@ export function RequestWithdrawalModal({
   onClose: () => void;
   onSuccess: () => void;
 }) {
-  const {
-    amountText,
-    setAmountText,
-    bankAccountId,
-    setBankAccountId,
-    error,
-    isPending,
-    handleSubmit,
-  } = useRequestWithdrawal({ shopId, available, defaultBankId, onSuccess });
+  const { register, error, isPending, handleSubmit } = useRequestWithdrawal({
+    shopId,
+    available,
+    defaultBankId,
+    onSuccess,
+  });
 
   return (
     <Dialog open={true} onOpenChange={(open) => !open && onClose()}>
@@ -42,7 +39,7 @@ export function RequestWithdrawalModal({
         showCloseButton={false}
         className="bg-rewear-surface text-rewear-text border-rewear-border max-w-[520px] rounded-none border p-8 shadow-xl outline-none"
       >
-        <form onSubmit={handleSubmit} className="space-y-6">
+        <form onSubmit={handleSubmit} noValidate className="space-y-6">
           <button
             type="button"
             onClick={onClose}
@@ -66,9 +63,7 @@ export function RequestWithdrawalModal({
               <input
                 id="withdraw-amount"
                 inputMode="numeric"
-                required
-                value={amountText}
-                onChange={(e) => setAmountText(e.target.value)}
+                {...register('amountText')}
                 className="text-rewear-text w-full bg-transparent font-mono text-base font-semibold outline-none"
               />
             </div>
@@ -82,8 +77,7 @@ export function RequestWithdrawalModal({
               </label>
               <select
                 id="withdraw-bank"
-                value={bankAccountId}
-                onChange={(e) => setBankAccountId(e.target.value)}
+                {...register('bankAccountId')}
                 className="text-rewear-text w-full bg-transparent text-sm font-semibold outline-none"
               >
                 {accounts.map((acc) => (
