@@ -1,6 +1,6 @@
 ﻿import { AdminPaymentRefundsPage } from '@/features/admin/refunds/components/AdminPaymentRefundsPage';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { renderWithQuery } from './test-utils';
+import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mocks = vi.hoisted(() => ({ list: vi.fn(), role: 'ADMIN' }));
@@ -25,13 +25,7 @@ const refund = {
   createdAt: '2026-11-29T01:00:00Z',
 };
 
-function mount() {
-  return render(
-    <QueryClientProvider client={new QueryClient()}>
-      <AdminPaymentRefundsPage />
-    </QueryClientProvider>,
-  );
-}
+const mount = () => renderWithQuery(<AdminPaymentRefundsPage />);
 
 describe('admin late-payment refunds', () => {
   beforeEach(() => {

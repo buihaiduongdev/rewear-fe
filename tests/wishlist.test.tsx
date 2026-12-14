@@ -1,6 +1,6 @@
 import { SaveToWishlistButton } from '@/modules/wishlist/components/SaveToWishlistButton';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { renderWithQuery } from './test-utils';
+import { fireEvent, screen } from '@testing-library/react';
 import { expect, it, vi } from 'vitest';
 
 const request = vi.hoisted(() => vi.fn());
@@ -26,14 +26,7 @@ it('refreshes the saved state after empty add and remove responses', async () =>
     }
     return { data: { items: saved ? [{ productId: 'product-1' }] : [] } };
   });
-  const client = new QueryClient({
-    defaultOptions: { queries: { retry: false } },
-  });
-  render(
-    <QueryClientProvider client={client}>
-      <SaveToWishlistButton productId="product-1" />
-    </QueryClientProvider>,
-  );
+  renderWithQuery(<SaveToWishlistButton productId="product-1" />);
 
   fireEvent.click(screen.getByRole('button', { name: 'Save for later' }));
   fireEvent.click(

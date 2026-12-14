@@ -1,8 +1,9 @@
 import { SellerSettingsSection } from '@/features/seller-dashboard/components/SellerSettingsSection';
 import { validateBankAccountFields } from '@/modules/shop/api/shop-bank-accounts';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { makeMutate, renderWithQuery } from './test-utils';
 
 const uploadShopLogo = vi.hoisted(() => vi.fn());
 
@@ -55,23 +56,6 @@ vi.mock('@/shared/api/generated/shop-finance/shop-finance', () => ({
   shopFinanceControllerEditBank: vi.fn(),
   shopFinanceControllerDeleteBank: vi.fn(),
 }));
-
-function makeMutate(fn: (...args: unknown[]) => unknown) {
-  return (
-    vars: unknown,
-    opts?: {
-      onSuccess?: (res: unknown) => void;
-      onError?: (err: unknown) => void;
-    },
-  ) => {
-    Promise.resolve()
-      .then(() => fn(vars))
-      .then(
-        (res) => opts?.onSuccess?.(res),
-        (err) => opts?.onError?.(err),
-      );
-  };
-}
 
 vi.mock('@/shared/api/generated/shops/shops', () => ({
   shopControllerUpdate: (shopId: string, data: unknown) =>
@@ -207,15 +191,6 @@ vi.mock('@/shared/api/query-generated/shop-roles/shop-roles', () => ({
     mutateAsync: assignRoleMutateAsync,
   }),
 }));
-
-function renderWithQuery(ui: React.ReactElement) {
-  const client = new QueryClient({
-    defaultOptions: { queries: { retry: false } },
-  });
-  return render(
-    <QueryClientProvider client={client}>{ui}</QueryClientProvider>,
-  );
-}
 
 describe('SellerSettingsSection & bank account validation', () => {
   beforeEach(() => {

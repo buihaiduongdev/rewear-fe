@@ -1,7 +1,7 @@
 import { ShopRatingSummary } from '@/modules/ratings/components/ShopRatingSummary';
 import { ReportViolationDialog } from '@/modules/reports/components/ReportViolationDialog';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { renderWithQuery } from './test-utils';
+import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { beforeEach, expect, it, vi } from 'vitest';
 
 const mocks = vi.hoisted(() => ({
@@ -21,17 +21,7 @@ vi.mock('@/shared/api/generated/shop-ratings/shop-ratings', () => ({
 vi.mock('@/shared/api/generated/violation-reports/violation-reports', () => ({
   reportControllerCreate: mocks.create,
 }));
-function mount(ui: React.ReactNode) {
-  return render(
-    <QueryClientProvider
-      client={
-        new QueryClient({ defaultOptions: { queries: { retry: false } } })
-      }
-    >
-      {ui}
-    </QueryClientProvider>,
-  );
-}
+const mount = (ui: React.ReactElement) => renderWithQuery(ui);
 beforeEach(() => {
   vi.clearAllMocks();
   mocks.authenticated = true;

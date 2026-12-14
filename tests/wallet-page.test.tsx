@@ -1,6 +1,6 @@
 import { WalletPage } from '@/features/wallet/components/WalletPage';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { renderWithQuery } from './test-utils';
+import { fireEvent, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const { api } = vi.hoisted(() => ({
@@ -38,16 +38,7 @@ vi.mock('@/modules/cart/components/CartLink', () => ({
   CartLink: () => null,
 }));
 
-function renderWallet() {
-  const queryClient = new QueryClient({
-    defaultOptions: { queries: { retry: false } },
-  });
-  return render(
-    <QueryClientProvider client={queryClient}>
-      <WalletPage />
-    </QueryClientProvider>,
-  );
-}
+const renderWallet = () => renderWithQuery(<WalletPage />);
 
 describe('WalletPage', () => {
   beforeEach(() => {

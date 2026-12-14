@@ -1,7 +1,7 @@
 import { SellerKycForm } from '@/features/seller-dashboard/components/SellerKycForm';
 import { SellerKycPage } from '@/features/seller-dashboard/components/SellerKycPage';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { renderWithQuery } from './test-utils';
+import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { beforeEach, expect, it, vi } from 'vitest';
 
 const { request, uploadPrivateMedia, membership, pickup } = vi.hoisted(() => ({
@@ -41,10 +41,8 @@ it('submits one KYC request with two uploaded media IDs and the shop header', as
   });
   const shopId = '22222222-2222-4222-8222-222222222222';
   const onSubmitted = vi.fn();
-  render(
-    <QueryClientProvider client={new QueryClient()}>
-      <SellerKycForm shopId={shopId} canSubmit onSubmitted={onSubmitted} />
-    </QueryClientProvider>,
+  renderWithQuery(
+    <SellerKycForm shopId={shopId} canSubmit onSubmitted={onSubmitted} />,
   );
 
   const submit = screen.getByRole('button', { name: 'Submit KYC' });
@@ -111,11 +109,7 @@ it.each([
       isAxiosError: true,
       response: { status: 404 },
     });
-    render(
-      <QueryClientProvider client={new QueryClient()}>
-        <SellerKycPage />
-      </QueryClientProvider>,
-    );
+    renderWithQuery(<SellerKycPage />);
 
     if (showsForm) {
       expect(await screen.findByLabelText('CCCD number')).toBeInTheDocument();
@@ -152,11 +146,7 @@ it('shows a retry on a server error instead of treating it as a new KYC', async 
       data: { location: { ghnSyncStatus: 'CONNECTED', ghnShopId: 123 } },
     },
   });
-  render(
-    <QueryClientProvider client={new QueryClient()}>
-      <SellerKycPage />
-    </QueryClientProvider>,
-  );
+  renderWithQuery(<SellerKycPage />);
   expect(await screen.findByRole('alert')).toHaveTextContent(
     'Could not load verification details',
   );

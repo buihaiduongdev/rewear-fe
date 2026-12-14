@@ -1,15 +1,10 @@
-import type { ReactNode } from 'react';
-
 import { useOnlineCheckoutPayment } from '@/features/checkout/hooks/use-online-checkout-payment';
 import {
   readPendingPaymentRequest,
   savePaymentSession,
 } from '@/modules/payment/payment-session';
-import {
-  QueryClient,
-  QueryClientProvider,
-  type UseQueryOptions,
-} from '@tanstack/react-query';
+import { createQueryWrapper, createTestQueryClient } from './test-utils';
+import { type UseQueryOptions } from '@tanstack/react-query';
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -52,17 +47,12 @@ const params = {
   canCreate: true,
 };
 function setup(options = params) {
-  const client = new QueryClient({
-    defaultOptions: { queries: { retry: false } },
-  });
-  const wrapper = ({ children }: { children: ReactNode }) => (
-    <QueryClientProvider client={client}>{children}</QueryClientProvider>
-  );
+  const client = createTestQueryClient();
   return {
     client,
     ...renderHook((props) => useOnlineCheckoutPayment(props), {
       initialProps: options,
-      wrapper,
+      wrapper: createQueryWrapper(client),
     }),
   };
 }

@@ -3,8 +3,8 @@ import { ShopRatingSummary } from '@/modules/ratings/components/ShopRatingSummar
 import { ReportViolationDialog } from '@/modules/reports/components/ReportViolationDialog';
 import { FollowShopButton } from '@/modules/shop-follows/components/FollowShopButton';
 import { NotificationBell } from '@/shared/components/marketplace/NotificationBell';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { renderWithQuery } from './test-utils';
+import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const { pushMock, notifApi, ratingsApiMock, followApiMock, reportsApiMock } =
@@ -60,14 +60,8 @@ vi.mock('@/shared/api/generated/violation-reports/violation-reports', () => ({
   reportControllerCreate: reportsApiMock.create,
 }));
 
-function withQuery(ui: React.ReactNode) {
-  const queryClient = new QueryClient({
-    defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
-  });
-  return render(
-    <QueryClientProvider client={queryClient}>{ui}</QueryClientProvider>,
-  );
-}
+const withQuery = (ui: React.ReactElement) =>
+  renderWithQuery(ui, { mutationsRetry: false });
 
 describe('Notifications, Reviews, Follow & Report', () => {
   beforeEach(() => {

@@ -7,7 +7,7 @@ import { AdminCodSettingsPage } from '@/features/admin/settings/AdminCodSettings
 import { AdminUsersShopsPage } from '@/features/admin/users/AdminUsersShopsPage';
 import { BuyerDisputePanel } from '@/features/orders/components/BuyerDisputePanel';
 import { SellerReturnsSection } from '@/features/seller-dashboard/components/SellerReturnsSection';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { renderWithQuery } from './test-utils';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -72,14 +72,7 @@ vi.mock('@/shared/api/query-generated/shops/shops', () => ({
   useShopControllerFindAll: mocks.useShopFindAll,
 }));
 
-function renderWithQuery(ui: React.ReactElement) {
-  const client = new QueryClient({
-    defaultOptions: { queries: { retry: false } },
-  });
-  return render(
-    <QueryClientProvider client={client}>{ui}</QueryClientProvider>,
-  );
-}
+
 
 const futureIso = new Date(Date.now() + 48 * 60 * 60 * 1000).toISOString();
 

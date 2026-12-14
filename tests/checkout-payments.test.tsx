@@ -1,11 +1,15 @@
 import { CheckoutPage } from '@/features/checkout/components/CheckoutPage';
 import { useCheckoutPage } from '@/features/checkout/hooks/use-checkout-page';
 import { readPaymentSession } from '@/modules/payment/payment-session';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import {
+  createQueryWrapper,
+  createTestQueryClient,
+  renderWithQuery,
+} from './test-utils';
+import { QueryClientProvider } from '@tanstack/react-query';
 import {
   act,
   fireEvent,
-  render,
   renderHook,
   screen,
   waitFor,
@@ -200,16 +204,7 @@ vi.mock('@/shared/api/query-generated/payments/payments', () => ({
   paymentControllerReconcile: vi.fn(),
 }));
 
-function renderCheckout() {
-  const queryClient = new QueryClient({
-    defaultOptions: { queries: { retry: false } },
-  });
-  return render(
-    <QueryClientProvider client={queryClient}>
-      <CheckoutPage />
-    </QueryClientProvider>,
-  );
-}
+const renderCheckout = () => renderWithQuery(<CheckoutPage />);
 
 describe('CheckoutPage payments', () => {
   beforeEach(() => {
@@ -300,11 +295,7 @@ describe('CheckoutPage payments', () => {
 
   it('saves the selected delivery address and re-quotes the held checkout', async () => {
     const original = renderHook(() => useCheckoutPage(), {
-      wrapper: ({ children }) => (
-        <QueryClientProvider client={new QueryClient()}>
-          {children}
-        </QueryClientProvider>
-      ),
+      wrapper: createQueryWrapper(),
     });
     const newAddress = {
       ...original.result.current.data!.address,
@@ -519,9 +510,8 @@ describe('CheckoutPage payments', () => {
     mockWalletData.current = {
       data: { balance: 1000, currency: 'VND', credits: [] },
     };
-    const client = new QueryClient();
     view.rerender(
-      <QueryClientProvider client={client}>
+      <QueryClientProvider client={createTestQueryClient()}>
         <CheckoutPage />
       </QueryClientProvider>,
     );
@@ -538,11 +528,8 @@ describe('CheckoutPage payments', () => {
         resolve = r;
       }),
     );
-    const client = new QueryClient();
     const { result } = renderHook(() => useCheckoutPage(), {
-      wrapper: ({ children }) => (
-        <QueryClientProvider client={client}>{children}</QueryClientProvider>
-      ),
+      wrapper: createQueryWrapper(),
     });
     await waitFor(() => expect(result.current.maxApplicableCoins).toBe(20000));
     let pending!: Promise<void>;
@@ -558,11 +545,8 @@ describe('CheckoutPage payments', () => {
   });
 
   it('does not select Reward Coins while checkout cancellation is in flight', async () => {
-    const client = new QueryClient();
     const { result } = renderHook(() => useCheckoutPage(), {
-      wrapper: ({ children }) => (
-        <QueryClientProvider client={client}>{children}</QueryClientProvider>
-      ),
+      wrapper: createQueryWrapper(),
     });
     await waitFor(() => expect(result.current.maxApplicableCoins).toBe(20000));
     act(() => result.current.handleCancelCheckout());

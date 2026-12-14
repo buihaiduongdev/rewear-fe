@@ -2,9 +2,10 @@ import Link from 'next/link';
 
 import { AccountPage } from '@/features/account/components/AccountPage';
 import { HelpPage } from '@/features/help/components/HelpPage';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { makeMutate, renderWithQuery } from './test-utils';
 
 const push = vi.hoisted(() => vi.fn());
 const updateSession = vi.hoisted(() => vi.fn().mockResolvedValue(undefined));
@@ -39,23 +40,6 @@ vi.mock('next-auth/react', () => ({
 vi.mock('@/modules/cart/components/CartLink', () => ({
   CartLink: () => <Link href="/cart">Cart</Link>,
 }));
-
-function makeMutate(fn: (...args: unknown[]) => unknown) {
-  return (
-    vars: unknown,
-    opts?: {
-      onSuccess?: (res: unknown) => void;
-      onError?: (err: unknown) => void;
-    },
-  ) => {
-    Promise.resolve()
-      .then(() => fn(vars))
-      .then(
-        (res) => opts?.onSuccess?.(res),
-        (err) => opts?.onError?.(err),
-      );
-  };
-}
 
 vi.mock('@/shared/api/query-generated/users/users', () => ({
   getUserControllerGetMeQueryKey: () => ['/api/users/me'],
@@ -211,15 +195,6 @@ vi.mock('@/shared/api/query-generated/shops/shops', () => ({
     mutateAsync: acceptInvitationMutateAsync,
   }),
 }));
-
-function renderWithQuery(ui: React.ReactElement) {
-  const client = new QueryClient({
-    defaultOptions: { queries: { retry: false } },
-  });
-  return render(
-    <QueryClientProvider client={client}>{ui}</QueryClientProvider>,
-  );
-}
 
 describe('AccountPage & HelpPage', () => {
   beforeEach(() => {

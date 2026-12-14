@@ -1,8 +1,7 @@
 import { SellerFundsSection } from '@/features/seller-dashboard/components/SellerFundsSection';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { renderWithQuery } from './test-utils';
 import {
   fireEvent,
-  render,
   screen,
   waitFor,
   within,
@@ -31,16 +30,10 @@ vi.mock('@/shared/api/query-generated/shop-finance/shop-finance', () => ({
   useShopFinanceControllerViewFinance: useFinance,
 }));
 
-function renderFunds() {
-  const queryClient = new QueryClient({
-    defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
+const renderFunds = () =>
+  renderWithQuery(<SellerFundsSection shopId="shop-1" enabled={true} />, {
+    mutationsRetry: false,
   });
-  return render(
-    <QueryClientProvider client={queryClient}>
-      <SellerFundsSection shopId="shop-1" enabled={true} />
-    </QueryClientProvider>,
-  );
-}
 
 describe('SellerFundsSection', () => {
   beforeEach(() => {
