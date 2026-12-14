@@ -4,18 +4,22 @@ import { Dialog, DialogContent } from '@/shared/components/ui/dialog';
 import { Star } from 'lucide-react';
 
 import { useRateShop } from '../hooks/use-rate-shop';
+import { REVIEW_MIME_TYPES } from '../rating-attachments';
 
 export function RateShopDialog({
   orderId,
+  shopId,
   shopName,
   enabled,
 }: {
   orderId: string;
+  shopId: string;
   shopName: string;
   enabled: boolean;
 }) {
   const {
     open,
+    eligible,
     setOpen,
     handleOpen,
     stars,
@@ -23,12 +27,24 @@ export function RateShopDialog({
     register,
     error,
     existing,
+    files,
+    retainedIds,
+    addFiles,
+    removeFile,
+    removeAttachment,
     isPending,
     handleSubmit,
-  } = useRateShop({ orderId, enabled });
+  } = useRateShop({ orderId, shopId, enabled });
+
+  if (!eligible) return null;
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog
+      open={open}
+      onOpenChange={(next) => {
+        if (!isPending) setOpen(next);
+      }}
+    >
       <button
         type="button"
         onClick={handleOpen}
@@ -40,12 +56,13 @@ export function RateShopDialog({
 
       <DialogContent
         showCloseButton={false}
-        className="bg-rewear-surface text-rewear-text border-rewear-border max-w-[480px] rounded-none border p-8 shadow-xl outline-none"
+        className="bg-rewear-surface text-rewear-text border-rewear-border max-h-[90dvh] max-w-[480px] overflow-y-auto rounded-none border p-8 shadow-xl outline-none"
       >
         <form onSubmit={handleSubmit} noValidate className="space-y-6">
           <button
             type="button"
             onClick={() => setOpen(false)}
+            disabled={isPending}
             className="text-rewear-text hover:text-rewear-muted text-sm font-semibold"
           >
             Close ×
@@ -107,6 +124,67 @@ export function RateShopDialog({
               className="w-full resize-none bg-transparent text-sm outline-none"
             />
           </div>
+
+          <fieldset disabled={isPending} className="space-y-2">
+            <label
+              htmlFor={`review-media-${orderId}`}
+              className="block text-sm font-semibold"
+            >
+              Photos and videos (optional)
+            </label>
+            <input
+              id={`review-media-${orderId}`}
+              type="file"
+              accept={REVIEW_MIME_TYPES.join(',')}
+              multiple
+              className="block w-full text-sm"
+              onChange={(event) => {
+                addFiles(Array.from(event.currentTarget.files ?? []));
+                event.currentTarget.value = '';
+              }}
+            />
+            <p className="text-rewear-muted text-xs">
+              Up to 6 public attachments. Images up to 10 MB, videos up to 50
+              MB.
+            </p>
+            {retainedIds.length + files.length > 0 && (
+              <ul className="space-y-1 text-sm">
+                {retainedIds.map((id, index) => (
+                  <li
+                    key={id}
+                    className="flex items-center justify-between gap-3"
+                  >
+                    <span>Saved attachment {index + 1}</span>
+                    <button
+                      type="button"
+                      onClick={() => removeAttachment(id)}
+                      className="underline"
+                    >
+                      Remove{' '}
+                      <span className="sr-only">
+                        saved attachment {index + 1}
+                      </span>
+                    </button>
+                  </li>
+                ))}
+                {files.map((file, index) => (
+                  <li
+                    key={`${file.name}-${index}`}
+                    className="flex items-center justify-between gap-3"
+                  >
+                    <span className="min-w-0 truncate">{file.name}</span>
+                    <button
+                      type="button"
+                      onClick={() => removeFile(index)}
+                      className="underline"
+                    >
+                      Remove <span className="sr-only">{file.name}</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </fieldset>
 
           {error && (
             <p role="alert" className="text-sm text-red-700">

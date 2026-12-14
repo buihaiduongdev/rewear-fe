@@ -3,6 +3,7 @@
 import Link from 'next/link';
 
 import { CartLink } from '@/modules/cart/components/CartLink';
+import { ShopReviewRank } from '@/modules/ratings/components/ShopReviewRank';
 import { ReportViolationDialog } from '@/modules/reports/components/ReportViolationDialog';
 import { FollowShopButton } from '@/modules/shop-follows/components/FollowShopButton';
 import { MarketplaceFooter } from '@/shared/components/marketplace/MarketplaceFooter';
@@ -10,7 +11,7 @@ import { MarketplaceHeader } from '@/shared/components/marketplace/MarketplaceHe
 import { MobileNavigation } from '@/shared/components/marketplace/MobileNavigation';
 import { ProductCard } from '@/shared/components/marketplace/ProductCard';
 import { ShopAvatar } from '@/shared/components/marketplace/ShopAvatar';
-import { Star, Store } from 'lucide-react';
+import { BadgeCheck, Star, Store } from 'lucide-react';
 
 import { useShopStorefront } from '../hooks/use-shop-storefront';
 import { ShopReviewsSection } from './ShopReviewsSection';
@@ -21,6 +22,7 @@ export function ShopStorefrontPage({ shopId }: { shopId: string }) {
     setPage,
     shop,
     shopLogo,
+    ownerVerified,
     joinedLabel,
     isShopPending,
     isShopError,
@@ -99,6 +101,19 @@ export function ShopStorefrontPage({ shopId }: { shopId: string }) {
                     >
                       {shop.name}
                     </h1>
+                    {ownerVerified && (
+                      <details className="relative shrink-0">
+                        <summary
+                          aria-label="Shop owner verified"
+                          className="flex size-9 cursor-pointer list-none items-center justify-center rounded-full bg-sky-50 text-sky-800 hover:bg-sky-100 focus-visible:ring-2 focus-visible:ring-sky-600 [&::-webkit-details-marker]:hidden"
+                        >
+                          <BadgeCheck size={20} aria-hidden="true" />
+                        </summary>
+                        <p className="border-rewear-border bg-rewear-surface text-rewear-text absolute top-full left-0 z-10 mt-2 w-max rounded-md border px-3 py-2 text-xs font-semibold shadow-sm max-sm:right-0 max-sm:left-auto">
+                          Shop owner verified
+                        </p>
+                      </details>
+                    )}
                   </div>
 
                   {shop.description && (
@@ -115,7 +130,7 @@ export function ShopStorefrontPage({ shopId }: { shopId: string }) {
                       {totalItems === 1 ? 'listing' : 'listings'}
                     </span>
                     {ratingSummary && ratingSummary.count > 0 ? (
-                      <span className="inline-flex items-center gap-1.5">
+                      <span className="inline-flex flex-wrap items-center gap-2">
                         <Star
                           size={14}
                           className="fill-rewear-text text-rewear-text"
@@ -128,11 +143,12 @@ export function ShopStorefrontPage({ shopId }: { shopId: string }) {
                           ({ratingSummary.count}{' '}
                           {ratingSummary.count === 1 ? 'review' : 'reviews'})
                         </span>
+                        <ShopReviewRank summary={ratingSummary} />
                       </span>
                     ) : (
                       <span>
                         {ratingSummary
-                          ? `${ratingSummary.count} ${ratingSummary.count === 1 ? 'review' : 'reviews'}`
+                          ? 'No reviews yet'
                           : isRatingsError
                             ? 'Reviews unavailable'
                             : 'Loading reviews...'}

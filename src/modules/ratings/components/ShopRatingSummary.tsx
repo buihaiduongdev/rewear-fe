@@ -12,7 +12,9 @@ import {
 import { Star } from 'lucide-react';
 
 import { useShopRatings } from '../hooks/use-shop-ratings';
+import { getReviewAttachments } from '../rating-attachments';
 import { ReviewEntryBody } from './ReviewEntryBody';
+import { ShopReviewRank } from './ShopReviewRank';
 import { StarRow } from './StarRow';
 
 export function ShopRatingSummary({
@@ -31,7 +33,7 @@ export function ShopRatingSummary({
   const { summary, ratings } = query.data.data;
 
   if (summary.count === 0) {
-    return <p className="text-rewear-muted text-xs">0 reviews</p>;
+    return <p className="text-rewear-muted text-xs">No reviews yet</p>;
   }
 
   const formattedAverage =
@@ -89,6 +91,7 @@ export function ShopRatingSummary({
                 </span>
                 <StarRow count={Math.round(summary.average ?? 0)} size={15} />
               </div>
+              <ShopReviewRank summary={summary} />
               <span className="text-rewear-muted text-xs font-semibold">
                 {summary.count} {summary.count === 1 ? 'review' : 'reviews'}
               </span>
@@ -103,6 +106,7 @@ export function ShopRatingSummary({
                   buyerName={item.buyerName}
                   updatedAt={item.updatedAt}
                   comment={item.comment}
+                  attachments={getReviewAttachments(item)}
                 />
                 {item.reply && (
                   <p className="border-rewear-text bg-rewear-soft/70 text-rewear-muted border-l-2 py-2.5 pr-3 pl-3.5 text-xs leading-5">

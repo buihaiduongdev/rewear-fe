@@ -1,6 +1,8 @@
 'use client';
 
 import { ReviewEntryBody } from '@/modules/ratings/components/ReviewEntryBody';
+import { ShopReviewRank } from '@/modules/ratings/components/ShopReviewRank';
+import { getReviewAttachments } from '@/modules/ratings/rating-attachments';
 import { Star } from 'lucide-react';
 
 import { useSellerReviews } from '../hooks/use-seller-reviews';
@@ -60,9 +62,12 @@ export function SellerReviewsSection({
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <h2 className="text-[28px] leading-[34px] font-semibold tracking-[-0.02em]">
-          Reviews
-        </h2>
+        <div className="flex flex-wrap items-center gap-3">
+          <h2 className="text-[28px] leading-[34px] font-semibold tracking-[-0.02em]">
+            Reviews
+          </h2>
+          <ShopReviewRank summary={summary} />
+        </div>
         <div className="bg-rewear-soft flex items-center gap-3 px-4 py-2 text-sm">
           <Star
             size={15}
@@ -95,6 +100,7 @@ export function SellerReviewsSection({
                   buyerName={item.buyerName}
                   updatedAt={item.updatedAt}
                   comment={item.comment}
+                  attachments={getReviewAttachments(item)}
                 />
 
                 {item.reply && !isEditing && (

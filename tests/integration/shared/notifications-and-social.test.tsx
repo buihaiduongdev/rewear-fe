@@ -21,6 +21,8 @@ const { pushMock, notifApi, ratingsApiMock, followApiMock, reportsApiMock } =
       getShopRatings: vi.fn(),
       getMyRatings: vi.fn(),
       upsertRating: vi.fn(),
+      eligibility: vi.fn(),
+      upload: vi.fn(),
     },
     followApiMock: {
       getState: vi.fn(),
@@ -31,6 +33,22 @@ const { pushMock, notifApi, ratingsApiMock, followApiMock, reportsApiMock } =
       create: vi.fn(),
     },
   }));
+
+vi.mock('@/shared/api/orval-request', async (importOriginal) => {
+  const actual =
+    await importOriginal<typeof import('@/shared/api/orval-request')>();
+  return {
+    ...actual,
+    orvalRequest: (config: Parameters<typeof actual.orvalRequest>[0]) =>
+      config.url?.endsWith('/eligibility')
+        ? ratingsApiMock.eligibility()
+        : actual.orvalRequest(config),
+  };
+});
+vi.mock('@/shared/api/media-upload', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/shared/api/media-upload')>()),
+  uploadMedia: ratingsApiMock.upload,
+}));
 
 vi.mock('next/navigation', () => ({
   useRouter: () => ({ push: pushMock, replace: vi.fn() }),
@@ -107,6 +125,7 @@ describe('Notifications, Reviews, Follow & Report', () => {
           average: 4.5,
           distribution: { '5': 1, '4': 1 },
           verifiedBuyerCount: 2,
+          rank: 'INSUFFICIENT_REVIEWS',
         },
         ratings: [
           {
@@ -114,6 +133,18 @@ describe('Notifications, Reviews, Follow & Report', () => {
             shopId: 'shop-1',
             stars: 5,
             comment: 'Great coat, exact measurements.',
+            attachments: [
+              {
+                id: 'review-image',
+                url: 'https://cdn.example.test/media/image-id',
+                mimeType: 'image/png',
+              },
+              {
+                id: 'review-video',
+                url: 'https://cdn.example.test/media/video-id',
+                mimeType: 'video/mp4',
+              },
+            ],
             mediaIds: [],
             reply: 'Thank you!',
             revision: 1,
@@ -164,18 +195,31 @@ describe('Notifications, Reviews, Follow & Report', () => {
   });
 
   it('RateShopDialog submits 1-5 star rating and comment for a completed order', async () => {
+    ratingsApiMock.eligibility.mockResolvedValue({ data: { eligible: true } });
+    ratingsApiMock.upload
+      .mockResolvedValueOnce('photo-id')
+      .mockResolvedValueOnce('video-id');
     withQuery(
       <RateShopDialog
         orderId="order-1"
+        shopId="shop-1"
         shopName="Hanoi Archive"
         enabled={true}
       />,
     );
 
-    fireEvent.click(screen.getByRole('button', { name: 'Rate shop' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Rate shop' }));
     fireEvent.click(await screen.findByRole('button', { name: '4 stars' }));
     fireEvent.change(screen.getByLabelText(/Review comment/i), {
       target: { value: 'Clean item and fast shipping' },
+    });
+    fireEvent.change(screen.getByLabelText(/photos and videos/i), {
+      target: {
+        files: [
+          new File(['image'], 'review.png', { type: 'image/png' }),
+          new File(['video'], 'review.mp4', { type: 'video/mp4' }),
+        ],
+      },
     });
     fireEvent.click(screen.getByRole('button', { name: 'Submit rating' }));
 
@@ -184,9 +228,25 @@ describe('Notifications, Reviews, Follow & Report', () => {
         orderId: 'order-1',
         stars: 4,
         comment: 'Clean item and fast shipping',
-        mediaIds: [],
+        mediaIds: ['photo-id', 'video-id'],
       }),
     );
+  });
+
+  it('hides Rate shop when the backend says delivery is ineligible', async () => {
+    ratingsApiMock.eligibility.mockResolvedValue({ data: { eligible: false } });
+    withQuery(
+      <RateShopDialog
+        orderId="order-2"
+        shopId="shop-1"
+        shopName="Hanoi Archive"
+        enabled
+      />,
+    );
+    await waitFor(() => expect(ratingsApiMock.eligibility).toHaveBeenCalled());
+    expect(
+      screen.queryByRole('button', { name: 'Rate shop' }),
+    ).not.toBeInTheDocument();
   });
 
   it('ShopRatingSummary shows average rating and opens reviews modal', async () => {
@@ -201,6 +261,14 @@ describe('Notifications, Reviews, Follow & Report', () => {
       await screen.findByText('Great coat, exact measurements.'),
     ).toBeInTheDocument();
     expect(screen.getByText('Thank you!')).toBeInTheDocument();
+    expect(screen.queryByText('Not enough reviews')).not.toBeInTheDocument();
+    expect(
+      screen.getByRole('img', { name: 'Review photo 1' }),
+    ).toBeInTheDocument();
+    expect(screen.getByLabelText('Review video 2')).toHaveAttribute(
+      'src',
+      'https://cdn.example.test/media/video-id',
+    );
   });
 
   it('FollowShopButton follows and unfollows a shop', async () => {

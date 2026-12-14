@@ -33,13 +33,13 @@ it('shows the actual zero review count', async () => {
     data: { summary: { count: 0, average: null }, ratings: [] },
   });
   mount(<ShopRatingSummary shopId="shop-1" shopName="Shop" />);
-  expect(await screen.findByText('0 reviews')).toBeInTheDocument();
+  expect(await screen.findByText('No reviews yet')).toBeInTheDocument();
 });
 it('does not invent a zero count on rating errors', async () => {
   mocks.ratings.mockRejectedValue(new Error('Unavailable'));
   mount(<ShopRatingSummary shopId="shop-1" shopName="Shop" />);
   await waitFor(() => expect(mocks.ratings).toHaveBeenCalled());
-  expect(screen.queryByText('0 reviews')).not.toBeInTheDocument();
+  expect(screen.queryByText('No reviews yet')).not.toBeInTheDocument();
 });
 it('reports a fixed shop target without a listing selector', async () => {
   mount(<ReportViolationDialog shopId="actual-shop" />);

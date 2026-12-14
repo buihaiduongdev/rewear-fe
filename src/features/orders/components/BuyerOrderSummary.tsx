@@ -93,9 +93,10 @@ export function BuyerOrderSummary({
           error={actions.reportIssue.error}
         />
       )}
-      {order.status === 'completed' && (
+      {(order.deliveryObservedAt || order.deliveryVerifiedAt) && (
         <RateShopDialog
           orderId={order.id}
+          shopId={order.shopId}
           shopName={order.shopName}
           enabled={enabled}
         />

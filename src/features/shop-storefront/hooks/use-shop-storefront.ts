@@ -41,6 +41,8 @@ export function useShopStorefront(shopId: string) {
 
   const shop = shopQuery.data?.data;
   const shopLogo = (shop as { logoUrl?: string | null } | undefined)?.logoUrl;
+  const ownerVerified =
+    (shop as { ownerVerified?: boolean } | undefined)?.ownerVerified === true;
   const products = productsQuery.data?.data.data ?? [];
   const totalItems =
     productsQuery.data?.data.meta.totalItems ?? products.length;
@@ -53,6 +55,7 @@ export function useShopStorefront(shopId: string) {
     setPage,
     shop,
     shopLogo,
+    ownerVerified,
     joinedLabel: shop ? formatMonthYear(shop.createdAt) : '',
     isShopPending: shopQuery.isPending,
     isShopError: shopQuery.isError,
