@@ -2,13 +2,34 @@ import { fileURLToPath } from 'node:url';
 
 import { defineConfig } from 'vitest/config';
 
-export default defineConfig({
+const shared = {
   resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
+  test: { env: { NEXT_PUBLIC_API_URL: 'http://localhost:5001/api' } },
+};
+
+export default defineConfig({
   test: {
-    environment: 'jsdom',
-    environmentOptions: { jsdom: { url: 'http://localhost:5001/' } },
-    setupFiles: ['./tests/setup.ts'],
-    include: ['tests/**/*.test.{ts,tsx}'],
-    env: { NEXT_PUBLIC_API_URL: 'http://localhost:5001/api' },
+    projects: [
+      {
+        ...shared,
+        test: {
+          ...shared.test,
+          name: 'unit',
+          environment: 'node',
+          include: ['tests/unit/**/*.test.ts'],
+        },
+      },
+      {
+        ...shared,
+        test: {
+          ...shared.test,
+          name: 'integration',
+          environment: 'jsdom',
+          environmentOptions: { jsdom: { url: 'http://localhost:5001/' } },
+          setupFiles: ['./tests/_helpers/setup.ts'],
+          include: ['tests/integration/**/*.test.{ts,tsx}'],
+        },
+      },
+    ],
   },
 });
