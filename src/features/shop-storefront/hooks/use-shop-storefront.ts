@@ -1,8 +1,8 @@
 'use client';
 
-import { useState } from 'react';
-
 import { useRouter } from 'next/navigation';
+
+import { parseAsInteger, useQueryState } from 'nuqs';
 
 import { ratingsControllerShop } from '@/shared/api/generated/shop-ratings/shop-ratings';
 import { useProductControllerFindAll } from '@/shared/api/query-generated/products/products';
@@ -14,7 +14,7 @@ const PAGE_LIMIT = 12;
 
 export function useShopStorefront(shopId: string) {
   const router = useRouter();
-  const [page, setPage] = useState(1);
+  const [page, setPage] = useQueryState('page', parseAsInteger.withDefault(1));
 
   const shopQuery = useShopControllerFindOne(shopId, {
     query: { retry: false, meta: { skipErrorToast: true } },

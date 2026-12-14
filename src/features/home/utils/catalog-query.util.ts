@@ -1,75 +1,93 @@
-import type { ReadonlyURLSearchParams } from 'next/navigation';
+import { createSerializer, parseAsInteger, parseAsString } from 'nuqs';
 
 import {
   type ProductControllerFindAllParams,
   ProductControllerFindAllSortByItem,
 } from '@/shared/api/models';
 
-function parsePositiveInt(raw: string | null, fallback: number) {
-  const num = Number(raw ?? fallback);
-  return Number.isSafeInteger(num) && num > 0 ? num : fallback;
+export function createCatalogParsers(defaultLimit: number) {
+  return {
+    search: parseAsString.withDefault(''),
+    categoryId: parseAsString.withDefault(''),
+    shopId: parseAsString.withDefault(''),
+    provinceId: parseAsString.withDefault(''),
+    size: parseAsString.withDefault(''),
+    condition: parseAsString.withDefault(''),
+    minPrice: parseAsString.withDefault(''),
+    maxPrice: parseAsString.withDefault(''),
+    sortBy: parseAsString.withDefault(''),
+    page: parseAsInteger.withDefault(1),
+    limit: parseAsInteger.withDefault(defaultLimit),
+  };
 }
 
-export function parseCatalogQuery(
-  searchParams: ReadonlyURLSearchParams,
+export type CatalogQueryValues = {
+  search: string;
+  categoryId: string;
+  shopId: string;
+  provinceId: string;
+  size: string;
+  condition: string;
+  minPrice: string;
+  maxPrice: string;
+  sortBy: string;
+  page: number;
+  limit: number;
+};
+
+export function serializeCatalogPath(
+  values: Partial<CatalogQueryValues>,
   defaultLimit: number,
 ) {
-  const search = searchParams.get('search') ?? '';
-  const categoryId = searchParams.get('categoryId') ?? '';
-  const shopId = searchParams.get('shopId') ?? '';
-  const provinceId = searchParams.get('provinceId') ?? '';
-  const size = searchParams.get('size') ?? '';
-  const condition = searchParams.get('condition') ?? '';
-  const minPrice = searchParams.get('minPrice') ?? '';
-  const maxPrice = searchParams.get('maxPrice') ?? '';
-  const sortBy = searchParams.get('sortBy') ?? '';
-  const page = parsePositiveInt(searchParams.get('page'), 1);
-  const limit = parsePositiveInt(searchParams.get('limit'), defaultLimit);
+  const serialize = createSerializer(createCatalogParsers(defaultLimit));
+  const qs = serialize(values);
+  return qs ? `/products${qs}` : '/products';
+}
+
+export function buildCatalogFindAllParams(
+  values: CatalogQueryValues,
+  defaultLimit: number,
+): ProductControllerFindAllParams {
+  const page = values.page > 0 ? values.page : 1;
+  const limit = values.limit > 0 ? values.limit : defaultLimit;
 
   const validSortBy =
-    sortBy && sortBy in ProductControllerFindAllSortByItem
-      ? [sortBy as ProductControllerFindAllSortByItem]
+    values.sortBy && values.sortBy in ProductControllerFindAllSortByItem
+      ? [values.sortBy as ProductControllerFindAllSortByItem]
       : undefined;
 
   const parsedProvinceId =
-    /^\d+$/.test(provinceId) && Number(provinceId) > 0
-      ? Number(provinceId)
+    /^\d+$/.test(values.provinceId) && Number(values.provinceId) > 0
+      ? Number(values.provinceId)
       : undefined;
 
   const priceFilters = [
-    minPrice && `$gte:${minPrice}`,
-    maxPrice && `$lte:${maxPrice}`,
+    values.minPrice && `$gte:${values.minPrice}`,
+    values.maxPrice && `$lte:${values.maxPrice}`,
   ].filter(Boolean) as string[];
 
-  const findAllParams: ProductControllerFindAllParams = {
+  return {
     page,
     limit,
-    ...(search && { search }),
-    ...(categoryId && { 'filter.categoryId': [categoryId] }),
-    ...(shopId && { 'filter.shopId': [shopId] }),
+    ...(values.search && { search: values.search }),
+    ...(values.categoryId && { 'filter.categoryId': [values.categoryId] }),
+    ...(values.shopId && { 'filter.shopId': [values.shopId] }),
     ...(parsedProvinceId !== undefined && {
       'filter.shop.pickupLocation.provinceId': [`$eq:${parsedProvinceId}`],
     }),
-    ...(size && { 'filter.size': [`$ilike:${size}`] }),
-    ...(condition && { 'filter.condition': [condition] }),
+    ...(values.size && { 'filter.size': [`$ilike:${values.size}`] }),
+    ...(values.condition && { 'filter.condition': [values.condition] }),
     ...(priceFilters.length > 0 && { 'filter.price': priceFilters }),
     ...(validSortBy && { sortBy: validSortBy }),
   };
+}
 
-  return {
-    search,
-    categoryId,
-    shopId,
-    provinceId,
-    size,
-    condition,
-    minPrice,
-    maxPrice,
-    sortBy,
-    page,
-    limit,
-    findAllParams,
-  };
+export function parseOptionalPositiveInt(
+  value: string | undefined,
+): number | null {
+  if (!value) return null;
+  const num = Number(value);
+  return Number.isSafeInteger(num) && num > 0 ? num : null;
 }
 
 export function formatPriceFilterLabel(minPrice?: string, maxPrice?: string) {

@@ -2,6 +2,13 @@
 
 import { useEffect, useState } from 'react';
 
+import {
+  parseAsInteger,
+  parseAsString,
+  parseAsStringLiteral,
+  useQueryState,
+} from 'nuqs';
+
 import { getApiErrorMessage } from '@/shared/api/api-error';
 import {
   orderControllerAccept,
@@ -15,7 +22,10 @@ import {
 } from '@/shared/api/query-generated/shipments/shipments';
 import { useQueryClient } from '@tanstack/react-query';
 
-import type { SellerOrderFilter } from '../utils/seller-order-display';
+import {
+  SELLER_ORDER_FILTERS,
+  type SellerOrderFilter,
+} from '../utils/seller-order-display';
 
 export const SELLER_ORDERS_PAGE_SIZE = 20;
 
@@ -25,10 +35,18 @@ export function useSellerOrders(
   initialFilter: SellerOrderFilter = 'all',
 ) {
   const queryClient = useQueryClient();
-  const [statusFilter, setStatusFilter] =
-    useState<SellerOrderFilter>(initialFilter);
-  const [search, setSearch] = useState('');
-  const [offset, setOffset] = useState(0);
+  const [statusFilter, setStatusFilter] = useQueryState(
+    'orderStatus',
+    parseAsStringLiteral(SELLER_ORDER_FILTERS).withDefault(initialFilter),
+  );
+  const [search, setSearch] = useQueryState(
+    'orderSearch',
+    parseAsString.withDefault(''),
+  );
+  const [offset, setOffset] = useQueryState(
+    'orderOffset',
+    parseAsInteger.withDefault(0),
+  );
   const [expandedId, setExpandedId] = useState<string>('');
   const [busyId, setBusyId] = useState('');
   const [error, setError] = useState('');
@@ -74,8 +92,8 @@ export function useSellerOrders(
     : rawItems;
 
   const handleFilterChange = (next: SellerOrderFilter) => {
-    setStatusFilter(next);
-    setOffset(0);
+    void setStatusFilter(next);
+    void setOffset(0);
     setError('');
     setNotice('');
   };

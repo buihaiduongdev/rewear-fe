@@ -1,6 +1,6 @@
 import type { SellerNavKey } from '../types';
 
-const VALID_SELLER_TABS: readonly SellerNavKey[] = [
+export const VALID_SELLER_TABS = [
   'overview',
   'products',
   'orders',
@@ -9,13 +9,15 @@ const VALID_SELLER_TABS: readonly SellerNavKey[] = [
   'reviews',
   'settings',
   'messages',
-];
+] as const satisfies readonly SellerNavKey[];
 
-export function resolveSellerTab(
-  rawTab: string | null | undefined,
-): SellerNavKey {
-  if (rawTab && VALID_SELLER_TABS.includes(rawTab as SellerNavKey)) {
-    return rawTab as SellerNavKey;
-  }
-  return 'overview';
-}
+export const SELLER_PRODUCT_STATUS_FILTERS = [
+  'All',
+  'Active',
+  'Held',
+  'In review',
+  'Draft',
+  'Suspended',
+  'Sold',
+  'Inactive',
+] as const;

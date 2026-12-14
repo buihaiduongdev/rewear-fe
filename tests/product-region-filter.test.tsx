@@ -1,6 +1,6 @@
 import { ProductFilterModal } from '@/features/home/components/ProductFilterModal';
 import { ProductsPage } from '@/features/home/components/ProductsPage';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { renderWithQuery } from './test-utils';
@@ -112,10 +112,13 @@ describe('Shop region (provinceId) filter', () => {
     expect(onClose).toHaveBeenCalled();
   });
 
-  it('passes the pickup province filter to the catalog, shows the region chip, and clears it', () => {
-    navMock.search = 'provinceId=202';
+  it('passes the pickup province filter to the catalog, shows the region chip, and clears it', async () => {
+    const onUrlUpdate = vi.fn();
 
-    renderWithQuery(<ProductsPage />);
+    renderWithQuery(<ProductsPage />, {
+      searchParams: 'provinceId=202',
+      onUrlUpdate,
+    });
 
     expect(navMock.findAllSpy).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -125,8 +128,13 @@ describe('Shop region (provinceId) filter', () => {
     expect(screen.getByText(/Region: Hồ Chí Minh/)).toBeInTheDocument();
 
     fireEvent.click(screen.getByLabelText('Remove region filter'));
-    expect(navMock.replace).toHaveBeenCalledWith('/products', {
-      scroll: false,
-    });
+    await waitFor(() =>
+      expect(onUrlUpdate).toHaveBeenCalledWith(
+        expect.objectContaining({
+          queryString: '',
+          options: expect.objectContaining({ history: 'replace', scroll: false }),
+        }),
+      ),
+    );
   });
 });

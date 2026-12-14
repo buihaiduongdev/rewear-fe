@@ -3,6 +3,14 @@
 import { useRef, useState } from 'react';
 
 import {
+  parseAsArrayOf,
+  parseAsInteger,
+  parseAsStringLiteral,
+  useQueryState,
+  useQueryStates,
+} from 'nuqs';
+
+import {
   codControllerListReceiptHistory,
   codControllerListReceipts,
   codControllerRecordReceipt,
@@ -16,20 +24,26 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { formatReceiptNotice } from '../utils/cod-receipt.util';
 
-export type CodReceiptTab = 'queue' | 'history';
+const COD_RECEIPT_TABS = ['queue', 'history'] as const;
 
 export function useCodReceiptWorkspace(userId: string) {
   const client = useQueryClient();
   const queryKey = ['admin-cod-receipts', userId];
-  const [tab, setTab] = useState<CodReceiptTab>('queue');
-  const [pageOffsets, setPageOffsets] = useState({ queue: [0], history: [0] });
+  const [tab, setTab] = useQueryState(
+    'tab',
+    parseAsStringLiteral(COD_RECEIPT_TABS).withDefault('queue'),
+  );
+  const [{ queueOffsets, historyOffsets }, setOffsetState] = useQueryStates({
+    queueOffsets: parseAsArrayOf(parseAsInteger).withDefault([0]),
+    historyOffsets: parseAsArrayOf(parseAsInteger).withDefault([0]),
+  });
   const [selected, setSelected] = useState<CodReceiptSummary | null>(null);
   const [notice, setNotice] = useState('');
   const uploadedImage = useRef<{ file: File; mediaId: string } | null>(null);
 
-  const offsets = pageOffsets[tab];
-  const queueOffset = pageOffsets.queue.at(-1) ?? 0;
-  const historyOffset = pageOffsets.history.at(-1) ?? 0;
+  const offsets = tab === 'queue' ? queueOffsets : historyOffsets;
+  const queueOffset = queueOffsets.at(-1) ?? 0;
+  const historyOffset = historyOffsets.at(-1) ?? 0;
 
   const queue = useQuery({
     queryKey: [...queryKey, 'queue', queueOffset],
@@ -87,7 +101,7 @@ export function useCodReceiptWorkspace(userId: string) {
     onSuccess: async (updated) => {
       setNotice(formatReceiptNotice(updated));
       setSelected(null);
-      setPageOffsets({ queue: [0], history: [0] });
+      void setOffsetState({ queueOffsets: [0], historyOffsets: [0] });
       await client.invalidateQueries({ queryKey });
     },
   });
@@ -96,7 +110,7 @@ export function useCodReceiptWorkspace(userId: string) {
 
   function handleTabChange(value: unknown) {
     if (value === 'queue' || value === 'history') {
-      setTab(value);
+      void setTab(value);
     }
   }
 
@@ -114,12 +128,18 @@ export function useCodReceiptWorkspace(userId: string) {
   }
 
   function handlePreviousPage() {
-    setPageOffsets((prev) => ({ ...prev, [tab]: offsets.slice(0, -1) }));
+    const next = offsets.slice(0, -1);
+    void setOffsetState(
+      tab === 'queue' ? { queueOffsets: next } : { historyOffsets: next },
+    );
   }
 
   function handleNextPage() {
     if (nextOffset != null) {
-      setPageOffsets((prev) => ({ ...prev, [tab]: [...offsets, nextOffset] }));
+      const next = [...offsets, nextOffset];
+      void setOffsetState(
+        tab === 'queue' ? { queueOffsets: next } : { historyOffsets: next },
+      );
     }
   }
 

@@ -1,24 +1,48 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 
-import { useSearchParams } from 'next/navigation';
+import {
+  parseAsInteger,
+  parseAsString,
+  parseAsStringLiteral,
+  useQueryState,
+} from 'nuqs';
 
 import { useShopMemberships } from '@/modules/shop/hooks/use-shop-memberships';
 import { useProductControllerFindMine } from '@/shared/api/query-generated/products/products';
 import { formatCondition, formatPrice } from '@/shared/utils/product';
 import { useSession } from 'next-auth/react';
 
-import type { SellerNavKey, SellerProductItem } from '../types';
-import { resolveSellerTab } from '../utils/seller-tab.util';
+import { SELLER_ORDER_FILTERS } from '../../orders/utils/seller-order-display';
+import type { SellerProductItem } from '../types';
+import {
+  SELLER_PRODUCT_STATUS_FILTERS,
+  VALID_SELLER_TABS,
+} from '../utils/seller-tab.util';
 
 export function useSellerDashboard() {
   const { data: session, status } = useSession();
-  const searchParams = useSearchParams();
-  const initialTab = resolveSellerTab(searchParams?.get('tab'));
-
-  const [activeTab, setActiveTab] = useState<SellerNavKey>(initialTab);
-  const [productsPage, setProductsPage] = useState(1);
+  const [activeTab, setActiveTab] = useQueryState(
+    'tab',
+    parseAsStringLiteral(VALID_SELLER_TABS).withDefault('overview'),
+  );
+  const [productsPage, setProductsPage] = useQueryState(
+    'productsPage',
+    parseAsInteger.withDefault(1),
+  );
+  const [orderFilter, setOrderFilter] = useQueryState(
+    'orderStatus',
+    parseAsStringLiteral(SELLER_ORDER_FILTERS).withDefault('all'),
+  );
+  const [productSearch, setProductSearch] = useQueryState(
+    'productSearch',
+    parseAsString.withDefault(''),
+  );
+  const [productStatus, setProductStatus] = useQueryState(
+    'productStatus',
+    parseAsStringLiteral(SELLER_PRODUCT_STATUS_FILTERS).withDefault('All'),
+  );
 
   const enabled = status === 'authenticated' && !session?.error;
 
@@ -84,5 +108,11 @@ export function useSellerDashboard() {
     setActiveTab,
     productsPage,
     setProductsPage,
+    orderFilter,
+    setOrderFilter,
+    productSearch,
+    setProductSearch,
+    productStatus,
+    setProductStatus,
   };
 }

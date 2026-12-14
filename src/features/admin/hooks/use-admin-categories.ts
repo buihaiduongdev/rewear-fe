@@ -2,6 +2,8 @@
 
 import { useMemo, useState } from 'react';
 
+import { parseAsString, parseAsStringLiteral, useQueryState } from 'nuqs';
+
 import { getApiErrorMessage } from '@/shared/api/api-error';
 import type { CategoryControllerFindAll200DataItem } from '@/shared/api/models';
 import {
@@ -16,10 +18,22 @@ import {
   filterCategories,
 } from '../utils/admin-categories.util';
 
+const CATEGORY_STATUS_FILTERS = [
+  'ALL',
+  'ACTIVE',
+  'INACTIVE',
+] as const satisfies readonly ActiveFilter[];
+
 export function useAdminCategories() {
   const queryClient = useQueryClient();
-  const [search, setSearch] = useState('');
-  const [statusFilter, setStatusFilter] = useState<ActiveFilter>('ALL');
+  const [search, setSearch] = useQueryState(
+    'search',
+    parseAsString.withDefault(''),
+  );
+  const [statusFilter, setStatusFilter] = useQueryState(
+    'status',
+    parseAsStringLiteral(CATEGORY_STATUS_FILTERS).withDefault('ALL'),
+  );
   const [modalOpen, setModalOpen] = useState(false);
   const [editingCategory, setEditingCategory] =
     useState<CategoryControllerFindAll200DataItem | null>(null);

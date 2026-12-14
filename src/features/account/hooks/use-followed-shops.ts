@@ -1,8 +1,8 @@
 'use client';
 
-import { useState } from 'react';
-
 import { useRouter } from 'next/navigation';
+
+import { parseAsInteger, useQueryState } from 'nuqs';
 
 import {
   followedShopsQueryKey,
@@ -25,7 +25,10 @@ export function useFollowedShops({
 }) {
   const router = useRouter();
   const client = useQueryClient();
-  const [pageNumber, setPageNumber] = useState(1);
+  const [pageNumber, setPageNumber] = useQueryState(
+    'page',
+    parseAsInteger.withDefault(1),
+  );
 
   const query = useQuery({
     queryKey: [...followedShopsQueryKey(userId), pageNumber],
@@ -43,7 +46,7 @@ export function useFollowedShops({
       });
       client.setQueryData(shopFollowQueryKey(userId, shopId), response);
       if (query.data?.data.data.length === 1 && pageNumber > 1) {
-        setPageNumber(pageNumber - 1);
+        void setPageNumber(pageNumber - 1);
       }
       await client.invalidateQueries({
         queryKey: followedShopsQueryKey(userId),

@@ -1,7 +1,5 @@
 'use client';
 
-import { useState } from 'react';
-
 import Image from 'next/image';
 import Link from 'next/link';
 
@@ -12,7 +10,6 @@ import { Store } from 'lucide-react';
 import { SellerFundsSection } from '../../funds/components/SellerFundsSection';
 import { SellerProductsPage } from '../../listing-editor/components/SellerProductsPage';
 import { SellerOrdersSection } from '../../orders/components/SellerOrdersSection';
-import type { SellerOrderFilter } from '../../orders/utils/seller-order-display';
 import { SellerReturnsSection } from '../../returns/components/SellerReturnsSection';
 import { SellerReviewsSection } from '../../reviews/components/SellerReviewsSection';
 import { SellerSettingsSection } from '../../settings/components/SellerSettingsSection';
@@ -21,8 +18,6 @@ import { SellerOverviewSection } from './SellerOverviewSection';
 import { SellerWorkspaceLayout } from './SellerWorkspaceLayout';
 
 export function SellerDashboardPage() {
-  const [orderFilter, setOrderFilter] = useState<SellerOrderFilter>('all');
-
   const {
     enabled,
     memberships,
@@ -38,6 +33,12 @@ export function SellerDashboardPage() {
     setActiveTab,
     productsPage,
     setProductsPage,
+    orderFilter,
+    setOrderFilter,
+    productSearch,
+    setProductSearch,
+    productStatus,
+    setProductStatus,
   } = useSellerDashboard();
   const productAccessDenied =
     isAxiosError(myProductsQuery.error) &&
@@ -177,7 +178,11 @@ export function SellerDashboardPage() {
             totalItems={myProductsQuery.data?.data.meta.totalItems}
             page={productsPage}
             hasNext={!!myProductsQuery.data?.data.links.next}
-            onPageChange={setProductsPage}
+            onPageChange={(nextPage) => void setProductsPage(nextPage)}
+            searchTerm={productSearch}
+            onSearchTermChange={(value) => void setProductSearch(value || null)}
+            statusFilter={productStatus}
+            onStatusFilterChange={(value) => void setProductStatus(value)}
           />
         )
       ) : activeTab === 'orders' ? (

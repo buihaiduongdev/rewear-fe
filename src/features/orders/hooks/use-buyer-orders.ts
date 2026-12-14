@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { parseAsInteger, parseAsStringLiteral, useQueryState } from 'nuqs';
 
 import type { OrderControllerBuyerListStatus } from '@/shared/api/models';
 import { useOrderControllerBuyerList } from '@/shared/api/query-generated/orders/orders';
@@ -8,11 +8,28 @@ import { useSession } from 'next-auth/react';
 
 export const BUYER_ORDERS_PAGE_SIZE = 20;
 
+const BUYER_ORDER_FILTERS = [
+  'all',
+  'waiting',
+  'pending',
+  'preparing',
+  'shipping',
+  'delivered',
+  'completed',
+  'dispute',
+  'returns',
+  'cancelled',
+] as const satisfies readonly (OrderControllerBuyerListStatus | 'all')[];
+
 export function useBuyerOrders() {
   const { data: session, status } = useSession();
-  const [offset, setOffset] = useState(0);
-  const [filter, setFilter] = useState<OrderControllerBuyerListStatus | 'all'>(
-    'all',
+  const [offset, setOffset] = useQueryState(
+    'offset',
+    parseAsInteger.withDefault(0),
+  );
+  const [filter, setFilter] = useQueryState(
+    'status',
+    parseAsStringLiteral(BUYER_ORDER_FILTERS).withDefault('all'),
   );
   const enabled = status === 'authenticated' && !session?.error;
   const params = {

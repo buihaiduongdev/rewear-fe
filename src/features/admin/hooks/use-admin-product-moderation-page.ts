@@ -2,6 +2,13 @@
 
 import { useState } from 'react';
 
+import {
+  parseAsInteger,
+  parseAsString,
+  parseAsStringLiteral,
+  useQueryState,
+} from 'nuqs';
+
 import type { ModerationControllerFindAll200DataDataItem } from '@/shared/api/models';
 import { useDebounce } from '@/shared/hooks';
 import { useQueryClient } from '@tanstack/react-query';
@@ -11,17 +18,29 @@ import {
   useAdminModerationQueue,
 } from './use-admin-moderation';
 
-export type ModerationStatusTab =
-  'PENDING_REVIEW' | 'ACTIVE' | 'DRAFT' | 'INACTIVE' | 'SUSPENDED';
+const MODERATION_STATUS_TABS = [
+  'PENDING_REVIEW',
+  'ACTIVE',
+  'DRAFT',
+  'INACTIVE',
+  'SUSPENDED',
+] as const;
+
+export type ModerationStatusTab = (typeof MODERATION_STATUS_TABS)[number];
 
 const PAGE_LIMIT = 10;
 
 export function useAdminProductModerationPage() {
   const queryClient = useQueryClient();
-  const [statusTab, setStatusTab] =
-    useState<ModerationStatusTab>('PENDING_REVIEW');
-  const [searchInput, setSearchInput] = useState('');
-  const [page, setPage] = useState(1);
+  const [statusTab, setStatusTab] = useQueryState(
+    'status',
+    parseAsStringLiteral(MODERATION_STATUS_TABS).withDefault('PENDING_REVIEW'),
+  );
+  const [searchInput, setSearchInput] = useQueryState(
+    'search',
+    parseAsString.withDefault(''),
+  );
+  const [page, setPage] = useQueryState('page', parseAsInteger.withDefault(1));
   const [selectedListing, setSelectedListing] =
     useState<ModerationControllerFindAll200DataDataItem | null>(null);
   const [feedback, setFeedback] = useState('');
@@ -40,14 +59,14 @@ export function useAdminProductModerationPage() {
   const totalPages = meta?.totalPages ?? 1;
 
   function handleTabChange(nextTab: ModerationStatusTab) {
-    setStatusTab(nextTab);
-    setPage(1);
+    void setStatusTab(nextTab);
+    void setPage(1);
     setFeedback('');
   }
 
   function handleSearchChange(value: string) {
-    setSearchInput(value);
-    setPage(1);
+    void setSearchInput(value || null);
+    void setPage(1);
   }
 
   function handleModerated(message: string) {
@@ -58,11 +77,11 @@ export function useAdminProductModerationPage() {
   }
 
   function handlePreviousPage() {
-    setPage((current) => Math.max(1, current - 1));
+    void setPage((current) => Math.max(1, current - 1));
   }
 
   function handleNextPage() {
-    setPage((current) => Math.min(totalPages, current + 1));
+    void setPage((current) => Math.min(totalPages, current + 1));
   }
 
   return {

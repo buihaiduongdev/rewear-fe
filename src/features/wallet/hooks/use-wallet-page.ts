@@ -1,8 +1,10 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 
 import { useRouter } from 'next/navigation';
+
+import { parseAsStringLiteral, useQueryState } from 'nuqs';
 
 import {
   coinControllerBalance,
@@ -18,11 +20,16 @@ import {
   buildWalletRows,
 } from '../utils/wallet-ledger.util';
 
+const WALLET_TABS = ['wallet', 'coins'] as const satisfies readonly ActiveLedgerTab[];
+
 export function useWalletPage() {
   const router = useRouter();
   const { data: session, status } = useSession();
   const enabled = status === 'authenticated' && !session?.error;
-  const [activeTab, setActiveTab] = useState<ActiveLedgerTab>('wallet');
+  const [activeTab, setActiveTab] = useQueryState(
+    'tab',
+    parseAsStringLiteral(WALLET_TABS).withDefault('wallet'),
+  );
 
   const walletQuery = useQuery({
     queryKey: ['wallet', 'mine', session?.user.id],
