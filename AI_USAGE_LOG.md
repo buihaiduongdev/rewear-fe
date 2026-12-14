@@ -925,3 +925,15 @@ Ghi một mục cho mỗi task có dùng AI. Cập nhật liên kết PR/commit 
 - **Cách kiểm chứng:** `pnpm check` pass 100% (0 lỗi, 0 cảnh báo), `pnpm test` pass 46/46 files (243/243 tests), đồng thời review diff qua `gemini-web`.
 - **Lỗi hoặc đề xuất sai của AI đã phát hiện:** Phát hiện thiếu import `render` và `QueryClientProvider` ở 2 tệp kiểm thử khi dọn import hàng loạt; đã bổ sung lại và chạy pass toàn bộ bộ kiểm thử.
 - **Minh chứng:** PR #76, branch `refactor/clean-test-slop`, commit `e1a9e10`.
+
+### 2026-12-14 — Tách hook, tiện ích thuần và component con trên toàn bộ mã nguồn frontend
+
+- **Người thực hiện:** Bùi Hải Dương
+- **Công cụ:** Antigravity, Claude Code
+- **Mục đích và phạm vi:** Tách toàn bộ logic gọi dữ liệu, trạng thái form và hàm xử lý thuần ra khỏi các component giao diện, chia nhỏ các tệp chứa nhiều component và các hàm có độ phức tạp cao để đưa toàn bộ mã nguồn frontend về 0 cảnh báo trên bộ kiểm tra kiến trúc `slop-lint`.
+- **Prompt chính:** Chia nhỏ và refactor từng nhóm phân hệ trong mã nguồn frontend (ví, tài khoản, địa chỉ lấy hàng, gói hàng, cửa hàng, trang chủ, thanh toán, đơn hàng, quản trị, bảng điều khiển người bán và các module dùng chung) theo chuẩn component chỉ thuần hiển thị, hook quản lý state/query/mutation, util chỉ chứa logic thuần rồi kiểm thử toàn bộ và mở PR.
+- **Đầu ra AI được sử dụng:** Tách các custom hook quản lý truy vấn, mutation và state biểu mẫu cho từng màn hình; tách các hàm tính toán/định dạng thuần ra tầng tiện ích và tách riêng từng hộp thoại/phần hiển thị thành mỗi component một tệp; tái sử dụng chung thành phần hiển thị hội thoại tranh chấp và xoá các kiểu xuất không dùng.
+- **Phần tự làm hoặc đã chỉnh sửa:** Chốt ranh giới giữa hằng số giao diện (giữ ở component) với logic thuần (đưa sang tiện ích), chia batch song song trên worktree riêng, rà soát diff phát hiện và bổ sung xoá lỗi validation trước khi gửi cùng kiểm tra chống ghi đè trạng thái hộp thoại cũ khi xem biên lai.
+- **Cách kiểm chứng:** `slop-lint` trên toàn bộ `src/` đạt 0 issues trên 406 tệp, `pnpm check` pass 100% (0 lỗi, 0 cảnh báo), `pnpm test` pass 46/46 files (243/243 tests), `pnpm build` build production thành công (39/39 trang tĩnh).
+- **Lỗi hoặc đề xuất sai của AI đã phát hiện:** Phát hiện một số lỗi cú pháp JSX/TypeScript phát sinh khi chạy qua gateway ở phân hệ quản trị và một số lỗi kiểu dữ liệu nhỏ sau khi tách component; đã tự kiểm tra, sửa lại toàn bộ và chạy lại đủ 4 cổng kiểm tra.
+- **Minh chứng:** Branch `refactor/clean-fe-slop-lint` (PR chuẩn bị mở sau bước này).
