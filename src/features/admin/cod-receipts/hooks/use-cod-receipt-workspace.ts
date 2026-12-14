@@ -4,7 +4,6 @@ import { useRef, useState } from 'react';
 
 import {
   parseAsArrayOf,
-  parseAsInteger,
   parseAsStringLiteral,
   useQueryState,
   useQueryStates,
@@ -20,6 +19,7 @@ import type {
   CodControllerListReceipts200DataItemsItem as CodReceiptSummary,
 } from '@/shared/api/models';
 import { uploadPrivateMedia } from '@/shared/api/private-media';
+import { parseAsOffset } from '@/shared/utils/search-params.util';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { formatReceiptNotice } from '../utils/cod-receipt.util';
@@ -34,8 +34,8 @@ export function useCodReceiptWorkspace(userId: string) {
     parseAsStringLiteral(COD_RECEIPT_TABS).withDefault('queue'),
   );
   const [{ queueOffsets, historyOffsets }, setOffsetState] = useQueryStates({
-    queueOffsets: parseAsArrayOf(parseAsInteger).withDefault([0]),
-    historyOffsets: parseAsArrayOf(parseAsInteger).withDefault([0]),
+    queueOffsets: parseAsArrayOf(parseAsOffset).withDefault([0]),
+    historyOffsets: parseAsArrayOf(parseAsOffset).withDefault([0]),
   });
   const [selected, setSelected] = useState<CodReceiptSummary | null>(null);
   const [notice, setNotice] = useState('');

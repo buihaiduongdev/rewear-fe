@@ -2,19 +2,20 @@
 
 import { useRouter } from 'next/navigation';
 
-import { parseAsInteger, useQueryState } from 'nuqs';
+import { useQueryState } from 'nuqs';
 
 import { ratingsControllerShop } from '@/shared/api/generated/shop-ratings/shop-ratings';
 import { useProductControllerFindAll } from '@/shared/api/query-generated/products/products';
 import { useShopControllerFindOne } from '@/shared/api/query-generated/shops/shops';
 import { formatMonthYear } from '@/shared/utils/date';
+import { parseAsPage } from '@/shared/utils/search-params.util';
 import { useQuery } from '@tanstack/react-query';
 
 const PAGE_LIMIT = 12;
 
 export function useShopStorefront(shopId: string) {
   const router = useRouter();
-  const [page, setPage] = useQueryState('page', parseAsInteger.withDefault(1));
+  const [page, setPage] = useQueryState('page', parseAsPage);
 
   const shopQuery = useShopControllerFindOne(shopId, {
     query: { retry: false, meta: { skipErrorToast: true } },

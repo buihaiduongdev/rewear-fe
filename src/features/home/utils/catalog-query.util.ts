@@ -1,5 +1,7 @@
 import { createSerializer, parseAsInteger, parseAsString } from 'nuqs';
 
+import { parseAsPage } from '@/shared/utils/search-params.util';
+
 import {
   type ProductControllerFindAllParams,
   ProductControllerFindAllSortByItem,
@@ -16,7 +18,7 @@ export function createCatalogParsers(defaultLimit: number) {
     minPrice: parseAsString.withDefault(''),
     maxPrice: parseAsString.withDefault(''),
     sortBy: parseAsString.withDefault(''),
-    page: parseAsInteger.withDefault(1),
+    page: parseAsPage,
     limit: parseAsInteger.withDefault(defaultLimit),
   };
 }

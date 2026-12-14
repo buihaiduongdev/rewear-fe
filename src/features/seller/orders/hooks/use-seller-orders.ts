@@ -1,13 +1,8 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 
-import {
-  parseAsInteger,
-  parseAsString,
-  parseAsStringLiteral,
-  useQueryState,
-} from 'nuqs';
+import { debounce, useQueryStates } from 'nuqs';
 
 import { getApiErrorMessage } from '@/shared/api/api-error';
 import {
@@ -22,10 +17,8 @@ import {
 } from '@/shared/api/query-generated/shipments/shipments';
 import { useQueryClient } from '@tanstack/react-query';
 
-import {
-  SELLER_ORDER_FILTERS,
-  type SellerOrderFilter,
-} from '../utils/seller-order-display';
+import { type SellerOrderFilter } from '../utils/seller-order-display';
+import { createSellerOrdersSearchParams } from '../utils/seller-orders-search-params.util';
 
 export const SELLER_ORDERS_PAGE_SIZE = 20;
 
@@ -35,18 +28,14 @@ export function useSellerOrders(
   initialFilter: SellerOrderFilter = 'all',
 ) {
   const queryClient = useQueryClient();
-  const [statusFilter, setStatusFilter] = useQueryState(
-    'orderStatus',
-    parseAsStringLiteral(SELLER_ORDER_FILTERS).withDefault(initialFilter),
+  const searchParams = useMemo(
+    () => createSellerOrdersSearchParams(initialFilter),
+    [initialFilter],
   );
-  const [search, setSearch] = useQueryState(
-    'orderSearch',
-    parseAsString.withDefault(''),
-  );
-  const [offset, setOffset] = useQueryState(
-    'orderOffset',
-    parseAsInteger.withDefault(0),
-  );
+  const [
+    { orderStatus: statusFilter, orderSearch: search, orderOffset: offset },
+    setQueryState,
+  ] = useQueryStates(searchParams);
   const [expandedId, setExpandedId] = useState<string>('');
   const [busyId, setBusyId] = useState('');
   const [error, setError] = useState('');
@@ -91,9 +80,20 @@ export function useSellerOrders(
       })
     : rawItems;
 
+  const setSearch = (value: string) =>
+    setQueryState(
+      { orderSearch: value || null, orderOffset: 0 },
+      { limitUrlUpdates: value ? debounce(300) : undefined },
+    );
+
+  const setOffset = (updater: number | ((prev: number) => number)) =>
+    setQueryState((prev) => ({
+      orderOffset:
+        typeof updater === 'function' ? updater(prev.orderOffset) : updater,
+    }));
+
   const handleFilterChange = (next: SellerOrderFilter) => {
-    void setStatusFilter(next);
-    void setOffset(0);
+    void setQueryState({ orderStatus: next, orderOffset: 0 });
     setError('');
     setNotice('');
   };

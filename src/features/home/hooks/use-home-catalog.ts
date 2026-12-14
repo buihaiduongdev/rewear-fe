@@ -33,7 +33,6 @@ export function useHomeCatalog(catalog = false) {
   const normalizedQuery: CatalogQueryValues = useMemo(
     () => ({
       ...queryValues,
-      page: queryValues.page > 0 ? queryValues.page : 1,
       limit: queryValues.limit > 0 ? queryValues.limit : defaultLimit,
     }),
     [defaultLimit, queryValues],

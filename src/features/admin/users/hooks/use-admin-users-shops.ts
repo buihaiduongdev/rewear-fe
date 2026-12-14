@@ -2,12 +2,7 @@
 
 import { useState } from 'react';
 
-import {
-  parseAsInteger,
-  parseAsString,
-  parseAsStringLiteral,
-  useQueryState,
-} from 'nuqs';
+import { debounce, useQueryStates } from 'nuqs';
 
 import { getPublicShopListItems } from '@/modules/shop/api/public-shop-list';
 import { shopKycControllerQueue } from '@/shared/api/generated/shop-kyc/shop-kyc';
@@ -19,27 +14,20 @@ import { useShopControllerFindAll } from '@/shared/api/query-generated/shops/sho
 import { useUserControllerFindAll } from '@/shared/api/query-generated/users/users';
 import { useQuery } from '@tanstack/react-query';
 
-const DIRECTORY_TABS = ['users', 'shops', 'kyc'] as const;
+import {
+  adminUsersSearchParams,
+  type DirectoryTab,
+} from '../utils/admin-users-search-params.util';
 
-export type DirectoryTab = (typeof DIRECTORY_TABS)[number];
+export type { DirectoryTab };
 
 export function useAdminUsersShops() {
-  const [tab, setTab] = useQueryState(
-    'tab',
-    parseAsStringLiteral(DIRECTORY_TABS).withDefault('users'),
+  const [{ tab, search, userPage, kycPage }, setQueryState] = useQueryStates(
+    adminUsersSearchParams,
   );
-  const [search, setSearch] = useQueryState(
-    'search',
-    parseAsString.withDefault(''),
-  );
-  const [userPage, setUserPage] = useQueryState(
-    'userPage',
-    parseAsInteger.withDefault(1),
-  );
-  const [kycPage, setKycPage] = useQueryState(
-    'kycPage',
-    parseAsInteger.withDefault(1),
-  );
+  const setUserPage = (nextPage: number) =>
+    setQueryState({ userPage: nextPage });
+  const setKycPage = (nextPage: number) => setQueryState({ kycPage: nextPage });
 
   const [selectedUser, setSelectedUser] =
     useState<UserControllerFindAll200DataDataItem | null>(null);
@@ -84,13 +72,15 @@ export function useAdminUsersShops() {
   const hasNextKyc = Boolean(kycQuery.data?.data.links.next);
 
   const handleTabChange = (nextTab: DirectoryTab) => {
-    void setTab(nextTab);
+    void setQueryState({ tab: nextTab });
     setFeedbackSuccess('');
   };
 
   const handleSearchChange = (value: string) => {
-    void setSearch(value || null);
-    void setUserPage(1);
+    void setQueryState(
+      { search: value || null, userPage: 1 },
+      { limitUrlUpdates: value ? debounce(300) : undefined },
+    );
   };
 
   const handleUserSaved = async () => {

@@ -2,45 +2,29 @@
 
 import { useState } from 'react';
 
-import {
-  parseAsInteger,
-  parseAsString,
-  parseAsStringLiteral,
-  useQueryState,
-} from 'nuqs';
+import { debounce, useQueryStates } from 'nuqs';
 
 import type { ModerationControllerFindAll200DataDataItem } from '@/shared/api/models';
 import { useDebounce } from '@/shared/hooks';
 import { useQueryClient } from '@tanstack/react-query';
 
 import {
+  adminModerationSearchParams,
+  type ModerationStatusTab,
+} from '../utils/admin-moderation-search-params.util';
+import {
   adminModerationQueueKey,
   useAdminModerationQueue,
 } from './use-admin-moderation';
 
-const MODERATION_STATUS_TABS = [
-  'PENDING_REVIEW',
-  'ACTIVE',
-  'DRAFT',
-  'INACTIVE',
-  'SUSPENDED',
-] as const;
-
-export type ModerationStatusTab = (typeof MODERATION_STATUS_TABS)[number];
+export type { ModerationStatusTab };
 
 const PAGE_LIMIT = 10;
 
 export function useAdminProductModerationPage() {
   const queryClient = useQueryClient();
-  const [statusTab, setStatusTab] = useQueryState(
-    'status',
-    parseAsStringLiteral(MODERATION_STATUS_TABS).withDefault('PENDING_REVIEW'),
-  );
-  const [searchInput, setSearchInput] = useQueryState(
-    'search',
-    parseAsString.withDefault(''),
-  );
-  const [page, setPage] = useQueryState('page', parseAsInteger.withDefault(1));
+  const [{ status: statusTab, search: searchInput, page }, setQueryState] =
+    useQueryStates(adminModerationSearchParams);
   const [selectedListing, setSelectedListing] =
     useState<ModerationControllerFindAll200DataDataItem | null>(null);
   const [feedback, setFeedback] = useState('');
@@ -59,14 +43,15 @@ export function useAdminProductModerationPage() {
   const totalPages = meta?.totalPages ?? 1;
 
   function handleTabChange(nextTab: ModerationStatusTab) {
-    void setStatusTab(nextTab);
-    void setPage(1);
+    void setQueryState({ status: nextTab, page: 1 });
     setFeedback('');
   }
 
   function handleSearchChange(value: string) {
-    void setSearchInput(value || null);
-    void setPage(1);
+    void setQueryState(
+      { search: value || null, page: 1 },
+      { limitUrlUpdates: value ? debounce(300) : undefined },
+    );
   }
 
   function handleModerated(message: string) {
@@ -77,11 +62,13 @@ export function useAdminProductModerationPage() {
   }
 
   function handlePreviousPage() {
-    void setPage((current) => Math.max(1, current - 1));
+    void setQueryState((current) => ({ page: Math.max(1, current.page - 1) }));
   }
 
   function handleNextPage() {
-    void setPage((current) => Math.min(totalPages, current + 1));
+    void setQueryState((current) => ({
+      page: Math.min(totalPages, current.page + 1),
+    }));
   }
 
   return {

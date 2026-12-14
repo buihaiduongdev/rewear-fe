@@ -2,47 +2,44 @@
 
 import { useMemo } from 'react';
 
-import {
-  parseAsInteger,
-  parseAsString,
-  parseAsStringLiteral,
-  useQueryState,
-} from 'nuqs';
+import { debounce, useQueryStates } from 'nuqs';
 
 import { useShopMemberships } from '@/modules/shop/hooks/use-shop-memberships';
 import { useProductControllerFindMine } from '@/shared/api/query-generated/products/products';
 import { formatCondition, formatPrice } from '@/shared/utils/product';
 import { useSession } from 'next-auth/react';
 
-import { SELLER_ORDER_FILTERS } from '../../orders/utils/seller-order-display';
-import type { SellerProductItem } from '../types';
-import {
-  SELLER_PRODUCT_STATUS_FILTERS,
-  VALID_SELLER_TABS,
-} from '../utils/seller-tab.util';
+import { type SellerOrderFilter } from '../../orders/utils/seller-order-display';
+import type { SellerNavKey, SellerProductItem } from '../types';
+import { sellerDashboardSearchParams } from '../utils/seller-dashboard-search-params.util';
+import { SELLER_PRODUCT_STATUS_FILTERS } from '../utils/seller-tab.util';
 
 export function useSellerDashboard() {
   const { data: session, status } = useSession();
-  const [activeTab, setActiveTab] = useQueryState(
-    'tab',
-    parseAsStringLiteral(VALID_SELLER_TABS).withDefault('overview'),
-  );
-  const [productsPage, setProductsPage] = useQueryState(
-    'productsPage',
-    parseAsInteger.withDefault(1),
-  );
-  const [orderFilter, setOrderFilter] = useQueryState(
-    'orderStatus',
-    parseAsStringLiteral(SELLER_ORDER_FILTERS).withDefault('all'),
-  );
-  const [productSearch, setProductSearch] = useQueryState(
-    'productSearch',
-    parseAsString.withDefault(''),
-  );
-  const [productStatus, setProductStatus] = useQueryState(
-    'productStatus',
-    parseAsStringLiteral(SELLER_PRODUCT_STATUS_FILTERS).withDefault('All'),
-  );
+  const [
+    {
+      tab: activeTab,
+      productsPage,
+      orderStatus: orderFilter,
+      productSearch,
+      productStatus,
+    },
+    setQueryState,
+  ] = useQueryStates(sellerDashboardSearchParams);
+
+  const setActiveTab = (tab: SellerNavKey) => setQueryState({ tab });
+  const setProductsPage = (nextPage: number) =>
+    setQueryState({ productsPage: nextPage });
+  const setOrderFilter = (orderStatus: SellerOrderFilter) =>
+    setQueryState({ orderStatus });
+  const setProductSearch = (value: string | null) =>
+    setQueryState(
+      { productSearch: value || null, productsPage: 1 },
+      { limitUrlUpdates: value ? debounce(300) : undefined },
+    );
+  const setProductStatus = (
+    nextStatus: (typeof SELLER_PRODUCT_STATUS_FILTERS)[number],
+  ) => setQueryState({ productStatus: nextStatus, productsPage: 1 });
 
   const enabled = status === 'authenticated' && !session?.error;
 

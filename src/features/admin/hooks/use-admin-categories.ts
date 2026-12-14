@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from 'react';
 
-import { parseAsString, parseAsStringLiteral, useQueryState } from 'nuqs';
+import { debounce, parseAsString, parseAsStringLiteral, useQueryState } from 'nuqs';
 
 import { getApiErrorMessage } from '@/shared/api/api-error';
 import type { CategoryControllerFindAll200DataItem } from '@/shared/api/models';
@@ -26,10 +26,14 @@ const CATEGORY_STATUS_FILTERS = [
 
 export function useAdminCategories() {
   const queryClient = useQueryClient();
-  const [search, setSearch] = useQueryState(
+  const [search, setSearchState] = useQueryState(
     'search',
     parseAsString.withDefault(''),
   );
+  const setSearch = (value: string) =>
+    setSearchState(value || null, {
+      limitUrlUpdates: value ? debounce(300) : undefined,
+    });
   const [statusFilter, setStatusFilter] = useQueryState(
     'status',
     parseAsStringLiteral(CATEGORY_STATUS_FILTERS).withDefault('ALL'),

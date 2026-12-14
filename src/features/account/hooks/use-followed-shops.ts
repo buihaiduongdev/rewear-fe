@@ -2,7 +2,7 @@
 
 import { useRouter } from 'next/navigation';
 
-import { parseAsInteger, useQueryState } from 'nuqs';
+import { useQueryState } from 'nuqs';
 
 import {
   followedShopsQueryKey,
@@ -12,6 +12,7 @@ import {
   shopControllerFindFollowedShops,
   shopControllerUnfollow,
 } from '@/shared/api/generated/shops/shops';
+import { parseAsPage } from '@/shared/utils/search-params.util';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 const PAGE_SIZE = 20;
@@ -25,10 +26,7 @@ export function useFollowedShops({
 }) {
   const router = useRouter();
   const client = useQueryClient();
-  const [pageNumber, setPageNumber] = useQueryState(
-    'page',
-    parseAsInteger.withDefault(1),
-  );
+  const [pageNumber, setPageNumber] = useQueryState('page', parseAsPage);
 
   const query = useQuery({
     queryKey: [...followedShopsQueryKey(userId), pageNumber],
