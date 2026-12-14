@@ -948,4 +948,4 @@ Ghi một mục cho mỗi task có dùng AI. Cập nhật liên kết PR/commit 
 - **Phần tự làm hoặc đã chỉnh sửa:** Chốt cấu trúc thư mục chuẩn giữa hai phân hệ, kiểm soát phạm vi chỉ di chuyển tệp và cập nhật import không đổi logic, chạy lại đủ 4 cổng kiểm tra chất lượng trước khi mở PR.
 - **Cách kiểm chứng:** `slop-lint --preset nextjs` đạt 0 issues trên 464 tệp, `pnpm check` pass 100% (0 lỗi, 0 cảnh báo), `pnpm test` pass 46/46 files (243/243 tests), `pnpm build` pass 39/39 routes, `git diff --check` pass 0 lỗi.
 - **Lỗi hoặc đề xuất sai của AI đã phát hiện:** Không phát hiện.
-- **Minh chứng:** Branch `refactor/reorganize-fe-folders`, commit `8148640`.
+- **Minh chứng:** PR #78, branch `refactor/reorganize-fe-folders`, commit `8148640`.
