@@ -1,17 +1,24 @@
 'use client';
 
-import { useState } from 'react';
-import type { FormEvent } from 'react';
-
 import { getApiErrorMessage } from '@/shared/api/api-error';
 import type {
   ProductControllerFindManaged200Data,
   ShippingControllerUpdatePackage200,
 } from '@/shared/api/models';
-import { useShippingControllerUpdatePackage } from '@/shared/api/query-generated/shipping/shipping';
 import { BaseInputField } from '@/shared/components/ui/input/BaseInputField';
 
-import { parsePackageForm } from '../utils/parse-package-form';
+import { usePackageForm } from '../hooks/use-package-form';
+
+const PACKAGE_FIELDS = [
+  {
+    name: 'weightGrams',
+    label: 'Packed weight (g)',
+    placeholder: 'e.g. 350',
+  },
+  { name: 'lengthCm', label: 'Length (cm)', placeholder: 'e.g. 25' },
+  { name: 'widthCm', label: 'Width (cm)', placeholder: 'e.g. 20' },
+  { name: 'heightCm', label: 'Height (cm)', placeholder: 'e.g. 5' },
+] as const;
 
 type Props = {
   product: ProductControllerFindManaged200Data;
@@ -34,83 +41,42 @@ export function PackageForm({
   onSaved,
   onRefresh,
 }: Props) {
-  const [error, setError] = useState('');
-  const [packageValues, setPackageValues] = useState({
-    weightGrams: product.shippingPackage?.weightGrams ?? '',
-    lengthCm: product.shippingPackage?.lengthCm ?? '',
-    widthCm: product.shippingPackage?.widthCm ?? '',
-    heightCm: product.shippingPackage?.heightCm ?? '',
+  const {
+    error,
+    saveError,
+    isSaving,
+    editable,
+    packageValues,
+    currentWeight,
+    currentL,
+    currentW,
+    currentH,
+    volumetricWeightGrams,
+    handleSubmit,
+    handleChange,
+  } = usePackageForm({
+    product,
+    shopId,
+    disabled,
+    onBeforeSave,
+    onDirty,
+    onSaving,
+    onSaved,
+    onRefresh,
   });
 
-  const save = useShippingControllerUpdatePackage({
-    request: { headers: { 'X-Shop-Id': shopId } },
-    mutation: {
-      onMutate: onBeforeSave,
-      meta: { skipSuccessToast: true, skipErrorToast: true },
-    },
-  });
-
-  const editable = ['DRAFT', 'ACTIVE', 'INACTIVE'].includes(product.status);
-  const fields = [
-    {
-      name: 'weightGrams',
-      label: 'Packed weight (g)',
-      placeholder: 'e.g. 350',
-    },
-    { name: 'lengthCm', label: 'Length (cm)', placeholder: 'e.g. 25' },
-    { name: 'widthCm', label: 'Width (cm)', placeholder: 'e.g. 20' },
-    { name: 'heightCm', label: 'Height (cm)', placeholder: 'e.g. 5' },
-  ] as const;
-
-  const submit = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    if (!editable || disabled || save.isPending) return;
-    const result = parsePackageForm(new FormData(event.currentTarget));
-    if (!result.success) {
-      setError('Enter a valid positive weight and package dimensions.');
-      return;
-    }
-    setError('');
-    onSaving(true);
-    save.mutate(
-      { productId: product.id, data: result.data },
-      {
-        onSuccess: onSaved,
-        onError: onRefresh,
-        onSettled: () => onSaving(false),
-      },
-    );
-  };
-
-  const currentWeight = Number(packageValues.weightGrams) || 350;
-  const currentL = Number(packageValues.lengthCm) || 25;
-  const currentW = Number(packageValues.widthCm) || 20;
-  const currentH = Number(packageValues.heightCm) || 5;
-  const volumetricWeightGrams = Math.round(
-    (currentL * currentW * currentH) / 5,
-  );
+  const isDisabled = !editable || disabled || isSaving;
 
   return (
     <form
-      onSubmit={submit}
+      onSubmit={handleSubmit}
       noValidate
       className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:gap-12"
-      onChange={(e) => {
-        onDirty();
-        setError('');
-        const form = e.currentTarget;
-        const formData = new FormData(form);
-        setPackageValues({
-          weightGrams: (formData.get('weightGrams') as string) ?? '',
-          lengthCm: (formData.get('lengthCm') as string) ?? '',
-          widthCm: (formData.get('widthCm') as string) ?? '',
-          heightCm: (formData.get('heightCm') as string) ?? '',
-        });
-      }}
+      onChange={handleChange}
     >
       {/* Left Column: Form Fields (7 cols) */}
       <fieldset
-        disabled={!editable || disabled || save.isPending}
+        disabled={isDisabled}
         className="min-w-0 space-y-6 lg:col-span-7 xl:col-span-7"
       >
         {!editable && (
@@ -122,7 +88,7 @@ export function PackageForm({
           </p>
         )}
 
-        {fields.map(({ name, label, placeholder }) => (
+        {PACKAGE_FIELDS.map(({ name, label, placeholder }) => (
           <BaseInputField
             key={name}
             id={`package-${name}`}
@@ -155,12 +121,12 @@ export function PackageForm({
             {error}
           </p>
         )}
-        {save.isError && (
+        {Boolean(saveError) && (
           <p
             role="alert"
             className="border-destructive/30 bg-destructive/10 text-destructive border p-4 text-sm"
           >
-            {getApiErrorMessage(save.error)}
+            {getApiErrorMessage(saveError)}
           </p>
         )}
       </fieldset>
@@ -214,12 +180,10 @@ export function PackageForm({
           <div className="border-rewear-border border-t pt-4">
             <button
               type="submit"
-              disabled={!editable || disabled || save.isPending}
+              disabled={isDisabled}
               className="bg-rewear-accent text-rewear-text hover:bg-rewear-accent/90 disabled:bg-rewear-border disabled:text-rewear-muted flex min-h-12 w-full items-center justify-center text-sm font-semibold transition disabled:cursor-not-allowed"
             >
-              {save.isPending
-                ? 'Saving package details…'
-                : 'Save package details'}
+              {isSaving ? 'Saving package details…' : 'Save package details'}
             </button>
           </div>
         </div>

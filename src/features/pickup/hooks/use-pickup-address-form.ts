@@ -11,6 +11,10 @@ import { usePickupLocationControllerSaveShop } from '@/shared/api/query-generate
 import { useForm, useWatch } from 'react-hook-form';
 
 import { getGhnConnectionFailure } from '../utils/ghn-connection-failure';
+import {
+  hasPickupFormChanged,
+  toPickupFormDefaults,
+} from '../utils/pickup-form.util';
 import { useGhnConnection } from './use-ghn-connection';
 
 export type PickupAddressFormValues = {
@@ -55,27 +59,13 @@ export function usePickupAddressForm({
     reset,
     formState: { errors },
   } = useForm<PickupAddressFormValues>({
-    defaultValues: {
-      contactName: initialLoc?.contactName ?? '',
-      phone: initialLoc?.phone ?? '',
-      addressLine1: initialLoc?.addressLine1 ?? '',
-      provinceId: initialLoc?.provinceId ?? '',
-      districtId: initialLoc?.districtId ?? '',
-      wardCode: initialLoc?.wardCode ?? '',
-    },
+    defaultValues: toPickupFormDefaults(initialLoc),
     mode: 'onTouched',
   });
 
   useEffect(() => {
     if (initialLoc) {
-      reset({
-        contactName: initialLoc.contactName ?? '',
-        phone: initialLoc.phone ?? '',
-        addressLine1: initialLoc.addressLine1 ?? '',
-        provinceId: initialLoc.provinceId ?? '',
-        districtId: initialLoc.districtId ?? '',
-        wardCode: initialLoc.wardCode ?? '',
-      });
+      reset(toPickupFormDefaults(initialLoc));
     }
   }, [initialLoc, reset]);
 
@@ -86,14 +76,10 @@ export function usePickupAddressForm({
   const phone = useWatch({ control, name: 'phone' }) ?? '';
   const addressLine1 = useWatch({ control, name: 'addressLine1' }) ?? '';
 
-  const addressNeedsSave =
-    !initialLoc ||
-    contactName !== initialLoc.contactName ||
-    phone !== initialLoc.phone ||
-    addressLine1 !== initialLoc.addressLine1 ||
-    provinceId !== initialLoc.provinceId ||
-    districtId !== initialLoc.districtId ||
-    wardCode !== initialLoc.wardCode;
+  const addressNeedsSave = hasPickupFormChanged(
+    { contactName, phone, addressLine1, provinceId, districtId, wardCode },
+    initialLoc,
+  );
 
   const {
     provinces,
