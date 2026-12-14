@@ -983,4 +983,4 @@ Ghi một mục cho mỗi task có dùng AI. Cập nhật liên kết PR/commit 
 - **Phần tự làm hoặc đã chỉnh sửa:** Khảo sát phân loại toàn bộ 46 tệp kiểm thử và top 8 hàm thuần cần viết `fast-check`, chốt cấu hình tách môi trường `node`/`jsdom` để giảm tải CPU khi chạy kiểm thử, chạy quét lại `slop-lint` và nghiệm thu trước khi mở PR.
 - **Cách kiểm chứng:** `slop-lint --preset nextjs` đạt 0 issues trên 474 tệp, `pnpm check` pass 100% (0 lỗi, 0 cảnh báo), `vitest --project unit` pass 34/34 tests, các tệp integration gộp/sửa pass 18/18 tests, toàn bộ bộ kiểm thử tiếp tục chạy đầy đủ trên GitHub CI.
 - **Lỗi hoặc đề xuất sai của AI đã phát hiện:** Không phát hiện.
-- **Minh chứng:** Branch `refactor/reorganize-tests-and-pbt`, commit `e3813c8`.
+- **Minh chứng:** PR #81, branch `refactor/reorganize-tests-and-pbt`, commit `e3813c8`.
