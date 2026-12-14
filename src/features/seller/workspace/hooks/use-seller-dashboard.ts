@@ -2,11 +2,12 @@
 
 import { useMemo } from 'react';
 
-import { debounce, useQueryStates } from 'nuqs';
+import { useQueryStates } from 'nuqs';
 
 import { useShopMemberships } from '@/modules/shop/hooks/use-shop-memberships';
 import { useProductControllerFindMine } from '@/shared/api/query-generated/products/products';
 import { formatCondition, formatPrice } from '@/shared/utils/product';
+import { searchUrlUpdateOptions } from '@/shared/utils/search-params.util';
 import { useSession } from 'next-auth/react';
 
 import { type SellerOrderFilter } from '../../orders/utils/seller-order-display';
@@ -35,7 +36,7 @@ export function useSellerDashboard() {
   const setProductSearch = (value: string | null) =>
     setQueryState(
       { productSearch: value || null, productsPage: 1 },
-      { limitUrlUpdates: value ? debounce(300) : undefined },
+      searchUrlUpdateOptions(value),
     );
   const setProductStatus = (
     nextStatus: (typeof SELLER_PRODUCT_STATUS_FILTERS)[number],

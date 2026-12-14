@@ -1,4 +1,4 @@
-import { createParser } from 'nuqs';
+import { createParser, debounce } from 'nuqs';
 
 function createBoundedIntParser(min: number) {
   return createParser({
@@ -15,3 +15,7 @@ function createBoundedIntParser(min: number) {
 
 export const parseAsPage = createBoundedIntParser(1).withDefault(1);
 export const parseAsOffset = createBoundedIntParser(0).withDefault(0);
+
+export function searchUrlUpdateOptions(value: string | null) {
+  return { limitUrlUpdates: value ? debounce(300) : undefined };
+}

@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 
-import { debounce, useQueryStates } from 'nuqs';
+import { useQueryStates } from 'nuqs';
 
 import { getApiErrorMessage } from '@/shared/api/api-error';
 import {
@@ -16,6 +16,8 @@ import {
   shipmentControllerLabel,
 } from '@/shared/api/query-generated/shipments/shipments';
 import { useQueryClient } from '@tanstack/react-query';
+
+import { searchUrlUpdateOptions } from '@/shared/utils/search-params.util';
 
 import { type SellerOrderFilter } from '../utils/seller-order-display';
 import { createSellerOrdersSearchParams } from '../utils/seller-orders-search-params.util';
@@ -83,7 +85,7 @@ export function useSellerOrders(
   const setSearch = (value: string) =>
     setQueryState(
       { orderSearch: value || null, orderOffset: 0 },
-      { limitUrlUpdates: value ? debounce(300) : undefined },
+      searchUrlUpdateOptions(value),
     );
 
   const setOffset = (updater: number | ((prev: number) => number)) =>

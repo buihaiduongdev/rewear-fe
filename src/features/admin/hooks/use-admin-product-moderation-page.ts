@@ -2,10 +2,11 @@
 
 import { useState } from 'react';
 
-import { debounce, useQueryStates } from 'nuqs';
+import { useQueryStates } from 'nuqs';
 
 import type { ModerationControllerFindAll200DataDataItem } from '@/shared/api/models';
 import { useDebounce } from '@/shared/hooks';
+import { searchUrlUpdateOptions } from '@/shared/utils/search-params.util';
 import { useQueryClient } from '@tanstack/react-query';
 
 import {
@@ -50,7 +51,7 @@ export function useAdminProductModerationPage() {
   function handleSearchChange(value: string) {
     void setQueryState(
       { search: value || null, page: 1 },
-      { limitUrlUpdates: value ? debounce(300) : undefined },
+      searchUrlUpdateOptions(value),
     );
   }
 

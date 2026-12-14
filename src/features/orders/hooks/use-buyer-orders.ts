@@ -1,6 +1,6 @@
 'use client';
 
-import { parseAsStringLiteral, useQueryState } from 'nuqs';
+import { parseAsStringLiteral, useQueryStates } from 'nuqs';
 
 import type { OrderControllerBuyerListStatus } from '@/shared/api/models';
 import { useOrderControllerBuyerList } from '@/shared/api/query-generated/orders/orders';
@@ -22,13 +22,19 @@ const BUYER_ORDER_FILTERS = [
   'cancelled',
 ] as const satisfies readonly (OrderControllerBuyerListStatus | 'all')[];
 
+const BUYER_ORDERS_SEARCH_PARAMS = {
+  offset: parseAsOffset,
+  status: parseAsStringLiteral(BUYER_ORDER_FILTERS).withDefault('all'),
+};
+
 export function useBuyerOrders() {
   const { data: session, status } = useSession();
-  const [offset, setOffset] = useQueryState('offset', parseAsOffset);
-  const [filter, setFilter] = useQueryState(
-    'status',
-    parseAsStringLiteral(BUYER_ORDER_FILTERS).withDefault('all'),
+  const [{ offset, status: filter }, setQuery] = useQueryStates(
+    BUYER_ORDERS_SEARCH_PARAMS,
   );
+  const setOffset = (nextOffset: number) => setQuery({ offset: nextOffset });
+  const setFilter = (nextFilter: (typeof BUYER_ORDER_FILTERS)[number]) =>
+    setQuery({ status: nextFilter, offset: 0 });
   const enabled = status === 'authenticated' && !session?.error;
   const params = {
     limit: BUYER_ORDERS_PAGE_SIZE + 1,

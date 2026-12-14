@@ -51,10 +51,9 @@ export function BuyerOrdersPage() {
             <select
               aria-label="Filter orders by status"
               value={filter}
-              onChange={(event) => {
-                setFilter(event.target.value as typeof filter);
-                setOffset(0);
-              }}
+              onChange={(event) =>
+                setFilter(event.target.value as typeof filter)
+              }
               className="bg-rewear-soft ml-2 min-h-11 px-3"
             >
               <option value="all">All orders</option>
@@ -88,10 +87,7 @@ export function BuyerOrdersPage() {
               key={value}
               type="button"
               aria-pressed={filter === value}
-              onClick={() => {
-                setFilter(value);
-                setOffset(0);
-              }}
+              onClick={() => setFilter(value)}
               className={`min-h-11 shrink-0 px-5 text-sm font-semibold ${filter === value ? 'bg-rewear-text text-white' : 'bg-rewear-soft text-rewear-text hover:opacity-80'}`}
             >
               {label}

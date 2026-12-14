@@ -2,9 +2,10 @@
 
 import { useMemo, useState } from 'react';
 
-import { debounce, parseAsString, parseAsStringLiteral, useQueryState } from 'nuqs';
+import { parseAsString, parseAsStringLiteral, useQueryStates } from 'nuqs';
 
 import { getApiErrorMessage } from '@/shared/api/api-error';
+import { searchUrlUpdateOptions } from '@/shared/utils/search-params.util';
 import type { CategoryControllerFindAll200DataItem } from '@/shared/api/models';
 import {
   getCategoryControllerFindAllQueryKey,
@@ -24,20 +25,20 @@ const CATEGORY_STATUS_FILTERS = [
   'INACTIVE',
 ] as const satisfies readonly ActiveFilter[];
 
+const ADMIN_CATEGORIES_SEARCH_PARAMS = {
+  search: parseAsString.withDefault(''),
+  status: parseAsStringLiteral(CATEGORY_STATUS_FILTERS).withDefault('ALL'),
+};
+
 export function useAdminCategories() {
   const queryClient = useQueryClient();
-  const [search, setSearchState] = useQueryState(
-    'search',
-    parseAsString.withDefault(''),
+  const [{ search, status: statusFilter }, setQueryState] = useQueryStates(
+    ADMIN_CATEGORIES_SEARCH_PARAMS,
   );
   const setSearch = (value: string) =>
-    setSearchState(value || null, {
-      limitUrlUpdates: value ? debounce(300) : undefined,
-    });
-  const [statusFilter, setStatusFilter] = useQueryState(
-    'status',
-    parseAsStringLiteral(CATEGORY_STATUS_FILTERS).withDefault('ALL'),
-  );
+    setQueryState({ search: value || null }, searchUrlUpdateOptions(value));
+  const setStatusFilter = (status: ActiveFilter) =>
+    setQueryState({ status });
   const [modalOpen, setModalOpen] = useState(false);
   const [editingCategory, setEditingCategory] =
     useState<CategoryControllerFindAll200DataItem | null>(null);

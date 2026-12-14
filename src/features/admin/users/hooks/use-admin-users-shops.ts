@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 
-import { debounce, useQueryStates } from 'nuqs';
+import { useQueryStates } from 'nuqs';
 
 import { getPublicShopListItems } from '@/modules/shop/api/public-shop-list';
 import { shopKycControllerQueue } from '@/shared/api/generated/shop-kyc/shop-kyc';
@@ -12,6 +12,7 @@ import type {
 } from '@/shared/api/models';
 import { useShopControllerFindAll } from '@/shared/api/query-generated/shops/shops';
 import { useUserControllerFindAll } from '@/shared/api/query-generated/users/users';
+import { searchUrlUpdateOptions } from '@/shared/utils/search-params.util';
 import { useQuery } from '@tanstack/react-query';
 
 import {
@@ -79,7 +80,7 @@ export function useAdminUsersShops() {
   const handleSearchChange = (value: string) => {
     void setQueryState(
       { search: value || null, userPage: 1 },
-      { limitUrlUpdates: value ? debounce(300) : undefined },
+      searchUrlUpdateOptions(value),
     );
   };
 
