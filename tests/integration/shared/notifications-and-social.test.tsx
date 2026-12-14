@@ -243,7 +243,6 @@ describe('Notifications, Reviews, Follow & Report', () => {
           reason: 'COUNTERFEIT',
           description: 'Photos appear to show counterfeit tags and stitching.',
         }),
-        { headers: { 'Idempotency-Key': expect.any(String) } },
       ),
     );
   });

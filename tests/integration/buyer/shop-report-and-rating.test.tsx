@@ -54,7 +54,6 @@ it('reports a fixed shop target without a listing selector', async () => {
   await waitFor(() =>
     expect(mocks.create).toHaveBeenCalledWith(
       expect.objectContaining({ targetType: 'SHOP', targetId: 'actual-shop' }),
-      { headers: { 'Idempotency-Key': expect.any(String) } },
     ),
   );
   await waitFor(() =>
@@ -101,7 +100,6 @@ it('retains product reporting as the default when a listing is provided', async 
   await waitFor(() =>
     expect(mocks.create).toHaveBeenCalledWith(
       expect.objectContaining({ targetType: 'PRODUCT', targetId: 'product-1' }),
-      { headers: { 'Idempotency-Key': expect.any(String) } },
     ),
   );
 });

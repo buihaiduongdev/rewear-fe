@@ -47,6 +47,7 @@ const conversation = {
   buyerName: 'Buyer One',
   shopId: 'shop-1',
   shopName: 'Hanoi Archive',
+  shopLogoUrl: null,
   side: 'BUYER' as const,
   unreadCount: 2,
   lastMessageAt: '2026-11-25T10:00:00.000Z',

@@ -43,7 +43,6 @@ export function useReportViolation({
   const addToast = useToastStore((s) => s.addToast);
 
   const [open, setOpen] = useState(false);
-  const [requestId, setRequestId] = useState<string | null>(null);
 
   const {
     register,
@@ -73,25 +72,16 @@ export function useReportViolation({
 
   const submitMutation = useMutation({
     meta: { skipSuccessToast: true, skipErrorToast: true },
-    mutationFn: ({
-      values,
-      idempotencyId,
-    }: {
-      values: z.output<typeof reportViolationSchema>;
-      idempotencyId: string;
-    }) => {
+    mutationFn: (values: z.output<typeof reportViolationSchema>) => {
       const effectiveTargetType = productId ? values.targetType : 'SHOP';
       const targetId = effectiveTargetType === 'SHOP' ? shopId : productId;
-      return reportControllerCreate(
-        {
-          targetType: effectiveTargetType,
-          targetId: targetId!,
-          reason: values.reason,
-          description: values.description,
-          mediaIds: [],
-        },
-        { headers: { 'Idempotency-Key': idempotencyId } },
-      );
+      return reportControllerCreate({
+        targetType: effectiveTargetType,
+        targetId: targetId!,
+        reason: values.reason,
+        description: values.description,
+        mediaIds: [],
+      });
     },
     onSuccess: () => {
       setOpen(false);
@@ -100,7 +90,6 @@ export function useReportViolation({
         reason: 'MISLEADING_CONTENT',
         description: '',
       });
-      setRequestId(null);
       addToast({
         type: 'success',
         title: 'Report submitted',
@@ -110,15 +99,10 @@ export function useReportViolation({
     },
   });
 
-  const onSubmit = handleSubmit((values) => {
-    const idempotencyId = requestId ?? crypto.randomUUID();
-    setRequestId(idempotencyId);
-    submitMutation.mutate({ values, idempotencyId });
-  });
+  const onSubmit = handleSubmit((values) => submitMutation.mutate(values));
 
   const openDialog = () => {
     submitMutation.reset();
-    setRequestId(null);
     reset({
       targetType: productId ? 'PRODUCT' : 'SHOP',
       reason: 'MISLEADING_CONTENT',
@@ -129,11 +113,6 @@ export function useReportViolation({
 
   const selectTarget = (type: ReportTargetType) => {
     setValue('targetType', type);
-    setRequestId(null);
-  };
-
-  const resetIdempotency = () => {
-    setRequestId(null);
   };
 
   const error =
@@ -148,7 +127,6 @@ export function useReportViolation({
     targetType,
     selectTarget,
     register,
-    resetIdempotency,
     error,
     reportLabel,
     callbackUrl,

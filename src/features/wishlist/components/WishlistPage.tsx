@@ -92,10 +92,6 @@ export function WishlistPage() {
             <h2 className="text-xl font-bold tracking-tight">
               Your wishlist is empty
             </h2>
-            <p className="text-rewear-muted mt-2 max-w-md text-sm leading-relaxed">
-              Save unique pre-loved and vintage items you love to keep track of
-              them and buy later.
-            </p>
             <Link
               href="/products"
               className="bg-rewear-accent text-rewear-text mt-6 inline-flex h-11 items-center justify-center px-6 text-sm font-semibold transition-opacity hover:opacity-90"
