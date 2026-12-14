@@ -1,7 +1,8 @@
 import { useShopMemberships } from '@/modules/shop/hooks/use-shop-memberships';
-import { createQueryWrapper } from './test-utils';
 import { renderHook, waitFor } from '@testing-library/react';
 import { expect, it, vi } from 'vitest';
+
+import { createQueryWrapper } from './test-utils';
 
 const request = vi.hoisted(() => vi.fn());
 vi.mock('@/shared/api/orval-request', () => ({ orvalRequest: request }));

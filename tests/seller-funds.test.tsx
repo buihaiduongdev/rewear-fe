@@ -1,12 +1,8 @@
-import { SellerFundsSection } from '@/features/seller-dashboard/components/SellerFundsSection';
-import { renderWithQuery } from './test-utils';
-import {
-  fireEvent,
-  screen,
-  waitFor,
-  within,
-} from '@testing-library/react';
+import { SellerFundsSection } from '@/features/seller/funds/components/SellerFundsSection';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { renderWithQuery } from './test-utils';
 
 const { api, useFinance } = vi.hoisted(() => ({
   api: {

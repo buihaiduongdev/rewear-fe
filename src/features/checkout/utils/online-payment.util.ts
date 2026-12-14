@@ -40,9 +40,9 @@ export function isValidCreatedPayment(
 ): boolean {
   return Boolean(
     payment.id &&
-      payment.checkoutId === checkoutId &&
-      Number.isSafeInteger(payment.amount) &&
-      payment.amount > 0,
+    payment.checkoutId === checkoutId &&
+    Number.isSafeInteger(payment.amount) &&
+    payment.amount > 0,
   );
 }
 

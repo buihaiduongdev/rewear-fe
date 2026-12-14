@@ -1,5 +1,5 @@
-import { SellerOrdersSection } from '@/features/seller-dashboard/components/SellerOrdersSection';
-import { SellerOverviewSection } from '@/features/seller-dashboard/components/SellerOverviewSection';
+import { SellerOrdersSection } from '@/features/seller/orders/components/SellerOrdersSection';
+import { SellerOverviewSection } from '@/features/seller/workspace/components/SellerOverviewSection';
 import {
   orderControllerAccept,
   orderControllerReject,
@@ -8,9 +8,10 @@ import {
   shipmentControllerCreate,
   shipmentControllerLabel,
 } from '@/shared/api/query-generated/shipments/shipments';
-import { renderWithQuery } from './test-utils';
 import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { renderWithQuery } from './test-utils';
 
 const useShopOrders = vi.hoisted(() => vi.fn());
 const useShipmentView = vi.hoisted(() => vi.fn());

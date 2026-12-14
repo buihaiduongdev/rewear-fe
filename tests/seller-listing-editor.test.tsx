@@ -1,7 +1,8 @@
-import { SellerListingEditorPage } from '@/features/seller-dashboard/components/SellerListingEditorPage';
-import { renderWithQuery } from './test-utils';
+import { SellerListingEditorPage } from '@/features/seller/listing-editor/components/SellerListingEditorPage';
 import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { renderWithQuery } from './test-utils';
 
 const api = vi.hoisted(() => ({
   create: vi.fn(),

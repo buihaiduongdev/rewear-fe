@@ -3,10 +3,11 @@ import {
   readPendingPaymentRequest,
   savePaymentSession,
 } from '@/modules/payment/payment-session';
-import { createQueryWrapper, createTestQueryClient } from './test-utils';
 import { type UseQueryOptions } from '@tanstack/react-query';
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { createQueryWrapper, createTestQueryClient } from './test-utils';
 
 const api = vi.hoisted(() => ({
   momo: vi.fn(),
@@ -18,7 +19,9 @@ const api = vi.hoisted(() => ({
 }));
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: api.push }) }));
 vi.mock('@/modules/payment/payment-session', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('@/modules/payment/payment-session')>()),
+  ...(await importOriginal<
+    typeof import('@/modules/payment/payment-session')
+  >()),
   redirectToExternalUrl: api.redirect,
 }));
 vi.mock('@/shared/api/query-generated/payments/payments', () => ({

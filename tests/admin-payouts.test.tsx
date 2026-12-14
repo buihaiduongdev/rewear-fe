@@ -1,7 +1,8 @@
 import AdminPayoutsPage from '@/app/admin/payouts/page';
-import { renderWithQuery } from './test-utils';
 import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { renderWithQuery } from './test-utils';
 
 const { api, useSessionMock } = vi.hoisted(() => ({
   api: {

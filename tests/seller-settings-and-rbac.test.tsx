@@ -1,4 +1,4 @@
-import { SellerSettingsSection } from '@/features/seller-dashboard/components/SellerSettingsSection';
+import { SellerSettingsSection } from '@/features/seller/settings/components/SellerSettingsSection';
 import { validateBankAccountFields } from '@/modules/shop/api/shop-bank-accounts';
 import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';

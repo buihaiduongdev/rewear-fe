@@ -1,6 +1,6 @@
 import { Suspense } from 'react';
 
-import { PickupAddressPage } from '@/features/pickup/components/PickupAddressPage';
+import { PickupAddressPage } from '@/features/seller/pickup/components/PickupAddressPage';
 
 export default function Page() {
   return (

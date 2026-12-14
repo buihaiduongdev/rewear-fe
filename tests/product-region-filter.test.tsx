@@ -1,8 +1,9 @@
 import { ProductFilterModal } from '@/features/home/components/ProductFilterModal';
 import { ProductsPage } from '@/features/home/components/ProductsPage';
-import { renderWithQuery } from './test-utils';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { renderWithQuery } from './test-utils';
 
 const navMock = vi.hoisted(() => ({
   replace: vi.fn(),

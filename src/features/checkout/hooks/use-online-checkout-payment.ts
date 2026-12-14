@@ -87,8 +87,8 @@ export function useOnlineCheckoutPayment({
   const paymentId = pointer?.paymentId ?? '';
   const verificationRequired = Boolean(
     pointer &&
-      (pointer.verifyBeforeResume === true ||
-        checkPaymentId === pointer.paymentId),
+    (pointer.verifyBeforeResume === true ||
+      checkPaymentId === pointer.paymentId),
   );
   const queryKey = ['payment-status', userId, paymentId];
   const query = useQuery({
@@ -165,7 +165,9 @@ export function useOnlineCheckoutPayment({
         saved.verifyBeforeResume === true);
 
     if (verify) {
-      const response = await paymentControllerReconcile(activePointer.paymentId);
+      const response = await paymentControllerReconcile(
+        activePointer.paymentId,
+      );
       await client.cancelQueries({ queryKey, exact: true });
       client.setQueryData(queryKey, response);
       if (!isSameIdentity(activeUserId)) return;

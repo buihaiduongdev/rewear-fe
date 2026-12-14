@@ -1,11 +1,6 @@
 import { CheckoutPage } from '@/features/checkout/components/CheckoutPage';
 import { useCheckoutPage } from '@/features/checkout/hooks/use-checkout-page';
 import { readPaymentSession } from '@/modules/payment/payment-session';
-import {
-  createQueryWrapper,
-  createTestQueryClient,
-  renderWithQuery,
-} from './test-utils';
 import { QueryClientProvider } from '@tanstack/react-query';
 import {
   act,
@@ -15,6 +10,12 @@ import {
   waitFor,
 } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+import {
+  createQueryWrapper,
+  createTestQueryClient,
+  renderWithQuery,
+} from './test-utils';
 
 const routerPush = vi.hoisted(() => vi.fn());
 const routerReplace = vi.hoisted(() => vi.fn());
@@ -185,7 +186,9 @@ vi.mock('@/shared/api/query-generated/checkout/checkout', () => ({
 }));
 
 vi.mock('@/modules/payment/payment-session', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('@/modules/payment/payment-session')>()),
+  ...(await importOriginal<
+    typeof import('@/modules/payment/payment-session')
+  >()),
   redirectToExternalUrl: mockApi.redirectToExternalUrl,
 }));
 vi.mock('@/shared/api/generated/checkout/checkout', () => ({

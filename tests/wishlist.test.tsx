@@ -1,7 +1,8 @@
 import { SaveToWishlistButton } from '@/modules/wishlist/components/SaveToWishlistButton';
-import { renderWithQuery } from './test-utils';
 import { fireEvent, screen } from '@testing-library/react';
 import { expect, it, vi } from 'vitest';
+
+import { renderWithQuery } from './test-utils';
 
 const request = vi.hoisted(() => vi.fn());
 

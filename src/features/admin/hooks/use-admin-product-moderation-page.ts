@@ -12,11 +12,7 @@ import {
 } from './use-admin-moderation';
 
 export type ModerationStatusTab =
-  | 'PENDING_REVIEW'
-  | 'ACTIVE'
-  | 'DRAFT'
-  | 'INACTIVE'
-  | 'SUSPENDED';
+  'PENDING_REVIEW' | 'ACTIVE' | 'DRAFT' | 'INACTIVE' | 'SUSPENDED';
 
 const PAGE_LIMIT = 10;
 

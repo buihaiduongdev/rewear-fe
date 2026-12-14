@@ -1,15 +1,16 @@
 import * as React from 'react';
 
 import { AdminWorkspaceLayout } from '@/features/admin/AdminWorkspaceLayout';
-import { AdminDisputesPage } from '@/features/admin/disputes/AdminDisputesPage';
-import { ReturnLabelDialog } from '@/features/admin/disputes/ReturnLabelDialog';
+import { AdminDisputesPage } from '@/features/admin/disputes/components/AdminDisputesPage';
+import { ReturnLabelDialog } from '@/features/admin/disputes/components/ReturnLabelDialog';
 import { AdminCodSettingsPage } from '@/features/admin/settings/AdminCodSettingsPage';
-import { AdminUsersShopsPage } from '@/features/admin/users/AdminUsersShopsPage';
+import { AdminUsersShopsPage } from '@/features/admin/users/components/AdminUsersShopsPage';
 import { BuyerDisputePanel } from '@/features/orders/components/BuyerDisputePanel';
-import { SellerReturnsSection } from '@/features/seller-dashboard/components/SellerReturnsSection';
-import { renderWithQuery } from './test-utils';
+import { SellerReturnsSection } from '@/features/seller/returns/components/SellerReturnsSection';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { renderWithQuery } from './test-utils';
 
 const mocks = vi.hoisted(() => ({
   useSession: vi.fn(),
@@ -71,8 +72,6 @@ vi.mock('@/shared/api/query-generated/users/users', () => ({
 vi.mock('@/shared/api/query-generated/shops/shops', () => ({
   useShopControllerFindAll: mocks.useShopFindAll,
 }));
-
-
 
 const futureIso = new Date(Date.now() + 48 * 60 * 60 * 1000).toISOString();
 

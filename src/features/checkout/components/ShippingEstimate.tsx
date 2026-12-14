@@ -69,9 +69,7 @@ export function ShippingEstimateForOrder({
   const [deliveryModalOpen, setDeliveryModalOpen] = useState(false);
   const order = quote?.orders.find((row) => row.orderId === orderId);
   const quoted =
-    state.fresh &&
-    order?.status === 'AVAILABLE' &&
-    order.fee !== null;
+    state.fresh && order?.status === 'AVAILABLE' && order.fee !== null;
   const estimatedDate = quoted
     ? formatEstimatedDelivery(order.estimatedDeliveryAt)
     : null;

@@ -15,9 +15,9 @@ export function useAdminPaymentRefunds() {
     !session?.error &&
     session?.user?.role === 'ADMIN' &&
     Boolean(userId);
-  const [filter, setFilter] = useState<PaymentControllerListRefundsState | 'ALL'>(
-    'ALL',
-  );
+  const [filter, setFilter] = useState<
+    PaymentControllerListRefundsState | 'ALL'
+  >('ALL');
   const query = useQuery({
     queryKey: ['admin-payment-refunds', userId, filter],
     queryFn: ({ signal }) =>

@@ -29,9 +29,7 @@ export function renderWithQuery(
   const client = createTestQueryClient(options);
   return {
     client,
-    ...render(
-      <QueryClientProvider client={client}>{ui}</QueryClientProvider>,
-    ),
+    ...render(<QueryClientProvider client={client}>{ui}</QueryClientProvider>),
   };
 }
 

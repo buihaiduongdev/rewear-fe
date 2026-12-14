@@ -1,4 +1,4 @@
-import { SellerPendingOrders } from '@/features/seller-dashboard/components/SellerPendingOrders';
+import { SellerPendingOrders } from '@/features/seller/orders/components/SellerPendingOrders';
 import {
   orderControllerAccept,
   orderControllerReject,

@@ -1,4 +1,4 @@
-import { useSellerDashboard } from '@/features/seller-dashboard/hooks/use-seller-dashboard';
+import { useSellerDashboard } from '@/features/seller/workspace/hooks/use-seller-dashboard';
 import { renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 

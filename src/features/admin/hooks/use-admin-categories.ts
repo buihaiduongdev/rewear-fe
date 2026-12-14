@@ -12,8 +12,8 @@ import {
 import { useQueryClient } from '@tanstack/react-query';
 
 import {
-  filterCategories,
   type ActiveFilter,
+  filterCategories,
 } from '../utils/admin-categories.util';
 
 export function useAdminCategories() {
@@ -66,9 +66,7 @@ export function useAdminCategories() {
     setModalOpen(false);
   }
 
-  function handleToggleActive(
-    category: CategoryControllerFindAll200DataItem,
-  ) {
+  function handleToggleActive(category: CategoryControllerFindAll200DataItem) {
     setToggleError('');
     setFeedback('');
     updateMutation.mutate(

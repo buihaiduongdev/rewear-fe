@@ -86,11 +86,12 @@ export function CheckoutOrderSummary({
   isCypress: boolean;
   actionClass: string;
 }) {
-  const walletHint = !canCoverWithWallet && availableWalletBalance > 0
-    ? ' · Full order coverage required'
-    : canCoverWithWallet
-      ? ' · Covers 100% of total'
-      : ' · No refund balance';
+  const walletHint =
+    !canCoverWithWallet && availableWalletBalance > 0
+      ? ' · Full order coverage required'
+      : canCoverWithWallet
+        ? ' · Covers 100% of total'
+        : ' · No refund balance';
 
   return (
     <aside
