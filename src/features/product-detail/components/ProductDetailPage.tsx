@@ -18,6 +18,12 @@ import { ProductGallery } from './ProductGallery';
 import { ProductHowToMeasureModal } from './ProductModals';
 import { RelatedProducts } from './RelatedProducts';
 
+function getAddToCartLabel(isSoldOut: boolean, alreadyInCart?: boolean) {
+  if (isSoldOut) return 'Sold out / Reserved';
+  if (alreadyInCart) return 'In cart';
+  return 'Add to cart';
+}
+
 export function ProductDetailPage({ id }: { id: string }) {
   const [howToMeasureOpen, setHowToMeasureOpen] = useState(false);
   const {
@@ -40,7 +46,8 @@ export function ProductDetailPage({ id }: { id: string }) {
     preferredAddressId,
     buyWithAddress,
   } = useProductPurchase(product);
-  const isSoldOut = product?.status && product.status !== 'ACTIVE';
+  const isSoldOut = Boolean(product?.status && product.status !== 'ACTIVE');
+  const addToCartLabel = getAddToCartLabel(isSoldOut, alreadyInCart);
 
   if (isLoading) {
     return <ProductDetailSkeleton />;
@@ -124,52 +131,26 @@ export function ProductDetailPage({ id }: { id: string }) {
 
           {/* Size & Condition Side-by-side (Figma 53:775) */}
           <div className="grid grid-cols-2 gap-6">
-            <div className="space-y-1.5">
-              <span className="text-rewear-muted block text-sm font-semibold">
-                Size
-              </span>
-              <p className="text-rewear-text text-base font-medium">
-                {product.size || 'One size'}
-              </p>
-            </div>
-            <div className="space-y-1.5">
-              <span className="text-rewear-muted block text-sm font-semibold">
-                Condition
-              </span>
-              <p className="text-rewear-text text-base font-medium">
-                {formatCondition(product.condition)}
-              </p>
-            </div>
-            {product.category?.name && (
-              <div className="space-y-1.5">
-                <span className="text-rewear-muted block text-sm font-semibold">
-                  Category
-                </span>
-                <p className="text-rewear-text text-base font-medium">
-                  {product.category.name}
-                </p>
-              </div>
-            )}
-            {product.brand && (
-              <div className="space-y-1.5">
-                <span className="text-rewear-muted block text-sm font-semibold">
-                  Brand
-                </span>
-                <p className="text-rewear-text text-base font-medium">
-                  {product.brand}
-                </p>
-              </div>
-            )}
-            {product.color && (
-              <div className="space-y-1.5">
-                <span className="text-rewear-muted block text-sm font-semibold">
-                  Color
-                </span>
-                <p className="text-rewear-text text-base font-medium">
-                  {product.color}
-                </p>
-              </div>
-            )}
+            {[
+              { label: 'Size', value: product.size || 'One size' },
+              { label: 'Condition', value: formatCondition(product.condition) },
+              { label: 'Category', value: product.category?.name },
+              { label: 'Brand', value: product.brand },
+              { label: 'Color', value: product.color },
+            ]
+              .filter((spec): spec is { label: string; value: string } =>
+                Boolean(spec.value),
+              )
+              .map(({ label, value }) => (
+                <div key={label} className="space-y-1.5">
+                  <span className="text-rewear-muted block text-sm font-semibold">
+                    {label}
+                  </span>
+                  <p className="text-rewear-text text-base font-medium">
+                    {value}
+                  </p>
+                </div>
+              ))}
           </div>
 
           {/* Purchase Actions (Figma 53:785) */}
@@ -180,11 +161,7 @@ export function ProductDetailPage({ id }: { id: string }) {
               loading={isPending && !isBuyingNow}
               onClick={handleAddToCart}
             >
-              {isSoldOut
-                ? 'Sold out / Reserved'
-                : alreadyInCart
-                  ? 'In cart'
-                  : 'Add to cart'}
+              {addToCartLabel}
             </Button>
 
             <div className="grid grid-cols-2 gap-3">

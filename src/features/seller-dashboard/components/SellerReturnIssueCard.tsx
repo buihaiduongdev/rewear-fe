@@ -6,6 +6,7 @@ import {
   formatIctDateTime,
   RETURN_STATE_LABELS,
 } from '@/modules/disputes/api';
+import { DisputeMessageList } from '@/modules/disputes/components/DisputeMessageList';
 import type { disputeControllerCaseDetail } from '@/shared/api/generated/disputes/disputes';
 import { FileText, PackageCheck } from 'lucide-react';
 
@@ -131,34 +132,11 @@ export function SellerReturnIssueCard({
       {messages.length > 0 && (
         <div className="space-y-2">
           <h4 className="text-sm font-semibold">Replies ({messages.length})</h4>
-          {messages.map((msg) => (
-            <div
-              key={msg.id}
-              className="bg-rewear-soft space-y-1 rounded-lg p-3 text-sm"
-            >
-              <div className="flex items-center justify-between text-xs">
-                <span className="font-semibold">{msg.party}</span>
-                <span className="text-rewear-muted font-mono">
-                  {formatIctDateTime(msg.createdAt)}
-                </span>
-              </div>
-              <p>{msg.text}</p>
-              {msg.evidenceIds.length > 0 && (
-                <div className="flex flex-wrap gap-2 pt-1">
-                  {msg.evidenceIds.map((evId, idx) => (
-                    <button
-                      key={evId}
-                      type="button"
-                      onClick={() => onDownload(evId)}
-                      className="text-xs font-semibold underline"
-                    >
-                      Counter-evidence {idx + 1}
-                    </button>
-                  ))}
-                </div>
-              )}
-            </div>
-          ))}
+          <DisputeMessageList
+            messages={messages}
+            attachmentPrefix="Counter-evidence"
+            onDownload={onDownload}
+          />
         </div>
       )}
 
