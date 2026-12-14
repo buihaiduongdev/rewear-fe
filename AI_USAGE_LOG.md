@@ -936,4 +936,16 @@ Ghi một mục cho mỗi task có dùng AI. Cập nhật liên kết PR/commit 
 - **Phần tự làm hoặc đã chỉnh sửa:** Chốt ranh giới giữa hằng số giao diện (giữ ở component) với logic thuần (đưa sang tiện ích), chia batch song song trên worktree riêng, rà soát diff phát hiện và bổ sung xoá lỗi validation trước khi gửi cùng kiểm tra chống ghi đè trạng thái hộp thoại cũ khi xem biên lai.
 - **Cách kiểm chứng:** `slop-lint` trên toàn bộ `src/` đạt 0 issues trên 406 tệp, `pnpm check` pass 100% (0 lỗi, 0 cảnh báo), `pnpm test` pass 46/46 files (243/243 tests), `pnpm build` build production thành công (39/39 trang tĩnh).
 - **Lỗi hoặc đề xuất sai của AI đã phát hiện:** Phát hiện một số lỗi cú pháp JSX/TypeScript phát sinh khi chạy qua gateway ở phân hệ quản trị và một số lỗi kiểu dữ liệu nhỏ sau khi tách component; đã tự kiểm tra, sửa lại toàn bộ và chạy lại đủ 4 cổng kiểm tra.
-- **Minh chứng:** Branch `refactor/clean-fe-slop-lint` (PR chuẩn bị mở sau bước này).
+- **Minh chứng:** Branch `refactor/clean-fe-slop-lint` (PR #77).
+
+### 2026-12-14 — Sắp xếp lại cấu trúc thư mục phân hệ quản trị và người bán
+
+- **Người thực hiện:** Bùi Hải Dương
+- **Công cụ:** Antigravity, Claude Code
+- **Mục đích và phạm vi:** Chuẩn hoá cấu trúc thư mục con theo 3 tầng (giao diện, hook và tiện ích) cho các màn hình quản trị và gom toàn bộ các phân hệ của người bán về một nhóm thư mục thống nhất mà không thay đổi hành vi nghiệp vụ.
+- **Prompt chính:** Di chuyển và sắp xếp lại các tệp trong phân hệ quản trị và phân hệ người bán về cấu trúc thư mục đồng nhất theo từng mảng chức năng, cập nhật toàn bộ đường dẫn import tương ứng, giữ nguyên logic hiện có và kiểm chứng lại trước khi mở PR.
+- **Đầu ra AI được sử dụng:** Di chuyển các tệp bằng `git mv` để chuẩn hoá cấu trúc thư mục cho các mảng đối soát COD, tranh chấp, người dùng và chi trả của quản trị; gom toàn bộ bảng điều khiển người bán, trình soạn tin đăng, đơn hàng, hoàn trả, tài chính, định danh KYC, cài đặt, đánh giá, địa chỉ lấy hàng, gói vận chuyển và mở cửa hàng về cùng nhóm thư mục người bán; cập nhật các đường dẫn import liên quan trong mã nguồn và kiểm thử.
+- **Phần tự làm hoặc đã chỉnh sửa:** Chốt cấu trúc thư mục chuẩn giữa hai phân hệ, kiểm soát phạm vi chỉ di chuyển tệp và cập nhật import không đổi logic, chạy lại đủ 4 cổng kiểm tra chất lượng trước khi mở PR.
+- **Cách kiểm chứng:** `slop-lint --preset nextjs` đạt 0 issues trên 464 tệp, `pnpm check` pass 100% (0 lỗi, 0 cảnh báo), `pnpm test` pass 46/46 files (243/243 tests), `pnpm build` pass 39/39 routes, `git diff --check` pass 0 lỗi.
+- **Lỗi hoặc đề xuất sai của AI đã phát hiện:** Không phát hiện.
+- **Minh chứng:** Branch `refactor/reorganize-fe-folders`, commit `8148640`.
