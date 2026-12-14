@@ -2,7 +2,7 @@ import { parseAsString, parseAsStringLiteral } from 'nuqs';
 
 import { parseAsPage } from '@/shared/utils/search-params.util';
 
-export const MODERATION_STATUS_TABS = [
+const MODERATION_STATUS_TABS = [
   'PENDING_REVIEW',
   'ACTIVE',
   'DRAFT',

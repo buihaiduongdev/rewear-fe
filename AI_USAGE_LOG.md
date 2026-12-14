@@ -972,3 +972,15 @@ Ghi một mục cho mỗi task có dùng AI. Cập nhật liên kết PR/commit 
 - **Cách kiểm chứng:** `slop-lint --preset nextjs` đạt 0 issues trên 469 tệp, `pnpm check` pass 100% (0 lỗi, 0 cảnh báo), `pnpm test` pass 46/46 files (243/243 tests), `pnpm build` pass 39/39 routes, `git diff --check` pass 0 lỗi.
 - **Lỗi hoặc đề xuất sai của AI đã phát hiện:** Không phát hiện.
 - **Minh chứng:** PR #79, branch `buihaiduongdev/rhf-forms`, commit `8f49380`.
+
+### 2026-12-14 — Tổ chức lại thư mục kiểm thử thành 3 tầng và bổ sung property-based tests
+
+- **Người thực hiện:** Bùi Hải Dương
+- **Công cụ:** Antigravity
+- **Mục đích và phạm vi:** Sắp xếp lại toàn bộ bộ kiểm thử frontend thành 3 tầng rõ ràng (tiện ích dùng chung, unit test chạy thuần Node và integration test chạy jsdom theo phân hệ), gộp gọn các tệp kiểm thử trùng lặp, bổ sung property-based test bằng `fast-check` cho 8 nhóm hàm thuần mới tách và dọn nốt 2 export không còn sử dụng.
+- **Prompt chính:** Tổ chức lại thư mục kiểm thử frontend thành 3 tầng theo nhóm helper, unit chạy môi trường Node nhẹ và integration theo phân hệ buyer/seller/admin/shared, gộp gọn các tệp test giao diện trùng lặp, bổ sung kiểm thử thuộc tính với `fast-check` cho các hàm tiện ích thuần mới tách, đồng thời bỏ 2 export thừa trên nhánh chính rồi mở PR.
+- **Đầu ra AI được sử dụng:** Di chuyển toàn bộ tệp kiểm thử bằng `git mv` vào 3 tầng và cấu hình tách 2 project `unit` (`node`) và `integration` (`jsdom`) trong cấu hình Vitest; gộp gọn nhóm test chi tiết sản phẩm (3 tệp thành 1) và đơn hàng người bán (2 tệp thành 1) mà không mất assertion; tách hàm định dạng ngày giao dự kiến khỏi component để unit test chạy thuần Node; chuyển test slug sang gọi hàm thật; bổ sung property-based tests cho 8 nhóm hàm thuần (phân trang URL, truy vấn danh mục, kiểm tra form biên lai COD, gói vận chuyển, sổ ví/xu, rút tiền shop, tính trang và tạo slug); bỏ 2 export không dùng ở nhóm cấu hình tham số tìm kiếm quản trị.
+- **Phần tự làm hoặc đã chỉnh sửa:** Khảo sát phân loại toàn bộ 46 tệp kiểm thử và top 8 hàm thuần cần viết `fast-check`, chốt cấu hình tách môi trường `node`/`jsdom` để giảm tải CPU khi chạy kiểm thử, chạy quét lại `slop-lint` và nghiệm thu trước khi mở PR.
+- **Cách kiểm chứng:** `slop-lint --preset nextjs` đạt 0 issues trên 474 tệp, `pnpm check` pass 100% (0 lỗi, 0 cảnh báo), `vitest --project unit` pass 34/34 tests, các tệp integration gộp/sửa pass 18/18 tests, toàn bộ bộ kiểm thử tiếp tục chạy đầy đủ trên GitHub CI.
+- **Lỗi hoặc đề xuất sai của AI đã phát hiện:** Không phát hiện.
+- **Minh chứng:** PR #81, branch `refactor/reorganize-tests-and-pbt`, commit `e3813c8`.
