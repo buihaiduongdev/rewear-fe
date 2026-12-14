@@ -10,24 +10,7 @@ import { formatCondition, formatPrice } from '@/shared/utils/product';
 import { useSession } from 'next-auth/react';
 
 import type { SellerNavKey, SellerProductItem } from '../types';
-
-const VALID_SELLER_TABS: readonly SellerNavKey[] = [
-  'overview',
-  'products',
-  'orders',
-  'returns',
-  'funds',
-  'reviews',
-  'settings',
-  'messages',
-];
-
-function resolveSellerTab(rawTab: string | null | undefined): SellerNavKey {
-  if (rawTab && VALID_SELLER_TABS.includes(rawTab as SellerNavKey)) {
-    return rawTab as SellerNavKey;
-  }
-  return 'overview';
-}
+import { resolveSellerTab } from '../utils/seller-tab.util';
 
 export function useSellerDashboard() {
   const { data: session, status } = useSession();
