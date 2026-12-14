@@ -984,3 +984,15 @@ Ghi một mục cho mỗi task có dùng AI. Cập nhật liên kết PR/commit 
 - **Cách kiểm chứng:** `slop-lint --preset nextjs` đạt 0 issues trên 474 tệp, `pnpm check` pass 100% (0 lỗi, 0 cảnh báo), `vitest --project unit` pass 34/34 tests, các tệp integration gộp/sửa pass 18/18 tests, toàn bộ bộ kiểm thử tiếp tục chạy đầy đủ trên GitHub CI.
 - **Lỗi hoặc đề xuất sai của AI đã phát hiện:** Không phát hiện.
 - **Minh chứng:** PR #81, branch `refactor/reorganize-tests-and-pbt`, commit `e3813c8`.
+
+### 2026-12-14 — Sửa lỗi báo cáo vi phạm, đồng bộ đánh giá cửa hàng và hiển thị logo shop trong hội thoại
+
+- **Người thực hiện:** Bùi Hải Dương
+- **Công cụ:** Antigravity
+- **Mục đích và phạm vi:** Khắc phục lỗi CORS khi gửi báo cáo vi phạm cửa hàng/sản phẩm, tái sử dụng thẻ đánh giá dùng chung cho trang gian hàng công khai, hiển thị avatar cửa hàng trong hội thoại tin nhắn và dọn bỏ các dòng mô tả thừa trên giao diện.
+- **Prompt chính:** Sửa 5 điểm phản hồi giao diện và lỗi ở trang yêu thích, trang tin nhắn và trang gian hàng công khai: bỏ subtitle thừa ở trang yêu thích và hộp thoại báo cáo, gỡ header gây lỗi CORS khi gửi báo cáo vi phạm, đồng bộ thẻ đánh giá trên trang cửa hàng với drawer chi tiết sản phẩm, đồng thời sinh lại client API qua Orval và hiển thị logo cửa hàng trong hội thoại rồi mở PR.
+- **Đầu ra AI được sử dụng:** Gỡ header `Idempotency-Key` không nằm trong whitelist CORS và state thừa khỏi luồng gửi báo cáo vi phạm; chuyển phần đánh giá trên trang gian hàng sang dùng chung thành phần thẻ đánh giá có đủ tên người mua, ngày và phản hồi shop; sinh lại client API từ OpenAPI qua Orval và gắn avatar cửa hàng vào danh sách cùng tiêu đề hội thoại phía người mua; bỏ 2 dòng mô tả thừa ở trang yêu thích và hộp thoại báo cáo, đồng thời cập nhật kiểm thử liên quan.
+- **Phần tự làm hoặc đã chỉnh sửa:** Kiểm tra trực tiếp từng màn hình trên trình duyệt, phát hiện lỗi gửi báo cáo không hiện log ở backend, yêu cầu sinh lại client API bằng Orval thay vì sửa tay và nghiệm thu trước khi mở PR.
+- **Cách kiểm chứng:** `pnpm check` pass 100% (TypeScript và ESLint, 0 lỗi, 0 cảnh báo), 5 tệp kiểm thử liên quan pass 22/22 tests; toàn bộ bộ kiểm thử tiếp tục chạy trên GitHub CI.
+- **Lỗi hoặc đề xuất sai của AI đã phát hiện:** Lần đầu worker sửa tay trường `shopLogoUrl` trong tệp model generated thay vì chạy Orval; đã tải OpenAPI mới nhất từ backend và chạy lại `pnpm api:generate` cho chuẩn đồng bộ.
+- **Minh chứng:** PR #82, branch `fix/ui-feedback-and-report-cors`, commit `90dcc64`.

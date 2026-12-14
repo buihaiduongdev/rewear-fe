@@ -1,7 +1,7 @@
 'use client';
 
+import { ReviewEntryBody } from '@/modules/ratings/components/ReviewEntryBody';
 import type { ratingsControllerShop } from '@/shared/api/generated/shop-ratings/shop-ratings';
-import { Star } from 'lucide-react';
 
 type ShopRatingsData = Awaited<
   ReturnType<typeof ratingsControllerShop>
@@ -44,24 +44,12 @@ export function ShopReviewsSection({
             key={review.id}
             className="border-rewear-border space-y-3 border p-5"
           >
-            <div className="flex items-center justify-between gap-2">
-              <span className="inline-flex items-center gap-1 font-mono text-xs font-semibold">
-                <Star
-                  size={13}
-                  className="fill-rewear-text text-rewear-text"
-                  aria-hidden="true"
-                />
-                {review.stars}.0
-              </span>
-              <span className="text-rewear-muted text-xs">
-                {review.verifiedTransaction
-                  ? 'Verified purchase'
-                  : 'Buyer review'}
-              </span>
-            </div>
-            {review.comment && (
-              <p className="text-sm leading-6">{review.comment}</p>
-            )}
+            <ReviewEntryBody
+              stars={review.stars}
+              buyerName={review.buyerName}
+              updatedAt={review.updatedAt}
+              comment={review.comment}
+            />
             {review.reply && (
               <div className="bg-rewear-soft space-y-1 p-3 text-xs leading-5">
                 <span className="font-semibold">Reply from {shopName}</span>

@@ -115,6 +115,7 @@ export const ChatControllerListResponse = zod.object({
           .uuid()
           .regex(chatControllerListResponseDataItemsItemShopIdRegExp),
         shopName: zod.string(),
+        shopLogoUrl: zod.string().nullable(),
         side: zod.enum(['BUYER', 'SHOP']),
         unreadCount: zod
           .int()
@@ -174,6 +175,7 @@ export const ChatControllerDetailResponse = zod.object({
     buyerName: zod.string(),
     shopId: zod.uuid().regex(chatControllerDetailResponseDataShopIdRegExp),
     shopName: zod.string(),
+    shopLogoUrl: zod.string().nullable(),
     side: zod.enum(['BUYER', 'SHOP']),
     unreadCount: zod
       .int()
@@ -405,6 +407,7 @@ export const ChatControllerReadResponse = zod.object({
     buyerName: zod.string(),
     shopId: zod.uuid().regex(chatControllerReadResponseDataShopIdRegExp),
     shopName: zod.string(),
+    shopLogoUrl: zod.string().nullable(),
     side: zod.enum(['BUYER', 'SHOP']),
     unreadCount: zod
       .int()

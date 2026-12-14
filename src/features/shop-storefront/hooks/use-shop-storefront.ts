@@ -2,14 +2,13 @@
 
 import { useRouter } from 'next/navigation';
 
-import { useQueryState } from 'nuqs';
-
 import { ratingsControllerShop } from '@/shared/api/generated/shop-ratings/shop-ratings';
 import { useProductControllerFindAll } from '@/shared/api/query-generated/products/products';
 import { useShopControllerFindOne } from '@/shared/api/query-generated/shops/shops';
 import { formatMonthYear } from '@/shared/utils/date';
 import { parseAsPage } from '@/shared/utils/search-params.util';
 import { useQuery } from '@tanstack/react-query';
+import { useQueryState } from 'nuqs';
 
 const PAGE_LIMIT = 12;
 

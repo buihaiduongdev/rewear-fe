@@ -5,7 +5,6 @@ import Link from 'next/link';
 import {
   Dialog,
   DialogContent,
-  DialogDescription,
   DialogTitle,
 } from '@/shared/components/ui/dialog';
 import { Flag } from 'lucide-react';
@@ -28,7 +27,6 @@ export function ReportViolationDialog({
     targetType,
     selectTarget,
     register,
-    resetIdempotency,
     error,
     reportLabel,
     callbackUrl,
@@ -79,10 +77,6 @@ export function ReportViolationDialog({
             <DialogTitle className="text-[28px] leading-[34px] font-semibold tracking-[-0.02em]">
               Report violation
             </DialogTitle>
-            <DialogDescription className="text-rewear-muted text-sm">
-              Help keep RE.WEAR trustworthy by flagging counterfeit, misleading,
-              or prohibited items.
-            </DialogDescription>
           </div>
 
           {productId && shopId && (
@@ -123,7 +117,7 @@ export function ReportViolationDialog({
             </label>
             <select
               id="report-reason"
-              {...register('reason', { onChange: resetIdempotency })}
+              {...register('reason')}
               className="w-full bg-transparent text-sm font-semibold outline-none"
             >
               {REPORT_REASON_OPTIONS.map((option) => (
@@ -145,7 +139,7 @@ export function ReportViolationDialog({
               id="report-description"
               rows={3}
               maxLength={4000}
-              {...register('description', { onChange: resetIdempotency })}
+              {...register('description')}
               placeholder="Explain what looks counterfeit, misleading, or violates policy…"
               className="w-full resize-none bg-transparent text-sm outline-none"
             />

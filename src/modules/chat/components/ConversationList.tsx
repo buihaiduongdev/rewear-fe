@@ -4,6 +4,7 @@ import type {
   ChatControllerList200DataItemsItem as ChatConversation,
   ChatControllerList200DataItemsItemSide as ChatSide,
 } from '@/shared/api/models';
+import { ShopAvatar } from '@/shared/components/marketplace/ShopAvatar';
 import type { UseInfiniteQueryResult } from '@tanstack/react-query';
 
 export function ConversationList({
@@ -61,7 +62,16 @@ export function ConversationList({
                       : 'hover:bg-rewear-soft/60'
                   }`}
                 >
-                  <span className="truncate">{title}</span>
+                  <span className="flex min-w-0 items-center gap-2.5">
+                    {side === 'BUYER' && (
+                      <ShopAvatar
+                        name={item.shopName}
+                        logoUrl={item.shopLogoUrl}
+                        size="sm"
+                      />
+                    )}
+                    <span className="truncate">{title}</span>
+                  </span>
                   {item.unreadCount > 0 && (
                     <span
                       aria-label={`${item.unreadCount} unread`}

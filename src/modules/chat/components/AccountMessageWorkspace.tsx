@@ -3,6 +3,7 @@
 import Link from 'next/link';
 
 import { getApiErrorMessage } from '@/shared/api/api-error';
+import { ShopAvatar } from '@/shared/components/marketplace/ShopAvatar';
 
 import {
   type MessageWorkspaceProps,
@@ -71,13 +72,22 @@ export function AccountMessageWorkspace(props: MessageWorkspaceProps) {
           ) : (
             <>
               <div className="border-rewear-border flex items-center justify-between border-b pb-4">
-                <h2 className="text-lg font-semibold">
-                  {activeConversation
-                    ? side === 'BUYER'
-                      ? activeConversation.shopName
-                      : activeConversation.buyerName
-                    : 'Conversation'}
-                </h2>
+                <div className="flex min-w-0 items-center gap-3">
+                  {activeConversation && side === 'BUYER' && (
+                    <ShopAvatar
+                      name={activeConversation.shopName}
+                      logoUrl={activeConversation.shopLogoUrl}
+                      size="md"
+                    />
+                  )}
+                  <h2 className="text-lg font-semibold">
+                    {activeConversation
+                      ? side === 'BUYER'
+                        ? activeConversation.shopName
+                        : activeConversation.buyerName
+                      : 'Conversation'}
+                  </h2>
+                </div>
                 {activeConversation && side === 'BUYER' && (
                   <Link
                     href={`/shops/${encodeURIComponent(activeConversation.shopId)}`}
