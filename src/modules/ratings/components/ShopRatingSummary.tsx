@@ -2,7 +2,6 @@
 
 import { useState } from 'react';
 
-import { ratingsControllerShop } from '@/shared/api/generated/shop-ratings/shop-ratings';
 import {
   Dialog,
   DialogContent,
@@ -10,10 +9,11 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/shared/components/ui/dialog';
-import { useQuery } from '@tanstack/react-query';
 import { Star } from 'lucide-react';
 
-import { ReviewEntryBody, StarRow } from './ReviewEntryBody';
+import { useShopRatings } from '../hooks/use-shop-ratings';
+import { ReviewEntryBody } from './ReviewEntryBody';
+import { StarRow } from './StarRow';
 
 export function ShopRatingSummary({
   shopId,
@@ -24,11 +24,7 @@ export function ShopRatingSummary({
 }) {
   const [reviewsOpen, setReviewsOpen] = useState(false);
 
-  const query = useQuery({
-    queryKey: ['ratings', 'shop', shopId],
-    queryFn: () => ratingsControllerShop(shopId, { offset: 0 }),
-    enabled: Boolean(shopId),
-  });
+  const query = useShopRatings(shopId);
 
   if (query.isPending || query.isError || !query.data) return null;
 
