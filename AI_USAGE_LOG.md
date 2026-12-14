@@ -960,4 +960,4 @@ Ghi một mục cho mỗi task có dùng AI. Cập nhật liên kết PR/commit 
 - **Phần tự làm hoặc đã chỉnh sửa:** Khảo sát phạm vi form nhiều trường cần chuẩn hoá, tách ranh giới không xung đột với nhánh đồng bộ URL state, rà soát quy ước tách lớp component/hook và nghiệm thu kết quả kiểm thử.
 - **Cách kiểm chứng:** `slop-lint --preset nextjs` đạt 0 issues trên 469 tệp, `pnpm check` pass 100% (0 lỗi, 0 cảnh báo), `pnpm test` pass 46/46 files (243/243 tests), `pnpm build` pass 39/39 routes, `git diff --check` pass 0 lỗi.
 - **Lỗi hoặc đề xuất sai của AI đã phát hiện:** Không phát hiện.
-- **Minh chứng:** Branch `buihaiduongdev/rhf-forms`, commit `8f49380`.
+- **Minh chứng:** PR #79, branch `buihaiduongdev/rhf-forms`, commit `8f49380`.
