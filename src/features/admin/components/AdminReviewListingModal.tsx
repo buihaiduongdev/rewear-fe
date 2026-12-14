@@ -94,25 +94,28 @@ export function AdminReviewListingModal({
     setActionError(getApiErrorMessage(error));
   }
 
-  async function handleApprove() {
+  function handleApprove() {
     if (!productId || !moderation) return;
     setActionError('');
-    try {
-      await moderateMutation.mutateAsync({
+    moderateMutation.mutate(
+      {
         productId,
         data: {
           version: moderation.version,
           decision: 'APPROVE',
         },
-      });
-      onModerated(`Approved "${detail?.title ?? 'listing'}".`);
-      onClose();
-    } catch (error) {
-      handleActionError(error);
-    }
+      },
+      {
+        onSuccess: () => {
+          onModerated(`Approved "${detail?.title ?? 'listing'}".`);
+          onClose();
+        },
+        onError: handleActionError,
+      },
+    );
   }
 
-  async function handleReject() {
+  function handleReject() {
     if (!productId || !moderation) return;
     const trimmedReason = reason.trim();
     if (!trimmedReason) {
@@ -120,23 +123,26 @@ export function AdminReviewListingModal({
       return;
     }
     setActionError('');
-    try {
-      await moderateMutation.mutateAsync({
+    moderateMutation.mutate(
+      {
         productId,
         data: {
           version: moderation.version,
           decision: 'REJECT',
           reason: trimmedReason,
         },
-      });
-      onModerated(`Rejected "${detail?.title ?? 'listing'}".`);
-      onClose();
-    } catch (error) {
-      handleActionError(error);
-    }
+      },
+      {
+        onSuccess: () => {
+          onModerated(`Rejected "${detail?.title ?? 'listing'}".`);
+          onClose();
+        },
+        onError: handleActionError,
+      },
+    );
   }
 
-  async function handleSuspend() {
+  function handleSuspend() {
     if (!productId || !moderation) return;
     const trimmedReason = reason.trim();
     if (!trimmedReason) {
@@ -144,16 +150,19 @@ export function AdminReviewListingModal({
       return;
     }
     setActionError('');
-    try {
-      await suspendMutation.mutateAsync({
+    suspendMutation.mutate(
+      {
         productId,
         data: { reason: trimmedReason, version: moderation.version },
-      });
-      onModerated(`Suspended "${detail?.title ?? 'listing'}".`);
-      onClose();
-    } catch (error) {
-      handleActionError(error);
-    }
+      },
+      {
+        onSuccess: () => {
+          onModerated(`Suspended "${detail?.title ?? 'listing'}".`);
+          onClose();
+        },
+        onError: handleActionError,
+      },
+    );
   }
 
   return (

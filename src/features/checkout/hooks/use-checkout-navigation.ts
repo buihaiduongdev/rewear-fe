@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 
 import { clearActiveCheckout } from '@/shared/utils/checkout-session';
 
-import type { CheckoutWithCoinsData } from '../api/checkout-payment.api';
+import type { CheckoutWithCoinsData } from '../types';
 
 export function useCheckoutNavigation(
   id: string,

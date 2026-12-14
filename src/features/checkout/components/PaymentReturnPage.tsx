@@ -10,7 +10,7 @@ import {
   isPendingPayment,
   readPaymentSession,
   resolvePaymentReturnId,
-  savePaymentSession,
+  trySavePaymentSession,
 } from '@/modules/payment/payment-session';
 import { MarketplaceHeader } from '@/shared/components/marketplace/MarketplaceHeader';
 import { MobileNavigation } from '@/shared/components/marketplace/MobileNavigation';
@@ -61,11 +61,7 @@ export function PaymentReturnPage({
 
     const saved = readPaymentSession(userId);
     if (saved?.paymentId === paymentId && saved.provider === 'PAYOS') {
-      try {
-        savePaymentSession(userId, { ...saved, verifyBeforeResume: true });
-      } catch {
-        // The return link still carries the instruction to verify this attempt.
-      }
+      trySavePaymentSession(userId, { ...saved, verifyBeforeResume: true });
     }
   }, [authenticated, cancellationReturn, paymentId, userId]);
   const error = authenticated && query.isError;

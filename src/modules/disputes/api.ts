@@ -1,22 +1,7 @@
 import {
-  disputeControllerAdminDetail,
   disputeControllerAdminDownload,
-  disputeControllerAdminList,
-  disputeControllerConcludeAppeal,
-  disputeControllerConfirmReturnReceipt,
-  disputeControllerCreateReturnLabel,
-  disputeControllerDecide,
-  disputeControllerDetail,
   disputeControllerDownload,
-  disputeControllerExecuteRefund,
-  disputeControllerExtend,
-  disputeControllerHandoverReturn,
-  disputeControllerReply,
-  disputeControllerShop,
-  disputeControllerSubmitAppeal,
-  disputeControllerUpdateReturnStatus,
   disputeControllerUpload,
-  disputeControllerCaseDetail,
 } from '@/shared/api/generated/disputes/disputes';
 import { uploadPrivateMedia } from '@/shared/api/private-media';
 import { formatVietnamDateTime } from '@/shared/utils/date';
@@ -139,24 +124,6 @@ export interface DisputeCaseView {
   issues: DisputeIssueView[];
 }
 
-interface DisputeCaseDetail extends DisputeCaseView {
-  messages: DisputeMessageView[];
-  evidence: DisputeEvidenceView[];
-  decisions: DisputeDecisionView[];
-  appeals: DisputeAppealView[];
-  returns: ReturnView[];
-}
-
-interface RefundCreditView {
-  id: string;
-  decisionId: string;
-  orderId: string;
-  amount: number;
-  commissionReversed: number;
-  sellerDebit: number;
-  createdAt: string;
-}
-
 export interface DisputeDecisionInput {
   outcome: DisputeDecisionOutcome;
   responsibility: DisputeResponsibility;
@@ -178,8 +145,6 @@ export type ReturnLabelInput = {
       };
     }
 );
-
-type ApiEnvelope<T> = { data: T };
 
 export const DISPUTE_KIND_LABELS: Record<DisputeKind, string> = {
   WRONG_ITEM: 'Wrong item',
@@ -239,18 +204,6 @@ export async function attachDisputeEvidence(
   return res.data as unknown as DisputeEvidenceView;
 }
 
-export function getDisputeByOrder(orderId: string, offset = 0) {
-  return disputeControllerDetail(orderId, { offset }) as unknown as Promise<
-    ApiEnvelope<DisputeCaseDetail>
-  >;
-}
-
-export function getDisputeByCase(caseId: string, offset = 0) {
-  return disputeControllerCaseDetail(caseId, { offset }) as unknown as Promise<
-    ApiEnvelope<DisputeCaseDetail>
-  >;
-}
-
 export function canRequestDisputeAppeal(
   status: DisputeIssueState,
   decision: DisputeDecisionView,
@@ -266,101 +219,6 @@ export function canRequestDisputeAppeal(
       (appeal) => appeal.decisionId === decision.id && appeal.party === party,
     )
   );
-}
-
-export function getShopDisputes(shopId: string, offset = 0) {
-  return disputeControllerShop(shopId, { offset }) as unknown as Promise<
-    ApiEnvelope<DisputeCaseView[]>
-  >;
-}
-
-export function getAdminDisputes(offset = 0) {
-  return disputeControllerAdminList({ offset }) as unknown as Promise<
-    ApiEnvelope<DisputeCaseView[]>
-  >;
-}
-
-export function getAdminDisputeDetail(caseId: string, offset = 0) {
-  return disputeControllerAdminDetail(caseId, { offset }) as unknown as Promise<
-    ApiEnvelope<DisputeCaseDetail>
-  >;
-}
-
-export function replyToDisputeIssue(
-  issueId: string,
-  data: { text: string; evidenceIds: string[] },
-) {
-  return disputeControllerReply(issueId, data) as unknown as Promise<
-    ApiEnvelope<DisputeMessageView>
-  >;
-}
-
-export function submitDisputeAppeal(
-  decisionId: string,
-  data: { reason: string; evidenceIds: string[] },
-) {
-  return disputeControllerSubmitAppeal(decisionId, data) as unknown as Promise<
-    ApiEnvelope<DisputeAppealView>
-  >;
-}
-
-export function extendDisputeSla(issueId: string, reason: string) {
-  return disputeControllerExtend(issueId, { reason }) as unknown as Promise<
-    ApiEnvelope<DisputeIssueView>
-  >;
-}
-
-export function decideDisputeIssue(
-  issueId: string,
-  data: DisputeDecisionInput,
-) {
-  return disputeControllerDecide(issueId, data) as unknown as Promise<
-    ApiEnvelope<DisputeDecisionView>
-  >;
-}
-
-export function concludeDisputeAppeal(
-  decisionId: string,
-  data: DisputeDecisionInput,
-) {
-  return disputeControllerConcludeAppeal(
-    decisionId,
-    data,
-  ) as unknown as Promise<ApiEnvelope<DisputeDecisionView>>;
-}
-
-export function executeDisputeRefund(decisionId: string) {
-  return disputeControllerExecuteRefund(decisionId) as unknown as Promise<
-    ApiEnvelope<RefundCreditView | null>
-  >;
-}
-
-export function createReturnLabel(returnId: string, data: ReturnLabelInput) {
-  return disputeControllerCreateReturnLabel(
-    returnId,
-    data,
-  ) as unknown as Promise<ApiEnvelope<ReturnView>>;
-}
-
-export function handoverReturn(returnId: string) {
-  return disputeControllerHandoverReturn(returnId) as unknown as Promise<
-    ApiEnvelope<ReturnView>
-  >;
-}
-
-export function updateReturnCarrierStatus(
-  returnId: string,
-  status: 'IN_TRANSIT' | 'DELIVERED',
-) {
-  return disputeControllerUpdateReturnStatus(returnId, {
-    status,
-  }) as unknown as Promise<ApiEnvelope<ReturnView>>;
-}
-
-export function confirmReturnReceipt(returnId: string) {
-  return disputeControllerConfirmReturnReceipt(returnId) as unknown as Promise<
-    ApiEnvelope<ReturnView>
-  >;
 }
 
 export async function openDisputeEvidenceDownload(

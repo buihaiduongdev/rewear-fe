@@ -8,9 +8,9 @@ import {
   formatIctDateTime,
   type ReturnView,
   shortId,
-  submitDisputeAppeal,
 } from '@/modules/disputes/api';
 import { getApiErrorMessage } from '@/shared/api/api-error';
+import { disputeControllerSubmitAppeal } from '@/shared/api/generated/disputes/disputes';
 import {
   Dialog,
   DialogContent,
@@ -94,7 +94,7 @@ export function AppealDecisionDialog({
         const uploaded = await attachDisputeEvidence(orderId, file, ['ISSUE']);
         evidenceIds.push(uploaded.id);
       }
-      return submitDisputeAppeal(decision.id, {
+      return disputeControllerSubmitAppeal(decision.id, {
         reason: reason.trim(),
         evidenceIds,
       });

@@ -4,12 +4,14 @@ import { useState } from 'react';
 
 import { ShopBankAccountDialog } from '@/modules/shop';
 import {
-  deleteShopBankAccount,
-  fetchShopPayoutOverview,
   type ShopBankAccount,
   shopBankAccountsQueryKey,
 } from '@/modules/shop/api/shop-bank-accounts';
 import { getApiErrorMessage } from '@/shared/api/api-error';
+import {
+  shopFinanceControllerDeleteBank,
+  shopFinanceControllerViewPayouts,
+} from '@/shared/api/generated/shop-finance/shop-finance';
 import { Badge } from '@/shared/components/ui/badge';
 import { useToastStore } from '@/shared/stores/toast.store';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -32,13 +34,14 @@ export function SellerBankAccountsSection({
 
   const payoutsQuery = useQuery({
     queryKey: shopBankAccountsQueryKey(shopId),
-    queryFn: ({ signal }) => fetchShopPayoutOverview(shopId, signal),
+    queryFn: ({ signal }) => shopFinanceControllerViewPayouts(shopId, { signal }),
     enabled: Boolean(shopId && isOwner),
     meta: { skipErrorToast: true },
   });
 
   const deleteMutation = useMutation({
-    mutationFn: (accountId: string) => deleteShopBankAccount(shopId, accountId),
+    mutationFn: (accountId: string) =>
+      shopFinanceControllerDeleteBank(shopId, accountId),
     onSuccess: async () => {
       setConfirmDeleteId(null);
       await queryClient.invalidateQueries({

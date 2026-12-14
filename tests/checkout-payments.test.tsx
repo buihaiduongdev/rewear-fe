@@ -180,7 +180,25 @@ vi.mock('@/shared/api/query-generated/checkout/checkout', () => ({
   }),
 }));
 
-vi.mock('@/features/checkout/api/checkout-payment.api', () => mockApi);
+vi.mock('@/modules/payment/payment-session', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/modules/payment/payment-session')>()),
+  redirectToExternalUrl: mockApi.redirectToExternalUrl,
+}));
+vi.mock('@/shared/api/generated/checkout/checkout', () => ({
+  checkoutControllerChangeAddress: mockApi.changeCheckoutAddress,
+  checkoutControllerSelectCoins: mockApi.selectCheckoutCoins,
+}));
+vi.mock('@/shared/api/generated/coins/coins', () => ({
+  coinControllerBalance: mockApi.fetchCoinBalance,
+}));
+vi.mock('@/shared/api/generated/wallet/wallet', () => ({
+  walletControllerPay: mockApi.payWithWallet,
+}));
+vi.mock('@/shared/api/query-generated/payments/payments', () => ({
+  paymentControllerCreate: mockApi.createPayosPayment,
+  paymentControllerFind: vi.fn(),
+  paymentControllerReconcile: vi.fn(),
+}));
 
 function renderCheckout() {
   const queryClient = new QueryClient({
@@ -313,10 +331,9 @@ describe('CheckoutPage payments', () => {
     fireEvent.click(screen.getAllByRole('button', { name: 'Change' })[0]);
     fireEvent.click(screen.getByRole('button', { name: 'Use Hanoi address' }));
     await waitFor(() =>
-      expect(mockApi.changeCheckoutAddress).toHaveBeenCalledWith(
-        'chk-1',
-        'address-hanoi',
-      ),
+      expect(mockApi.changeCheckoutAddress).toHaveBeenCalledWith('chk-1', {
+        addressId: 'address-hanoi',
+      }),
     );
     await waitFor(() => expect(quoteMutate).toHaveBeenCalledTimes(2));
     expect(screen.getByLabelText('Estimated checkout total')).toHaveTextContent(
@@ -336,7 +353,8 @@ describe('CheckoutPage payments', () => {
     await waitFor(() =>
       expect(mockApi.createPayosPayment).toHaveBeenCalledWith(
         'chk-1',
-        expect.any(String),
+        { requestId: expect.any(String) },
+        expect.objectContaining({ timeout: expect.any(Number) }),
       ),
     );
     expect(readPaymentSession('user-1')).toEqual({
@@ -371,7 +389,8 @@ describe('CheckoutPage payments', () => {
     await waitFor(() =>
       expect(mockApi.createPayosPayment).toHaveBeenCalledWith(
         'chk-1',
-        expect.any(String),
+        { requestId: expect.any(String) },
+        expect.objectContaining({ timeout: expect.any(Number) }),
       ),
     );
     expect(mockApi.redirectToExternalUrl).toHaveBeenCalledWith(

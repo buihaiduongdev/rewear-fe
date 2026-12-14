@@ -1,3 +1,5 @@
+import Link from 'next/link';
+
 import { PaymentCancelPage } from '@/features/checkout/components/PaymentCancelPage';
 import { PaymentResultPage } from '@/features/checkout/components/PaymentResultPage';
 import { savePaymentSession } from '@/modules/payment/payment-session';
@@ -41,7 +43,7 @@ vi.mock('@/modules/payment/hooks/use-payment-status', () => ({
   },
 }));
 vi.mock('@/modules/cart/components/CartLink', () => ({
-  CartLink: () => <a href="/cart">Cart</a>,
+  CartLink: () => <Link href="/cart">Cart</Link>,
 }));
 vi.mock('@/shared/components/marketplace/MarketplaceHeader', () => ({
   MarketplaceHeader: () => <header>Header</header>,

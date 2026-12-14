@@ -1,4 +1,4 @@
-import type { CheckoutWithCoinsData } from '../api/checkout-payment.api';
+import type { CheckoutWithCoinsData } from '../types';
 import type { ShippingQuote } from './shipping-estimate-state';
 
 export function getCheckoutTotals(

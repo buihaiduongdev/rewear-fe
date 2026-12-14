@@ -1,3 +1,5 @@
+import Link from 'next/link';
+
 import { ProductDetailsSection } from '@/features/product-detail/components/ProductDetailsSection';
 import { ratingsControllerShop } from '@/shared/api/generated/shop-ratings/shop-ratings';
 import { ShopStorefrontPage } from '@/features/shop-storefront/components/ShopStorefrontPage';
@@ -36,7 +38,7 @@ vi.mock('next-auth/react', () => ({
 }));
 
 vi.mock('@/modules/cart/components/CartLink', () => ({
-  CartLink: () => <a href="/cart">Cart</a>,
+  CartLink: () => <Link href="/cart">Cart</Link>,
 }));
 
 vi.mock('@/shared/api/query-generated/shops/shops', () => ({

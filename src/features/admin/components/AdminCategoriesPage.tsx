@@ -62,22 +62,25 @@ export function AdminCategoriesPage() {
     });
   }
 
-  async function handleToggleActive(
+  function handleToggleActive(
     category: CategoryControllerFindAll200DataItem,
   ) {
     setToggleError('');
     setFeedback('');
-    try {
-      await updateMutation.mutateAsync({
+    updateMutation.mutate(
+      {
         id: category.id,
         data: { isActive: !category.isActive },
-      });
-      refreshCategories(
-        `${category.name} is now ${!category.isActive ? 'active' : 'inactive'}.`,
-      );
-    } catch (cause) {
-      setToggleError(getApiErrorMessage(cause));
-    }
+      },
+      {
+        onSuccess: () => {
+          refreshCategories(
+            `${category.name} is now ${!category.isActive ? 'active' : 'inactive'}.`,
+          );
+        },
+        onError: (cause) => setToggleError(getApiErrorMessage(cause)),
+      },
+    );
   }
 
   return (

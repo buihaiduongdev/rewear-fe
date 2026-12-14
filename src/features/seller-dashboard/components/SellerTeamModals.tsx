@@ -127,7 +127,7 @@ export function InviteMemberDialog({
     mutation: { meta: { skipSuccessToast: true, skipErrorToast: true } },
   });
 
-  const handleSubmit = async (event: FormEvent) => {
+  const handleSubmit = (event: FormEvent) => {
     event.preventDefault();
     const normalized = email.trim().toLowerCase();
     if (!normalized || !normalized.includes('@')) {
@@ -136,24 +136,26 @@ export function InviteMemberDialog({
     }
     setValidationError('');
 
-    try {
-      await inviteMutation.mutateAsync({
+    inviteMutation.mutate(
+      {
         shopId,
         data: { email: normalized, roleIds },
-      });
-      await queryClient.invalidateQueries({
-        queryKey: getShopControllerListQueryKey(shopId),
-      });
-      addToast({
-        type: 'success',
-        title: 'Invitation sent',
-        description: `Sent a team invite to ${normalized}.`,
-        durationMs: 3000,
-      });
-      onClose();
-    } catch {
-      // Displayed inline
-    }
+      },
+      {
+        onSuccess: async () => {
+          await queryClient.invalidateQueries({
+            queryKey: getShopControllerListQueryKey(shopId),
+          });
+          addToast({
+            type: 'success',
+            title: 'Invitation sent',
+            description: `Sent a team invite to ${normalized}.`,
+            durationMs: 3000,
+          });
+          onClose();
+        },
+      },
+    );
   };
 
   return (
@@ -245,26 +247,28 @@ export function MemberRolesDialog({
     mutation: { meta: { skipSuccessToast: true, skipErrorToast: true } },
   });
 
-  const handleSubmit = async (event: FormEvent) => {
+  const handleSubmit = (event: FormEvent) => {
     event.preventDefault();
-    try {
-      await assignRoleMutation.mutateAsync({
+    assignRoleMutation.mutate(
+      {
         shopId,
         memberId: member.id,
         data: { roleIds: selectedRoleIds },
-      });
-      await queryClient.invalidateQueries({
-        queryKey: getShopControllerFindMembersQueryKey(shopId),
-      });
-      addToast({
-        type: 'success',
-        title: 'Member roles updated',
-        durationMs: 3000,
-      });
-      onClose();
-    } catch {
-      // Displayed inline
-    }
+      },
+      {
+        onSuccess: async () => {
+          await queryClient.invalidateQueries({
+            queryKey: getShopControllerFindMembersQueryKey(shopId),
+          });
+          addToast({
+            type: 'success',
+            title: 'Member roles updated',
+            durationMs: 3000,
+          });
+          onClose();
+        },
+      },
+    );
   };
 
   return (

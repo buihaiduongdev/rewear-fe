@@ -1,3 +1,5 @@
+import Link from 'next/link';
+
 import { AccountPage } from '@/features/account/components/AccountPage';
 import { HelpPage } from '@/features/help/components/HelpPage';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -35,8 +37,25 @@ vi.mock('next-auth/react', () => ({
 }));
 
 vi.mock('@/modules/cart/components/CartLink', () => ({
-  CartLink: () => <a href="/cart">Cart</a>,
+  CartLink: () => <Link href="/cart">Cart</Link>,
 }));
+
+function makeMutate(fn: (...args: unknown[]) => unknown) {
+  return (
+    vars: unknown,
+    opts?: {
+      onSuccess?: (res: unknown) => void;
+      onError?: (err: unknown) => void;
+    },
+  ) => {
+    Promise.resolve()
+      .then(() => fn(vars))
+      .then(
+        (res) => opts?.onSuccess?.(res),
+        (err) => opts?.onError?.(err),
+      );
+  };
+}
 
 vi.mock('@/shared/api/query-generated/users/users', () => ({
   getUserControllerGetMeQueryKey: () => ['/api/users/me'],
@@ -62,6 +81,7 @@ vi.mock('@/shared/api/query-generated/users/users', () => ({
     isPending: false,
     error: null,
     reset: vi.fn(),
+    mutate: makeMutate(updateMeMutateAsync),
     mutateAsync: updateMeMutateAsync,
   }),
 }));
@@ -127,12 +147,13 @@ vi.mock('@/shared/api/query-generated/user-addresses/user-addresses', () => ({
   useUserAddressControllerUpdate: () => ({
     isPending: false,
     error: null,
-    mutate: vi.fn(),
+    mutate: makeMutate(updateAddressMutateAsync),
     mutateAsync: updateAddressMutateAsync,
   }),
   useUserAddressControllerRemove: () => ({
     isPending: false,
     error: null,
+    mutate: makeMutate(removeAddressMutateAsync),
     mutateAsync: removeAddressMutateAsync,
   }),
 }));
@@ -186,6 +207,7 @@ vi.mock('@/shared/api/query-generated/shops/shops', () => ({
   }),
   useShopControllerAccept: () => ({
     isPending: false,
+    mutate: makeMutate(acceptInvitationMutateAsync),
     mutateAsync: acceptInvitationMutateAsync,
   }),
 }));

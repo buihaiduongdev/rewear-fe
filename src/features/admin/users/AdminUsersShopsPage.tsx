@@ -4,8 +4,8 @@ import { useState } from 'react';
 
 import { AdminWorkspaceLayout } from '@/features/admin/AdminWorkspaceLayout';
 import { formatIctDateTime, shortId } from '@/modules/disputes/api';
-import { listAdminApplications } from '@/modules/kyc/api';
 import { getPublicShopListItems } from '@/modules/shop/api/public-shop-list';
+import { shopKycControllerQueue } from '@/shared/api/generated/shop-kyc/shop-kyc';
 import type {
   ShopControllerFindAll200DataDataItem,
   UserControllerFindAll200DataDataItem,
@@ -53,7 +53,7 @@ export function AdminUsersShopsPage() {
 
   const kycQuery = useQuery({
     queryKey: ['admin-kyc-applications', kycPage],
-    queryFn: ({ signal }) => listAdminApplications({ signal }),
+    queryFn: ({ signal }) => shopKycControllerQueue({ signal }),
     enabled: tab === 'kyc',
     retry: false,
   });

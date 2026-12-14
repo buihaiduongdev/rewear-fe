@@ -39,35 +39,29 @@ vi.mock('next-auth/react', () => ({
   signOut: mocks.signOut,
 }));
 
-vi.mock('@/modules/disputes/api', async (importOriginal) => {
-  const actual =
-    await importOriginal<typeof import('@/modules/disputes/api')>();
-  return {
-    ...actual,
-    getDisputeByOrder: mocks.getDisputeByOrder,
-    getDisputeByCase: mocks.getDisputeByCase,
-    getShopDisputes: mocks.getShopDisputes,
-    getAdminDisputes: mocks.getAdminDisputes,
-    getAdminDisputeDetail: mocks.getAdminDisputeDetail,
-    replyToDisputeIssue: mocks.replyToDisputeIssue,
-    submitDisputeAppeal: mocks.submitDisputeAppeal,
-    decideDisputeIssue: mocks.decideDisputeIssue,
-    executeDisputeRefund: mocks.executeDisputeRefund,
-    handoverReturn: mocks.handoverReturn,
-    createReturnLabel: mocks.createReturnLabel,
-    confirmReturnReceipt: mocks.confirmReturnReceipt,
-  };
-});
+vi.mock('@/shared/api/generated/disputes/disputes', () => ({
+  disputeControllerDetail: mocks.getDisputeByOrder,
+  disputeControllerCaseDetail: mocks.getDisputeByCase,
+  disputeControllerShop: mocks.getShopDisputes,
+  disputeControllerAdminList: mocks.getAdminDisputes,
+  disputeControllerAdminDetail: mocks.getAdminDisputeDetail,
+  disputeControllerReply: mocks.replyToDisputeIssue,
+  disputeControllerSubmitAppeal: mocks.submitDisputeAppeal,
+  disputeControllerDecide: mocks.decideDisputeIssue,
+  disputeControllerExecuteRefund: mocks.executeDisputeRefund,
+  disputeControllerHandoverReturn: mocks.handoverReturn,
+  disputeControllerCreateReturnLabel: mocks.createReturnLabel,
+  disputeControllerConfirmReturnReceipt: mocks.confirmReturnReceipt,
+  disputeControllerConcludeAppeal: vi.fn(),
+  disputeControllerExtend: vi.fn(),
+  disputeControllerUpdateReturnStatus: vi.fn(),
+}));
 
-vi.mock('@/modules/kyc/api', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('@/modules/kyc/api')>();
-  return {
-    ...actual,
-    listAdminApplications: mocks.listAdminApplications,
-    getAdminApplicationDetail: mocks.getAdminApplicationDetail,
-    decideAdminApplication: mocks.decideAdminApplication,
-  };
-});
+vi.mock('@/shared/api/generated/shop-kyc/shop-kyc', () => ({
+  shopKycControllerQueue: mocks.listAdminApplications,
+  shopKycControllerAdminDetail: mocks.getAdminApplicationDetail,
+  shopKycControllerDecide: mocks.decideAdminApplication,
+}));
 
 vi.mock('@/shared/api/query-generated/users/users', () => ({
   useUserControllerFindAll: mocks.useUserFindAll,

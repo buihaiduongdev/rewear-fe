@@ -1,3 +1,5 @@
+import Link from 'next/link';
+
 import { ProductDetailShell } from '@/features/product-detail/components/ProductDetailShell';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
@@ -9,7 +11,7 @@ vi.mock('next-auth/react', () => ({
   signOut: vi.fn(),
 }));
 vi.mock('@/modules/cart/components/CartLink', () => ({
-  CartLink: () => <a href="/cart">Cart</a>,
+  CartLink: () => <Link href="/cart">Cart</Link>,
 }));
 
 describe('ProductDetailShell', () => {

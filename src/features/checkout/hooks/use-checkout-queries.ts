@@ -1,15 +1,13 @@
 'use client';
 
 import { useCart } from '@/modules/cart/hooks/use-cart';
+import { coinControllerBalance } from '@/shared/api/generated/coins/coins';
 import { useCheckoutControllerFind } from '@/shared/api/query-generated/checkout/checkout';
 import { useUserAddressControllerFindAll } from '@/shared/api/query-generated/user-addresses/user-addresses';
 import { useWalletControllerMine } from '@/shared/api/query-generated/wallet/wallet';
 import { useQuery } from '@tanstack/react-query';
 
-import {
-  type CheckoutWithCoinsData,
-  fetchCoinBalance,
-} from '../api/checkout-payment.api';
+import type { CheckoutWithCoinsData } from '../types';
 
 type WalletBalanceShape = {
   balance?: number;
@@ -53,7 +51,7 @@ export function useCheckoutQueries(
 
   const coinsQuery = useQuery({
     queryKey: ['/api/coins/balance', userId],
-    queryFn: () => fetchCoinBalance(),
+    queryFn: () => coinControllerBalance(),
     enabled: checkoutEnabled,
     retry: false,
   });

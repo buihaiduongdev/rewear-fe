@@ -29,7 +29,7 @@ describe('Public Home with seeded PostgreSQL data', () => {
 
   it('opens a product preview using the cover in the list response', () => {
     cy.get('@catalog').then(({ response }) => {
-      const product = (response?.body as ProductControllerFindAll200).data
+      const product = (response!.body as ProductControllerFindAll200).data
         .data[0];
       cy.get('#new-arrivals article')
         .first()
@@ -61,7 +61,7 @@ describe('Public Home with seeded PostgreSQL data', () => {
     cy.get('form[aria-label="Search clothing"] input').type('denim{enter}');
     cy.wait('@catalog').then(({ request, response }) => {
       expect(request.query.search).to.equal('denim');
-      const { data: items } = (response?.body as ProductControllerFindAll200)
+      const { data: items } = (response!.body as ProductControllerFindAll200)
         .data;
       expect(items.length).to.be.greaterThan(0);
       expect(
@@ -86,7 +86,7 @@ describe('Public Home with seeded PostgreSQL data', () => {
   it('filters by category and shop, and paginates the full catalog', () => {
     cy.contains('[aria-label="Filter by category"] button', 'Tops').click();
     cy.wait('@catalog').then(({ response }) => {
-      const { data: items } = (response?.body as ProductControllerFindAll200)
+      const { data: items } = (response!.body as ProductControllerFindAll200)
         .data;
       expect(items.length).to.be.greaterThan(0);
       expect(items.every(({ category }) => category?.name === 'Tops')).to.equal(
@@ -111,7 +111,7 @@ describe('Public Home with seeded PostgreSQL data', () => {
           .click();
         cy.wait('@catalog').then(({ request, response }) => {
           const { data: items } = (
-            response?.body as ProductControllerFindAll200
+            response!.body as ProductControllerFindAll200
           ).data;
           expect(request.query.page).to.equal('1');
           expect(items.length).to.be.greaterThan(0);

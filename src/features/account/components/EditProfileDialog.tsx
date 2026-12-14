@@ -41,7 +41,7 @@ export function EditProfileDialog({
     mutation: { meta: { skipSuccessToast: true, skipErrorToast: true } },
   });
 
-  const handleSubmit = async (event: FormEvent) => {
+  const handleSubmit = (event: FormEvent) => {
     event.preventDefault();
     const trimmed = fullName.trim();
     if (!trimmed) {
@@ -50,22 +50,24 @@ export function EditProfileDialog({
     }
     setValidationError('');
 
-    try {
-      await updateProfile.mutateAsync({ data: { fullName: trimmed } });
-      await queryClient.invalidateQueries({
-        queryKey: getUserControllerGetMeQueryKey(),
-      });
-      await updateSession({ fullName: trimmed });
-      addToast({
-        type: 'success',
-        title: 'Profile updated',
-        description: 'Your display name has been saved.',
-        durationMs: 3000,
-      });
-      onOpenChange(false);
-    } catch {
-      // Error displayed inline via updateProfile.error
-    }
+    updateProfile.mutate(
+      { data: { fullName: trimmed } },
+      {
+        onSuccess: async () => {
+          await queryClient.invalidateQueries({
+            queryKey: getUserControllerGetMeQueryKey(),
+          });
+          await updateSession({ fullName: trimmed });
+          addToast({
+            type: 'success',
+            title: 'Profile updated',
+            description: 'Your display name has been saved.',
+            durationMs: 3000,
+          });
+          onOpenChange(false);
+        },
+      },
+    );
   };
 
   return (

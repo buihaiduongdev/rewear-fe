@@ -80,7 +80,7 @@ export function AdminCategoryModal({
     );
   }
 
-  async function handleSubmit(event: React.FormEvent) {
+  function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
     const trimmedName = name.trim();
     if (!trimmedName) {
@@ -93,31 +93,43 @@ export function AdminCategoryModal({
     }
     setError('');
 
-    try {
-      if (category) {
-        await updateMutation.mutateAsync({
+    const onError = (cause: unknown) => setError(getApiErrorMessage(cause));
+    if (category) {
+      updateMutation.mutate(
+        {
           id: category.id,
           data: {
             name: trimmedName,
             isActive,
             requiredMeasurements,
           },
-        });
-        onSaved(`Updated category "${trimmedName}".`);
-      } else {
-        await createMutation.mutateAsync({
-          data: {
-            name: trimmedName,
-            isActive,
-            requiredMeasurements,
+        },
+        {
+          onSuccess: () => {
+            onSaved(`Updated category "${trimmedName}".`);
+            onClose();
           },
-        });
-        onSaved(`Created category "${trimmedName}".`);
-      }
-      onClose();
-    } catch (cause) {
-      setError(getApiErrorMessage(cause));
+          onError,
+        },
+      );
+      return;
     }
+    createMutation.mutate(
+      {
+        data: {
+          name: trimmedName,
+          isActive,
+          requiredMeasurements,
+        },
+      },
+      {
+        onSuccess: () => {
+          onSaved(`Created category "${trimmedName}".`);
+          onClose();
+        },
+        onError,
+      },
+    );
   }
 
   return (

@@ -84,39 +84,45 @@ export function SellerTeamSection({
   const members = membersQuery.data?.data ?? [];
   const roles = rolesQuery.data?.data ?? [];
 
-  const handleRemoveMember = async (memberId: string) => {
+  const handleRemoveMember = (memberId: string) => {
     setTeamActionError('');
-    try {
-      await removeMemberMutation.mutateAsync({ shopId, memberId });
-      setConfirmRemoveId(null);
-      await queryClient.invalidateQueries({
-        queryKey: getShopControllerFindMembersQueryKey(shopId),
-      });
-      addToast({
-        type: 'success',
-        title: 'Team member removed',
-        durationMs: 3000,
-      });
-    } catch (error) {
-      setTeamActionError(getApiErrorMessage(error));
-    }
+    removeMemberMutation.mutate(
+      { shopId, memberId },
+      {
+        onSuccess: async () => {
+          setConfirmRemoveId(null);
+          await queryClient.invalidateQueries({
+            queryKey: getShopControllerFindMembersQueryKey(shopId),
+          });
+          addToast({
+            type: 'success',
+            title: 'Team member removed',
+            durationMs: 3000,
+          });
+        },
+        onError: (error) => setTeamActionError(getApiErrorMessage(error)),
+      },
+    );
   };
 
-  const handleRevokeInvitation = async (invitationId: string) => {
+  const handleRevokeInvitation = (invitationId: string) => {
     setTeamActionError('');
-    try {
-      await revokeMutation.mutateAsync({ shopId, invitationId });
-      await queryClient.invalidateQueries({
-        queryKey: getShopControllerListQueryKey(shopId),
-      });
-      addToast({
-        type: 'success',
-        title: 'Invitation removed',
-        durationMs: 3000,
-      });
-    } catch (error) {
-      setTeamActionError(getApiErrorMessage(error));
-    }
+    revokeMutation.mutate(
+      { shopId, invitationId },
+      {
+        onSuccess: async () => {
+          await queryClient.invalidateQueries({
+            queryKey: getShopControllerListQueryKey(shopId),
+          });
+          addToast({
+            type: 'success',
+            title: 'Invitation removed',
+            durationMs: 3000,
+          });
+        },
+        onError: (error) => setTeamActionError(getApiErrorMessage(error)),
+      },
+    );
   };
 
   return (

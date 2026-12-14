@@ -92,43 +92,45 @@ axiosClient.interceptors.response.use(
   (response) => response.data,
   async (error: unknown) => {
     if (
-      axios.isAxiosError(error) &&
-      error.response?.status === 401 &&
-      typeof window !== 'undefined'
+      !axios.isAxiosError(error) ||
+      error.response?.status !== 401 ||
+      typeof window === 'undefined'
     ) {
-      const originalRequest = error.config as RetryRequestConfig;
-      const isAuthRoute = originalRequest?.url?.includes('/auth/');
+      return Promise.reject(error);
+    }
 
-      // If the request hasn't been retried yet and is not an auth route, attempt to refresh and retry
-      if (originalRequest && !originalRequest._retry && !isAuthRoute) {
-        originalRequest._retry = true;
+    const originalRequest = error.config as RetryRequestConfig;
+    const isAuthRoute = originalRequest?.url?.includes('/auth/');
 
-        const newAccessToken = await requestRefreshedToken();
-        if (newAccessToken) {
-          if (originalRequest.headers) {
-            if (typeof originalRequest.headers.set === 'function') {
-              originalRequest.headers.set(
-                'Authorization',
-                `Bearer ${newAccessToken}`,
-              );
-            } else {
-              originalRequest.headers.Authorization = `Bearer ${newAccessToken}`;
-            }
+    // If the request hasn't been retried yet and is not an auth route, attempt to refresh and retry
+    if (originalRequest && !originalRequest._retry && !isAuthRoute) {
+      originalRequest._retry = true;
+
+      const newAccessToken = await requestRefreshedToken();
+      if (newAccessToken) {
+        if (originalRequest.headers) {
+          if (typeof originalRequest.headers.set === 'function') {
+            originalRequest.headers.set(
+              'Authorization',
+              `Bearer ${newAccessToken}`,
+            );
+          } else {
+            originalRequest.headers.Authorization = `Bearer ${newAccessToken}`;
           }
-          return axiosClient(originalRequest);
         }
+        return axiosClient(originalRequest);
       }
+    }
 
-      // If refresh failed or request already retried, sign out cleanly
-      if (!isSigningOut) {
-        isSigningOut = true;
-        try {
-          await signOut({ redirectTo: '/login' });
-        } catch {
-          // ignore signout errors
-        } finally {
-          isSigningOut = false;
-        }
+    // If refresh failed or request already retried, sign out cleanly
+    if (!isSigningOut) {
+      isSigningOut = true;
+      try {
+        await signOut({ redirectTo: '/login' });
+      } catch {
+        // ignore signout errors
+      } finally {
+        isSigningOut = false;
       }
     }
     return Promise.reject(error);

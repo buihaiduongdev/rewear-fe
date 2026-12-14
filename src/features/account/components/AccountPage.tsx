@@ -54,29 +54,34 @@ export function AccountPage() {
   const invitations = invitationsQuery.data?.data ?? [];
   const now = useInvitationClock(invitations.length > 0);
 
-  const handleAcceptInvitation = async (invitationId: string) => {
-    try {
-      await acceptInvitation.mutateAsync({ invitationId });
-      await queryClient.invalidateQueries({
-        queryKey: getShopControllerFindMyInvitationsQueryKey(),
-      });
-      await queryClient.invalidateQueries({
-        queryKey: shopMembershipsQueryKey,
-      });
-      addToast({
-        type: 'success',
-        title: 'Shop invitation accepted',
-        description: 'You can now access the seller workspace.',
-        durationMs: 3500,
-      });
-    } catch (error) {
-      addToast({
-        type: 'error',
-        title: 'Could not accept invitation',
-        description: getApiErrorMessage(error),
-        durationMs: 4000,
-      });
-    }
+  const handleAcceptInvitation = (invitationId: string) => {
+    acceptInvitation.mutate(
+      { invitationId },
+      {
+        onSuccess: async () => {
+          await queryClient.invalidateQueries({
+            queryKey: getShopControllerFindMyInvitationsQueryKey(),
+          });
+          await queryClient.invalidateQueries({
+            queryKey: shopMembershipsQueryKey,
+          });
+          addToast({
+            type: 'success',
+            title: 'Shop invitation accepted',
+            description: 'You can now access the seller workspace.',
+            durationMs: 3500,
+          });
+        },
+        onError: (error) => {
+          addToast({
+            type: 'error',
+            title: 'Could not accept invitation',
+            description: getApiErrorMessage(error),
+            durationMs: 4000,
+          });
+        },
+      },
+    );
   };
 
   return (

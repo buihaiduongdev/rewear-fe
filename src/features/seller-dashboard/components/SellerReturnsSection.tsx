@@ -5,21 +5,23 @@ import { useState } from 'react';
 import {
   attachDisputeEvidence,
   canRequestDisputeAppeal,
-  confirmReturnReceipt,
   DISPUTE_ISSUE_STATUS_LABELS,
   DISPUTE_KIND_LABELS,
   DISPUTE_OUTCOME_LABELS,
   type DisputeCaseView,
   formatIctDateTime,
-  getDisputeByCase,
-  getShopDisputes,
   openDisputeEvidenceDownload,
-  replyToDisputeIssue,
   RETURN_STATE_LABELS,
   shortId,
-  submitDisputeAppeal,
 } from '@/modules/disputes/api';
 import { getApiErrorMessage } from '@/shared/api/api-error';
+import {
+  disputeControllerCaseDetail,
+  disputeControllerConfirmReturnReceipt,
+  disputeControllerReply,
+  disputeControllerShop,
+  disputeControllerSubmitAppeal,
+} from '@/shared/api/generated/disputes/disputes';
 import { formatPrice } from '@/shared/utils/product';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { Clock, FileText, PackageCheck } from 'lucide-react';
@@ -48,19 +50,19 @@ export function SellerReturnsSection({
 
   const listQuery = useQuery({
     queryKey: ['seller-shop-disputes', shopId],
-    queryFn: () => getShopDisputes(shopId),
+    queryFn: () => disputeControllerShop(shopId),
     enabled: enabled && Boolean(shopId),
     retry: false,
   });
 
   const detailQuery = useQuery({
     queryKey: ['seller-dispute-detail', selectedCase?.id],
-    queryFn: () => getDisputeByCase(selectedCase!.id),
+    queryFn: () => disputeControllerCaseDetail(selectedCase!.id),
     enabled: enabled && Boolean(selectedCase?.id),
     retry: false,
   });
 
-  const cases = listQuery.data?.data ?? [];
+  const cases = (listQuery.data?.data ?? []) as unknown as DisputeCaseView[];
   const filteredCases = cases.filter((c) =>
     filter === 'ALL' ? true : c.state === filter,
   );
@@ -79,7 +81,7 @@ export function SellerReturnsSection({
         ]);
         evidenceIds.push(uploaded.id);
       }
-      return replyToDisputeIssue(input.issueId, {
+      return disputeControllerReply(input.issueId, {
         text: input.text.trim(),
         evidenceIds,
       });
@@ -98,7 +100,8 @@ export function SellerReturnsSection({
   });
 
   const confirmReceiptMutation = useMutation({
-    mutationFn: (returnId: string) => confirmReturnReceipt(returnId),
+    mutationFn: (returnId: string) =>
+      disputeControllerConfirmReturnReceipt(returnId),
     onSuccess: async () => {
       setActionError('');
       setActionSuccess('Return receipt confirmed.');
@@ -112,7 +115,7 @@ export function SellerReturnsSection({
 
   const appealMutation = useMutation({
     mutationFn: (input: { decisionId: string; reason: string }) =>
-      submitDisputeAppeal(input.decisionId, {
+      disputeControllerSubmitAppeal(input.decisionId, {
         reason: input.reason.trim(),
         evidenceIds: [],
       }),
@@ -128,13 +131,11 @@ export function SellerReturnsSection({
     },
   });
 
-  const handleDownload = async (evidenceId: string) => {
+  const handleDownload = (evidenceId: string) => {
     setActionError('');
-    try {
-      await openDisputeEvidenceDownload(evidenceId, false);
-    } catch (err) {
+    void openDisputeEvidenceDownload(evidenceId, false).catch((err) => {
       setActionError(getApiErrorMessage(err));
-    }
+    });
   };
 
   const detail = detailQuery.data?.data;

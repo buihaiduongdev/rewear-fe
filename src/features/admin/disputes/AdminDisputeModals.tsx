@@ -3,16 +3,18 @@
 import { useState } from 'react';
 
 import {
-  concludeDisputeAppeal,
-  decideDisputeIssue,
   type DisputeDecisionOutcome,
   type DisputeDecisionView,
   type DisputeIssueView,
   type DisputeResponsibility,
-  extendDisputeSla,
   formatIctDateTime,
 } from '@/modules/disputes/api';
 import { getApiErrorMessage } from '@/shared/api/api-error';
+import {
+  disputeControllerConcludeAppeal,
+  disputeControllerDecide,
+  disputeControllerExtend,
+} from '@/shared/api/generated/disputes/disputes';
 import {
   Dialog,
   DialogContent,
@@ -60,8 +62,8 @@ export function DisputeDecisionDialog({
               : null,
       };
       return target.mode === 'APPEAL' && target.decision
-        ? concludeDisputeAppeal(target.decision.id, payload)
-        : decideDisputeIssue(target.issue.id, payload);
+        ? disputeControllerConcludeAppeal(target.decision.id, payload)
+        : disputeControllerDecide(target.issue.id, payload);
     },
     onSuccess: () => onDone(),
     onError: (err) => setError(getApiErrorMessage(err)),
@@ -199,7 +201,8 @@ export function ExtendSlaDialog({
   const [error, setError] = useState('');
 
   const mutation = useMutation({
-    mutationFn: () => extendDisputeSla(issue.id, reason.trim()),
+    mutationFn: () =>
+      disputeControllerExtend(issue.id, { reason: reason.trim() }),
     onSuccess: () => onDone(),
     onError: (err) => setError(getApiErrorMessage(err)),
   });

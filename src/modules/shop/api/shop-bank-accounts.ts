@@ -1,10 +1,3 @@
-import {
-  shopFinanceControllerAddBank,
-  shopFinanceControllerDeleteBank,
-  shopFinanceControllerEditBank,
-  shopFinanceControllerViewPayouts,
-} from '@/shared/api/generated/shop-finance/shop-finance';
-
 export type ShopBankAccount = {
   id: string;
   shopId: string;
@@ -79,26 +72,3 @@ export function validateBankAccountFields(values: {
 
 export const shopBankAccountsQueryKey = (shopId: string) =>
   [`/api/shops/${shopId}/finance/payouts`] as const;
-
-export function fetchShopPayoutOverview(shopId: string, signal?: AbortSignal) {
-  return shopFinanceControllerViewPayouts(shopId, { signal });
-}
-
-export function createShopBankAccount(
-  shopId: string,
-  data: ShopBankAccountInput,
-) {
-  return shopFinanceControllerAddBank(shopId, data);
-}
-
-export function updateShopBankAccount(
-  shopId: string,
-  accountId: string,
-  data: ShopBankAccountInput,
-) {
-  return shopFinanceControllerEditBank(shopId, accountId, data);
-}
-
-export function deleteShopBankAccount(shopId: string, accountId: string) {
-  return shopFinanceControllerDeleteBank(shopId, accountId);
-}
