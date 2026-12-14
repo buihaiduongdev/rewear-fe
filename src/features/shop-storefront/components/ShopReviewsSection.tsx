@@ -1,6 +1,7 @@
 'use client';
 
 import { ReviewEntryBody } from '@/modules/ratings/components/ReviewEntryBody';
+import { getReviewAttachments } from '@/modules/ratings/rating-attachments';
 import type { ratingsControllerShop } from '@/shared/api/generated/shop-ratings/shop-ratings';
 
 type ShopRatingsData = Awaited<
@@ -49,6 +50,7 @@ export function ShopReviewsSection({
               buyerName={review.buyerName}
               updatedAt={review.updatedAt}
               comment={review.comment}
+              attachments={getReviewAttachments(review)}
             />
             {review.reply && (
               <div className="bg-rewear-soft space-y-1 p-3 text-xs leading-5">

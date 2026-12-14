@@ -11,6 +11,7 @@ import { renderWithQuery } from '../../_helpers/test-utils';
 
 const push = vi.hoisted(() => vi.fn());
 const shopLogo = vi.hoisted(() => ({ url: null as string | null }));
+const shopVerification = vi.hoisted(() => ({ approved: false }));
 const followShopMock = vi.hoisted(() =>
   vi.fn().mockResolvedValue({
     statusCode: 200,
@@ -53,6 +54,7 @@ vi.mock('@/shared/api/query-generated/shops/shops', () => ({
         description: 'Curated Japanese and European secondhand menswear.',
         logoUrl: shopLogo.url,
         status: 'ACTIVE',
+        ownerVerified: shopVerification.approved,
         createdAt: '2026-01-15T00:00:00.000Z',
         updatedAt: '2026-01-15T00:00:00.000Z',
       },
@@ -104,6 +106,7 @@ vi.mock('@/shared/api/generated/shop-ratings/shop-ratings', () => ({
         average: 4.8,
         distribution: { '5': 2 },
         verifiedBuyerCount: 2,
+        rank: 'INSUFFICIENT_REVIEWS',
       },
       ratings: [
         {
@@ -124,6 +127,7 @@ describe('ShopStorefrontPage & ProductDetailsSection shop link', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     shopLogo.url = null;
+    shopVerification.approved = false;
     sessionState.status = 'authenticated';
     sessionState.data = { user: { id: 'user-1', fullName: 'Buyer One' } };
   });
@@ -142,6 +146,10 @@ describe('ShopStorefrontPage & ProductDetailsSection shop link', () => {
     expect(
       await screen.findByText('Exact measurements and fast shipping.'),
     ).toBeInTheDocument();
+    expect(screen.queryByText('Not enough reviews')).not.toBeInTheDocument();
+    expect(
+      screen.queryByLabelText('Shop owner verified'),
+    ).not.toBeInTheDocument();
 
     const followButton = screen.getByRole('button', { name: /Follow shop/i });
     await waitFor(() => expect(followButton).not.toBeDisabled());
@@ -151,14 +159,31 @@ describe('ShopStorefrontPage & ProductDetailsSection shop link', () => {
     });
   });
 
-  it('shows zero reviews when the public summary is empty', async () => {
+  it('shows a plain empty state when the public summary is empty', async () => {
     vi.mocked(ratingsControllerShop).mockResolvedValueOnce({
       data: { summary: { count: 0, average: null }, ratings: [] },
     } as never);
     renderWithQuery(<ShopStorefrontPage shopId="shop-1" />);
-    expect(await screen.findByText('0 reviews')).toBeInTheDocument();
+    expect(await screen.findByText('No reviews yet')).toBeInTheDocument();
     expect(screen.queryByText('New independent shop')).not.toBeInTheDocument();
   });
+
+  it.each([
+    ['WELL_RATED', 'Well rated'],
+    ['TOP_RATED', 'Top rated'],
+  ])(
+    'shows an earned review badge and separate owner verification for %s',
+    async (rank, label) => {
+      shopVerification.approved = true;
+      vi.mocked(ratingsControllerShop).mockResolvedValueOnce({
+        data: { summary: { count: 12, average: 4.8, rank }, ratings: [] },
+      } as never);
+      renderWithQuery(<ShopStorefrontPage shopId="shop-1" />);
+      expect(await screen.findByText(label)).toBeInTheDocument();
+      fireEvent.click(screen.getByLabelText('Shop owner verified'));
+      expect(screen.getByText('Shop owner verified')).toBeVisible();
+    },
+  );
 
   it('shows shop initials when the logo image cannot load', () => {
     shopLogo.url = 'https://images.example.com/missing-logo.png';
@@ -178,7 +203,7 @@ describe('ShopStorefrontPage & ProductDetailsSection shop link', () => {
     );
     renderWithQuery(<ShopStorefrontPage shopId="shop-1" />);
     expect(await screen.findByText('Reviews unavailable')).toBeInTheDocument();
-    expect(screen.queryByText('0 reviews')).not.toBeInTheDocument();
+    expect(screen.queryByText('No reviews yet')).not.toBeInTheDocument();
   });
 
   it('links shop name on ProductDetailsSection to /shops/[shopId]', () => {
