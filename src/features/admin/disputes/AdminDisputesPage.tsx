@@ -1,127 +1,59 @@
 'use client';
 
-import { useState } from 'react';
-
 import { AdminWorkspaceLayout } from '@/features/admin/AdminWorkspaceLayout';
 import {
-  DISPUTE_ISSUE_STATUS_LABELS,
   DISPUTE_KIND_LABELS,
-  DISPUTE_OUTCOME_LABELS,
-  DISPUTE_RESPONSIBILITY_LABELS,
-  type DisputeCaseView,
-  type DisputeDecisionView,
-  type DisputeIssueView,
   formatIctDateTime,
-  openDisputeEvidenceDownload,
-  RETURN_STATE_LABELS,
-  type ReturnView,
   shortId,
 } from '@/modules/disputes/api';
-import { getApiErrorMessage } from '@/shared/api/api-error';
-import {
-  disputeControllerAdminDetail,
-  disputeControllerAdminList,
-  disputeControllerExecuteRefund,
-  disputeControllerUpdateReturnStatus,
-} from '@/shared/api/generated/disputes/disputes';
-import { formatPrice } from '@/shared/utils/product';
-import { useMutation, useQuery } from '@tanstack/react-query';
-import { AlertTriangle, Clock, FileText, Scale } from 'lucide-react';
+import { AlertTriangle, Clock, Scale } from 'lucide-react';
 
-import { DisputeDecisionDialog, ExtendSlaDialog } from './AdminDisputeModals';
+import { AdminDisputeIssueCard } from './AdminDisputeIssueCard';
+import { DisputeDecisionDialog } from './DisputeDecisionDialog';
+import { ExtendSlaDialog } from './ExtendSlaDialog';
 import { ReturnLabelDialog } from './ReturnLabelDialog';
+import {
+  type DisputeQueueFilter,
+  useAdminDisputesPage,
+} from './use-admin-disputes-page';
 
-type QueueFilter = 'ALL' | 'OPEN' | 'OVERDUE' | 'APPEALS' | 'CLOSED';
+const QUEUE_FILTER_TABS: readonly (readonly [DisputeQueueFilter, string])[] = [
+  ['OPEN', 'Open'],
+  ['OVERDUE', 'SLA Overdue'],
+  ['APPEALS', 'Appeals'],
+  ['CLOSED', 'Closed'],
+  ['ALL', 'All'],
+];
 
 export function AdminDisputesPage() {
-  const [filter, setFilter] = useState<QueueFilter>('OPEN');
-  const [selectedCaseId, setSelectedCaseId] = useState<string | null>(null);
-  const [rulingTarget, setRulingTarget] = useState<{
-    issue: DisputeIssueView;
-    mode: 'INITIAL' | 'APPEAL';
-    decision?: DisputeDecisionView;
-  } | null>(null);
-  const [extendTarget, setExtendTarget] = useState<DisputeIssueView | null>(
-    null,
-  );
-  const [labelTarget, setLabelTarget] = useState<ReturnView | null>(null);
-  const [feedbackError, setFeedbackError] = useState('');
-  const [feedbackSuccess, setFeedbackSuccess] = useState('');
+  const {
+    filter,
+    selectedCaseId,
+    rulingTarget,
+    setRulingTarget,
+    extendTarget,
+    setExtendTarget,
+    labelTarget,
+    setLabelTarget,
+    feedbackError,
+    feedbackSuccess,
+    queueQuery,
+    detailQuery,
+    filteredCases,
+    refundMutation,
+    carrierStatusMutation,
+    detail,
+    handleFilterChange,
+    handleSelectCase,
+    handleDownload,
+    handleRulingDone,
+    handleExtendDone,
+    handleLabelDone,
+  } = useAdminDisputesPage();
 
-  const queueQuery = useQuery({
-    queryKey: ['admin-disputes'],
-    queryFn: () => disputeControllerAdminList({ offset: 0 }),
-    retry: false,
-    refetchOnWindowFocus: 'always',
-  });
-
-  const detailQuery = useQuery({
-    queryKey: ['admin-dispute-detail', selectedCaseId],
-    queryFn: () => disputeControllerAdminDetail(selectedCaseId!),
-    enabled: Boolean(selectedCaseId),
-    retry: false,
-    refetchOnWindowFocus: 'always',
-  });
-
-  const cases = (queueQuery.data?.data ?? []) as unknown as DisputeCaseView[];
-  const filteredCases = cases.filter((item) => {
-    if (filter === 'ALL') return true;
-    if (filter === 'OPEN') return item.state === 'OPEN';
-    if (filter === 'CLOSED') return item.state === 'CLOSED';
-    if (filter === 'OVERDUE')
-      return item.issues.some((issue) => issue.reviewOverdue);
-    if (filter === 'APPEALS')
-      return item.issues.some((issue) => issue.status === 'APPEAL_REVIEW');
-    return true;
-  });
-
-  const refreshAll = async (message?: string) => {
-    setFeedbackError('');
-    setFeedbackSuccess(message ?? '');
-    await Promise.all([
-      queueQuery.refetch(),
-      ...(selectedCaseId ? [detailQuery.refetch()] : []),
-    ]);
-  };
-
-  const refundMutation = useMutation({
-    mutationFn: (decisionId: string) =>
-      disputeControllerExecuteRefund(decisionId),
-    meta: { skipSuccessToast: true, skipErrorToast: true },
-    onMutate: () => {
-      setFeedbackError('');
-      setFeedbackSuccess('');
-    },
-    onSuccess: async ({ data: credit }) => {
-      await refreshAll(credit ? 'Refund execution recorded.' : undefined);
-      if (!credit)
-        setFeedbackError(
-          'No refund was issued. Check the return and funding status.',
-        );
-    },
-    onError: (err) => setFeedbackError(getApiErrorMessage(err)),
-  });
-
-  const carrierStatusMutation = useMutation({
-    mutationFn: (input: {
-      returnId: string;
-      status: 'IN_TRANSIT' | 'DELIVERED';
-    }) =>
-      disputeControllerUpdateReturnStatus(input.returnId, {
-        status: input.status,
-      }),
-    onSuccess: () => refreshAll('Return shipment status updated.'),
-    onError: (err) => setFeedbackError(getApiErrorMessage(err)),
-  });
-
-  const handleDownload = (evidenceId: string) => {
-    setFeedbackError('');
-    void openDisputeEvidenceDownload(evidenceId, true).catch((err) => {
-      setFeedbackError(getApiErrorMessage(err));
-    });
-  };
-
-  const detail = detailQuery.data?.data ?? null;
+  const isQueueLoading =
+    queueQuery.isPending ||
+    (queueQuery.isFetching && filteredCases.length === 0);
 
   return (
     <AdminWorkspaceLayout activeNav="disputes" title="Disputes">
@@ -137,24 +69,13 @@ export function AdminDisputesPage() {
             </p>
           </div>
           <div className="flex flex-wrap gap-2" role="tablist">
-            {(
-              [
-                ['OPEN', 'Open'],
-                ['OVERDUE', 'SLA Overdue'],
-                ['APPEALS', 'Appeals'],
-                ['CLOSED', 'Closed'],
-                ['ALL', 'All'],
-              ] as const
-            ).map(([key, label]) => (
+            {QUEUE_FILTER_TABS.map(([key, label]) => (
               <button
                 key={key}
                 type="button"
                 role="tab"
                 aria-selected={filter === key}
-                onClick={() => {
-                  setFilter(key);
-                  void refreshAll();
-                }}
+                onClick={() => handleFilterChange(key)}
                 className={`min-h-11 rounded-lg px-3.5 text-sm font-semibold transition-colors ${
                   filter === key
                     ? 'bg-rewear-text text-white'
@@ -185,8 +106,7 @@ export function AdminDisputesPage() {
           </p>
         )}
 
-        {queueQuery.isPending ||
-        (queueQuery.isFetching && filteredCases.length === 0) ? (
+        {isQueueLoading ? (
           <p role="status" className="text-rewear-muted text-sm">
             Loading dispute queue…
           </p>
@@ -227,11 +147,7 @@ export function AdminDisputesPage() {
                     <button
                       key={item.id}
                       type="button"
-                      onClick={() => {
-                        setSelectedCaseId(item.id);
-                        setFeedbackError('');
-                        setFeedbackSuccess('');
-                      }}
+                      onClick={() => handleSelectCase(item.id)}
                       className={`w-full rounded-lg border p-4 text-left transition-colors ${
                         active
                           ? 'border-rewear-text bg-white'
@@ -325,344 +241,21 @@ export function AdminDisputesPage() {
                     </span>
                   </div>
 
-                  {detail.issues.map((issue) => {
-                    const buyerEvidence = detail.evidence.filter((e) =>
-                      issue.evidenceIds.includes(e.id),
-                    );
-                    const buyerMessages = detail.messages.filter(
-                      (m) => m.issueId === issue.id && m.party === 'BUYER',
-                    );
-                    const sellerMessages = detail.messages.filter(
-                      (m) => m.issueId === issue.id && m.party === 'SELLER',
-                    );
-                    const decision = detail.decisions.find(
-                      (d) => d.issueId === issue.id,
-                    );
-                    const appeals = decision
-                      ? detail.appeals.filter(
-                          (a) => a.decisionId === decision.id,
-                        )
-                      : [];
-                    const returnCase = decision
-                      ? detail.returns.find((r) => r.decisionId === decision.id)
-                      : undefined;
-
-                    return (
-                      <article key={issue.id} className="space-y-5">
-                        <div className="flex flex-wrap items-start justify-between gap-3">
-                          <div>
-                            <h3 className="text-base font-semibold">
-                              {DISPUTE_KIND_LABELS[issue.kind]}
-                            </h3>
-                            {issue.productTitle && (
-                              <p className="text-sm font-medium">
-                                {issue.productTitle}
-                              </p>
-                            )}
-                            <p className="mt-1 text-sm leading-6">
-                              {issue.description}
-                            </p>
-                          </div>
-                          <span
-                            className={`rounded-lg px-2.5 py-1 text-xs font-semibold ${
-                              issue.reviewOverdue
-                                ? 'bg-[#BA1A1A] text-white'
-                                : 'bg-rewear-soft text-rewear-text'
-                            }`}
-                          >
-                            {DISPUTE_ISSUE_STATUS_LABELS[issue.status]}
-                          </span>
-                        </div>
-
-                        {/* SLA Info + Extend SLA */}
-                        <div className="bg-rewear-soft flex flex-wrap items-center justify-between gap-3 rounded-lg p-4 text-xs">
-                          <div className="space-y-1">
-                            <p className="font-mono">
-                              Review due: {formatIctDateTime(issue.reviewDueAt)}
-                              {issue.reviewOverdue ? ' (OVERDUE)' : ''}
-                            </p>
-                            <p className="text-rewear-muted font-mono">
-                              Max SLA: {formatIctDateTime(issue.maxReviewDueAt)}
-                            </p>
-                            {issue.extensionReason && (
-                              <p className="text-rewear-text">
-                                Extended: {issue.extensionReason}
-                              </p>
-                            )}
-                          </div>
-                          {issue.status === 'ACTIVE' && !issue.extendedAt && (
-                            <button
-                              type="button"
-                              onClick={() => setExtendTarget(issue)}
-                              className="border-rewear-text min-h-11 rounded-lg border bg-white px-3.5 text-xs font-semibold"
-                            >
-                              Extend SLA
-                            </button>
-                          )}
-                        </div>
-
-                        {/* Two-Sided Evidence Viewer */}
-                        <div className="grid gap-4 md:grid-cols-2">
-                          <div className="border-rewear-border space-y-3 rounded-lg border p-4">
-                            <h4 className="text-sm font-semibold">
-                              Buyer claim &amp; evidence
-                            </h4>
-                            <p className="text-sm">{issue.description}</p>
-                            <div className="flex flex-wrap gap-2">
-                              {buyerEvidence.map((ev) => (
-                                <button
-                                  key={ev.id}
-                                  type="button"
-                                  onClick={() => void handleDownload(ev.id)}
-                                  className="border-rewear-border hover:bg-rewear-soft inline-flex min-h-11 items-center gap-1.5 rounded-lg border px-3 text-xs font-semibold"
-                                >
-                                  <FileText size={13} />
-                                  {ev.tags.join(', ') || 'File'}
-                                </button>
-                              ))}
-                            </div>
-                            {buyerMessages.map((msg) => (
-                              <div
-                                key={msg.id}
-                                className="bg-rewear-soft space-y-1 rounded-lg p-3 text-xs"
-                              >
-                                <p className="text-rewear-muted font-mono">
-                                  {formatIctDateTime(msg.createdAt)}
-                                </p>
-                                <p className="text-sm">{msg.text}</p>
-                                {msg.evidenceIds.map((id, i) => (
-                                  <button
-                                    key={id}
-                                    type="button"
-                                    onClick={() => void handleDownload(id)}
-                                    className="mr-2 font-semibold underline"
-                                  >
-                                    File {i + 1}
-                                  </button>
-                                ))}
-                              </div>
-                            ))}
-                          </div>
-
-                          <div className="border-rewear-border space-y-3 rounded-lg border p-4">
-                            <h4 className="text-sm font-semibold">
-                              Seller response &amp; counter-evidence
-                            </h4>
-                            {sellerMessages.length === 0 ? (
-                              <p className="text-rewear-muted text-xs">
-                                No seller reply recorded yet. Response SLA:{' '}
-                                {formatIctDateTime(issue.sellerRespondBy)}.
-                              </p>
-                            ) : (
-                              sellerMessages.map((msg) => (
-                                <div
-                                  key={msg.id}
-                                  className="bg-rewear-soft space-y-1 rounded-lg p-3 text-xs"
-                                >
-                                  <p className="text-rewear-muted font-mono">
-                                    {formatIctDateTime(msg.createdAt)}
-                                  </p>
-                                  <p className="text-sm">{msg.text}</p>
-                                  {msg.evidenceIds.map((id, i) => (
-                                    <button
-                                      key={id}
-                                      type="button"
-                                      onClick={() => void handleDownload(id)}
-                                      className="mr-2 font-semibold underline"
-                                    >
-                                      Counter-evidence {i + 1}
-                                    </button>
-                                  ))}
-                                </div>
-                              ))
-                            )}
-                          </div>
-                        </div>
-
-                        {/* Decision / Appeal / Execution Actions */}
-                        {issue.status === 'ACTIVE' && (
-                          <div className="flex flex-wrap gap-3">
-                            <button
-                              type="button"
-                              onClick={() =>
-                                setRulingTarget({ issue, mode: 'INITIAL' })
-                              }
-                              className="bg-rewear-accent text-rewear-text min-h-11 rounded-lg px-5 text-sm font-semibold"
-                            >
-                              Record ruling
-                            </button>
-                          </div>
-                        )}
-
-                        {decision && (
-                          <div className="border-rewear-border space-y-3 rounded-lg border bg-[#F9F9FB] p-4 text-sm">
-                            <div className="flex flex-wrap items-center justify-between gap-2">
-                              <span className="font-semibold">
-                                Ruling:{' '}
-                                {
-                                  DISPUTE_OUTCOME_LABELS[
-                                    decision.finalOutcome ?? decision.outcome
-                                  ]
-                                }
-                              </span>
-                              <span className="font-mono text-xs font-bold tabular-nums">
-                                Refund:{' '}
-                                {formatPrice(
-                                  decision.finalRefundAmount ??
-                                    decision.refundAmount ??
-                                    0,
-                                )}{' '}
-                                / Item {formatPrice(decision.itemPrice)}
-                              </span>
-                            </div>
-                            <p className="text-rewear-muted text-xs">
-                              Responsibility:{' '}
-                              {
-                                DISPUTE_RESPONSIBILITY_LABELS[
-                                  decision.responsibility
-                                ]
-                              }{' '}
-                              · Decided {formatIctDateTime(decision.decidedAt)}
-                            </p>
-                            <p>{decision.finalReason ?? decision.reason}</p>
-
-                            {appeals.map((appeal) => (
-                              <div
-                                key={appeal.id}
-                                className="border-rewear-border space-y-2 rounded-lg border bg-white p-4"
-                              >
-                                <div className="flex items-center justify-between text-xs">
-                                  <span className="font-semibold">
-                                    Appeal filed by {appeal.party}
-                                  </span>
-                                  <span className="text-rewear-muted font-mono">
-                                    Due {formatIctDateTime(appeal.reviewDueAt)}
-                                  </span>
-                                </div>
-                                <p className="text-sm">{appeal.reason}</p>
-                                {appeal.evidenceIds.length > 0 && (
-                                  <div className="flex flex-wrap gap-2">
-                                    {appeal.evidenceIds.map((evId, idx) => (
-                                      <button
-                                        key={evId}
-                                        type="button"
-                                        onClick={() =>
-                                          void handleDownload(evId)
-                                        }
-                                        className="text-xs font-semibold underline"
-                                      >
-                                        Appeal attachment {idx + 1}
-                                      </button>
-                                    ))}
-                                  </div>
-                                )}
-                              </div>
-                            ))}
-                            {appeals.length > 0 &&
-                              issue.status === 'APPEAL_REVIEW' && (
-                                <button
-                                  type="button"
-                                  onClick={() =>
-                                    setRulingTarget({
-                                      issue,
-                                      mode: 'APPEAL',
-                                      decision,
-                                    })
-                                  }
-                                  className="bg-rewear-accent text-rewear-text min-h-11 rounded-lg px-4 text-xs font-semibold"
-                                >
-                                  Conclude appeal
-                                </button>
-                              )}
-
-                            {/* Return Logistics Controls */}
-                            {returnCase && (
-                              <div className="border-rewear-border space-y-3 rounded-lg border bg-white p-4">
-                                <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                                  <span className="font-semibold">
-                                    Return shipment ·{' '}
-                                    {RETURN_STATE_LABELS[returnCase.state]}
-                                  </span>
-                                  <span className="font-mono font-bold">
-                                    {returnCase.labelCode ?? 'No waybill yet'}
-                                  </span>
-                                </div>
-                                <div className="flex flex-wrap gap-2">
-                                  {returnCase.state === 'WAITING_LABEL' && (
-                                    <button
-                                      type="button"
-                                      onClick={() => setLabelTarget(returnCase)}
-                                      className="bg-rewear-text min-h-11 rounded-lg px-4 text-xs font-semibold text-white"
-                                    >
-                                      Issue return label
-                                    </button>
-                                  )}
-                                  {returnCase.state === 'AWAITING_HANDOVER' && (
-                                    <button
-                                      type="button"
-                                      disabled={carrierStatusMutation.isPending}
-                                      onClick={() =>
-                                        carrierStatusMutation.mutate({
-                                          returnId: returnCase.id,
-                                          status: 'IN_TRANSIT',
-                                        })
-                                      }
-                                      className="border-rewear-border min-h-11 rounded-lg border px-3 text-xs font-semibold"
-                                    >
-                                      Mark In Transit
-                                    </button>
-                                  )}
-                                  {returnCase.state === 'IN_TRANSIT' && (
-                                    <button
-                                      type="button"
-                                      disabled={carrierStatusMutation.isPending}
-                                      onClick={() =>
-                                        carrierStatusMutation.mutate({
-                                          returnId: returnCase.id,
-                                          status: 'DELIVERED',
-                                        })
-                                      }
-                                      className="border-rewear-border min-h-11 rounded-lg border px-3 text-xs font-semibold"
-                                    >
-                                      Mark Delivered
-                                    </button>
-                                  )}
-                                </div>
-                              </div>
-                            )}
-
-                            {issue.status === 'AWAITING_EXECUTION' &&
-                              decision.finalOutcome === 'REQUIRE_RETURN' &&
-                              returnCase?.state !== 'READY' && (
-                                <p className="text-rewear-muted text-sm">
-                                  Refund waits until the returned item is
-                                  received.
-                                </p>
-                              )}
-                            {issue.status === 'AWAITING_EXECUTION' &&
-                              decision.finalizedAt &&
-                              (decision.finalRefundAmount ?? 0) > 0 &&
-                              (decision.finalOutcome === 'UPHOLD_CLAIM' ||
-                                (decision.finalOutcome === 'REQUIRE_RETURN' &&
-                                  returnCase?.state === 'READY')) && (
-                                <button
-                                  type="button"
-                                  disabled={refundMutation.isPending}
-                                  onClick={() =>
-                                    refundMutation.mutate(decision.id)
-                                  }
-                                  className="bg-rewear-text min-h-11 rounded-lg px-5 text-sm font-semibold text-white disabled:opacity-50"
-                                >
-                                  {refundMutation.isPending
-                                    ? 'Executing refund…'
-                                    : 'Execute refund'}
-                                </button>
-                              )}
-                          </div>
-                        )}
-                      </article>
-                    );
-                  })}
+                  {detail.issues.map((issue) => (
+                    <AdminDisputeIssueCard
+                      key={issue.id}
+                      detail={detail}
+                      issue={issue}
+                      isRefunding={refundMutation.isPending}
+                      isUpdatingCarrier={carrierStatusMutation.isPending}
+                      onDownload={handleDownload}
+                      onExtendSla={setExtendTarget}
+                      onOpenRuling={setRulingTarget}
+                      onIssueLabel={setLabelTarget}
+                      onUpdateCarrierStatus={carrierStatusMutation.mutate}
+                      onExecuteRefund={refundMutation.mutate}
+                    />
+                  ))}
                 </div>
               )}
             </div>
@@ -670,43 +263,27 @@ export function AdminDisputesPage() {
         )}
       </div>
 
-      {/* Record Ruling / Conclude Appeal Dialog */}
       {rulingTarget && (
         <DisputeDecisionDialog
           target={rulingTarget}
           onClose={() => setRulingTarget(null)}
-          onDone={async () => {
-            const label =
-              rulingTarget.mode === 'APPEAL'
-                ? 'Appeal decision recorded.'
-                : 'Dispute decision recorded.';
-            setRulingTarget(null);
-            await refreshAll(label);
-          }}
+          onDone={handleRulingDone}
         />
       )}
 
-      {/* Extend SLA Dialog */}
       {extendTarget && (
         <ExtendSlaDialog
           issue={extendTarget}
           onClose={() => setExtendTarget(null)}
-          onDone={async () => {
-            setExtendTarget(null);
-            await refreshAll('Review SLA extended to 5 business days.');
-          }}
+          onDone={handleExtendDone}
         />
       )}
 
-      {/* Issue Return Label Dialog */}
       {labelTarget && (
         <ReturnLabelDialog
           returnCase={labelTarget}
           onClose={() => setLabelTarget(null)}
-          onDone={async () => {
-            setLabelTarget(null);
-            await refreshAll('Return waybill issued.');
-          }}
+          onDone={handleLabelDone}
         />
       )}
     </AdminWorkspaceLayout>

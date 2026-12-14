@@ -1,16 +1,9 @@
 'use client';
 
-import { useState } from 'react';
-
-import { getApiErrorMessage } from '@/shared/api/api-error';
 import type {
   CategoryControllerCreateBodyRequiredMeasurementsItem,
   CategoryControllerFindAll200DataItem,
 } from '@/shared/api/models';
-import {
-  useCategoryControllerCreate,
-  useCategoryControllerUpdate,
-} from '@/shared/api/query-generated/categories/categories';
 import {
   Dialog,
   DialogContent,
@@ -20,19 +13,10 @@ import {
 } from '@/shared/components/ui/dialog';
 import { AlertTriangle } from 'lucide-react';
 
+import { useAdminCategoryModal } from '../hooks/use-admin-category-modal';
+
 const MEASUREMENT_OPTIONS: CategoryControllerCreateBodyRequiredMeasurementsItem[] =
   ['chest', 'waist', 'hip', 'length', 'shoulder', 'sleeve', 'inseam'];
-
-function toSlugPreview(name: string): string {
-  return name
-    .trim()
-    .toLowerCase()
-    .replace(/đ/g, 'd')
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '');
-}
 
 interface AdminCategoryModalProps {
   open: boolean;
@@ -47,98 +31,22 @@ export function AdminCategoryModal({
   onClose,
   onSaved,
 }: AdminCategoryModalProps) {
-  const [name, setName] = useState('');
-  const [isActive, setIsActive] = useState(true);
-  const [requiredMeasurements, setRequiredMeasurements] = useState<
-    CategoryControllerCreateBodyRequiredMeasurementsItem[]
-  >([]);
-  const [error, setError] = useState('');
-  const [syncKey, setSyncKey] = useState('');
-
-  const nextSyncKey = open ? `${category?.id ?? 'new'}` : '';
-  if (syncKey !== nextSyncKey) {
-    setSyncKey(nextSyncKey);
-    setName(category?.name ?? '');
-    setIsActive(category?.isActive ?? true);
-    setRequiredMeasurements(category?.requiredMeasurements ?? []);
-    setError('');
-  }
-
-  const createMutation = useCategoryControllerCreate();
-  const updateMutation = useCategoryControllerUpdate();
-  const busy = createMutation.isPending || updateMutation.isPending;
-
-  const computedSlug = toSlugPreview(name) || category?.slug || '';
-
-  function toggleMeasurement(
-    field: CategoryControllerCreateBodyRequiredMeasurementsItem,
-  ) {
-    setRequiredMeasurements((current) =>
-      current.includes(field)
-        ? current.filter((item) => item !== field)
-        : [...current, field],
-    );
-  }
-
-  function handleSubmit(event: React.FormEvent) {
-    event.preventDefault();
-    const trimmedName = name.trim();
-    if (!trimmedName) {
-      setError('Category name is required.');
-      return;
-    }
-    if (!toSlugPreview(trimmedName)) {
-      setError('Category name must produce a valid slug.');
-      return;
-    }
-    setError('');
-
-    const onError = (cause: unknown) => setError(getApiErrorMessage(cause));
-    if (category) {
-      updateMutation.mutate(
-        {
-          id: category.id,
-          data: {
-            name: trimmedName,
-            isActive,
-            requiredMeasurements,
-          },
-        },
-        {
-          onSuccess: () => {
-            onSaved(`Updated category "${trimmedName}".`);
-            onClose();
-          },
-          onError,
-        },
-      );
-      return;
-    }
-    createMutation.mutate(
-      {
-        data: {
-          name: trimmedName,
-          isActive,
-          requiredMeasurements,
-        },
-      },
-      {
-        onSuccess: () => {
-          onSaved(`Created category "${trimmedName}".`);
-          onClose();
-        },
-        onError,
-      },
-    );
-  }
+  const {
+    name,
+    setName,
+    isActive,
+    setIsActive,
+    requiredMeasurements,
+    error,
+    busy,
+    computedSlug,
+    toggleMeasurement,
+    handleOpenChange,
+    handleSubmit,
+  } = useAdminCategoryModal({ open, category, onClose, onSaved });
 
   return (
-    <Dialog
-      open={open}
-      onOpenChange={(isOpen) => {
-        if (!isOpen && !busy) onClose();
-      }}
-    >
+    <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent
         showCloseButton={false}
         className="border-rewear-border bg-rewear-surface max-w-[520px] rounded-[8px] border p-6 shadow-2xl sm:max-w-[520px] md:p-8"
@@ -163,10 +71,7 @@ export function AdminCategoryModal({
           </DialogDescription>
         </DialogHeader>
 
-        <form
-          onSubmit={(event) => void handleSubmit(event)}
-          className="space-y-5 pt-2"
-        >
+        <form onSubmit={handleSubmit} className="space-y-5 pt-2">
           {error && (
             <div
               role="alert"

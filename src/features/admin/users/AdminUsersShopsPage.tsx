@@ -1,78 +1,68 @@
 'use client';
 
-import { useState } from 'react';
-
 import { AdminWorkspaceLayout } from '@/features/admin/AdminWorkspaceLayout';
-import { formatIctDateTime, shortId } from '@/modules/disputes/api';
-import { getPublicShopListItems } from '@/modules/shop/api/public-shop-list';
-import { shopKycControllerQueue } from '@/shared/api/generated/shop-kyc/shop-kyc';
-import type {
-  ShopControllerFindAll200DataDataItem,
-  UserControllerFindAll200DataDataItem,
-} from '@/shared/api/models';
-import { useShopControllerFindAll } from '@/shared/api/query-generated/shops/shops';
-import { useUserControllerFindAll } from '@/shared/api/query-generated/users/users';
+import { formatIctDateTime } from '@/modules/disputes/api';
 import {
   Dialog,
   DialogContent,
   DialogDescription,
   DialogTitle,
 } from '@/shared/components/ui/dialog';
-import { useQuery } from '@tanstack/react-query';
 import { Search } from 'lucide-react';
 
-import { KycReviewModal, UserAccountModal } from './AdminUsersModals';
+import { AdminKycQueueTable } from './AdminKycQueueTable';
+import { AdminShopsTable } from './AdminShopsTable';
+import { AdminUsersTable } from './AdminUsersTable';
+import { KycReviewModal } from './KycReviewModal';
+import {
+  type DirectoryTab,
+  useAdminUsersShops,
+} from './use-admin-users-shops';
+import { UserAccountModal } from './UserAccountModal';
 
-type DirectoryTab = 'users' | 'shops' | 'kyc';
+const DIRECTORY_TABS: readonly (readonly [DirectoryTab, string])[] = [
+  ['users', 'Users'],
+  ['shops', 'Shops'],
+  ['kyc', 'Owner KYC'],
+];
 
 export function AdminUsersShopsPage() {
-  const [tab, setTab] = useState<DirectoryTab>('users');
-  const [search, setSearch] = useState('');
-  const [userPage, setUserPage] = useState(1);
-  const [kycPage, setKycPage] = useState(1);
-
-  const [selectedUser, setSelectedUser] =
-    useState<UserControllerFindAll200DataDataItem | null>(null);
-  const [selectedShop, setSelectedShop] =
-    useState<ShopControllerFindAll200DataDataItem | null>(null);
-  const [selectedKycId, setSelectedKycId] = useState<string | null>(null);
-  const [feedbackSuccess, setFeedbackSuccess] = useState('');
-
-  const usersQuery = useUserControllerFindAll(
-    {
-      page: userPage,
-      limit: 20,
-      ...(search.trim() ? { search: search.trim() } : {}),
-    },
-    { query: { enabled: tab === 'users', retry: false } },
-  );
-
-  const shopsQuery = useShopControllerFindAll(undefined, {
-    query: { enabled: tab === 'shops', retry: false },
-  });
-
-  const kycQuery = useQuery({
-    queryKey: ['admin-kyc-applications', kycPage],
-    queryFn: ({ signal }) => shopKycControllerQueue({ signal }),
-    enabled: tab === 'kyc',
-    retry: false,
-  });
-
-  const users = usersQuery.data?.data.data ?? [];
-  const totalUsers = usersQuery.data?.data.meta.totalItems ?? 0;
-  const hasNextUsers = Boolean(usersQuery.data?.data.links.next);
-
-  const shops = getPublicShopListItems(shopsQuery.data?.data).filter((shop) =>
-    search.trim()
-      ? shop.name.toLowerCase().includes(search.trim().toLowerCase()) ||
-        (shop.description ?? '')
-          .toLowerCase()
-          .includes(search.trim().toLowerCase())
-      : true,
-  );
-
-  const kycItems = kycQuery.data?.data.data ?? [];
-  const hasNextKyc = Boolean(kycQuery.data?.data.links.next);
+  const {
+    tab,
+    handleTabChange,
+    search,
+    handleSearchChange,
+    userPage,
+    setUserPage,
+    kycPage,
+    setKycPage,
+    selectedUser,
+    setSelectedUser,
+    selectedShop,
+    setSelectedShop,
+    selectedKycId,
+    setSelectedKycId,
+    feedbackSuccess,
+    users,
+    totalUsers,
+    hasNextUsers,
+    isUsersPending,
+    isUsersError,
+    refetchUsers,
+    shops,
+    isShopsPending,
+    isShopsError,
+    refetchShops,
+    kycItems,
+    hasNextKyc,
+    isKycPending,
+    isKycError,
+    isKycFetching,
+    refetchKyc,
+    handleUserSaved,
+    handleKycStale,
+    handleKycDecided,
+  } = useAdminUsersShops();
 
   return (
     <AdminWorkspaceLayout activeNav="users" title="Users & Shops">
@@ -88,22 +78,13 @@ export function AdminUsersShopsPage() {
             </p>
           </div>
           <div className="flex gap-2" role="tablist">
-            {(
-              [
-                ['users', 'Users'],
-                ['shops', 'Shops'],
-                ['kyc', 'Owner KYC'],
-              ] as const
-            ).map(([key, label]) => (
+            {DIRECTORY_TABS.map(([key, label]) => (
               <button
                 key={key}
                 type="button"
                 role="tab"
                 aria-selected={tab === key}
-                onClick={() => {
-                  setTab(key);
-                  setFeedbackSuccess('');
-                }}
+                onClick={() => handleTabChange(key)}
                 className={`min-h-11 rounded-lg px-4 text-sm font-semibold transition-colors ${
                   tab === key
                     ? 'bg-rewear-text text-white'
@@ -125,7 +106,6 @@ export function AdminUsersShopsPage() {
           </p>
         )}
 
-        {/* Filter Bar */}
         <div className="flex flex-wrap items-center gap-3">
           {tab !== 'kyc' && (
             <div className="border-rewear-border flex min-h-11 flex-1 items-center gap-2 rounded-lg border bg-white px-3 sm:max-w-sm">
@@ -133,10 +113,7 @@ export function AdminUsersShopsPage() {
               <input
                 type="search"
                 value={search}
-                onChange={(e) => {
-                  setSearch(e.target.value);
-                  setUserPage(1);
-                }}
+                onChange={(e) => handleSearchChange(e.target.value)}
                 placeholder={
                   tab === 'users'
                     ? 'Search name or email…'
@@ -149,286 +126,53 @@ export function AdminUsersShopsPage() {
           )}
         </div>
 
-        {/* Users Table */}
         {tab === 'users' && (
-          <section className="border-rewear-border overflow-hidden rounded-lg border bg-white">
-            {usersQuery.isPending ? (
-              <p role="status" className="text-rewear-muted p-6 text-sm">
-                Loading users…
-              </p>
-            ) : usersQuery.isError ? (
-              <div role="alert" className="p-6 text-sm">
-                <p>Could not load user accounts.</p>
-                <button
-                  type="button"
-                  onClick={() => void usersQuery.refetch()}
-                  className="mt-2 min-h-11 font-semibold underline"
-                >
-                  Retry
-                </button>
-              </div>
-            ) : users.length === 0 ? (
-              <p className="text-rewear-muted p-6 text-sm">
-                No matching user accounts found.
-              </p>
-            ) : (
-              <>
-                <div className="overflow-x-auto">
-                  <table className="w-full text-left text-sm">
-                    <thead className="border-rewear-border bg-rewear-soft text-rewear-muted border-b text-xs font-semibold">
-                      <tr>
-                        <th className="px-4 py-3">Account</th>
-                        <th className="px-4 py-3">Role</th>
-                        <th className="px-4 py-3">Status</th>
-                        <th className="px-4 py-3">Joined</th>
-                        <th className="px-4 py-3 text-right">Action</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-rewear-border divide-y">
-                      {users.map((user) => (
-                        <tr key={user.id} className="hover:bg-rewear-soft/40">
-                          <td className="px-4 py-3.5">
-                            <p className="font-semibold">{user.fullName}</p>
-                            <p className="text-rewear-muted text-xs">
-                              {user.email}
-                            </p>
-                          </td>
-                          <td className="px-4 py-3.5 font-mono text-xs">
-                            {user.role}
-                          </td>
-                          <td className="px-4 py-3.5">
-                            <span
-                              className={`rounded-md px-2 py-0.5 text-xs font-semibold ${
-                                user.status === 'ACTIVE'
-                                  ? 'bg-rewear-accent text-rewear-text'
-                                  : 'bg-[#BA1A1A]/10 text-[#BA1A1A]'
-                              }`}
-                            >
-                              {user.status}
-                            </span>
-                          </td>
-                          <td className="text-rewear-muted px-4 py-3.5 font-mono text-xs">
-                            {formatIctDateTime(user.createdAt)}
-                          </td>
-                          <td className="px-4 py-3.5 text-right">
-                            <button
-                              type="button"
-                              onClick={() => setSelectedUser(user)}
-                              className="min-h-11 text-xs font-semibold underline"
-                            >
-                              Manage
-                            </button>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-                <div className="border-rewear-border flex items-center justify-between border-t px-4 py-3 text-xs">
-                  <span className="text-rewear-muted">
-                    Showing page {userPage} · {totalUsers} total accounts
-                  </span>
-                  <div className="flex gap-2">
-                    <button
-                      type="button"
-                      disabled={userPage <= 1}
-                      onClick={() => setUserPage((p) => Math.max(1, p - 1))}
-                      className="border-rewear-border min-h-11 rounded-lg border px-3 font-semibold disabled:opacity-40"
-                    >
-                      Previous
-                    </button>
-                    <button
-                      type="button"
-                      disabled={!hasNextUsers}
-                      onClick={() => setUserPage((p) => p + 1)}
-                      className="border-rewear-border min-h-11 rounded-lg border px-3 font-semibold disabled:opacity-40"
-                    >
-                      Next
-                    </button>
-                  </div>
-                </div>
-              </>
-            )}
-          </section>
+          <AdminUsersTable
+            users={users}
+            totalUsers={totalUsers}
+            userPage={userPage}
+            hasNextUsers={hasNextUsers}
+            isPending={isUsersPending}
+            isError={isUsersError}
+            onRetry={refetchUsers}
+            onSelectUser={setSelectedUser}
+            onPageChange={setUserPage}
+          />
         )}
 
-        {/* Shops Table */}
         {tab === 'shops' && (
-          <section className="border-rewear-border overflow-hidden rounded-lg border bg-white">
-            {shopsQuery.isPending ? (
-              <p role="status" className="text-rewear-muted p-6 text-sm">
-                Loading shops…
-              </p>
-            ) : shopsQuery.isError ? (
-              <div role="alert" className="p-6 text-sm">
-                <p>Could not load shops.</p>
-                <button
-                  type="button"
-                  onClick={() => void shopsQuery.refetch()}
-                  className="mt-2 min-h-11 font-semibold underline"
-                >
-                  Retry
-                </button>
-              </div>
-            ) : shops.length === 0 ? (
-              <p className="text-rewear-muted p-6 text-sm">
-                No matching shops found.
-              </p>
-            ) : (
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-sm">
-                  <thead className="border-rewear-border bg-rewear-soft text-rewear-muted border-b text-xs font-semibold">
-                    <tr>
-                      <th className="px-4 py-3">Shop</th>
-                      <th className="px-4 py-3">Status</th>
-                      <th className="px-4 py-3">Created</th>
-                      <th className="px-4 py-3 text-right">Action</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-rewear-border divide-y">
-                    {shops.map((shop) => (
-                      <tr key={shop.id} className="hover:bg-rewear-soft/40">
-                        <td className="px-4 py-3.5">
-                          <p className="font-semibold">{shop.name}</p>
-                          <p className="text-rewear-muted line-clamp-1 text-xs">
-                            {shop.description ?? 'No shop bio'}
-                          </p>
-                        </td>
-                        <td className="px-4 py-3.5">
-                          <span
-                            className={`rounded-md px-2 py-0.5 text-xs font-semibold ${
-                              shop.status === 'ACTIVE'
-                                ? 'bg-rewear-accent text-rewear-text'
-                                : 'bg-rewear-soft text-rewear-muted'
-                            }`}
-                          >
-                            {shop.status}
-                          </span>
-                        </td>
-                        <td className="text-rewear-muted px-4 py-3.5 font-mono text-xs">
-                          {formatIctDateTime(shop.createdAt)}
-                        </td>
-                        <td className="px-4 py-3.5 text-right">
-                          <button
-                            type="button"
-                            onClick={() => setSelectedShop(shop)}
-                            className="min-h-11 text-xs font-semibold underline"
-                          >
-                            Inspect
-                          </button>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
-          </section>
+          <AdminShopsTable
+            shops={shops}
+            isPending={isShopsPending}
+            isError={isShopsError}
+            onRetry={refetchShops}
+            onSelectShop={setSelectedShop}
+          />
         )}
 
-        {/* Owner KYC Queue */}
         {tab === 'kyc' && (
-          <section className="border-rewear-border overflow-hidden rounded-lg border bg-white">
-            {kycQuery.isPending ? (
-              <p role="status" className="text-rewear-muted p-6 text-sm">
-                Loading KYC applications…
-              </p>
-            ) : kycQuery.isError ? (
-              <div role="alert" className="p-6 text-sm">
-                <p>Could not load KYC applications.</p>
-                <button
-                  type="button"
-                  onClick={() => void kycQuery.refetch()}
-                  className="mt-2 min-h-11 font-semibold underline"
-                >
-                  Retry
-                </button>
-              </div>
-            ) : kycItems.length === 0 ? (
-              <p className="text-rewear-muted p-6 text-sm">
-                No KYC applications awaiting review.
-              </p>
-            ) : (
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-sm">
-                  <thead className="border-rewear-border bg-rewear-soft text-rewear-muted border-b text-xs font-semibold">
-                    <tr>
-                      <th className="px-4 py-3">Application</th>
-                      <th className="px-4 py-3">Submitted</th>
-                      <th className="px-4 py-3 text-right">Action</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-rewear-border divide-y">
-                    {kycItems.map((app) => (
-                      <tr key={app.id} className="hover:bg-rewear-soft/40">
-                        <td className="px-4 py-3.5">
-                          <p className="font-mono text-xs font-bold">
-                            APP #{shortId(app.id)}
-                          </p>
-                          <p className="text-rewear-muted font-mono text-xs">
-                            Shop #{shortId(app.shopId)}
-                          </p>
-                        </td>
-                        <td className="text-rewear-muted px-4 py-3.5 font-mono text-xs">
-                          {formatIctDateTime(app.submittedAt)}
-                        </td>
-                        <td className="px-4 py-3.5 text-right">
-                          <button
-                            type="button"
-                            onClick={() => setSelectedKycId(app.id)}
-                            className="min-h-11 text-xs font-semibold underline"
-                          >
-                            Review KYC
-                          </button>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
-            {(kycPage > 1 || hasNextKyc) && (
-              <nav
-                aria-label="KYC pages"
-                className="border-rewear-border flex items-center justify-between border-t px-4 py-2 text-sm"
-              >
-                <button
-                  type="button"
-                  disabled={kycPage === 1 || kycQuery.isFetching}
-                  onClick={() => setKycPage((page) => page - 1)}
-                  className="min-h-11 font-semibold underline disabled:opacity-50"
-                >
-                  Previous
-                </button>
-                <span>Page {kycPage}</span>
-                <button
-                  type="button"
-                  disabled={!hasNextKyc || kycQuery.isFetching}
-                  onClick={() => setKycPage((page) => page + 1)}
-                  className="min-h-11 font-semibold underline disabled:opacity-50"
-                >
-                  Next
-                </button>
-              </nav>
-            )}
-          </section>
+          <AdminKycQueueTable
+            kycItems={kycItems}
+            kycPage={kycPage}
+            hasNextKyc={hasNextKyc}
+            isPending={isKycPending}
+            isError={isKycError}
+            isFetching={isKycFetching}
+            onRetry={refetchKyc}
+            onSelectKyc={setSelectedKycId}
+            onPageChange={setKycPage}
+          />
         )}
       </div>
 
-      {/* User Account Details Modal (Figma 48:1856) */}
       {selectedUser && (
         <UserAccountModal
           user={selectedUser}
           onClose={() => setSelectedUser(null)}
-          onSaved={async () => {
-            setSelectedUser(null);
-            setFeedbackSuccess('Account status updated.');
-            await usersQuery.refetch();
-          }}
+          onSaved={handleUserSaved}
         />
       )}
 
-      {/* Shop Detail Modal (Figma 48:1869) */}
       <Dialog
         open={Boolean(selectedShop)}
         onOpenChange={(open) => !open && setSelectedShop(null)}
@@ -465,20 +209,12 @@ export function AdminUsersShopsPage() {
         </DialogContent>
       </Dialog>
 
-      {/* Admin KYC Review Modal */}
       {selectedKycId && (
         <KycReviewModal
           applicationId={selectedKycId}
           onClose={() => setSelectedKycId(null)}
-          onStale={async () => {
-            setSelectedKycId(null);
-            await kycQuery.refetch();
-          }}
-          onDecided={async () => {
-            setSelectedKycId(null);
-            setFeedbackSuccess('KYC review decision saved.');
-            await kycQuery.refetch();
-          }}
+          onStale={handleKycStale}
+          onDecided={handleKycDecided}
         />
       )}
     </AdminWorkspaceLayout>
