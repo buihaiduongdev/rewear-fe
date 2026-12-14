@@ -22,8 +22,8 @@ import {
   IMAGE_UPLOAD_FILE_ERROR,
   isImageUploadFile,
 } from '@/shared/api/media-upload';
-import { useShopControllerCreate } from '@/shared/api/query-generated/shops/shops';
-import { useQueryClient } from '@tanstack/react-query';
+import { shopControllerCreate } from '@/shared/api/generated/shops/shops';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useSession } from 'next-auth/react';
 
 function slugify(text: string): string {
@@ -47,14 +47,11 @@ export function useOpenShop() {
   const shopAboutInputId = useId();
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
-  const [stepError, setStepError] = useState('');
 
   const [copied, setCopied] = useState(false);
   const [logoFile, setLogoFile] = useState<File | null>(null);
   const [logoPreview, setLogoPreview] = useState('');
   const [logoError, setLogoError] = useState('');
-  const submittingRef = useRef(false);
-  const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
     return () => {
@@ -89,8 +86,32 @@ export function useOpenShop() {
   const existingShop =
     membership?.memberRole === 'OWNER' ? membership : undefined;
 
-  const createShop = useShopControllerCreate({
-    mutation: { meta: { skipSuccessToast: true, skipErrorToast: true } },
+  const inFlightRef = useRef(false);
+  const openShopMutation = useMutation({
+    mutationFn: async (input: {
+      name: string;
+      description: string | null;
+      logoFile: File;
+    }) => {
+      const logoMediaId = await uploadShopLogo(input.logoFile);
+      return shopControllerCreate({
+        name: input.name,
+        description: input.description,
+        logoMediaId,
+      });
+    },
+    meta: { skipSuccessToast: true, skipErrorToast: true },
+    onSuccess: async ({ data: shop }) => {
+      await queryClient.invalidateQueries({
+        queryKey: shopMembershipsQueryKey,
+      });
+      router.push(
+        `/selling/pickup?shopId=${encodeURIComponent(shop.id)}&onboarding=true`,
+      );
+    },
+    onSettled: () => {
+      inFlightRef.current = false;
+    },
   });
 
   const slug = useMemo(() => {
@@ -118,37 +139,23 @@ export function useOpenShop() {
     }
   };
 
-  const handleSubmit = async (e: FormEvent) => {
+  const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
-    if (!name.trim() || !logoFile || submittingRef.current) return;
+    if (!name.trim() || !logoFile || inFlightRef.current) return;
 
-    submittingRef.current = true;
-    setSubmitting(true);
+    inFlightRef.current = true;
     setLogoError('');
-    setStepError('');
-
-    try {
-      const logoMediaId = await uploadShopLogo(logoFile);
-      const { data: shop } = await createShop.mutateAsync({
-        data: {
-          name: name.trim(),
-          description: description.trim() || null,
-          logoMediaId,
-        },
-      });
-      await queryClient.invalidateQueries({
-        queryKey: shopMembershipsQueryKey,
-      });
-      router.push(
-        `/selling/pickup?shopId=${encodeURIComponent(shop.id)}&onboarding=true`,
-      );
-    } catch (error) {
-      setStepError(getApiErrorMessage(error));
-    } finally {
-      submittingRef.current = false;
-      setSubmitting(false);
-    }
+    openShopMutation.mutate({
+      name: name.trim(),
+      description: description.trim() || null,
+      logoFile,
+    });
   };
+
+  const stepError = openShopMutation.error
+    ? getApiErrorMessage(openShopMutation.error)
+    : '';
+  const submitting = openShopMutation.isPending;
 
   return {
     shopNameInputId,

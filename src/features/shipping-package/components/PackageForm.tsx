@@ -9,8 +9,9 @@ import type {
   ShippingControllerUpdatePackage200,
 } from '@/shared/api/models';
 import { useShippingControllerUpdatePackage } from '@/shared/api/query-generated/shipping/shipping';
-import { ShippingControllerUpdatePackageBody } from '@/shared/api/zod-generated/shipping/shipping';
 import { BaseInputField } from '@/shared/components/ui/input/BaseInputField';
+
+import { parsePackageForm } from '../utils/parse-package-form';
 
 type Props = {
   product: ProductControllerFindManaged200Data;
@@ -64,12 +65,7 @@ export function PackageForm({
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!editable || disabled || save.isPending) return;
-    const form = new FormData(event.currentTarget);
-    const result = ShippingControllerUpdatePackageBody.safeParse(
-      Object.fromEntries(
-        fields.map(({ name }) => [name, Number(form.get(name))]),
-      ),
-    );
+    const result = parsePackageForm(new FormData(event.currentTarget));
     if (!result.success) {
       setError('Enter a valid positive weight and package dimensions.');
       return;

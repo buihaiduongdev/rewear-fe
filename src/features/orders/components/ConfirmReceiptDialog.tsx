@@ -20,13 +20,13 @@ export function ConfirmReceiptDialog({
   error: unknown;
 }) {
   const [open, setOpen] = useState(false);
-  const confirm = async () => {
-    try {
-      await confirmReceipt();
-      setOpen(false);
-    } catch {
-      // The mutation exposes the error to the dialog.
-    }
+  const confirm = () => {
+    void confirmReceipt().then(
+      () => setOpen(false),
+      () => {
+        // The mutation exposes the error to the dialog.
+      },
+    );
   };
 
   return (

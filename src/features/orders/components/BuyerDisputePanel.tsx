@@ -7,13 +7,15 @@ import {
   canRequestDisputeAppeal,
   type DisputeDecisionView,
   type DisputeIssueView,
-  getDisputeByOrder,
-  handoverReturn,
   openDisputeEvidenceDownload,
-  replyToDisputeIssue,
   type ReturnView,
 } from '@/modules/disputes/api';
 import { getApiErrorMessage } from '@/shared/api/api-error';
+import {
+  disputeControllerDetail,
+  disputeControllerHandoverReturn,
+  disputeControllerReply,
+} from '@/shared/api/generated/disputes/disputes';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { isAxiosError } from 'axios';
 import { FileText } from 'lucide-react';
@@ -57,7 +59,7 @@ export function BuyerDisputePanel({
 
   const disputeQuery = useQuery({
     queryKey: ['buyer-order-dispute', orderId],
-    queryFn: () => getDisputeByOrder(orderId),
+    queryFn: () => disputeControllerDetail(orderId),
     enabled: enabled && Boolean(orderId),
     retry: false,
     meta: { skipErrorToast: true },
@@ -82,7 +84,7 @@ export function BuyerDisputePanel({
         const uploaded = await attachDisputeEvidence(orderId, file, ['ISSUE']);
         evidenceIds.push(uploaded.id);
       }
-      return replyToDisputeIssue(input.issueId, {
+      return disputeControllerReply(input.issueId, {
         text: input.text.trim(),
         evidenceIds,
       });
@@ -98,17 +100,15 @@ export function BuyerDisputePanel({
   });
 
   const handoverMutation = useMutation({
-    mutationFn: (returnId: string) => handoverReturn(returnId),
+    mutationFn: (returnId: string) => disputeControllerHandoverReturn(returnId),
     onSuccess: () => refreshDispute(),
   });
 
-  const handleDownload = async (evidenceId: string) => {
+  const handleDownload = (evidenceId: string) => {
     setDownloadError('');
-    try {
-      await openDisputeEvidenceDownload(evidenceId, false);
-    } catch (err) {
+    void openDisputeEvidenceDownload(evidenceId, false).catch((err) => {
       setDownloadError(getApiErrorMessage(err));
-    }
+    });
   };
 
   const submitReply = (issueId: string) => {

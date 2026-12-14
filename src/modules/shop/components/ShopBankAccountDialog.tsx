@@ -4,6 +4,10 @@ import { type FormEvent, useState } from 'react';
 
 import { getApiErrorMessage } from '@/shared/api/api-error';
 import {
+  shopFinanceControllerAddBank,
+  shopFinanceControllerEditBank,
+} from '@/shared/api/generated/shop-finance/shop-finance';
+import {
   Dialog,
   DialogContent,
   DialogDescription,
@@ -15,9 +19,7 @@ import { useMutation } from '@tanstack/react-query';
 import {
   type BankAccountValidationErrors,
   COMMON_VN_BANKS,
-  createShopBankAccount,
   type ShopBankAccount,
-  updateShopBankAccount,
   validateBankAccountFields,
 } from '../api/shop-bank-accounts';
 
@@ -55,8 +57,8 @@ export function ShopBankAccountDialog({
         isDefault,
       };
       return editing
-        ? updateShopBankAccount(shopId, editing.id, payload)
-        : createShopBankAccount(shopId, payload);
+        ? shopFinanceControllerEditBank(shopId, editing.id, payload)
+        : shopFinanceControllerAddBank(shopId, payload);
     },
     onSuccess: async () => {
       await onSuccess();

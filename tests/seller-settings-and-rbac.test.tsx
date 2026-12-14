@@ -49,16 +49,34 @@ vi.mock('@/modules/shop/api/shop-logo', async (importOriginal) => ({
   uploadShopLogo,
 }));
 
-vi.mock('@/modules/shop/api/shop-bank-accounts', async (importOriginal) => {
-  const actual =
-    await importOriginal<
-      typeof import('@/modules/shop/api/shop-bank-accounts')
-    >();
-  return {
-    ...actual,
-    fetchShopPayoutOverview: fetchPayouts,
+vi.mock('@/shared/api/generated/shop-finance/shop-finance', () => ({
+  shopFinanceControllerViewPayouts: fetchPayouts,
+  shopFinanceControllerAddBank: vi.fn(),
+  shopFinanceControllerEditBank: vi.fn(),
+  shopFinanceControllerDeleteBank: vi.fn(),
+}));
+
+function makeMutate(fn: (...args: unknown[]) => unknown) {
+  return (
+    vars: unknown,
+    opts?: {
+      onSuccess?: (res: unknown) => void;
+      onError?: (err: unknown) => void;
+    },
+  ) => {
+    Promise.resolve()
+      .then(() => fn(vars))
+      .then(
+        (res) => opts?.onSuccess?.(res),
+        (err) => opts?.onError?.(err),
+      );
   };
-});
+}
+
+vi.mock('@/shared/api/generated/shops/shops', () => ({
+  shopControllerUpdate: (shopId: string, data: unknown) =>
+    updateShopMutateAsync({ shopId, data }),
+}));
 
 vi.mock('@/shared/api/query-generated/shops/shops', () => ({
   getShopControllerFindOneQueryKey: (id: string) => [`/api/shops/${id}`],
@@ -71,6 +89,7 @@ vi.mock('@/shared/api/query-generated/shops/shops', () => ({
   useShopControllerUpdate: () => ({
     isPending: false,
     error: null,
+    mutate: makeMutate(updateShopMutateAsync),
     mutateAsync: updateShopMutateAsync,
   }),
   useShopControllerFindMembers: () => ({
@@ -128,14 +147,17 @@ vi.mock('@/shared/api/query-generated/shops/shops', () => ({
     isPending: false,
     error: null,
     reset: vi.fn(),
+    mutate: makeMutate(inviteMutateAsync),
     mutateAsync: inviteMutateAsync,
   }),
   useShopControllerRevoke: () => ({
     isPending: false,
+    mutate: makeMutate(revokeInvitation),
     mutateAsync: revokeInvitation,
   }),
   useShopControllerRemoveMember: () => ({
     isPending: false,
+    mutate: makeMutate(vi.fn()),
     mutateAsync: vi.fn(),
   }),
 }));
@@ -167,18 +189,21 @@ vi.mock('@/shared/api/query-generated/shop-roles/shop-roles', () => ({
     isPending: false,
     error: null,
     reset: vi.fn(),
+    mutate: makeMutate(createRoleMutateAsync),
     mutateAsync: createRoleMutateAsync,
   }),
   useShopRoleControllerUpdate: () => ({
     isPending: false,
     error: null,
     reset: vi.fn(),
+    mutate: makeMutate(vi.fn()),
     mutateAsync: vi.fn(),
   }),
   useShopRoleControllerAssign: () => ({
     isPending: false,
     error: null,
     reset: vi.fn(),
+    mutate: makeMutate(assignRoleMutateAsync),
     mutateAsync: assignRoleMutateAsync,
   }),
 }));

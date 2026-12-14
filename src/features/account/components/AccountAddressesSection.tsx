@@ -72,38 +72,44 @@ export function AccountAddressesSection({
     });
   };
 
-  const handleSetDefault = async (addressId: string) => {
+  const handleSetDefault = (addressId: string) => {
     setActionError('');
-    try {
-      await updateAddress.mutateAsync({
+    updateAddress.mutate(
+      {
         id: addressId,
         data: { isDefault: true },
-      });
-      await invalidateAddresses();
-      addToast({
-        type: 'success',
-        title: 'Default address updated',
-        durationMs: 3000,
-      });
-    } catch (error) {
-      setActionError(getApiErrorMessage(error));
-    }
+      },
+      {
+        onSuccess: async () => {
+          await invalidateAddresses();
+          addToast({
+            type: 'success',
+            title: 'Default address updated',
+            durationMs: 3000,
+          });
+        },
+        onError: (error) => setActionError(getApiErrorMessage(error)),
+      },
+    );
   };
 
-  const handleDelete = async (addressId: string) => {
+  const handleDelete = (addressId: string) => {
     setActionError('');
-    try {
-      await removeAddress.mutateAsync({ id: addressId });
-      setConfirmDeleteId(null);
-      await invalidateAddresses();
-      addToast({
-        type: 'success',
-        title: 'Address removed',
-        durationMs: 3000,
-      });
-    } catch (error) {
-      setActionError(getApiErrorMessage(error));
-    }
+    removeAddress.mutate(
+      { id: addressId },
+      {
+        onSuccess: async () => {
+          setConfirmDeleteId(null);
+          await invalidateAddresses();
+          addToast({
+            type: 'success',
+            title: 'Address removed',
+            durationMs: 3000,
+          });
+        },
+        onError: (error) => setActionError(getApiErrorMessage(error)),
+      },
+    );
   };
 
   const editingInitialValues: Partial<UserAddressFormValues> | undefined =

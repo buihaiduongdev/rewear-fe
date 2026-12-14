@@ -22,12 +22,12 @@ const api = vi.hoisted(() => ({
   push: vi.fn(),
 }));
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: api.push }) }));
-vi.mock('@/features/checkout/api/checkout-payment.api', () => ({
-  createMomoPayment: api.momo,
-  createPayosPayment: api.payos,
+vi.mock('@/modules/payment/payment-session', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/modules/payment/payment-session')>()),
   redirectToExternalUrl: api.redirect,
 }));
 vi.mock('@/shared/api/query-generated/payments/payments', () => ({
+  paymentControllerCreate: api.momo,
   paymentControllerFind: api.find,
   paymentControllerReconcile: api.reconcile,
 }));
@@ -100,7 +100,7 @@ describe('online checkout payment recovery', () => {
     api.momo.mockRejectedValueOnce(new Error('Network response lost'));
     const first = setup();
     await act(() => first.result.current.submit('MOMO'));
-    const requestId = api.momo.mock.calls[0][1];
+    const requestId = api.momo.mock.calls[0][1].requestId;
     expect(first.result.current.locked).toBe(true);
     expect(readPendingPaymentRequest('buyer-1', 'checkout-1')?.provider).toBe(
       'MOMO',
@@ -108,8 +108,8 @@ describe('online checkout payment recovery', () => {
     first.unmount();
     const second = setup({ ...params, canCreate: false });
     await act(() => second.result.current.submit('PAYOS'));
-    expect(api.payos).not.toHaveBeenCalled();
-    expect(api.momo.mock.calls[1][1]).toBe(requestId);
+    expect(api.momo).toHaveBeenCalledTimes(2);
+    expect(api.momo.mock.calls[1][1].requestId).toBe(requestId);
     expect(api.redirect).toHaveBeenCalledTimes(1);
   });
 
@@ -117,13 +117,13 @@ describe('online checkout payment recovery', () => {
     api.momo.mockResolvedValueOnce(payment({ state: 'FAILED', payUrl: null }));
     const { result } = setup();
     await act(() => result.current.submit('MOMO'));
-    const original = api.momo.mock.calls[0][1];
+    const original = api.momo.mock.calls[0][1].requestId;
     api.momo.mockRejectedValueOnce(new Error('Lost retry response'));
     await act(() => result.current.submit('MOMO'));
-    const retry = api.momo.mock.calls[1][1];
+    const retry = api.momo.mock.calls[1][1].requestId;
     expect(retry).not.toBe(original);
     await act(() => result.current.submit('PAYOS'));
-    expect(api.momo.mock.calls[2][1]).toBe(retry);
+    expect(api.momo.mock.calls[2][1].requestId).toBe(retry);
     expect(api.payos).not.toHaveBeenCalled();
   });
 

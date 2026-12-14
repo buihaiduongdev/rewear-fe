@@ -17,7 +17,7 @@ type Props = {
   status?: string | null;
   shopId?: number | null;
   connectionError: string;
-  onDisconnect: () => Promise<boolean>;
+  onDisconnect: (onDone: () => void) => void;
   onConnect: () => Promise<void>;
   addressNeedsSave: boolean;
   connecting: boolean;
@@ -143,9 +143,7 @@ export function GhnPickupProvider({
                   className="bg-destructive min-h-11 px-4 font-semibold text-white disabled:opacity-50"
                   disabled={ghn.disconnect.isPending}
                   onClick={() => {
-                    void onDisconnect().then((success) => {
-                      if (success) setConfirmDisconnect(false);
-                    });
+                    onDisconnect(() => setConfirmDisconnect(false));
                   }}
                 >
                   {ghn.disconnect.isPending ? 'Disconnecting…' : 'Disconnect'}

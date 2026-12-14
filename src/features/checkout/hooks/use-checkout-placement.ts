@@ -6,16 +6,13 @@ import { useRouter } from 'next/navigation';
 
 import { cartQueryKey } from '@/modules/cart/hooks/use-cart';
 import { getApiErrorMessage } from '@/shared/api/api-error';
+import { checkoutControllerSelectCoins } from '@/shared/api/generated/checkout/checkout';
+import { walletControllerPay } from '@/shared/api/generated/wallet/wallet';
 import { codControllerPlace } from '@/shared/api/query-generated/cod/cod';
 import { clearActiveCheckout } from '@/shared/utils/checkout-session';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
-import {
-  type CheckoutWithCoinsData,
-  payWithWallet,
-  selectCheckoutCoins,
-} from '../api/checkout-payment.api';
-import type { PaymentMethodId } from '../types';
+import type { CheckoutWithCoinsData, PaymentMethodId } from '../types';
 import {
   canStartCheckoutPayment,
   canSubmitCheckoutOrder,
@@ -142,7 +139,7 @@ export function useCheckoutPlacement({
     setCoinPending(true);
     setPaymentError('');
     try {
-      const response = await selectCheckoutCoins(data.id, {
+      const response = await checkoutControllerSelectCoins(data.id, {
         requestId: crypto.randomUUID(),
         amount: targetAmount,
       });
@@ -172,7 +169,7 @@ export function useCheckoutPlacement({
       wallet: boolean;
     }) => {
       const input = { expectedTotal: payableTotal };
-      if (wallet) await payWithWallet(checkoutId, input);
+      if (wallet) await walletControllerPay(checkoutId, input);
       else await codControllerPlace(checkoutId, input);
     },
     meta: { skipSuccessToast: true, skipErrorToast: true },

@@ -167,3 +167,20 @@ export function safeGatewayUrl(
 export function isPendingPayment(state: string | undefined): boolean {
   return state === 'CREATING' || state === 'PENDING' || state === 'UNKNOWN';
 }
+
+export function trySavePaymentSession(
+  userId: string,
+  session: PaymentSession,
+) {
+  try {
+    savePaymentSession(userId, session);
+  } catch {
+    // Storage may be unavailable or full; caller can still verify via return URL.
+  }
+}
+
+export function redirectToExternalUrl(url: string) {
+  if (typeof window !== 'undefined') {
+    window.location.assign(url);
+  }
+}

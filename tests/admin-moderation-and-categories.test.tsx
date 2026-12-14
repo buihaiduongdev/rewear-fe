@@ -65,6 +65,23 @@ const pendingListing = {
   },
 };
 
+function makeMutate(fn: (...args: unknown[]) => unknown) {
+  return (
+    vars: unknown,
+    opts?: {
+      onSuccess?: (res: unknown) => void;
+      onError?: (err: unknown) => void;
+    },
+  ) => {
+    Promise.resolve()
+      .then(() => fn(vars))
+      .then(
+        (res) => opts?.onSuccess?.(res),
+        (err) => opts?.onError?.(err),
+      );
+  };
+}
+
 vi.mock('@/features/admin/hooks/use-admin-moderation', () => ({
   adminModerationQueueKey: ['/api/moderations'],
   useAdminModerationQueue: (params: unknown) => {
@@ -96,10 +113,12 @@ vi.mock('@/features/admin/hooks/use-admin-moderation', () => ({
     refetch: mocks.moderationRefetch,
   }),
   useAdminListingDecision: () => ({
+    mutate: makeMutate(mocks.moderateMutateAsync),
     mutateAsync: mocks.moderateMutateAsync,
     isPending: false,
   }),
   useAdminListingSuspension: () => ({
+    mutate: makeMutate(mocks.suspendMutateAsync),
     mutateAsync: mocks.suspendMutateAsync,
     isPending: false,
   }),
@@ -143,10 +162,12 @@ vi.mock('@/shared/api/query-generated/categories/categories', () => ({
     refetch: vi.fn(),
   }),
   useCategoryControllerCreate: () => ({
+    mutate: makeMutate(mocks.createCategoryMutateAsync),
     mutateAsync: mocks.createCategoryMutateAsync,
     isPending: false,
   }),
   useCategoryControllerUpdate: () => ({
+    mutate: makeMutate(mocks.updateCategoryMutateAsync),
     mutateAsync: mocks.updateCategoryMutateAsync,
     isPending: false,
   }),

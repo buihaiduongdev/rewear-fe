@@ -2,27 +2,19 @@
 
 import { useState } from 'react';
 
+import { getApiErrorMessage } from '@/shared/api/api-error';
 import {
-  shopFinanceControllerCreateReceiptUploadTicket,
   shopFinanceControllerFailPayout,
   shopFinanceControllerRejectPayout,
   shopFinanceControllerSucceedPayout,
 } from '@/shared/api/generated/shop-finance/shop-finance';
 import type { ShopFinanceControllerAdminViewPayouts200DataPayoutsItem as AdminShopPayout } from '@/shared/api/models';
-import { getApiErrorMessage } from '@/shared/api/api-error';
 import { Dialog, DialogContent } from '@/shared/components/ui/dialog';
 import { formatPrice } from '@/shared/utils/product';
 import { useMutation } from '@tanstack/react-query';
 import { ExternalLink, Upload } from 'lucide-react';
 
-const ALLOWED_RECEIPT_TYPES = [
-  'image/jpeg',
-  'image/png',
-  'image/webp',
-  'image/avif',
-] as const;
-
-type ReceiptMimeType = (typeof ALLOWED_RECEIPT_TYPES)[number];
+import { uploadPayoutReceipt } from '../api/upload-payout-receipt';
 
 function toDateTimeLocal(date: Date) {
   const pad = (n: number) => String(n).padStart(2, '0');
@@ -47,7 +39,6 @@ export function RecordTransferModal({
   );
   const [receiptFile, setReceiptFile] = useState<File | null>(null);
   const [uploadedMediaId, setUploadedMediaId] = useState<string | null>(null);
-  const [uploadingReceipt, setUploadingReceipt] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const succeedMutation = useMutation({
@@ -55,35 +46,8 @@ export function RecordTransferModal({
       let mediaId = uploadedMediaId;
 
       if (receiptFile && !mediaId) {
-        if (
-          !ALLOWED_RECEIPT_TYPES.includes(receiptFile.type as ReceiptMimeType)
-        ) {
-          throw new Error('Receipt must be a JPG, PNG, WebP, or AVIF image.');
-        }
-        setUploadingReceipt(true);
-        try {
-          const ticketRes =
-            await shopFinanceControllerCreateReceiptUploadTicket({
-              mimeType: receiptFile.type as ReceiptMimeType,
-              sizeBytes: receiptFile.size,
-            });
-          const ticket = ticketRes.data;
-          const uploadRes = await fetch(ticket.uploadUrl, {
-            method: ticket.method,
-            headers: {
-              ...ticket.headers,
-              'Content-Type': receiptFile.type,
-            },
-            body: receiptFile,
-          });
-          if (!uploadRes.ok) {
-            throw new Error('Failed to upload UNC receipt image to storage.');
-          }
-          mediaId = ticket.id;
-          setUploadedMediaId(ticket.id);
-        } finally {
-          setUploadingReceipt(false);
-        }
+        mediaId = await uploadPayoutReceipt(receiptFile);
+        setUploadedMediaId(mediaId);
       }
 
       return shopFinanceControllerSucceedPayout(payout.id, {
@@ -230,14 +194,12 @@ export function RecordTransferModal({
 
           <button
             type="submit"
-            disabled={succeedMutation.isPending || uploadingReceipt}
+            disabled={succeedMutation.isPending}
             className="bg-rewear-accent text-rewear-text hover:bg-rewear-accent/90 h-12 w-full text-sm font-semibold transition disabled:opacity-50"
           >
-            {uploadingReceipt
-              ? 'Uploading UNC receipt…'
-              : succeedMutation.isPending
-                ? 'Confirming transfer…'
-                : 'Confirm transfer'}
+            {succeedMutation.isPending
+              ? 'Confirming transfer…'
+              : 'Confirm transfer'}
           </button>
         </form>
       </DialogContent>

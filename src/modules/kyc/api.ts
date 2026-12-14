@@ -1,10 +1,7 @@
 import {
-  shopKycControllerAdminDetail,
   shopKycControllerAdminDownload,
-  shopKycControllerDecide,
   shopKycControllerDetail,
   shopKycControllerDownload,
-  shopKycControllerQueue,
   shopKycControllerSubmit,
 } from '@/shared/api/generated/shop-kyc/shop-kyc';
 import { getImageExtension } from '@/shared/api/media-upload';
@@ -19,9 +16,6 @@ import { isAxiosError } from 'axios';
 export type ShopKycDetail = ShopKycControllerDetail200['data'];
 type KycSummary = ShopKycControllerQueue200['data']['data'][number];
 
-export const listAdminApplications = shopKycControllerQueue;
-export const getAdminApplicationDetail = shopKycControllerAdminDetail;
-export const decideAdminApplication = shopKycControllerDecide;
 export async function getMyApplicationDetail(
   shopId: string,
   signal?: AbortSignal,

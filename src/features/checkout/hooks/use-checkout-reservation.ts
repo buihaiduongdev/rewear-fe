@@ -17,7 +17,7 @@ import {
 } from '@/shared/utils/checkout-session';
 import { useQueryClient } from '@tanstack/react-query';
 
-import type { CheckoutWithCoinsData } from '../api/checkout-payment.api';
+import type { CheckoutWithCoinsData } from '../types';
 
 export function useCheckoutReservation({
   id,

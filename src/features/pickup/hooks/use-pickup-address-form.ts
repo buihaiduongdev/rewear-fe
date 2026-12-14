@@ -129,17 +129,16 @@ export function usePickupAddressForm({
   const shopSave = usePickupLocationControllerSaveShop(config);
   const saving = shopSave.isPending || connecting;
 
-  const disconnectGhn = async () => {
-    try {
-      const response = await ghn.disconnect.mutateAsync();
-      ghn.shopDetails.reset();
-      setGhnStatus(null);
-      setConnectionError('');
-      onSaved(response);
-      return true;
-    } catch {
-      return false;
-    }
+  const disconnectGhn = (onDone: () => void) => {
+    ghn.disconnect.mutate(undefined, {
+      onSuccess: (response) => {
+        ghn.shopDetails.reset();
+        setGhnStatus(null);
+        setConnectionError('');
+        onSaved(response);
+        onDone();
+      },
+    });
   };
 
   const handleProvinceChange = (id: string) => {
@@ -164,20 +163,23 @@ export function usePickupAddressForm({
     setMessage('');
   };
 
-  const onSubmit = handleSubmit(async (data) => {
+  const onSubmit = handleSubmit((data) => {
     onSaving(true);
-    try {
-      const response = await shopSave.mutateAsync({
+    shopSave.mutate(
+      {
         shopId,
         data: data as unknown as PickupLocationControllerSaveShopBody,
-      });
-      onSaved(response);
-      setMessage('Pickup address saved.');
-    } catch {
-      // Address errors are exposed by the mutation.
-    } finally {
-      onSaving(false);
-    }
+      },
+      {
+        onSuccess: (response) => {
+          onSaved(response);
+          setMessage('Pickup address saved.');
+        },
+        onSettled: () => {
+          onSaving(false);
+        },
+      },
+    );
   });
 
   const connectGhn = async () => {

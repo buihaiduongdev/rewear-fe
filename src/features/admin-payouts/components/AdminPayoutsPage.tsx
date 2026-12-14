@@ -59,8 +59,20 @@ export function AdminPayoutsPage() {
     null,
   );
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
-  const [previewLoading, setPreviewLoading] = useState(false);
   const [previewError, setPreviewError] = useState<string | null>(null);
+
+  const receiptMutation = useMutation({
+    mutationFn: (payout: AdminShopPayout) =>
+      shopFinanceControllerGetPayoutReceipt(payout.id),
+    meta: { skipErrorToast: true, skipSuccessToast: true },
+    onSuccess: (res) => setPreviewUrl(res.data.url),
+    onError: (err, payout) => {
+      if (!payout.transferEvidenceUrl) {
+        setPreviewError(getApiErrorMessage(err));
+      }
+    },
+  });
+  const previewLoading = receiptMutation.isPending;
 
   const payoutsQuery = useQuery({
     queryKey: ['admin-shop-payouts'],
@@ -108,23 +120,12 @@ export function AdminPayoutsPage() {
     return payouts.filter((p) => p.status === filter);
   }, [payouts, filter]);
 
-  const openReceiptPreview = async (payout: AdminShopPayout) => {
+  const openReceiptPreview = (payout: AdminShopPayout) => {
     setPreviewPayout(payout);
     setPreviewError(null);
     setPreviewUrl(payout.transferEvidenceUrl ?? null);
     if (!payout.transferEvidenceMediaId) return;
-
-    setPreviewLoading(true);
-    try {
-      const res = await shopFinanceControllerGetPayoutReceipt(payout.id);
-      setPreviewUrl(res.data.url);
-    } catch (err) {
-      if (!payout.transferEvidenceUrl) {
-        setPreviewError(getApiErrorMessage(err));
-      }
-    } finally {
-      setPreviewLoading(false);
-    }
+    receiptMutation.mutate(payout);
   };
 
   return (

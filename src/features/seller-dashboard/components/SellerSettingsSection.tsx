@@ -7,6 +7,7 @@ import Link from 'next/link';
 import { uploadShopLogo } from '@/modules/shop/api/shop-logo';
 import { shopMembershipsQueryKey } from '@/modules/shop/hooks/use-shop-memberships';
 import { getApiErrorMessage } from '@/shared/api/api-error';
+import { shopControllerUpdate } from '@/shared/api/generated/shops/shops';
 import {
   IMAGE_UPLOAD_FILE_ERROR,
   IMAGE_UPLOAD_MIME_TYPES,
@@ -18,7 +19,7 @@ import {
 } from '@/shared/api/query-generated/shops/shops';
 import { ShopAvatar } from '@/shared/components/marketplace/ShopAvatar';
 import { useToastStore } from '@/shared/stores/toast.store';
-import { useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { ExternalLink, MapPin, Package } from 'lucide-react';
 
 import { SellerBankAccountsSection } from './SellerBankAccountsSection';
@@ -44,15 +45,10 @@ export function SellerSettingsSection({
 
   const [name, setName] = useState(initialName);
   const [description, setDescription] = useState(initialDescription);
-  const [logoUploading, setLogoUploading] = useState(false);
   const [logoError, setLogoError] = useState('');
   const [validationError, setValidationError] = useState('');
 
   const updateShop = useShopControllerUpdate({
-    mutation: { meta: { skipSuccessToast: true, skipErrorToast: true } },
-  });
-
-  const updateLogo = useShopControllerUpdate({
     mutation: { meta: { skipSuccessToast: true, skipErrorToast: true } },
   });
 
@@ -64,7 +60,25 @@ export function SellerSettingsSection({
       }),
     ]);
 
-  const handleSaveProfile = async (event: FormEvent) => {
+  const updateLogo = useMutation({
+    mutationFn: async (file: File) => {
+      const logoMediaId = await uploadShopLogo(file);
+      return shopControllerUpdate(shopId, { logoMediaId });
+    },
+    meta: { skipSuccessToast: true, skipErrorToast: true },
+    onSuccess: async () => {
+      await refreshShop();
+      addToast({
+        type: 'success',
+        title: 'Shop logo updated',
+        durationMs: 3000,
+      });
+    },
+    onError: (error) => setLogoError(getApiErrorMessage(error)),
+  });
+  const logoUploading = updateLogo.isPending;
+
+  const handleSaveProfile = (event: FormEvent) => {
     event.preventDefault();
     const trimmedName = name.trim();
     if (!trimmedName) {
@@ -73,26 +87,28 @@ export function SellerSettingsSection({
     }
     setValidationError('');
 
-    try {
-      await updateShop.mutateAsync({
+    updateShop.mutate(
+      {
         shopId,
         data: {
           name: trimmedName,
           description: description.trim() || null,
         },
-      });
-      await refreshShop();
-      addToast({
-        type: 'success',
-        title: 'Shop settings saved',
-        durationMs: 3000,
-      });
-    } catch {
-      // Displayed inline
-    }
+      },
+      {
+        onSuccess: async () => {
+          await refreshShop();
+          addToast({
+            type: 'success',
+            title: 'Shop settings saved',
+            durationMs: 3000,
+          });
+        },
+      },
+    );
   };
 
-  const handleLogoChange = async (event: ChangeEvent<HTMLInputElement>) => {
+  const handleLogoChange = (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     event.target.value = '';
     if (!file) return;
@@ -103,21 +119,7 @@ export function SellerSettingsSection({
     }
 
     setLogoError('');
-    setLogoUploading(true);
-    try {
-      const logoMediaId = await uploadShopLogo(file);
-      await updateLogo.mutateAsync({ shopId, data: { logoMediaId } });
-      await refreshShop();
-      addToast({
-        type: 'success',
-        title: 'Shop logo updated',
-        durationMs: 3000,
-      });
-    } catch (error) {
-      setLogoError(getApiErrorMessage(error));
-    } finally {
-      setLogoUploading(false);
-    }
+    updateLogo.mutate(file);
   };
 
   return (

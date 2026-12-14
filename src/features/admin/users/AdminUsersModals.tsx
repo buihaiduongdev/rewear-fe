@@ -4,12 +4,14 @@ import { useState } from 'react';
 
 import { shortId } from '@/modules/disputes/api';
 import {
-  decideAdminApplication,
   downloadAdminKycDocument,
-  getAdminApplicationDetail,
   isKycAwaitingReview,
 } from '@/modules/kyc/api';
 import { getApiErrorMessage } from '@/shared/api/api-error';
+import {
+  shopKycControllerAdminDetail,
+  shopKycControllerDecide,
+} from '@/shared/api/generated/shop-kyc/shop-kyc';
 import type {
   ShopKycControllerDecideBody,
   UserControllerFindAll200DataDataItem,
@@ -141,14 +143,14 @@ export function KycReviewModal({
   const detailQuery = useQuery({
     queryKey: ['admin-kyc-detail', applicationId],
     queryFn: ({ signal }) =>
-      getAdminApplicationDetail(applicationId, { signal }),
+      shopKycControllerAdminDetail(applicationId, { signal }),
     retry: false,
     gcTime: 0,
   });
 
   const decideMutation = useMutation({
     mutationFn: (decision: ShopKycControllerDecideBody) =>
-      decideAdminApplication(applicationId, decision),
+      shopKycControllerDecide(applicationId, decision),
     onSuccess: onDecided,
     onError: (error) => {
       if (isAxiosError(error) && error.response?.status === 404) {

@@ -16,6 +16,7 @@ import {
   type PendingPaymentRequest,
   readPaymentSession,
   readPendingPaymentRequest,
+  redirectToExternalUrl,
   safeGatewayUrl,
   savePaymentSession,
   savePendingPaymentRequest,
@@ -23,19 +24,18 @@ import {
 import { getApiErrorMessage } from '@/shared/api/api-error';
 import { getCartControllerFindMineQueryKey } from '@/shared/api/query-generated/cart/cart';
 import {
+  paymentControllerCreate,
   paymentControllerFind,
   paymentControllerReconcile,
 } from '@/shared/api/query-generated/payments/payments';
 import { clearActiveCheckout } from '@/shared/utils/checkout-session';
 import { formatPrice } from '@/shared/utils/product';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
+import ms from 'ms';
 
-import {
-  createMomoPayment,
-  createPayosPayment,
-  redirectToExternalUrl,
-} from '../api/checkout-payment.api';
 import { isDefinitivePaymentRejection } from '../utils/payment-rejection';
+
+const GATEWAY_REQUEST_TIMEOUT = ms('45s');
 
 type PaymentRecord = {
   userId: string;
@@ -219,9 +219,11 @@ export function useOnlineCheckoutPayment({
       );
       savePendingPaymentRequest(userId, checkoutId, request);
       setMemory({ userId, checkoutId, session: pointer, request });
-      const response = await (
-        request.provider === 'PAYOS' ? createPayosPayment : createMomoPayment
-      )(checkoutId, requestId);
+      const response = await paymentControllerCreate(
+        checkoutId,
+        { requestId },
+        { timeout: GATEWAY_REQUEST_TIMEOUT },
+      );
       const payment = response.data;
       const validPayment =
         payment.id &&

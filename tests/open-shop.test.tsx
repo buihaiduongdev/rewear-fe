@@ -25,8 +25,8 @@ vi.mock('@/modules/shop/hooks/use-shop-memberships', () => ({
   useShopMemberships: () => ({ data: null }),
 }));
 vi.mock('@/shared/api/orval-request', () => ({ orvalRequest: request }));
-vi.mock('@/shared/api/query-generated/shops/shops', () => ({
-  useShopControllerCreate: () => ({ mutateAsync: createShop }),
+vi.mock('@/shared/api/generated/shops/shops', () => ({
+  shopControllerCreate: createShop,
 }));
 
 function renderOpenShop() {
@@ -106,7 +106,9 @@ describe('Open shop', () => {
       body: file,
     });
     expect(createShop).toHaveBeenCalledExactlyOnceWith({
-      data: { name: 'Hanoi Archive', description: null, logoMediaId: mediaId },
+      name: 'Hanoi Archive',
+      description: null,
+      logoMediaId: mediaId,
     });
     expect(fetchLogo).toHaveBeenCalledBefore(createShop);
   });

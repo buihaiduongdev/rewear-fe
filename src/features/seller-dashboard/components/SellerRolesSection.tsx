@@ -89,7 +89,7 @@ function ShopRoleDialog({
     );
   };
 
-  const handleSubmit = async (event: FormEvent) => {
+  const handleSubmit = (event: FormEvent) => {
     event.preventDefault();
     const trimmed = roleName.trim();
     if (!trimmed) {
@@ -101,19 +101,7 @@ function ShopRoleDialog({
     const permissions =
       rolePermissions as ShopRoleControllerCreateBodyPermissionsItem[];
 
-    try {
-      if (editingRole) {
-        await updateRoleMutation.mutateAsync({
-          shopId,
-          roleId: editingRole.id,
-          data: { name: trimmed, permissions },
-        });
-      } else {
-        await createRoleMutation.mutateAsync({
-          shopId,
-          data: { name: trimmed, permissions },
-        });
-      }
+    const onSuccess = async () => {
       await queryClient.invalidateQueries({
         queryKey: getShopRoleControllerListQueryKey(shopId),
       });
@@ -126,9 +114,26 @@ function ShopRoleDialog({
         durationMs: 3000,
       });
       onClose();
-    } catch {
-      // Displayed inline
+    };
+
+    if (editingRole) {
+      updateRoleMutation.mutate(
+        {
+          shopId,
+          roleId: editingRole.id,
+          data: { name: trimmed, permissions },
+        },
+        { onSuccess },
+      );
+      return;
     }
+    createRoleMutation.mutate(
+      {
+        shopId,
+        data: { name: trimmed, permissions },
+      },
+      { onSuccess },
+    );
   };
 
   return (

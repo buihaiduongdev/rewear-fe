@@ -11,17 +11,19 @@ import {
   type DisputeCaseView,
   type DisputeDecisionView,
   type DisputeIssueView,
-  executeDisputeRefund,
   formatIctDateTime,
-  getAdminDisputeDetail,
-  getAdminDisputes,
   openDisputeEvidenceDownload,
   RETURN_STATE_LABELS,
   type ReturnView,
   shortId,
-  updateReturnCarrierStatus,
 } from '@/modules/disputes/api';
 import { getApiErrorMessage } from '@/shared/api/api-error';
+import {
+  disputeControllerAdminDetail,
+  disputeControllerAdminList,
+  disputeControllerExecuteRefund,
+  disputeControllerUpdateReturnStatus,
+} from '@/shared/api/generated/disputes/disputes';
 import { formatPrice } from '@/shared/utils/product';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { AlertTriangle, Clock, FileText, Scale } from 'lucide-react';
@@ -48,20 +50,20 @@ export function AdminDisputesPage() {
 
   const queueQuery = useQuery({
     queryKey: ['admin-disputes'],
-    queryFn: () => getAdminDisputes(0),
+    queryFn: () => disputeControllerAdminList({ offset: 0 }),
     retry: false,
     refetchOnWindowFocus: 'always',
   });
 
   const detailQuery = useQuery({
     queryKey: ['admin-dispute-detail', selectedCaseId],
-    queryFn: () => getAdminDisputeDetail(selectedCaseId!),
+    queryFn: () => disputeControllerAdminDetail(selectedCaseId!),
     enabled: Boolean(selectedCaseId),
     retry: false,
     refetchOnWindowFocus: 'always',
   });
 
-  const cases: DisputeCaseView[] = queueQuery.data?.data ?? [];
+  const cases = (queueQuery.data?.data ?? []) as unknown as DisputeCaseView[];
   const filteredCases = cases.filter((item) => {
     if (filter === 'ALL') return true;
     if (filter === 'OPEN') return item.state === 'OPEN';
@@ -83,7 +85,8 @@ export function AdminDisputesPage() {
   };
 
   const refundMutation = useMutation({
-    mutationFn: (decisionId: string) => executeDisputeRefund(decisionId),
+    mutationFn: (decisionId: string) =>
+      disputeControllerExecuteRefund(decisionId),
     meta: { skipSuccessToast: true, skipErrorToast: true },
     onMutate: () => {
       setFeedbackError('');
@@ -103,18 +106,19 @@ export function AdminDisputesPage() {
     mutationFn: (input: {
       returnId: string;
       status: 'IN_TRANSIT' | 'DELIVERED';
-    }) => updateReturnCarrierStatus(input.returnId, input.status),
+    }) =>
+      disputeControllerUpdateReturnStatus(input.returnId, {
+        status: input.status,
+      }),
     onSuccess: () => refreshAll('Return shipment status updated.'),
     onError: (err) => setFeedbackError(getApiErrorMessage(err)),
   });
 
-  const handleDownload = async (evidenceId: string) => {
+  const handleDownload = (evidenceId: string) => {
     setFeedbackError('');
-    try {
-      await openDisputeEvidenceDownload(evidenceId, true);
-    } catch (err) {
+    void openDisputeEvidenceDownload(evidenceId, true).catch((err) => {
       setFeedbackError(getApiErrorMessage(err));
-    }
+    });
   };
 
   const detail = detailQuery.data?.data ?? null;

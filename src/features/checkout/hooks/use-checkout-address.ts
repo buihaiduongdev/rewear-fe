@@ -3,13 +3,13 @@
 import { type RefObject, useRef, useState } from 'react';
 
 import { getApiErrorMessage } from '@/shared/api/api-error';
+import { checkoutControllerChangeAddress } from '@/shared/api/generated/checkout/checkout';
 import type {
   UserAddressControllerCreate201Data,
   UserAddressControllerFindAll200,
 } from '@/shared/api/models';
 import { useQueryClient } from '@tanstack/react-query';
 
-import { changeCheckoutAddress } from '../api/checkout-payment.api';
 import type { ShippingQuote } from '../utils/shipping-estimate-state';
 
 export function useCheckoutAddress({
@@ -84,7 +84,9 @@ export function useCheckoutAddress({
     setPaymentError('');
     setAddressModalOpen(false);
     try {
-      const response = await changeCheckoutAddress(id, nextAddressId);
+      const response = await checkoutControllerChangeAddress(id, {
+        addressId: nextAddressId,
+      });
       await client.cancelQueries({ queryKey: checkoutQueryKey, exact: true });
       client.setQueryData(checkoutQueryKey, response);
       currentQuoteRevision.current += 1;
