@@ -1,12 +1,14 @@
 'use client';
 
-import { useMemo } from 'react';
-
 import type {
   DivisionDistrict,
   DivisionProvince,
   DivisionWard,
 } from '../hooks/use-administrative-divisions';
+import {
+  getDivisionSelectState,
+  toDivisionOptions,
+} from '../utils/division-select.util';
 import { AddressDivisionSelect } from './AddressDivisionSelect';
 
 export type AdministrativeDivisionFieldsProps = {
@@ -64,32 +66,44 @@ export function AdministrativeDivisionFields({
   className = '',
   errorClassName = 'text-destructive',
 }: AdministrativeDivisionFieldsProps) {
-  const provinceOptions = useMemo(
-    () =>
-      provinces.data?.data.map((p) => ({
-        value: String(p.id),
-        label: p.name,
-      })) ?? [],
-    [provinces.data?.data],
+  const provinceOptions = toDivisionOptions(
+    provinces.data?.data,
+    (p) => String(p.id),
+    (p) => p.name,
+  );
+  const districtOptions = toDivisionOptions(
+    districts.data?.data,
+    (d) => String(d.id),
+    (d) => d.name,
+  );
+  const wardOptions = toDivisionOptions(
+    wards.data?.data,
+    (w) => w.code,
+    (w) => w.name,
   );
 
-  const districtOptions = useMemo(
-    () =>
-      districts.data?.data.map((d) => ({
-        value: String(d.id),
-        label: d.name,
-      })) ?? [],
-    [districts.data?.data],
-  );
-
-  const wardOptions = useMemo(
-    () =>
-      wards.data?.data.map((w) => ({
-        value: w.code,
-        label: w.name,
-      })) ?? [],
-    [wards.data?.data],
-  );
+  const provinceState = getDivisionSelectState({
+    query: provinces,
+    disabled,
+    loadingText: 'Loading provinces…',
+    idleText: 'Type to search province or city…',
+  });
+  const districtState = getDivisionSelectState({
+    query: districts,
+    parentSelected: !!provinceId,
+    disabled,
+    missingParentText: 'Please select a province or city first',
+    loadingText: 'Loading districts…',
+    idleText: 'Type to search district…',
+  });
+  const wardState = getDivisionSelectState({
+    query: wards,
+    parentSelected: !!districtId,
+    disabled,
+    missingParentText: 'Please select a district first',
+    loadingText: 'Loading wards…',
+    idleText: 'Type to search ward or commune…',
+  });
 
   return (
     <div className={`space-y-6 ${className}`}>
@@ -102,13 +116,9 @@ export function AdministrativeDivisionFields({
         value={provinceId ? String(provinceId) : ''}
         onChange={onProvinceChange}
         options={provinceOptions}
-        placeholder={
-          provinces.isPending
-            ? 'Loading provinces…'
-            : 'Type to search province or city…'
-        }
+        placeholder={provinceState.placeholder}
         emptyText="No province or city found"
-        disabled={disabled || provinces.isPending || !!provinces.error}
+        disabled={provinceState.disabled}
         rounded={rounded}
         error={errors?.provinceId}
         errorClassName={errorClassName}
@@ -119,17 +129,9 @@ export function AdministrativeDivisionFields({
         value={districtId ? String(districtId) : ''}
         onChange={onDistrictChange}
         options={districtOptions}
-        placeholder={
-          !provinceId
-            ? 'Please select a province or city first'
-            : districts.isPending
-              ? 'Loading districts…'
-              : 'Type to search district…'
-        }
+        placeholder={districtState.placeholder}
         emptyText="No district found"
-        disabled={
-          disabled || !provinceId || districts.isPending || !!districts.error
-        }
+        disabled={districtState.disabled}
         rounded={rounded}
         error={errors?.districtId}
         errorClassName={errorClassName}
@@ -140,15 +142,9 @@ export function AdministrativeDivisionFields({
         value={wardCode}
         onChange={onWardChange}
         options={wardOptions}
-        placeholder={
-          !districtId
-            ? 'Please select a district first'
-            : wards.isPending
-              ? 'Loading wards…'
-              : 'Type to search ward or commune…'
-        }
+        placeholder={wardState.placeholder}
         emptyText="No ward or commune found"
-        disabled={disabled || !districtId || wards.isPending || !!wards.error}
+        disabled={wardState.disabled}
         rounded={rounded}
         error={errors?.wardCode}
         errorClassName={errorClassName}

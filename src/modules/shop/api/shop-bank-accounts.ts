@@ -12,14 +12,6 @@ export type ShopBankAccount = {
   updatedAt: string;
 };
 
-export type ShopBankAccountInput = {
-  bankCode: string;
-  accountNumber: string;
-  accountName: string;
-  ownerConfirmed: true;
-  isDefault: boolean;
-};
-
 const BANK_CODE_REGEX = /^[A-Z0-9_-]{2,40}$/;
 const ACCOUNT_NUMBER_REGEX = /^[0-9]{4,40}$/;
 

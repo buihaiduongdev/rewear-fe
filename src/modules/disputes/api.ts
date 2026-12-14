@@ -124,13 +124,6 @@ export interface DisputeCaseView {
   issues: DisputeIssueView[];
 }
 
-export interface DisputeDecisionInput {
-  outcome: DisputeDecisionOutcome;
-  responsibility: DisputeResponsibility;
-  reason: string;
-  refundAmount?: number | null;
-}
-
 export type ReturnLabelInput = {
   instructions?: string;
 } & (
