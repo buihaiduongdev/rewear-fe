@@ -996,3 +996,15 @@ Ghi một mục cho mỗi task có dùng AI. Cập nhật liên kết PR/commit 
 - **Cách kiểm chứng:** `pnpm check` pass 100% (TypeScript và ESLint, 0 lỗi, 0 cảnh báo), 5 tệp kiểm thử liên quan pass 22/22 tests; toàn bộ bộ kiểm thử tiếp tục chạy trên GitHub CI.
 - **Lỗi hoặc đề xuất sai của AI đã phát hiện:** Lần đầu worker sửa tay trường `shopLogoUrl` trong tệp model generated thay vì chạy Orval; đã tải OpenAPI mới nhất từ backend và chạy lại `pnpm api:generate` cho chuẩn đồng bộ.
 - **Minh chứng:** PR #82, branch `fix/ui-feedback-and-report-cors`, commit `90dcc64`.
+
+### 2026-12-15 — Thêm nút thêm nhanh vào giỏ hàng khi rê chuột trên thẻ sản phẩm
+
+- **Người thực hiện:** Bùi Hải Dương
+- **Công cụ:** Antigravity
+- **Mục đích và phạm vi:** Bổ sung nút `+ Add to cart` xuất hiện khi rê chuột vào ảnh sản phẩm trên desktop giúp người mua lướt chọn nhanh nhiều món đồ mà không cần mở từng trang chi tiết, dùng chung cache giỏ hàng và tái sử dụng logic thêm vào giỏ giữa thẻ sản phẩm và trang chi tiết.
+- **Prompt chính:** Thêm nút `+ Add to cart` gọn gàng hiện ở chân ảnh khi hover trên thẻ sản phẩm (không làm mờ ảnh, giữ nguyên luồng `Buy now` ở trang chi tiết), kiểm tra trạng thái đã có trong giỏ hàng từ cache dùng chung, ẩn nút với món không khả dụng hoặc của shop mình, bổ sung kiểm thử và mở PR.
+- **Đầu ra AI được sử dụng:** Bổ sung nút thêm nhanh vào giỏ trên thẻ sản phẩm khi hover ở desktop kèm chặn lan truyền sự kiện điều hướng; tách hook thao tác thêm vào giỏ dùng chung để tránh lặp mã giữa thẻ sản phẩm và trang chi tiết sản phẩm đồng thời giữ ranh giới tầng `shared`; bổ sung các ca kiểm thử cho trạng thái thêm vào giỏ, chuyển hướng đăng nhập, trạng thái đã nằm trong giỏ và ẩn nút với sản phẩm không khả dụng hoặc của chính cửa hàng.
+- **Phần tự làm hoặc đã chỉnh sửa:** Chốt trải nghiệm chỉ hiển thị 1 nút `+ Add to cart` không làm mờ ảnh, phát hiện và xử lý lỗi ranh giới tầng `shared` cùng trùng lặp mã qua `slop-lint` trước khi mở PR.
+- **Cách kiểm chứng:** `slop-lint --preset nextjs` đạt 0 issues trên 478 tệp, `pnpm check` pass 100% (0 lỗi, 0 cảnh báo), kiểm thử thẻ sản phẩm và chi tiết sản phẩm pass 14/14 tests; toàn bộ bộ kiểm thử tiếp tục chạy trên GitHub CI.
+- **Lỗi hoặc đề xuất sai của AI đã phát hiện:** Quét `slop-lint` phát hiện ban đầu hook mới trong `shared` import ngược từ `modules/` và lặp 34 dòng logic thêm vào giỏ với trang chi tiết; đã gộp thành hook dùng chung trong `shared` gọi thẳng client sinh tự động để đạt 0 issues.
+- **Minh chứng:** PR #84, branch `feat/product-card-hover-add-to-cart`, commit `b380acd`.
