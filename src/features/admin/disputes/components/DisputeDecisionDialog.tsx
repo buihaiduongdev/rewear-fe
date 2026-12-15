@@ -76,7 +76,7 @@ export function DisputeDecisionDialog({
                 inputMode="numeric"
                 {...register('refundAmount', { onChange: clearRefundError })}
                 placeholder="e.g. 40000"
-                className="border-rewear-border min-h-11 rounded-lg border px-3 font-mono font-normal"
+                className="border-rewear-border min-h-11 rounded-lg border px-3 font-normal"
               />
             </label>
           )}

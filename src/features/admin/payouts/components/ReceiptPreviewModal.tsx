@@ -33,7 +33,7 @@ export function ReceiptPreviewModal({
           </button>
           <div className="space-y-1">
             <h2 className="text-2xl font-semibold">UNC bank receipt</h2>
-            <p className="text-rewear-muted font-mono text-xs">
+            <p className="text-rewear-muted text-xs">
               {payout.requestId} · Ref: {payout.bankReference ?? '—'}
             </p>
           </div>

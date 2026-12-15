@@ -155,7 +155,7 @@ export function AdminDisputesPage() {
                       }`}
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <span className="font-mono text-xs font-bold">
+                        <span className="text-xs font-bold">
                           CASE #{shortId(item.id)}
                         </span>
                         <span
@@ -183,7 +183,7 @@ export function AdminDisputesPage() {
                           <p className="text-rewear-muted mt-1 line-clamp-2 text-xs">
                             {first.description}
                           </p>
-                          <p className="text-rewear-muted mt-2 flex items-center gap-1 font-mono text-[11px]">
+                          <p className="text-rewear-muted mt-2 flex items-center gap-1 text-[11px]">
                             <Clock size={12} />
                             SLA: {formatIctDateTime(first.reviewDueAt)}
                           </p>
@@ -230,7 +230,7 @@ export function AdminDisputesPage() {
                       <h2 className="text-xl font-semibold">
                         Case #{shortId(detail.id)}
                       </h2>
-                      <p className="text-rewear-muted font-mono text-xs">
+                      <p className="text-rewear-muted text-xs">
                         Order #{shortId(detail.orderId)} · Buyer #
                         {shortId(detail.buyerId)} · Shop #
                         {shortId(detail.shopId)}

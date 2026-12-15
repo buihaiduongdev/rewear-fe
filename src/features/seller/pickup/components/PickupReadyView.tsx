@@ -43,7 +43,7 @@ export function PickupReadyView({
               <p className="text-rewear-text truncate text-xl font-semibold">
                 {shopName || 'My shop'}
               </p>
-              <span className="text-rewear-muted block truncate font-mono text-xs">
+              <span className="text-rewear-muted block truncate text-xs">
                 rewear.vn/shops/{shopSlug}
               </span>
             </div>

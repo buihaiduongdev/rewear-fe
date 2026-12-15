@@ -51,7 +51,7 @@ export function SellerReturnRulingCard({
           {DISPUTE_OUTCOME_LABELS[decision.finalOutcome ?? decision.outcome]}
         </span>
         {refundAmount != null && (
-          <span className="font-mono font-bold tabular-nums">
+          <span className="font-bold tabular-nums">
             {formatPrice(refundAmount)}
           </span>
         )}

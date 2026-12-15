@@ -90,7 +90,7 @@ export function SellerFundsSection({
             <p className="text-rewear-muted text-sm font-medium">
               Available to withdraw
             </p>
-            <p className="font-mono text-3xl font-semibold tracking-tight tabular-nums sm:text-[36px]">
+            <p className="text-3xl font-semibold tracking-tight tabular-nums sm:text-[36px]">
               {formatPrice(available)}
             </p>
           </div>
@@ -120,19 +120,19 @@ export function SellerFundsSection({
         <dl className="border-rewear-border grid gap-4 border-t pt-6 text-sm sm:grid-cols-3">
           <div>
             <dt className="text-rewear-muted">Pending (escrow)</dt>
-            <dd className="mt-1 font-mono font-semibold tabular-nums">
+            <dd className="mt-1 font-semibold tabular-nums">
               {formatPrice(held)}
             </dd>
           </div>
           <div>
             <dt className="text-rewear-muted">Reserved for payout</dt>
-            <dd className="mt-1 font-mono font-semibold tabular-nums">
+            <dd className="mt-1 font-semibold tabular-nums">
               {formatPrice(payoutLocked)}
             </dd>
           </div>
           <div>
             <dt className="text-rewear-muted">Total paid out</dt>
-            <dd className="mt-1 font-mono font-semibold tabular-nums">
+            <dd className="mt-1 font-semibold tabular-nums">
               {formatPrice(paidOut)}
             </dd>
           </div>
@@ -150,7 +150,7 @@ export function SellerFundsSection({
               <div className="text-sm">
                 <p className="font-semibold">
                   {defaultAccount.bankCode} ·{' '}
-                  <span className="font-mono">
+                  <span className="">
                     {maskAccountNumber(defaultAccount.accountNumber)}
                   </span>{' '}
                   · {defaultAccount.accountName}
@@ -191,7 +191,7 @@ export function SellerFundsSection({
                 >
                   <span>
                     <span className="font-semibold">{acc.bankCode}</span> ·{' '}
-                    <span className="font-mono">
+                    <span className="">
                       {maskAccountNumber(acc.accountNumber)}
                     </span>{' '}
                     · {acc.accountName}

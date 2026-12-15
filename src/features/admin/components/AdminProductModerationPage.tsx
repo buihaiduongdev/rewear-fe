@@ -108,7 +108,7 @@ export function AdminProductModerationPage() {
         </div>
 
         {meta && (
-          <p className="text-rewear-muted font-mono text-xs font-semibold">
+          <p className="text-rewear-muted text-xs font-semibold">
             {meta.totalItems ?? 0}{' '}
             {(meta.totalItems ?? 0) === 1 ? 'listing' : 'listings'}
           </p>
@@ -186,7 +186,7 @@ export function AdminProductModerationPage() {
                     <td className="text-rewear-text px-4 py-3.5 font-medium">
                       {item.shop.name}
                     </td>
-                    <td className="text-rewear-text px-4 py-3.5 font-mono font-semibold tabular-nums">
+                    <td className="text-rewear-text px-4 py-3.5 font-semibold tabular-nums">
                       {formatPrice(item.price)}
                     </td>
                     <td className="px-4 py-3.5">
@@ -230,7 +230,7 @@ export function AdminProductModerationPage() {
 
         {meta && (meta.totalItems ?? 0) > 0 && (
           <div className="border-rewear-border flex items-center justify-between border-t px-4 py-3">
-            <span className="text-rewear-muted font-mono text-xs">
+            <span className="text-rewear-muted text-xs">
               Page {page} of {Math.max(totalPages, 1)}
             </span>
             <Pagination className="mx-0 w-auto justify-end">

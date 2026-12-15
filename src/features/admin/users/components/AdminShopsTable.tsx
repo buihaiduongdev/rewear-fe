@@ -68,7 +68,7 @@ export function AdminShopsTable({
                       {shop.status}
                     </span>
                   </td>
-                  <td className="text-rewear-muted px-4 py-3.5 font-mono text-xs">
+                  <td className="text-rewear-muted px-4 py-3.5 text-xs">
                     {formatIctDateTime(shop.createdAt)}
                   </td>
                   <td className="px-4 py-3.5 text-right">

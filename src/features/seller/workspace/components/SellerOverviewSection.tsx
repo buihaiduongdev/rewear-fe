@@ -79,7 +79,7 @@ export function SellerOverviewSection({
             <span className="text-rewear-muted text-xs font-semibold">
               Pending orders
             </span>
-            <span className="font-mono text-[28px] leading-[34px] font-semibold tabular-nums">
+            <span className="text-[28px] leading-[34px] font-semibold tabular-nums">
               {ordersQuery.isPending ? '—' : pendingCount}
             </span>
             <span className="text-rewear-muted text-xs">
@@ -95,7 +95,7 @@ export function SellerOverviewSection({
             <span className="text-rewear-muted text-xs font-semibold">
               Preparing &amp; shipping
             </span>
-            <span className="font-mono text-[28px] leading-[34px] font-semibold tabular-nums">
+            <span className="text-[28px] leading-[34px] font-semibold tabular-nums">
               {ordersQuery.isPending ? '—' : inFulfillmentCount}
             </span>
             <span className="text-rewear-muted text-xs">
@@ -111,7 +111,7 @@ export function SellerOverviewSection({
             <span className="text-rewear-muted text-xs font-semibold">
               Active listings
             </span>
-            <span className="font-mono text-[28px] leading-[34px] font-semibold tabular-nums">
+            <span className="text-[28px] leading-[34px] font-semibold tabular-nums">
               {activeListingsCount}
             </span>
             <span className="text-rewear-muted text-xs">
@@ -127,7 +127,7 @@ export function SellerOverviewSection({
             <span className="text-rewear-muted text-xs font-semibold">
               Delivered &amp; completed
             </span>
-            <span className="font-mono text-[28px] leading-[34px] font-semibold tabular-nums">
+            <span className="text-[28px] leading-[34px] font-semibold tabular-nums">
               {ordersQuery.isPending ? '—' : deliveredOrDoneCount}
             </span>
             <span className="text-rewear-muted text-xs">
@@ -239,7 +239,7 @@ export function SellerOverviewSection({
                 >
                   <div className="min-w-0 space-y-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-mono text-xs font-semibold">
+                      <span className="text-xs font-semibold">
                         {getOrderDisplayCode(order)}
                       </span>
                       <span
@@ -255,7 +255,7 @@ export function SellerOverviewSection({
                     </p>
                   </div>
                   <div className="flex items-center gap-4">
-                    <span className="font-mono text-sm font-semibold tabular-nums">
+                    <span className="text-sm font-semibold tabular-nums">
                       {formatPrice(order.total)}
                     </span>
                     <button

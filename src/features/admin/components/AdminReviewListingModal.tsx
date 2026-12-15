@@ -64,7 +64,7 @@ export function AdminReviewListingModal({
             Close ×
           </button>
           {moderation && (
-            <span className="text-rewear-muted font-mono text-xs font-semibold">
+            <span className="text-rewear-muted text-xs font-semibold">
               Review v{moderation.version}
             </span>
           )}

@@ -37,7 +37,7 @@ export function BuyerDisputeRuling({
         </div>
         <div>
           <dt className="text-rewear-muted text-xs">Approved refund</dt>
-          <dd className="mt-0.5 font-mono text-sm font-bold tabular-nums">
+          <dd className="mt-0.5 text-sm font-bold tabular-nums">
             {(decision.finalRefundAmount ?? decision.refundAmount) != null
               ? formatPrice(
                   decision.finalRefundAmount ?? decision.refundAmount ?? 0,
@@ -49,7 +49,7 @@ export function BuyerDisputeRuling({
           <dt className="text-rewear-muted text-xs">
             Reconsideration deadline
           </dt>
-          <dd className="mt-0.5 font-mono text-xs">
+          <dd className="mt-0.5 text-xs">
             {formatIctDateTime(decision.appealUntil)}
           </dd>
         </div>
@@ -71,7 +71,7 @@ export function BuyerDisputeRuling({
             <p className="font-semibold">
               Reconsideration requested ({appeal.party})
             </p>
-            <span className="text-rewear-muted font-mono text-xs">
+            <span className="text-rewear-muted text-xs">
               Filed {formatIctDateTime(appeal.filedAt)}
             </span>
           </div>

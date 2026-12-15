@@ -63,14 +63,12 @@ export function AdminKycQueueTable({
               {kycItems.map((app) => (
                 <tr key={app.id} className="hover:bg-rewear-soft/40">
                   <td className="px-4 py-3.5">
-                    <p className="font-mono text-xs font-bold">
-                      APP #{shortId(app.id)}
-                    </p>
-                    <p className="text-rewear-muted font-mono text-xs">
+                    <p className="text-xs font-bold">APP #{shortId(app.id)}</p>
+                    <p className="text-rewear-muted text-xs">
                       Shop #{shortId(app.shopId)}
                     </p>
                   </td>
-                  <td className="text-rewear-muted px-4 py-3.5 font-mono text-xs">
+                  <td className="text-rewear-muted px-4 py-3.5 text-xs">
                     {formatIctDateTime(app.submittedAt)}
                   </td>
                   <td className="px-4 py-3.5 text-right">

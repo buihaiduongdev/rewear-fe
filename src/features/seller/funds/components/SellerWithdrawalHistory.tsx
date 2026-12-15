@@ -49,11 +49,9 @@ export function SellerWithdrawalHistory({
               {payouts.map((payout) => (
                 <tr key={payout.id}>
                   <td className="px-4 py-3.5">
-                    <p className="font-mono text-xs font-semibold">
-                      {payout.requestId}
-                    </p>
+                    <p className="text-xs font-semibold">{payout.requestId}</p>
                     {payout.bankReference && (
-                      <p className="text-rewear-muted mt-0.5 font-mono text-xs">
+                      <p className="text-rewear-muted mt-0.5 text-xs">
                         Ref: {payout.bankReference}
                       </p>
                     )}
@@ -66,7 +64,7 @@ export function SellerWithdrawalHistory({
                   <td className="px-4 py-3.5 text-xs">
                     <p className="font-semibold">
                       {payout.recipientSnapshot.bankCode} ·{' '}
-                      <span className="font-mono">
+                      <span className="">
                         {maskAccountNumber(
                           payout.recipientSnapshot.accountNumber,
                         )}
@@ -82,7 +80,7 @@ export function SellerWithdrawalHistory({
                   <td className="text-rewear-muted px-4 py-3.5 text-xs">
                     {formatDate(payout.createdAt)}
                   </td>
-                  <td className="px-4 py-3.5 text-right font-mono font-semibold tabular-nums">
+                  <td className="px-4 py-3.5 text-right font-semibold tabular-nums">
                     {formatPrice(payout.amount)}
                   </td>
                   <td className="px-4 py-3.5 text-right">

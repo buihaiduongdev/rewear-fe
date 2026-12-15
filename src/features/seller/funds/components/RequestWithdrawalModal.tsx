@@ -64,7 +64,7 @@ export function RequestWithdrawalModal({
                 id="withdraw-amount"
                 inputMode="numeric"
                 {...register('amountText')}
-                className="text-rewear-text w-full bg-transparent font-mono text-base font-semibold outline-none"
+                className="text-rewear-text w-full bg-transparent text-base font-semibold outline-none"
               />
             </div>
 

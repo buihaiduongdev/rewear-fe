@@ -44,7 +44,7 @@ export function RecordTransferModal({
             <h2 className="text-[28px] leading-[34px] font-semibold tracking-[-0.02em]">
               Record completed transfer
             </h2>
-            <p className="text-rewear-muted font-mono text-sm">
+            <p className="text-rewear-muted text-sm">
               {payout.requestId} · {formatPrice(payout.amount)} →{' '}
               {payout.recipientSnapshot.bankCode}{' '}
               {payout.recipientSnapshot.accountNumber} (
@@ -65,7 +65,7 @@ export function RecordTransferModal({
                 type="text"
                 placeholder="FT26112600012345"
                 {...register('bankReference')}
-                className="w-full bg-transparent font-mono text-sm font-semibold outline-none"
+                className="w-full bg-transparent text-sm font-semibold outline-none"
               />
             </div>
 

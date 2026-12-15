@@ -103,7 +103,7 @@ export function CheckoutOrderSummary({
           Order summary
         </h2>
         {data.status === 'HELD' && data.expiresAt && (
-          <div className="text-rewear-muted font-mono text-sm">
+          <div className="text-rewear-muted text-sm">
             <CheckoutCountdown deadline={data.expiresAt} />
           </div>
         )}
@@ -118,14 +118,9 @@ export function CheckoutOrderSummary({
               </span>
               <span className="text-rewear-muted block text-xs">
                 Available:{' '}
-                <span className="font-mono">
-                  {formatPrice(availableCoinBalance)}
-                </span>{' '}
-                · Up to 10% of items (
-                <span className="font-mono">
-                  {formatPrice(maxApplicableCoins)}
-                </span>
-                )
+                <span className="">{formatPrice(availableCoinBalance)}</span> ·
+                Up to 10% of items (
+                <span className="">{formatPrice(maxApplicableCoins)}</span>)
               </span>
             </div>
             <input
@@ -150,9 +145,7 @@ export function CheckoutOrderSummary({
               </span>
               <span className="text-rewear-muted block text-xs">
                 Balance:{' '}
-                <span className="font-mono">
-                  {formatPrice(availableWalletBalance)}
-                </span>
+                <span className="">{formatPrice(availableWalletBalance)}</span>
                 {walletHint}
               </span>
             </div>
@@ -172,7 +165,7 @@ export function CheckoutOrderSummary({
 
       <div className="flex items-center justify-between text-base">
         <span className="text-rewear-muted">Items</span>
-        <span className="font-mono text-sm font-semibold">
+        <span className="text-sm font-semibold">
           {formatPrice(data.subtotal)}
         </span>
       </div>

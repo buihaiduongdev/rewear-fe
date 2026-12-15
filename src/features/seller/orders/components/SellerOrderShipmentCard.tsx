@@ -44,7 +44,7 @@ export function SellerOrderShipmentCard({
       <div className="flex items-center justify-between gap-2">
         <p className="text-xs font-semibold uppercase">GHN Shipment</p>
         {shipment?.state && (
-          <span className="border-rewear-border bg-rewear-soft px-2 py-0.5 font-mono text-[11px] font-semibold">
+          <span className="border-rewear-border bg-rewear-soft px-2 py-0.5 text-[11px] font-semibold">
             {shipment.state}
           </span>
         )}
@@ -56,7 +56,7 @@ export function SellerOrderShipmentCard({
         <div className="space-y-2 text-xs">
           <div className="flex items-center justify-between gap-2">
             <span className="text-rewear-muted">GHN tracking code</span>
-            <span className="font-mono font-semibold">
+            <span className="font-semibold">
               {shipment.orderCode ??
                 (simulated ? 'No GHN booking (demo)' : 'Pending carrier code')}
             </span>
@@ -68,14 +68,14 @@ export function SellerOrderShipmentCard({
           )}
           <div className="flex items-center justify-between gap-2">
             <span className="text-rewear-muted">Amount to collect</span>
-            <span className="font-mono font-semibold">
+            <span className="font-semibold">
               {formatPrice(shipment.codAmount)}
             </span>
           </div>
           {shipment.carrierFee !== null && (
             <div className="flex items-center justify-between gap-2">
               <span className="text-rewear-muted">Carrier fee</span>
-              <span className="font-mono font-semibold">
+              <span className="font-semibold">
                 {formatPrice(shipment.carrierFee)}
               </span>
             </div>

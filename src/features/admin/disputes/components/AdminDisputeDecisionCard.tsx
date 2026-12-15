@@ -62,7 +62,7 @@ export function AdminDisputeDecisionCard({
           Ruling:{' '}
           {DISPUTE_OUTCOME_LABELS[decision.finalOutcome ?? decision.outcome]}
         </span>
-        <span className="font-mono text-xs font-bold tabular-nums">
+        <span className="text-xs font-bold tabular-nums">
           Refund: {formatPrice(refundAmount)} / Item{' '}
           {formatPrice(decision.itemPrice)}
         </span>
@@ -82,7 +82,7 @@ export function AdminDisputeDecisionCard({
             <span className="font-semibold">
               Appeal filed by {appeal.party}
             </span>
-            <span className="text-rewear-muted font-mono">
+            <span className="text-rewear-muted">
               Due {formatIctDateTime(appeal.reviewDueAt)}
             </span>
           </div>
@@ -126,7 +126,7 @@ export function AdminDisputeDecisionCard({
             <span className="font-semibold">
               Return shipment · {RETURN_STATE_LABELS[returnCase.state]}
             </span>
-            <span className="font-mono font-bold">
+            <span className="font-bold">
               {returnCase.labelCode ?? 'No waybill yet'}
             </span>
           </div>

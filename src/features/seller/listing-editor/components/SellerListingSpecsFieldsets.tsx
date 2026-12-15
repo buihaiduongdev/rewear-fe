@@ -47,7 +47,7 @@ export function SellerListingSpecsFieldsets({
                 step="0.1"
                 disabled={isLocked}
                 {...register(name)}
-                className={`${fieldClassName} font-mono tabular-nums`}
+                className={`${fieldClassName} tabular-nums`}
               />
             </label>
           ))}
@@ -75,7 +75,7 @@ export function SellerListingSpecsFieldsets({
                 step="1"
                 disabled={isLocked}
                 {...register(name)}
-                className={`${fieldClassName} font-mono tabular-nums`}
+                className={`${fieldClassName} tabular-nums`}
               />
             </label>
           ))}

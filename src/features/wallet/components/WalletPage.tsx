@@ -106,12 +106,12 @@ export function WalletPage() {
                     <h2 className="text-base font-semibold">
                       Refund-only wallet
                     </h2>
-                    <p className="font-mono text-3xl font-semibold tracking-tight tabular-nums">
+                    <p className="text-3xl font-semibold tracking-tight tabular-nums">
                       {formatPrice(walletBalance)}
                     </p>
                     <p className="text-rewear-muted text-xs">
                       Held for checkout:{' '}
-                      <span className="font-mono tabular-nums">
+                      <span className="tabular-nums">
                         {formatPrice(walletHeldBalance)}
                       </span>
                     </p>
@@ -131,12 +131,12 @@ export function WalletPage() {
                 <div className="flex items-start justify-between gap-4">
                   <div className="space-y-2">
                     <h2 className="text-base font-semibold">Reward coins</h2>
-                    <p className="font-mono text-3xl font-semibold tracking-tight tabular-nums">
+                    <p className="text-3xl font-semibold tracking-tight tabular-nums">
                       {formatCoins(coinAvailableBalance)}
                     </p>
                     <p className="text-rewear-muted text-xs">
                       Reserved at checkout:{' '}
-                      <span className="font-mono tabular-nums">
+                      <span className="tabular-nums">
                         {formatCoins(coinHeldBalance)}
                       </span>
                     </p>
@@ -227,7 +227,7 @@ export function WalletPage() {
                             <td className="px-4 py-3.5 font-medium capitalize">
                               {row.label}
                             </td>
-                            <td className="px-4 py-3.5 font-mono text-xs">
+                            <td className="px-4 py-3.5 text-xs">
                               {row.orderId ? (
                                 <Link
                                   href={`/orders/${row.orderId}`}
@@ -244,7 +244,7 @@ export function WalletPage() {
                             <td className="text-rewear-muted px-4 py-3.5 text-xs">
                               {formatVietnamDateTime(row.createdAt)}
                             </td>
-                            <td className="px-4 py-3.5 text-right font-mono font-semibold text-emerald-700 tabular-nums">
+                            <td className="px-4 py-3.5 text-right font-semibold text-emerald-700 tabular-nums">
                               +{formatPrice(row.amount)}
                               {row.coinAmount > 0 && (
                                 <div className="text-xs font-normal">
@@ -305,7 +305,7 @@ export function WalletPage() {
                               {COIN_KIND_BADGE[row.kind].label}
                             </span>
                           </td>
-                          <td className="px-4 py-3.5 font-mono text-xs">
+                          <td className="px-4 py-3.5 text-xs">
                             <Link
                               href={`/orders/${row.orderId}`}
                               className="underline underline-offset-4"
@@ -317,7 +317,7 @@ export function WalletPage() {
                             {formatVietnamDateTime(row.createdAt)}
                           </td>
                           <td
-                            className={`px-4 py-3.5 text-right font-mono font-semibold tabular-nums ${
+                            className={`px-4 py-3.5 text-right font-semibold tabular-nums ${
                               row.amount > 0
                                 ? 'text-emerald-700'
                                 : 'text-red-700'

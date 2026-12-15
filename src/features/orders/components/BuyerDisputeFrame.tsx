@@ -24,7 +24,7 @@ export function BuyerDisputeFrame({
             Returns &amp; disputes
           </h2>
           {state && (
-            <p className="text-rewear-muted mt-1 font-mono text-xs">
+            <p className="text-rewear-muted mt-1 text-xs">
               {state === 'OPEN' ? 'Cases under review' : 'Previous cases'}
             </p>
           )}

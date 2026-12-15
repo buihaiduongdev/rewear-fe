@@ -42,7 +42,7 @@ export function MessageContext({
               <span className="block truncate font-semibold">
                 {productContext.title}
               </span>
-              <span className="block font-mono tabular-nums">
+              <span className="block tabular-nums">
                 {formatPrice(productContext.price)}
               </span>
             </span>
@@ -64,10 +64,10 @@ export function MessageContext({
             className="flex min-w-0 items-center gap-2 text-xs hover:underline"
           >
             <ReceiptText size={14} aria-hidden="true" />
-            <span className="font-mono font-semibold">
+            <span className="font-semibold">
               Order {orderContext.orderCode}
             </span>
-            <span className="font-mono tabular-nums">
+            <span className="tabular-nums">
               {formatPrice(orderContext.total)}
             </span>
           </Link>

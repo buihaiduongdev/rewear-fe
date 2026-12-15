@@ -70,7 +70,7 @@ export function AdminCodSettingsPage() {
                     {policy.detail}
                   </p>
                 </div>
-                <span className="bg-rewear-soft rounded-lg px-3 py-1.5 font-mono text-xs font-bold">
+                <span className="bg-rewear-soft rounded-lg px-3 py-1.5 text-xs font-bold">
                   {policy.value}
                 </span>
               </div>

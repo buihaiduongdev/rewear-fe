@@ -36,7 +36,7 @@ export function SellerPendingCodSection({
               key={orderId}
               className="flex flex-wrap items-start justify-between gap-x-5 gap-y-1 px-4 py-3 text-sm"
             >
-              <span className="font-mono font-semibold">{orderCode}</span>
+              <span className="font-semibold">{orderCode}</span>
               <div>
                 <p>{COD_HOLD_LABELS[reason]}</p>
                 {expectedCod !== undefined && (

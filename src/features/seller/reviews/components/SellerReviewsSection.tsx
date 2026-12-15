@@ -75,7 +75,7 @@ export function SellerReviewsSection({
             className="text-[#4d7c0f]"
             aria-hidden="true"
           />
-          <span className="font-mono font-semibold">
+          <span className="font-semibold">
             {summary.average !== null ? summary.average.toFixed(1) : '—'}
           </span>
           <span className="text-rewear-muted text-xs font-semibold">

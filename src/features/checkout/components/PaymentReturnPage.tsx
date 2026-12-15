@@ -90,7 +90,7 @@ export function PaymentReturnPage({
               <>
                 <div className="border-rewear-border flex items-baseline justify-between border-b pb-4">
                   <span className="text-rewear-muted text-sm">Amount</span>
-                  <span className="font-mono text-[28px] font-semibold tabular-nums">
+                  <span className="text-[28px] font-semibold tabular-nums">
                     {formatPrice(payment.amount)}
                   </span>
                 </div>
@@ -107,7 +107,7 @@ export function PaymentReturnPage({
                   </p>
                 )}
                 {refunds.map((refund) => (
-                  <p key={refund.id} className="font-mono text-xs">
+                  <p key={refund.id} className="text-xs">
                     Refund status: {refund.state} · {formatPrice(refund.amount)}
                   </p>
                 ))}

@@ -290,7 +290,7 @@ export function OpenShopPage() {
                     {name.trim() || 'Your shop'}
                   </p>
                   <div className="flex items-center gap-2">
-                    <span className="text-rewear-muted truncate font-mono text-xs">
+                    <span className="text-rewear-muted truncate text-xs">
                       rewear.vn/shops/{slug}
                     </span>
                     <button

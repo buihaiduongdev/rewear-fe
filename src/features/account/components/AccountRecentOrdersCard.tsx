@@ -81,7 +81,7 @@ export function AccountRecentOrdersCard({
                 className="hover:bg-rewear-soft/50 block space-y-1.5 py-4 transition first:pt-0 last:pb-0"
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="font-mono text-xs font-semibold">
+                  <span className="text-xs font-semibold">
                     {order.orderCode}
                   </span>
                   <span className="bg-rewear-soft px-2 py-0.5 text-xs font-semibold">
@@ -96,7 +96,7 @@ export function AccountRecentOrdersCard({
                   <span className="underline underline-offset-4">
                     View order →
                   </span>
-                  <span className="text-rewear-text font-mono font-semibold">
+                  <span className="text-rewear-text font-semibold">
                     {formatPrice(order.total)}
                   </span>
                 </div>

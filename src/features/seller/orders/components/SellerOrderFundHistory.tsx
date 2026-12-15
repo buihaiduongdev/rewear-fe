@@ -104,20 +104,17 @@ export function SellerOrderFundHistory(props: FinanceHistory) {
             <tbody className="divide-rewear-border divide-y">
               {rows.map((row) => (
                 <tr key={row.orderId}>
-                  <th
-                    className="px-4 py-3 text-left font-mono font-semibold"
-                    scope="row"
-                  >
+                  <th className="px-4 py-3 text-left font-semibold" scope="row">
                     {row.orderCode ??
                       '#' + row.orderId.slice(0, 8).toUpperCase()}
                   </th>
-                  <td className="px-4 py-3 text-right font-mono font-semibold tabular-nums">
+                  <td className="px-4 py-3 text-right font-semibold tabular-nums">
                     {row.released === null ? '—' : formatPrice(row.released)}
                   </td>
-                  <td className="px-4 py-3 text-right font-mono tabular-nums">
+                  <td className="px-4 py-3 text-right tabular-nums">
                     {row.refundDebit > 0 ? formatPrice(-row.refundDebit) : '—'}
                   </td>
-                  <td className="px-4 py-3 text-right font-mono tabular-nums">
+                  <td className="px-4 py-3 text-right tabular-nums">
                     {row.shippingDebit > 0
                       ? formatPrice(-row.shippingDebit)
                       : '—'}
