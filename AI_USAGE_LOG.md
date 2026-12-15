@@ -1008,3 +1008,15 @@ Ghi một mục cho mỗi task có dùng AI. Cập nhật liên kết PR/commit 
 - **Cách kiểm chứng:** `slop-lint --preset nextjs` đạt 0 issues trên 478 tệp, `pnpm check` pass 100% (0 lỗi, 0 cảnh báo), kiểm thử thẻ sản phẩm và chi tiết sản phẩm pass 14/14 tests; toàn bộ bộ kiểm thử tiếp tục chạy trên GitHub CI.
 - **Lỗi hoặc đề xuất sai của AI đã phát hiện:** Quét `slop-lint` phát hiện ban đầu hook mới trong `shared` import ngược từ `modules/` và lặp 34 dòng logic thêm vào giỏ với trang chi tiết; đã gộp thành hook dùng chung trong `shared` gọi thẳng client sinh tự động để đạt 0 issues.
 - **Minh chứng:** PR #84, branch `feat/product-card-hover-add-to-cart`, commit `b380acd`.
+
+### 2026-12-15 — Đồng bộ font chữ toàn ứng dụng về font global sans
+
+- **Người thực hiện:** Bùi Hải Dương
+- **Công cụ:** Antigravity
+- **Mục đích và phạm vi:** Loại bỏ các class `font-mono` bị gắn rải rác trên giao diện thanh toán, đơn hàng, ví, cửa hàng và trang quản trị để đồng bộ toàn bộ kiểu chữ hiển thị theo font mặc định của ứng dụng (`DM Sans`).
+- **Prompt chính:** Quét toàn bộ mã nguồn giao diện bằng công cụ phân tích AST để không bỏ sót tệp nào, gỡ bỏ các class `font-mono` lệch font global, đồng bộ lại kiểu chữ toàn trang và tách thành một Pull Request riêng.
+- **Đầu ra AI được sử dụng:** Chạy biến đổi AST bằng `jscodeshift` trên toàn bộ các phân hệ giao diện và thông báo dùng chung để gỡ `font-mono` đồng loạt trên 62 tệp mà không làm ảnh hưởng các thuộc tính căn số `tabular-nums`, sau đó chuẩn hóa định dạng mã nguồn.
+- **Phần tự làm hoặc đã chỉnh sửa:** Phát hiện sự lệch font ở phần tóm tắt thanh toán và chỉ đạo dùng công cụ quét AST thay vì sửa tay từng tệp để đảm bảo đồng bộ triệt để và tách riêng PR cho gọn khi review.
+- **Cách kiểm chứng:** `tsc --noEmit` (0 lỗi), kiểm thử tích hợp giỏ hàng và thanh toán pass 19/19 tests, `git diff --check` pass 0 lỗi.
+- **Lỗi hoặc đề xuất sai của AI đã phát hiện:** Không phát hiện.
+- **Minh chứng:** PR #85, branch `refactor/sync-global-font`, commit `b1abbad`.
