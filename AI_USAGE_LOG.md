@@ -1020,3 +1020,10 @@ Ghi một mục cho mỗi task có dùng AI. Cập nhật liên kết PR/commit 
 - **Cách kiểm chứng:** `tsc --noEmit` (0 lỗi), kiểm thử tích hợp giỏ hàng và thanh toán pass 19/19 tests, `git diff --check` pass 0 lỗi.
 - **Lỗi hoặc đề xuất sai của AI đã phát hiện:** Không phát hiện.
 - **Minh chứng:** PR #85, branch `refactor/sync-global-font`, commit `b1abbad`.
+
+### 2026-12-15 — Đồng bộ thành phần phân trang dùng chung trên các trang danh sách
+
+- **PR:** #86 (branch `refactor/sync-pagination`, commit `269c980`)
+- **Mục tiêu:** Đưa thành phần phân trang dùng chung về một nơi duy nhất và thay thế toàn bộ các cụm phân trang viết tay rải rác ở trang mua sắm, gian hàng, người bán và quản trị viên.
+- **AI đã hỗ trợ:** Thiết kế component phân trang dùng chung hỗ trợ cả chế độ có tổng số trang (`totalPages` + dấu `...`) lẫn chế độ `hasNext` và tùy chọn chọn số dòng mỗi trang; thay thế 10 vị trí phân trang rời rạc; kiểm tra TypeScript (`tsc --noEmit`) và chạy test mục tiêu.
+- **Sinh viên đã rà soát & đối chiếu:** Xác nhận giữ nguyên logic điều hướng phân trang dạng stack cursor ở màn hình đối soát COD để không làm sai luồng trang; kiểm tra diff và test đạt trước khi mở PR.

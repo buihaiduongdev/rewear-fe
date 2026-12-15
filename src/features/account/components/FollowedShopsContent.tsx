@@ -4,6 +4,7 @@ import Link from 'next/link';
 
 import { CartLink } from '@/modules/cart/components/CartLink';
 import { getApiErrorMessage } from '@/shared/api/api-error';
+import { ListPagination } from '@/shared/components/marketplace/ListPagination';
 import { MarketplaceFooter } from '@/shared/components/marketplace/MarketplaceFooter';
 import { MarketplaceHeader } from '@/shared/components/marketplace/MarketplaceHeader';
 import { MobileNavigation } from '@/shared/components/marketplace/MobileNavigation';
@@ -144,38 +145,13 @@ export function FollowedShopsContent({
                     </ul>
                   )}
                   {(pageNumber > 1 || page.links.next) && (
-                    <nav
-                      aria-label="Followed shops pagination"
-                      className="flex flex-wrap items-center gap-3"
-                    >
-                      <button
-                        type="button"
-                        className={BUTTON_CLASS}
-                        disabled={
-                          pageNumber === 1 ||
-                          query.isFetching ||
-                          unfollow.isPending
-                        }
-                        onClick={() =>
-                          setPageNumber((current) => Math.max(1, current - 1))
-                        }
-                      >
-                        Previous
-                      </button>
-                      <span className="text-sm">Page {pageNumber}</span>
-                      <button
-                        type="button"
-                        className={BUTTON_CLASS}
-                        disabled={
-                          !page.links.next ||
-                          query.isFetching ||
-                          unfollow.isPending
-                        }
-                        onClick={() => setPageNumber((current) => current + 1)}
-                      >
-                        Next
-                      </button>
-                    </nav>
+                    <ListPagination
+                      page={pageNumber}
+                      hasNext={Boolean(page.links.next)}
+                      isFetching={query.isFetching || unfollow.isPending}
+                      onPageChange={setPageNumber}
+                      className="pt-4"
+                    />
                   )}
                 </>
               )

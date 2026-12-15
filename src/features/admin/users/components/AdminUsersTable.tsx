@@ -2,6 +2,7 @@
 
 import { formatIctDateTime } from '@/modules/disputes/api';
 import type { UserControllerFindAll200DataDataItem } from '@/shared/api/models';
+import { ListPagination } from '@/shared/components/marketplace/ListPagination';
 
 export function AdminUsersTable({
   users,
@@ -98,24 +99,12 @@ export function AdminUsersTable({
             <span className="text-rewear-muted">
               Showing page {userPage} · {totalUsers} total accounts
             </span>
-            <div className="flex gap-2">
-              <button
-                type="button"
-                disabled={userPage <= 1}
-                onClick={() => onPageChange(Math.max(1, userPage - 1))}
-                className="border-rewear-border min-h-11 rounded-lg border px-3 font-semibold disabled:opacity-40"
-              >
-                Previous
-              </button>
-              <button
-                type="button"
-                disabled={!hasNextUsers}
-                onClick={() => onPageChange(userPage + 1)}
-                className="border-rewear-border min-h-11 rounded-lg border px-3 font-semibold disabled:opacity-40"
-              >
-                Next
-              </button>
-            </div>
+            <ListPagination
+              page={userPage}
+              hasNext={hasNextUsers}
+              onPageChange={onPageChange}
+              className="w-auto pt-0"
+            />
           </div>
         </>
       )}

@@ -3,6 +3,7 @@
 import { Fragment, useState } from 'react';
 
 import type { OrderControllerShopList200DataItem } from '@/shared/api/models';
+import { ListPagination } from '@/shared/components/marketplace/ListPagination';
 import {
   Dialog,
   DialogContent,
@@ -334,34 +335,15 @@ export function SellerOrdersSection({
 
         {(offset > 0 || items.length === SELLER_ORDERS_PAGE_SIZE) &&
           !ordersQuery.isError && (
-            <div className="border-rewear-border flex items-center justify-between border-t px-5 py-4 text-sm">
-              <button
-                type="button"
-                disabled={offset === 0 || ordersQuery.isFetching}
-                onClick={() =>
-                  setOffset((val) => Math.max(0, val - SELLER_ORDERS_PAGE_SIZE))
-                }
-                className="min-h-11 cursor-pointer font-semibold disabled:opacity-40"
-              >
-                Previous
-              </button>
-              <span className="text-xs">
-                Page {offset / SELLER_ORDERS_PAGE_SIZE + 1}
-              </span>
-              <button
-                type="button"
-                disabled={
-                  items.length < SELLER_ORDERS_PAGE_SIZE ||
-                  ordersQuery.isFetching
-                }
-                onClick={() =>
-                  setOffset((val) => val + SELLER_ORDERS_PAGE_SIZE)
-                }
-                className="min-h-11 cursor-pointer font-semibold disabled:opacity-40"
-              >
-                Next
-              </button>
-            </div>
+            <ListPagination
+              page={offset / SELLER_ORDERS_PAGE_SIZE + 1}
+              hasNext={items.length === SELLER_ORDERS_PAGE_SIZE}
+              isFetching={ordersQuery.isFetching}
+              onPageChange={(nextPage) =>
+                setOffset((nextPage - 1) * SELLER_ORDERS_PAGE_SIZE)
+              }
+              className="border-rewear-border border-t px-5 py-4"
+            />
           )}
       </div>
 

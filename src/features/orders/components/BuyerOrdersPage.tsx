@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 
 import { CartLink } from '@/modules/cart/components/CartLink';
+import { ListPagination } from '@/shared/components/marketplace/ListPagination';
 import { MarketplaceFooter } from '@/shared/components/marketplace/MarketplaceFooter';
 import { MarketplaceHeader } from '@/shared/components/marketplace/MarketplaceHeader';
 import { MobileNavigation } from '@/shared/components/marketplace/MobileNavigation';
@@ -143,29 +144,15 @@ export function BuyerOrdersPage() {
         )}
         {!orders.isError &&
           (offset > 0 || items.length > BUYER_ORDERS_PAGE_SIZE) && (
-            <div className="border-rewear-border flex justify-between border-t py-5 text-sm">
-              <button
-                type="button"
-                disabled={offset === 0 || orders.isFetching}
-                onClick={() =>
-                  setOffset(Math.max(0, offset - BUYER_ORDERS_PAGE_SIZE))
-                }
-                className="disabled:opacity-40"
-              >
-                Previous
-              </button>
-              <span>Page {offset / BUYER_ORDERS_PAGE_SIZE + 1}</span>
-              <button
-                type="button"
-                disabled={
-                  items.length <= BUYER_ORDERS_PAGE_SIZE || orders.isFetching
-                }
-                onClick={() => setOffset(offset + BUYER_ORDERS_PAGE_SIZE)}
-                className="disabled:opacity-40"
-              >
-                Next
-              </button>
-            </div>
+            <ListPagination
+              page={offset / BUYER_ORDERS_PAGE_SIZE + 1}
+              hasNext={items.length > BUYER_ORDERS_PAGE_SIZE}
+              isFetching={orders.isFetching}
+              onPageChange={(nextPage) =>
+                setOffset((nextPage - 1) * BUYER_ORDERS_PAGE_SIZE)
+              }
+              className="border-rewear-border border-t py-5"
+            />
           )}
       </main>
       <MarketplaceFooter />

@@ -6,6 +6,7 @@ import { CartLink } from '@/modules/cart/components/CartLink';
 import { ShopReviewRank } from '@/modules/ratings/components/ShopReviewRank';
 import { ReportViolationDialog } from '@/modules/reports/components/ReportViolationDialog';
 import { FollowShopButton } from '@/modules/shop-follows/components/FollowShopButton';
+import { ListPagination } from '@/shared/components/marketplace/ListPagination';
 import { MarketplaceFooter } from '@/shared/components/marketplace/MarketplaceFooter';
 import { MarketplaceHeader } from '@/shared/components/marketplace/MarketplaceHeader';
 import { MobileNavigation } from '@/shared/components/marketplace/MobileNavigation';
@@ -232,32 +233,13 @@ export function ShopStorefrontPage({ shopId }: { shopId: string }) {
                   </div>
 
                   {totalPages > 1 && (
-                    <nav
-                      aria-label="Shop listings pagination"
-                      className="border-rewear-border flex items-center justify-between border-t pt-6 text-sm font-semibold"
-                    >
-                      <button
-                        type="button"
-                        disabled={page <= 1 || isProductsFetching}
-                        onClick={() => setPage((p) => Math.max(1, p - 1))}
-                        className="min-h-11 cursor-pointer disabled:cursor-not-allowed disabled:opacity-40"
-                      >
-                        Previous
-                      </button>
-                      <span className="text-rewear-muted text-xs">
-                        Page {page} of {totalPages}
-                      </span>
-                      <button
-                        type="button"
-                        disabled={page >= totalPages || isProductsFetching}
-                        onClick={() =>
-                          setPage((p) => Math.min(totalPages, p + 1))
-                        }
-                        className="min-h-11 cursor-pointer disabled:cursor-not-allowed disabled:opacity-40"
-                      >
-                        Next
-                      </button>
-                    </nav>
+                    <ListPagination
+                      page={page}
+                      totalPages={totalPages}
+                      isFetching={isProductsFetching}
+                      onPageChange={setPage}
+                      className="border-rewear-border border-t pt-6"
+                    />
                   )}
                 </>
               )}
