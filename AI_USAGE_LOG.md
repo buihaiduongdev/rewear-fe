@@ -1007,4 +1007,4 @@ Ghi một mục cho mỗi task có dùng AI. Cập nhật liên kết PR/commit 
 - **Phần tự làm hoặc đã chỉnh sửa:** Chốt trải nghiệm chỉ hiển thị 1 nút `+ Add to cart` không làm mờ ảnh, phát hiện và xử lý lỗi ranh giới tầng `shared` cùng trùng lặp mã qua `slop-lint` trước khi mở PR.
 - **Cách kiểm chứng:** `slop-lint --preset nextjs` đạt 0 issues trên 478 tệp, `pnpm check` pass 100% (0 lỗi, 0 cảnh báo), kiểm thử thẻ sản phẩm và chi tiết sản phẩm pass 14/14 tests; toàn bộ bộ kiểm thử tiếp tục chạy trên GitHub CI.
 - **Lỗi hoặc đề xuất sai của AI đã phát hiện:** Quét `slop-lint` phát hiện ban đầu hook mới trong `shared` import ngược từ `modules/` và lặp 34 dòng logic thêm vào giỏ với trang chi tiết; đã gộp thành hook dùng chung trong `shared` gọi thẳng client sinh tự động để đạt 0 issues.
-- **Minh chứng:** Branch `feat/product-card-hover-add-to-cart`.
+- **Minh chứng:** PR #84, branch `feat/product-card-hover-add-to-cart`, commit `b380acd`.
