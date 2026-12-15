@@ -2,6 +2,7 @@
 
 import { formatIctDateTime, shortId } from '@/modules/disputes/api';
 import type { shopKycControllerQueue } from '@/shared/api/generated/shop-kyc/shop-kyc';
+import { ListPagination } from '@/shared/components/marketplace/ListPagination';
 
 type KycQueueItem = Awaited<
   ReturnType<typeof shopKycControllerQueue>
@@ -87,28 +88,13 @@ export function AdminKycQueueTable({
         </div>
       )}
       {(kycPage > 1 || hasNextKyc) && (
-        <nav
-          aria-label="KYC pages"
-          className="border-rewear-border flex items-center justify-between border-t px-4 py-2 text-sm"
-        >
-          <button
-            type="button"
-            disabled={kycPage === 1 || isFetching}
-            onClick={() => onPageChange(kycPage - 1)}
-            className="min-h-11 font-semibold underline disabled:opacity-50"
-          >
-            Previous
-          </button>
-          <span>Page {kycPage}</span>
-          <button
-            type="button"
-            disabled={!hasNextKyc || isFetching}
-            onClick={() => onPageChange(kycPage + 1)}
-            className="min-h-11 font-semibold underline disabled:opacity-50"
-          >
-            Next
-          </button>
-        </nav>
+        <ListPagination
+          page={kycPage}
+          hasNext={hasNextKyc}
+          isFetching={isFetching}
+          onPageChange={onPageChange}
+          className="border-rewear-border border-t px-4 py-2"
+        />
       )}
     </section>
   );

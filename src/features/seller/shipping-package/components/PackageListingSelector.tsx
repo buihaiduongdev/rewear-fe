@@ -1,6 +1,7 @@
 'use client';
 
 import type { ProductControllerFindMine200 } from '@/shared/api/models';
+import { ListPagination } from '@/shared/components/marketplace/ListPagination';
 
 export function PackageListingSelector({
   id,
@@ -45,27 +46,13 @@ export function PackageListingSelector({
         </select>
       </label>
       {listingsData && (
-        <nav aria-label="Listing pages" className="flex items-center gap-6">
-          <button
-            type="button"
-            className="min-h-11 font-semibold disabled:opacity-40"
-            disabled={disabled || page <= 1}
-            onClick={() => onPageChange(page - 1)}
-          >
-            Previous
-          </button>
-          <span>
-            Page {page} of {totalPages}
-          </span>
-          <button
-            type="button"
-            className="min-h-11 font-semibold disabled:opacity-40"
-            disabled={disabled || page >= totalPages}
-            onClick={() => onPageChange(page + 1)}
-          >
-            Next
-          </button>
-        </nav>
+        <ListPagination
+          page={page}
+          totalPages={totalPages}
+          isFetching={disabled}
+          onPageChange={onPageChange}
+          className="pt-2"
+        />
       )}
     </>
   );

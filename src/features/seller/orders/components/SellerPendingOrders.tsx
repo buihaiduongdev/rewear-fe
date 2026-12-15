@@ -1,5 +1,6 @@
 'use client';
 
+import { ListPagination } from '@/shared/components/marketplace/ListPagination';
 import { formatVietnamDateTime } from '@/shared/utils/date';
 import { formatPrice } from '@/shared/utils/product';
 
@@ -150,33 +151,15 @@ export function SellerPendingOrders({
       )}
       {(offset > 0 || items.length === SELLER_ORDERS_PAGE_SIZE) &&
         !orders.isError && (
-          <div className="border-rewear-border flex justify-between border-t p-5 text-sm">
-            <button
-              type="button"
-              disabled={offset === 0 || orders.isFetching}
-              onClick={() =>
-                setOffset((value) =>
-                  Math.max(0, value - SELLER_ORDERS_PAGE_SIZE),
-                )
-              }
-              className="disabled:opacity-40"
-            >
-              Previous
-            </button>
-            <span>Page {offset / SELLER_ORDERS_PAGE_SIZE + 1}</span>
-            <button
-              type="button"
-              disabled={
-                items.length < SELLER_ORDERS_PAGE_SIZE || orders.isFetching
-              }
-              onClick={() =>
-                setOffset((value) => value + SELLER_ORDERS_PAGE_SIZE)
-              }
-              className="disabled:opacity-40"
-            >
-              Next
-            </button>
-          </div>
+          <ListPagination
+            page={offset / SELLER_ORDERS_PAGE_SIZE + 1}
+            hasNext={items.length === SELLER_ORDERS_PAGE_SIZE}
+            isFetching={orders.isFetching}
+            onPageChange={(nextPage) =>
+              setOffset((nextPage - 1) * SELLER_ORDERS_PAGE_SIZE)
+            }
+            className="border-rewear-border border-t p-5"
+          />
         )}
     </section>
   );

@@ -1,24 +1,14 @@
 'use client';
 
 import { CartLink } from '@/modules/cart/components/CartLink';
+import { ListPagination } from '@/shared/components/marketplace/ListPagination';
 import { MarketplaceFooter } from '@/shared/components/marketplace/MarketplaceFooter';
 import { MarketplaceHeader } from '@/shared/components/marketplace/MarketplaceHeader';
 import { MobileNavigation } from '@/shared/components/marketplace/MobileNavigation';
 import { Badge } from '@/shared/components/ui/badge';
-import {
-  Pagination,
-  PaginationContent,
-  PaginationEllipsis,
-  PaginationItem,
-  PaginationLink,
-  PaginationNext,
-  PaginationPageSize,
-  PaginationPrevious,
-} from '@/shared/components/ui/pagination';
 import { Search } from 'lucide-react';
 
 import { SORT_OPTIONS, useProductsPage } from '../hooks/use-products-page';
-import { getPageNumbers } from '../utils/catalog-pagination';
 import { CategoryFilterBar } from './CategoryFilterBar';
 import { ProductFilterModal } from './ProductFilterModal';
 import { ProductGridSection } from './ProductGridSection';
@@ -244,48 +234,19 @@ export function ProductsPage() {
 
           {/* Pagination - Figma 86:1606 */}
           {meta && (meta.totalItems ?? 0) > 0 && (
-            <Pagination className="pt-6">
-              <PaginationPageSize
-                value={limit}
-                options={[12, 24, 48]}
-                onChange={(val) =>
-                  updateFilters({ limit: String(val), page: '1' })
-                }
-              />
-
-              <PaginationContent>
-                <PaginationItem>
-                  <PaginationPrevious
-                    disabled={page <= 1 || products.isFetching}
-                    onClick={() => updateFilters({ page: String(page - 1) })}
-                  />
-                </PaginationItem>
-
-                {getPageNumbers(page, meta.totalPages ?? 1).map((item, idx) => (
-                  <PaginationItem key={idx}>
-                    {item === 'ellipsis' ? (
-                      <PaginationEllipsis />
-                    ) : (
-                      <PaginationLink
-                        isActive={page === item}
-                        onClick={() => updateFilters({ page: String(item) })}
-                      >
-                        {item}
-                      </PaginationLink>
-                    )}
-                  </PaginationItem>
-                ))}
-
-                <PaginationItem>
-                  <PaginationNext
-                    disabled={
-                      page >= (meta.totalPages ?? 1) || products.isFetching
-                    }
-                    onClick={() => updateFilters({ page: String(page + 1) })}
-                  />
-                </PaginationItem>
-              </PaginationContent>
-            </Pagination>
+            <ListPagination
+              page={page}
+              totalPages={meta.totalPages ?? 1}
+              limit={limit}
+              limitOptions={[12, 24, 48]}
+              isFetching={products.isFetching}
+              onPageChange={(nextPage) =>
+                updateFilters({ page: String(nextPage) })
+              }
+              onLimitChange={(val) =>
+                updateFilters({ limit: String(val), page: '1' })
+              }
+            />
           )}
         </section>
       </main>

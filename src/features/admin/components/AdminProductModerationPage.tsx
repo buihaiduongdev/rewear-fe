@@ -1,13 +1,7 @@
 'use client';
 
+import { ListPagination } from '@/shared/components/marketplace/ListPagination';
 import { ProductPhoto } from '@/shared/components/marketplace/ProductPhoto';
-import {
-  Pagination,
-  PaginationContent,
-  PaginationItem,
-  PaginationNext,
-  PaginationPrevious,
-} from '@/shared/components/ui/pagination';
 import { formatCondition, formatPrice } from '@/shared/utils/product';
 import { CheckCircle2, Search } from 'lucide-react';
 
@@ -48,8 +42,7 @@ export function AdminProductModerationPage() {
     handleTabChange,
     handleSearchChange,
     handleModerated,
-    handlePreviousPage,
-    handleNextPage,
+    handlePageChange,
   } = useAdminProductModerationPage();
 
   return (
@@ -229,27 +222,13 @@ export function AdminProductModerationPage() {
         )}
 
         {meta && (meta.totalItems ?? 0) > 0 && (
-          <div className="border-rewear-border flex items-center justify-between border-t px-4 py-3">
-            <span className="text-rewear-muted text-xs">
-              Page {page} of {Math.max(totalPages, 1)}
-            </span>
-            <Pagination className="mx-0 w-auto justify-end">
-              <PaginationContent>
-                <PaginationItem>
-                  <PaginationPrevious
-                    disabled={page <= 1 || queueQuery.isFetching}
-                    onClick={handlePreviousPage}
-                  />
-                </PaginationItem>
-                <PaginationItem>
-                  <PaginationNext
-                    disabled={page >= totalPages || queueQuery.isFetching}
-                    onClick={handleNextPage}
-                  />
-                </PaginationItem>
-              </PaginationContent>
-            </Pagination>
-          </div>
+          <ListPagination
+            page={page}
+            totalPages={Math.max(totalPages, 1)}
+            isFetching={queueQuery.isFetching}
+            onPageChange={handlePageChange}
+            className="border-rewear-border border-t px-4 py-3"
+          />
         )}
       </div>
 

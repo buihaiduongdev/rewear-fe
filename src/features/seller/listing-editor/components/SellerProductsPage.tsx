@@ -4,6 +4,7 @@ import * as React from 'react';
 
 import Link from 'next/link';
 
+import { ListPagination } from '@/shared/components/marketplace/ListPagination';
 import { ProductPhoto } from '@/shared/components/marketplace/ProductPhoto';
 import { ChevronDown, Search } from 'lucide-react';
 
@@ -239,25 +240,12 @@ export function SellerProductsPage({
           </table>
         </div>
         {onPageChange && (
-          <div className="flex items-center justify-between border-t p-4 text-sm">
-            <button
-              type="button"
-              disabled={page <= 1}
-              onClick={() => onPageChange(page - 1)}
-              className="disabled:opacity-40"
-            >
-              Previous
-            </button>
-            <span>Page {page}</span>
-            <button
-              type="button"
-              disabled={!hasNext}
-              onClick={() => onPageChange(page + 1)}
-              className="disabled:opacity-40"
-            >
-              Next
-            </button>
-          </div>
+          <ListPagination
+            page={page}
+            hasNext={hasNext}
+            onPageChange={onPageChange}
+            className="border-t p-4"
+          />
         )}
       </div>
     </div>

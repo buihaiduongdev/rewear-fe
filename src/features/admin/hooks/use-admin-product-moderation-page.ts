@@ -2,12 +2,11 @@
 
 import { useState } from 'react';
 
-import { useQueryStates } from 'nuqs';
-
 import type { ModerationControllerFindAll200DataDataItem } from '@/shared/api/models';
 import { useDebounce } from '@/shared/hooks';
 import { searchUrlUpdateOptions } from '@/shared/utils/search-params.util';
 import { useQueryClient } from '@tanstack/react-query';
+import { useQueryStates } from 'nuqs';
 
 import {
   adminModerationSearchParams,
@@ -62,14 +61,10 @@ export function useAdminProductModerationPage() {
     });
   }
 
-  function handlePreviousPage() {
-    void setQueryState((current) => ({ page: Math.max(1, current.page - 1) }));
-  }
-
-  function handleNextPage() {
-    void setQueryState((current) => ({
-      page: Math.min(totalPages, current.page + 1),
-    }));
+  function handlePageChange(nextPage: number) {
+    void setQueryState({
+      page: Math.max(1, Math.min(totalPages, nextPage)),
+    });
   }
 
   return {
@@ -86,7 +81,6 @@ export function useAdminProductModerationPage() {
     handleTabChange,
     handleSearchChange,
     handleModerated,
-    handlePreviousPage,
-    handleNextPage,
+    handlePageChange,
   };
 }
