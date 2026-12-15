@@ -100,7 +100,7 @@ export function AdminPaymentRefundsPage() {
                     key={refund.paymentId}
                     className="border-rewear-border border-t"
                   >
-                    <td className="p-4 font-mono text-xs">
+                    <td className="p-4 text-xs">
                       <p title={refund.paymentId}>
                         {refund.paymentId.slice(0, 8)}
                       </p>

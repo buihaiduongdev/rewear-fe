@@ -186,7 +186,7 @@ export function AdminUsersShopsPage() {
             <dl className="space-y-3 text-sm">
               <div className="flex justify-between gap-4 border-b pb-2">
                 <dt className="text-rewear-muted">Shop ID</dt>
-                <dd className="font-mono text-xs">{selectedShop.id}</dd>
+                <dd className="text-xs">{selectedShop.id}</dd>
               </div>
               <div className="flex justify-between gap-4 border-b pb-2">
                 <dt className="text-rewear-muted">Status</dt>
@@ -194,7 +194,7 @@ export function AdminUsersShopsPage() {
               </div>
               <div className="flex justify-between gap-4 border-b pb-2">
                 <dt className="text-rewear-muted">Created</dt>
-                <dd className="font-mono text-xs">
+                <dd className="text-xs">
                   {formatIctDateTime(selectedShop.createdAt)}
                 </dd>
               </div>

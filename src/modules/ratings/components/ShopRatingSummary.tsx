@@ -52,7 +52,7 @@ export function ShopRatingSummary({
           className="text-[#4d7c0f]"
           aria-hidden="true"
         />
-        <span className="font-mono">{formattedAverage}</span>
+        <span className="">{formattedAverage}</span>
         <span className="text-rewear-muted font-normal">
           ({summary.count} {summary.count === 1 ? 'review' : 'reviews'})
         </span>
@@ -86,7 +86,7 @@ export function ShopRatingSummary({
 
             <div className="bg-rewear-soft flex items-center justify-between gap-4 p-4">
               <div className="flex items-center gap-3">
-                <span className="font-mono text-3xl leading-none font-semibold">
+                <span className="text-3xl leading-none font-semibold">
                   {formattedAverage}
                 </span>
                 <StarRow count={Math.round(summary.average ?? 0)} size={15} />

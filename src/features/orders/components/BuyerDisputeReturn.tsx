@@ -44,13 +44,13 @@ export function BuyerDisputeReturn({
           <dt className="text-rewear-muted text-xs">
             Return waybill / tracking
           </dt>
-          <dd className="mt-0.5 font-mono text-xs font-bold">
+          <dd className="mt-0.5 text-xs font-bold">
             {returnCase.labelCode ?? 'Pending admin carrier booking'}
           </dd>
         </div>
         <div>
           <dt className="text-rewear-muted text-xs">Handover deadline</dt>
-          <dd className="mt-0.5 font-mono text-xs">
+          <dd className="mt-0.5 text-xs">
             {formatIctDateTime(returnCase.handoverBy)}
           </dd>
         </div>
@@ -59,7 +59,7 @@ export function BuyerDisputeReturn({
             <dt className="text-rewear-muted text-xs">
               Handed over to carrier
             </dt>
-            <dd className="mt-0.5 font-mono text-xs">
+            <dd className="mt-0.5 text-xs">
               {formatIctDateTime(returnCase.handoverAt)}
             </dd>
           </div>
@@ -67,7 +67,7 @@ export function BuyerDisputeReturn({
         {returnCase.deliveredAt && (
           <div>
             <dt className="text-rewear-muted text-xs">Delivered to seller</dt>
-            <dd className="mt-0.5 font-mono text-xs">
+            <dd className="mt-0.5 text-xs">
               {formatIctDateTime(returnCase.deliveredAt)}
             </dd>
           </div>

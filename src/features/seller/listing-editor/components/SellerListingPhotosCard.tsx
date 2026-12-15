@@ -115,7 +115,7 @@ export function SellerListingPhotosCard({
                   </a>
                   <div className="flex flex-1 flex-col justify-between gap-2 p-3 text-xs">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-rewear-text font-mono font-semibold">
+                      <span className="text-rewear-text font-semibold">
                         {item.angle ?? 'PHOTO'}
                       </span>
                       {item.role === 'COVER' && (

@@ -107,7 +107,7 @@ export function AdminPayoutsPage() {
                 <div className="flex flex-wrap items-start justify-between gap-4">
                   <div className="space-y-1">
                     <div className="flex flex-wrap items-center gap-3">
-                      <h2 className="font-mono text-sm font-semibold">
+                      <h2 className="text-sm font-semibold">
                         {payout.requestId}
                       </h2>
                       <PayoutStatusBadge status={payout.status} raw />
@@ -117,7 +117,7 @@ export function AdminPayoutsPage() {
                       {formatVietnamDateTime(payout.createdAt)}
                     </p>
                   </div>
-                  <p className="font-mono text-2xl font-semibold tabular-nums">
+                  <p className="text-2xl font-semibold tabular-nums">
                     {formatPrice(payout.amount)}
                   </p>
                 </div>
@@ -125,7 +125,7 @@ export function AdminPayoutsPage() {
                 <dl className="bg-rewear-soft grid gap-3 p-4 text-xs sm:grid-cols-3">
                   <div>
                     <dt className="text-rewear-muted">Bank &amp; account</dt>
-                    <dd className="mt-1 font-mono font-semibold">
+                    <dd className="mt-1 font-semibold">
                       {payout.recipientSnapshot.bankCode} ·{' '}
                       {payout.recipientSnapshot.accountNumber}
                     </dd>
@@ -138,7 +138,7 @@ export function AdminPayoutsPage() {
                   </div>
                   <div>
                     <dt className="text-rewear-muted">Bank reference</dt>
-                    <dd className="mt-1 font-mono font-semibold">
+                    <dd className="mt-1 font-semibold">
                       {payout.bankReference ?? '—'}
                     </dd>
                   </div>

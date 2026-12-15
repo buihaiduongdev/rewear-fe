@@ -53,7 +53,7 @@ export function ShippingEstimateForOrder({
     <div className="bg-rewear-soft/40 border-rewear-text/70 mt-3 space-y-1.5 border p-4 transition-colors">
       <div className="flex items-center justify-between text-base">
         <span className="font-semibold">Delivery method</span>
-        <span className="font-mono text-sm font-semibold">
+        <span className="text-sm font-semibold">
           {quoted ? (
             formatPrice(order.fee)
           ) : order?.status === 'UNAVAILABLE' ? (

@@ -115,7 +115,7 @@ export function ShippingEstimateSummary({
         <span className="text-rewear-muted">
           Shipping · {sellerCount} {sellerCount === 1 ? 'seller' : 'sellers'}
         </span>
-        <span className="font-mono text-sm font-semibold">
+        <span className="text-sm font-semibold">
           {resolveShippingText(refresh.isPending, hasQuotedFee, quote)}
         </span>
       </div>
@@ -123,7 +123,7 @@ export function ShippingEstimateSummary({
       {coinDiscount > 0 && (
         <div className="flex items-center justify-between text-sm">
           <span className="text-rewear-muted">Reward coins applied</span>
-          <span className="font-mono font-semibold text-emerald-700">
+          <span className="font-semibold text-emerald-700">
             -{formatPrice(coinDiscount)}
           </span>
         </div>
@@ -132,7 +132,7 @@ export function ShippingEstimateSummary({
       {useWallet && (
         <div className="flex items-center justify-between text-sm">
           <span className="text-rewear-muted">Paid from RE.WEAR Wallet</span>
-          <span className="font-mono font-semibold text-emerald-700">
+          <span className="font-semibold text-emerald-700">
             -{formatPrice(finalTotal)}
           </span>
         </div>

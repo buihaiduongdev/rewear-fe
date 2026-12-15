@@ -196,7 +196,7 @@ export function AdminWorkspaceLayout({
             <span className="text-rewear-text hidden text-sm font-semibold sm:inline">
               {adminName}
             </span>
-            <div className="bg-rewear-text text-rewear-accent flex size-8 items-center justify-center rounded-full font-mono text-xs font-bold">
+            <div className="bg-rewear-text text-rewear-accent flex size-8 items-center justify-center rounded-full text-xs font-bold">
               {adminName.slice(0, 2).toUpperCase()}
             </div>
             <button

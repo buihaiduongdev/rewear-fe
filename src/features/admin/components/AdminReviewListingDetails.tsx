@@ -39,7 +39,7 @@ export function AdminReviewListingDetails({
             title={detail.title}
             sizes="600px"
           />
-          <span className="bg-rewear-surface/90 text-rewear-text border-rewear-border absolute right-3 bottom-3 inline-flex items-center gap-1.5 rounded-[8px] border px-2.5 py-1 font-mono text-xs font-semibold">
+          <span className="bg-rewear-surface/90 text-rewear-text border-rewear-border absolute right-3 bottom-3 inline-flex items-center gap-1.5 rounded-[8px] border px-2.5 py-1 text-xs font-semibold">
             <ImageIcon size={12} aria-hidden="true" />
             {detail.mediaCount} {detail.mediaCount === 1 ? 'photo' : 'photos'}
           </span>
@@ -109,7 +109,7 @@ export function AdminReviewListingDetails({
         </div>
         <div>
           <dt className="text-rewear-muted text-xs font-semibold">Price</dt>
-          <dd className="text-rewear-text mt-0.5 font-mono font-semibold tabular-nums">
+          <dd className="text-rewear-text mt-0.5 font-semibold tabular-nums">
             {formatPrice(detail.price)}
           </dd>
         </div>
@@ -131,7 +131,7 @@ export function AdminReviewListingDetails({
               <span className="text-rewear-muted font-semibold">
                 Measurements:{' '}
               </span>
-              <span className="font-mono text-xs">
+              <span className="text-xs">
                 {measurementEntries
                   .map(([key, value]) => `${key} ${value}cm`)
                   .join(' · ')}

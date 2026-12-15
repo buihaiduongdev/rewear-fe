@@ -78,7 +78,7 @@ export function SellerOrderRowDetail({
                       </div>
                     </div>
                     {price !== null && (
-                      <span className="shrink-0 font-mono font-semibold">
+                      <span className="shrink-0 font-semibold">
                         {formatPrice(price)}
                       </span>
                     )}
@@ -128,7 +128,7 @@ export function SellerOrderRowDetail({
                 <span className="font-semibold uppercase">
                   Escrow &amp; settlement
                 </span>
-                <span className="font-mono text-[11px] font-semibold">
+                <span className="text-[11px] font-semibold">
                   {escrow.badge}
                 </span>
               </div>

@@ -75,7 +75,7 @@ export function ConversationList({
                   {item.unreadCount > 0 && (
                     <span
                       aria-label={`${item.unreadCount} unread`}
-                      className="bg-rewear-accent text-rewear-text shrink-0 px-2 py-0.5 font-mono text-xs font-bold"
+                      className="bg-rewear-accent text-rewear-text shrink-0 px-2 py-0.5 text-xs font-bold"
                     >
                       {item.unreadCount}
                     </span>

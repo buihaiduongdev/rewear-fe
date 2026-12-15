@@ -112,7 +112,7 @@ export function AdminCategoryModal({
               readOnly
               value={computedSlug}
               placeholder="outerwear"
-              className="text-rewear-muted w-full bg-transparent font-mono text-sm outline-none"
+              className="text-rewear-muted w-full bg-transparent text-sm outline-none"
             />
           </div>
 

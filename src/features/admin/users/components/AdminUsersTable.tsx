@@ -65,9 +65,7 @@ export function AdminUsersTable({
                       <p className="font-semibold">{user.fullName}</p>
                       <p className="text-rewear-muted text-xs">{user.email}</p>
                     </td>
-                    <td className="px-4 py-3.5 font-mono text-xs">
-                      {user.role}
-                    </td>
+                    <td className="px-4 py-3.5 text-xs">{user.role}</td>
                     <td className="px-4 py-3.5">
                       <span
                         className={`rounded-md px-2 py-0.5 text-xs font-semibold ${
@@ -79,7 +77,7 @@ export function AdminUsersTable({
                         {user.status}
                       </span>
                     </td>
-                    <td className="text-rewear-muted px-4 py-3.5 font-mono text-xs">
+                    <td className="text-rewear-muted px-4 py-3.5 text-xs">
                       {formatIctDateTime(user.createdAt)}
                     </td>
                     <td className="px-4 py-3.5 text-right">

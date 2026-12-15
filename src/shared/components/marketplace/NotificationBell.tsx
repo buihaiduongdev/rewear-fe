@@ -37,7 +37,7 @@ export function NotificationBell() {
       >
         <Bell size={18} aria-hidden="true" />
         {unreadCount > 0 && (
-          <span className="bg-rewear-accent text-rewear-text absolute top-1 right-1 flex min-w-[18px] items-center justify-center rounded-full px-1 font-mono text-[10px] leading-[16px] font-bold">
+          <span className="bg-rewear-accent text-rewear-text absolute top-1 right-1 flex min-w-[18px] items-center justify-center rounded-full px-1 text-[10px] leading-[16px] font-bold">
             {unreadCount > 99 ? '99+' : unreadCount}
           </span>
         )}

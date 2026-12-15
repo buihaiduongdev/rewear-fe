@@ -142,7 +142,7 @@ export function PaymentMethodModal({
                 </div>
 
                 {method.badge && (
-                  <span className="border-rewear-border bg-rewear-surface text-rewear-muted shrink-0 border px-2 py-0.5 font-mono text-[11px] font-semibold uppercase">
+                  <span className="border-rewear-border bg-rewear-surface text-rewear-muted shrink-0 border px-2 py-0.5 text-[11px] font-semibold uppercase">
                     {method.badge}
                   </span>
                 )}

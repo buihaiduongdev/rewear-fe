@@ -47,7 +47,7 @@ export function HelpPage() {
             >
               Report an issue
             </h2>
-            <span className="font-mono text-xs font-semibold">
+            <span className="text-xs font-semibold">
               Within 72h of delivery
             </span>
           </div>

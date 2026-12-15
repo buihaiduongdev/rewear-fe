@@ -43,13 +43,13 @@ export function BuyerReturnLabelDialog({
             </div>
             <div className="flex items-center justify-between border-b pb-3">
               <span className="text-rewear-muted">Reference / Waybill</span>
-              <span className="font-mono font-bold">
+              <span className="font-bold">
                 {labelTarget.labelCode ?? 'Awaiting carrier booking'}
               </span>
             </div>
             <div className="flex items-center justify-between border-b pb-3">
               <span className="text-rewear-muted">Send back by</span>
-              <span className="font-mono text-xs">
+              <span className="text-xs">
                 {formatIctDateTime(labelTarget.handoverBy)}
               </span>
             </div>

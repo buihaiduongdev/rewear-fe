@@ -86,11 +86,11 @@ export function AdminDisputeIssueCard({
       {/* SLA Info + Extend SLA */}
       <div className="bg-rewear-soft flex flex-wrap items-center justify-between gap-3 rounded-lg p-4 text-xs">
         <div className="space-y-1">
-          <p className="font-mono">
+          <p className="">
             Review due: {formatIctDateTime(issue.reviewDueAt)}
             {issue.reviewOverdue ? ' (OVERDUE)' : ''}
           </p>
-          <p className="text-rewear-muted font-mono">
+          <p className="text-rewear-muted">
             Max SLA: {formatIctDateTime(issue.maxReviewDueAt)}
           </p>
           {issue.extensionReason && (
@@ -133,7 +133,7 @@ export function AdminDisputeIssueCard({
               key={msg.id}
               className="bg-rewear-soft space-y-1 rounded-lg p-3 text-xs"
             >
-              <p className="text-rewear-muted font-mono">
+              <p className="text-rewear-muted">
                 {formatIctDateTime(msg.createdAt)}
               </p>
               <p className="text-sm">{msg.text}</p>
@@ -166,7 +166,7 @@ export function AdminDisputeIssueCard({
                 key={msg.id}
                 className="bg-rewear-soft space-y-1 rounded-lg p-3 text-xs"
               >
-                <p className="text-rewear-muted font-mono">
+                <p className="text-rewear-muted">
                   {formatIctDateTime(msg.createdAt)}
                 </p>
                 <p className="text-sm">{msg.text}</p>

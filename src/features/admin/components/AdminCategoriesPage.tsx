@@ -157,7 +157,7 @@ export function AdminCategoriesPage() {
                     <td className="text-rewear-text px-4 py-3.5 font-semibold">
                       {category.name}
                     </td>
-                    <td className="text-rewear-muted px-4 py-3.5 font-mono text-xs">
+                    <td className="text-rewear-muted px-4 py-3.5 text-xs">
                       {category.slug}
                     </td>
                     <td className="text-rewear-muted px-4 py-3.5 text-xs capitalize">

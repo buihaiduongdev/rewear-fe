@@ -106,12 +106,10 @@ export function SellerBankAccountsSection({
             >
               <div className="space-y-1">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="font-mono text-sm font-semibold">
+                  <span className="text-sm font-semibold">
                     {account.bankCode}
                   </span>
-                  <span className="font-mono text-sm">
-                    {account.accountNumber}
-                  </span>
+                  <span className="text-sm">{account.accountNumber}</span>
                   {account.isDefault && (
                     <Badge variant="secondary">Default</Badge>
                   )}

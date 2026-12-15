@@ -194,7 +194,7 @@ export function SellerOrdersSection({
                       <tr className="hover:bg-rewear-soft/30">
                         <td className="px-5 py-4 align-top">
                           <div className="space-y-1">
-                            <p className="font-mono text-xs font-semibold">
+                            <p className="text-xs font-semibold">
                               {displayCode}
                             </p>
                             <p className="text-rewear-muted">
@@ -210,17 +210,17 @@ export function SellerOrdersSection({
                             {getSellerOrderStatusLabel(order.status)}
                           </span>
                         </td>
-                        <td className="px-4 py-4 align-top font-mono font-semibold">
+                        <td className="px-4 py-4 align-top font-semibold">
                           {order.paymentMethod}
                         </td>
-                        <td className="px-4 py-4 align-top font-mono font-semibold tabular-nums">
+                        <td className="px-4 py-4 align-top font-semibold tabular-nums">
                           {formatPrice(order.total)}
                         </td>
                         <td className="px-4 py-4 align-top">
                           {order.status === 'pending' && confirmCountdown ? (
                             <div className="space-y-0.5">
                               <p
-                                className={`font-mono font-semibold ${
+                                className={`font-semibold ${
                                   confirmCountdown.overdue
                                     ? 'text-[#BA1A1A]'
                                     : 'text-rewear-text'
@@ -236,15 +236,13 @@ export function SellerOrdersSection({
                               </time>
                             </div>
                           ) : escrow ? (
-                            <span className="font-mono font-semibold">
+                            <span className="font-semibold">
                               {escrow.badge}
                             </span>
                           ) : order.handoverBy &&
                             order.status === 'preparing' ? (
                             <div className="space-y-0.5">
-                              <p className="font-mono font-semibold">
-                                Handover due
-                              </p>
+                              <p className="font-semibold">Handover due</p>
                               <time
                                 dateTime={order.handoverBy}
                                 className="text-rewear-muted block text-[11px]"
@@ -347,7 +345,7 @@ export function SellerOrdersSection({
               >
                 Previous
               </button>
-              <span className="font-mono text-xs">
+              <span className="text-xs">
                 Page {offset / SELLER_ORDERS_PAGE_SIZE + 1}
               </span>
               <button

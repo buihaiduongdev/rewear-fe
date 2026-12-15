@@ -181,7 +181,7 @@ export function ShopStorefrontPage({ shopId }: { shopId: string }) {
                 >
                   Available pieces
                 </h2>
-                <span className="text-rewear-muted font-mono text-xs">
+                <span className="text-rewear-muted text-xs">
                   {totalItems} {totalItems === 1 ? 'piece' : 'pieces'}
                 </span>
               </div>
@@ -244,7 +244,7 @@ export function ShopStorefrontPage({ shopId }: { shopId: string }) {
                       >
                         Previous
                       </button>
-                      <span className="text-rewear-muted font-mono text-xs">
+                      <span className="text-rewear-muted text-xs">
                         Page {page} of {totalPages}
                       </span>
                       <button

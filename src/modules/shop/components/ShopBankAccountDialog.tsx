@@ -74,7 +74,7 @@ export function ShopBankAccountDialog({
                   },
                 })}
                 placeholder="e.g. VCB, TCB, MB"
-                className="h-6 w-full bg-transparent font-mono text-sm uppercase focus:outline-none"
+                className="h-6 w-full bg-transparent text-sm uppercase focus:outline-none"
               />
               <datalist id="settings-vn-banks">
                 {COMMON_VN_BANKS.map((bank) => (
@@ -109,7 +109,7 @@ export function ShopBankAccountDialog({
                   },
                 })}
                 placeholder="e.g. 0123456789"
-                className="h-6 w-full bg-transparent font-mono text-sm focus:outline-none"
+                className="h-6 w-full bg-transparent text-sm focus:outline-none"
               />
             </div>
             {errors.accountNumber?.message && (

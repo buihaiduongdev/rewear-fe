@@ -86,7 +86,7 @@ export function SellerReturnIssueCard({
           <span className="text-rewear-muted block font-semibold">
             Seller response SLA
           </span>
-          <span className="mt-0.5 block font-mono">
+          <span className="mt-0.5 block">
             {formatIctDateTime(issue.sellerRespondBy)}
           </span>
         </div>
@@ -95,7 +95,7 @@ export function SellerReturnIssueCard({
             Admin review due
           </span>
           <span
-            className={`mt-0.5 block font-mono ${
+            className={`mt-0.5 block ${
               issue.reviewOverdue ? 'font-bold text-[#BA1A1A]' : ''
             }`}
           >
@@ -203,9 +203,7 @@ export function SellerReturnIssueCard({
               Return parcel · {RETURN_STATE_LABELS[returnCase.state]}
             </span>
             {returnCase.labelCode && (
-              <span className="font-mono text-xs font-bold">
-                {returnCase.labelCode}
-              </span>
+              <span className="text-xs font-bold">{returnCase.labelCode}</span>
             )}
           </div>
           {returnCase.deliveredAt && (

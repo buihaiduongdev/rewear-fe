@@ -108,7 +108,7 @@ export function AccountAddressesSection({
                     <h3 className="text-base font-semibold">
                       {address.recipientName}
                     </h3>
-                    <span className="text-rewear-muted font-mono text-xs">
+                    <span className="text-rewear-muted text-xs">
                       {address.phone}
                     </span>
                     {address.isDefault && (

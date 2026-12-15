@@ -113,7 +113,7 @@ function ToastItem({ toast }: { toast: TToast }) {
             </p>
             {toast.meta && (
               <span
-                className={`shrink-0 font-mono text-[13px] font-semibold tabular-nums ${
+                className={`shrink-0 text-[13px] font-semibold tabular-nums ${
                   isSuccess
                     ? 'text-[#c4f82a]'
                     : isError

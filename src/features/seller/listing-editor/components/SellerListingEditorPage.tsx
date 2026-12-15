@@ -296,7 +296,7 @@ export function SellerListingEditorPage({ shopId }: { shopId: string }) {
                 disabled={isLocked}
                 {...register('price')}
                 placeholder="350000"
-                className={`${FIELD_CLASS_NAME} font-mono tabular-nums`}
+                className={`${FIELD_CLASS_NAME} tabular-nums`}
               />
             </label>
           </div>

@@ -74,7 +74,7 @@ export function SellerPendingOrders({
             <tbody className="divide-rewear-border divide-y">
               {items.map((order) => (
                 <tr key={order.id}>
-                  <td className="px-5 py-4 font-mono">{order.id}</td>
+                  <td className="px-5 py-4">{order.id}</td>
                   <td className="px-4 py-4">
                     {order.items.length}{' '}
                     {order.items.length === 1 ? 'item' : 'items'}

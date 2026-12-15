@@ -75,12 +75,12 @@ export function KycReviewModal({
             <dl className="bg-rewear-soft grid gap-3 rounded-lg p-4 sm:grid-cols-2">
               <div>
                 <dt className="text-rewear-muted text-xs">Shop ID</dt>
-                <dd className="font-mono">{shortId(detail.shopId)}</dd>
+                <dd className="">{shortId(detail.shopId)}</dd>
               </div>
               {detail.identity && (
                 <div>
                   <dt className="text-rewear-muted text-xs">CCCD number</dt>
-                  <dd className="font-mono font-semibold">
+                  <dd className="font-semibold">
                     {detail.identity.documentNumber}
                   </dd>
                 </div>
