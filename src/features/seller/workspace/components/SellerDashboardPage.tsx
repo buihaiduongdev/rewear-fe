@@ -41,6 +41,8 @@ export function SellerDashboardPage() {
     setProductSearch,
     productStatus,
     setProductStatus,
+    pendingProductId,
+    onProductAction,
   } = useSellerDashboard();
   const productAccessDenied =
     isAxiosError(myProductsQuery.error) &&
@@ -188,6 +190,8 @@ export function SellerDashboardPage() {
             onSearchTermChange={(value) => void setProductSearch(value || null)}
             statusFilter={productStatus}
             onStatusFilterChange={(value) => void setProductStatus(value)}
+            pendingProductId={pendingProductId}
+            onProductAction={onProductAction}
           />
         )
       ) : activeTab === 'orders' ? (

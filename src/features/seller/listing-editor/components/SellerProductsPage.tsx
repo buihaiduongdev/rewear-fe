@@ -26,6 +26,11 @@ interface SellerProductsPageProps {
   onSearchTermChange?: (value: string) => void;
   statusFilter?: 'All' | SellerProductItem['status'];
   onStatusFilterChange?: (value: 'All' | SellerProductItem['status']) => void;
+  pendingProductId?: string;
+  onProductAction?: (
+    productId: string,
+    action: 'hide' | 'submit' | 'cancel',
+  ) => void;
 }
 
 export function SellerProductsPage({
@@ -41,6 +46,8 @@ export function SellerProductsPage({
   onSearchTermChange,
   statusFilter: controlledStatusFilter,
   onStatusFilterChange,
+  pendingProductId,
+  onProductAction,
 }: SellerProductsPageProps) {
   const [localSearchTerm, setLocalSearchTerm] = React.useState('');
   const [localStatusFilter, setLocalStatusFilter] = React.useState<
@@ -143,8 +150,8 @@ export function SellerProductsPage({
                 <th className="px-4 py-3 font-semibold">Product</th>
                 <th className="w-36 px-4 py-3 font-semibold">Price</th>
                 <th className="w-44 px-4 py-3 font-semibold">Status</th>
-                <th className="w-28 px-4 py-3 text-right font-semibold">
-                  Action
+                <th className="w-44 px-4 py-3 text-right font-semibold">
+                  Actions
                 </th>
               </tr>
             </thead>
@@ -206,12 +213,44 @@ export function SellerProductsPage({
                         Locked
                       </span>
                     ) : (
-                      <Link
-                        href={`/selling/new?id=${encodeURIComponent(item.id)}`}
-                        className="text-rewear-text text-sm font-semibold hover:underline"
-                      >
-                        Edit
-                      </Link>
+                      <div className="flex items-center justify-end gap-3">
+                        {onProductAction && item.status === 'Active' && (
+                          <button
+                            type="button"
+                            disabled={pendingProductId === item.id}
+                            onClick={() => onProductAction(item.id, 'hide')}
+                            className="text-rewear-muted hover:text-rewear-text cursor-pointer text-sm font-semibold hover:underline disabled:opacity-50"
+                          >
+                            Hide
+                          </button>
+                        )}
+                        {onProductAction && item.status === 'Draft' && (
+                          <button
+                            type="button"
+                            disabled={pendingProductId === item.id}
+                            onClick={() => onProductAction(item.id, 'submit')}
+                            className="text-rewear-text cursor-pointer text-sm font-semibold hover:underline disabled:opacity-50"
+                          >
+                            Submit
+                          </button>
+                        )}
+                        {onProductAction && item.status === 'In review' && (
+                          <button
+                            type="button"
+                            disabled={pendingProductId === item.id}
+                            onClick={() => onProductAction(item.id, 'cancel')}
+                            className="text-rewear-muted hover:text-rewear-text cursor-pointer text-sm font-semibold hover:underline disabled:opacity-50"
+                          >
+                            Cancel
+                          </button>
+                        )}
+                        <Link
+                          href={`/selling/new?id=${encodeURIComponent(item.id)}`}
+                          className="text-rewear-text text-sm font-semibold hover:underline"
+                        >
+                          Edit
+                        </Link>
+                      </div>
                     )}
                   </td>
                 </tr>
