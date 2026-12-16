@@ -33,6 +33,7 @@ export function BuyerOrdersPage() {
     sortBy,
     setSortBy,
     hasClientFilter,
+    isTruncated,
     enabled,
     authLoading,
     orders,
@@ -147,11 +148,11 @@ export function BuyerOrdersPage() {
         ) : visible.length === 0 ? (
           <div className="space-y-4 py-10">
             <p>
-              {filter === 'all'
+              {filter === 'all' && !hasClientFilter
                 ? 'You have no orders yet.'
-                : 'No orders match this status.'}
+                : 'No orders match your filters.'}
             </p>
-            {filter === 'all' && (
+            {filter === 'all' && !hasClientFilter && (
               <Link href="/products" className="underline">
                 Explore products
               </Link>
@@ -159,6 +160,11 @@ export function BuyerOrdersPage() {
           </div>
         ) : (
           <div className="space-y-6 pt-6">
+            {isTruncated && (
+              <p className="text-rewear-muted text-xs">
+                Showing matches from the 100 most recent orders.
+              </p>
+            )}
             {visible.map((order) => (
               <BuyerOrderCard key={order.id} order={order} />
             ))}

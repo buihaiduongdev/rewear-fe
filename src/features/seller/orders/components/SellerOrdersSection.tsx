@@ -15,6 +15,10 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/shared/components/ui/dialog';
+import {
+  formatPaymentMethodLabel,
+  getOrderStatusVariant,
+} from '@/shared/utils/order-status';
 import { formatPrice } from '@/shared/utils/product';
 
 import { useSellerOrders } from '../hooks/use-seller-orders';
@@ -25,7 +29,6 @@ import {
   getOrderDisplayCode,
   getSellerItemText,
   getSellerOrderStatusLabel,
-  getSellerOrderStatusVariant,
   SELLER_ORDER_FILTER_GROUPS,
   type SellerOrderFilter,
 } from '../utils/seller-order-display';
@@ -55,6 +58,7 @@ export function SellerOrdersSection({
     setLimit,
     hasNext,
     hasClientFilter,
+    isTruncated,
     expandedId,
     setExpandedId,
     busyId,
@@ -220,18 +224,12 @@ export function SellerOrdersSection({
                           </div>
                         </td>
                         <td className="px-4 py-4 align-top">
-                          <Badge
-                            variant={getSellerOrderStatusVariant(order.status)}
-                          >
+                          <Badge variant={getOrderStatusVariant(order.status)}>
                             {getSellerOrderStatusLabel(order.status)}
                           </Badge>
                         </td>
                         <td className="px-4 py-4 align-top font-semibold">
-                          {order.paymentMethod === 'PAYOS'
-                            ? 'VietQR'
-                            : order.paymentMethod === 'WALLET'
-                              ? 'Wallet'
-                              : order.paymentMethod}
+                          {formatPaymentMethodLabel(order.paymentMethod)}
                         </td>
                         <td className="px-4 py-4 align-top font-semibold tabular-nums">
                           {formatPrice(order.total)}
@@ -324,6 +322,11 @@ export function SellerOrdersSection({
           </div>
         )}
 
+        {isTruncated && !ordersQuery.isError && (
+          <p className="border-rewear-border text-rewear-muted border-t px-5 py-3 text-xs">
+            Showing matches from the 100 most recent orders.
+          </p>
+        )}
         {!hasClientFilter &&
           !ordersQuery.isError &&
           (offset > 0 || items.length > 0) && (
@@ -362,9 +365,7 @@ export function SellerOrdersSection({
                     <span>Close</span>
                     <span aria-hidden="true">×</span>
                   </button>
-                  <Badge
-                    variant={getSellerOrderStatusVariant(selectedOrder.status)}
-                  >
+                  <Badge variant={getOrderStatusVariant(selectedOrder.status)}>
                     {getSellerOrderStatusLabel(selectedOrder.status)}
                   </Badge>
                 </div>

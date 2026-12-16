@@ -3,6 +3,7 @@
 import type { OrderControllerShopList200DataItem } from '@/shared/api/models';
 import { DeliveryProofCard } from '@/shared/components/marketplace/DeliveryProofCard';
 import { ProductPhoto } from '@/shared/components/marketplace/ProductPhoto';
+import { formatPaymentMethodLabel } from '@/shared/utils/order-status';
 import { formatPrice } from '@/shared/utils/product';
 
 import {
@@ -49,11 +50,7 @@ export function SellerOrderRowDetail({
         <div className="flex items-center justify-between gap-4">
           <span className="text-rewear-muted">Payment method</span>
           <span className="font-semibold">
-            {order.paymentMethod === 'PAYOS'
-              ? 'VietQR'
-              : order.paymentMethod === 'WALLET'
-                ? 'Wallet'
-                : order.paymentMethod}
+            {formatPaymentMethodLabel(order.paymentMethod)}
           </span>
         </div>
         <div className="flex items-center justify-between gap-4">

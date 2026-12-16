@@ -204,6 +204,7 @@ export function useSellerOrders(
     setLimit,
     hasNext,
     hasClientFilter,
+    isTruncated: hasClientFilter && rawCount === 100,
     expandedId,
     setExpandedId,
     busyId,

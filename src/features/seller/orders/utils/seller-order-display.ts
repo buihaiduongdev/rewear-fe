@@ -2,10 +2,6 @@ import type {
   OrderControllerShopList200DataItem,
   OrderControllerShopListStatus,
 } from '@/shared/api/models';
-import {
-  getOrderStatusVariant,
-  type StatusBadgeVariant,
-} from '@/shared/utils/order-status';
 import { formatVietnamDateTime as formatSharedVietnamDateTime } from '@/shared/utils/date';
 
 export const SELLER_ORDER_FILTERS = [
@@ -95,12 +91,6 @@ export function getSellerOrderStatusLabel(
   status: OrderControllerShopListStatus,
 ): string {
   return SELLER_ORDER_STATUS_LABELS[status] ?? status;
-}
-
-export function getSellerOrderStatusVariant(
-  status: OrderControllerShopListStatus,
-): StatusBadgeVariant {
-  return getOrderStatusVariant(status);
 }
 
 export function getOrderDisplayCode(

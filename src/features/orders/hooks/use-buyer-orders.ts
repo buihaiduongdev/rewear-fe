@@ -88,6 +88,7 @@ export function useBuyerOrders() {
     sortBy,
     setSortBy,
     hasClientFilter,
+    isTruncated: hasClientFilter && items.length === 100,
     enabled,
     authLoading: status === 'loading',
     orders,

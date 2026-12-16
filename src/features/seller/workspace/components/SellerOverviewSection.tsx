@@ -3,6 +3,7 @@
 import type { DisputeCaseView } from '@/modules/disputes/api';
 import { disputeControllerShop } from '@/shared/api/generated/disputes/disputes';
 import { Badge } from '@/shared/components/ui/badge';
+import { getOrderStatusVariant } from '@/shared/utils/order-status';
 import { useOrderControllerShopList } from '@/shared/api/query-generated/orders/orders';
 import { useShopFinanceControllerViewFinance } from '@/shared/api/query-generated/shop-finance/shop-finance';
 import { formatPrice } from '@/shared/utils/product';
@@ -12,7 +13,6 @@ import { Clock, RotateCcw, Truck, Wallet } from 'lucide-react';
 import {
   getOrderDisplayCode,
   getSellerOrderStatusLabel,
-  getSellerOrderStatusVariant,
   type SellerOrderFilter,
 } from '../../orders/utils/seller-order-display';
 import type { SellerNavKey } from '../types';
@@ -174,9 +174,7 @@ export function SellerOverviewSection({
                       <span className="text-xs font-semibold">
                         {getOrderDisplayCode(order)}
                       </span>
-                      <Badge
-                        variant={getSellerOrderStatusVariant(order.status)}
-                      >
+                      <Badge variant={getOrderStatusVariant(order.status)}>
                         {getSellerOrderStatusLabel(order.status)}
                       </Badge>
                     </div>

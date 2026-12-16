@@ -23,6 +23,12 @@ export const ORDER_STATUS_LABELS: Record<
   cancelled: 'Cancelled',
 };
 
+export function formatPaymentMethodLabel(method: string): string {
+  if (method === 'PAYOS') return 'VietQR';
+  if (method === 'WALLET') return 'Wallet';
+  return method;
+}
+
 export function getOrderStatusVariant(status: string): StatusBadgeVariant {
   switch (status) {
     case 'pending':
