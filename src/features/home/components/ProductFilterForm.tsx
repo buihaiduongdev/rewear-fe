@@ -7,8 +7,10 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/shared/components/ui/dialog';
+import { Select } from '@/shared/components/ui/select';
 import { PRODUCT_CONDITION_LABELS } from '@/shared/utils/product';
 import { Slider } from '@base-ui/react/slider';
+import { CheckCircle2, MapPin, Ruler, Tag } from 'lucide-react';
 
 const MAX_SLIDER_PRICE = 2000000;
 const SLIDER_STEP = 50000;
@@ -125,11 +127,12 @@ export function ProductFilterForm({
           >
             Category
           </label>
-          <select
+          <Select
             id="filter-category"
             value={selectedCategory}
+            icon={<Tag size={14} aria-hidden="true" />}
             onChange={(e) => setSelectedCategory(e.target.value)}
-            className="text-rewear-text w-full cursor-pointer bg-transparent text-base leading-6 outline-none"
+            className="min-h-0 border-0 bg-transparent px-0 pl-6 text-base leading-6 focus:bg-transparent"
           >
             <option value="">All categories</option>
             {categories.map((cat) => (
@@ -137,7 +140,7 @@ export function ProductFilterForm({
                 {cat.name}
               </option>
             ))}
-          </select>
+          </Select>
         </div>
 
         <div className="bg-rewear-soft border-rewear-border flex h-20 flex-col justify-between border p-3 px-4">
@@ -147,11 +150,12 @@ export function ProductFilterForm({
           >
             Shop region
           </label>
-          <select
+          <Select
             id="filter-province"
             value={selectedProvince}
+            icon={<MapPin size={14} aria-hidden="true" />}
             onChange={(e) => setSelectedProvince(e.target.value)}
-            className="text-rewear-text w-full cursor-pointer bg-transparent text-base leading-6 outline-none"
+            className="min-h-0 border-0 bg-transparent px-0 pl-6 text-base leading-6 focus:bg-transparent"
           >
             <option value="">All regions</option>
             {provinces.map((province) => (
@@ -159,7 +163,7 @@ export function ProductFilterForm({
                 {province.name}
               </option>
             ))}
-          </select>
+          </Select>
         </div>
 
         <div className="bg-rewear-soft border-rewear-border flex h-20 flex-col justify-between border p-3 px-4">
@@ -169,11 +173,12 @@ export function ProductFilterForm({
           >
             Size
           </label>
-          <select
+          <Select
             id="filter-size"
             value={selectedSize}
+            icon={<Ruler size={14} aria-hidden="true" />}
             onChange={(e) => setSelectedSize(e.target.value)}
-            className="text-rewear-text w-full cursor-pointer bg-transparent text-base leading-6 outline-none"
+            className="min-h-0 border-0 bg-transparent px-0 pl-6 text-base leading-6 focus:bg-transparent"
           >
             <option value="">All sizes</option>
             {SIZE_OPTIONS.map((size) => (
@@ -181,7 +186,7 @@ export function ProductFilterForm({
                 {size}
               </option>
             ))}
-          </select>
+          </Select>
         </div>
 
         <div className="bg-rewear-soft border-rewear-border flex h-20 flex-col justify-between border p-3 px-4">
@@ -191,11 +196,12 @@ export function ProductFilterForm({
           >
             Condition
           </label>
-          <select
+          <Select
             id="filter-condition"
             value={selectedCondition}
+            icon={<CheckCircle2 size={14} aria-hidden="true" />}
             onChange={(e) => setSelectedCondition(e.target.value)}
-            className="text-rewear-text w-full cursor-pointer bg-transparent text-base leading-6 outline-none"
+            className="min-h-0 border-0 bg-transparent px-0 pl-6 text-base leading-6 focus:bg-transparent"
           >
             <option value="">All conditions</option>
             {Object.entries(PRODUCT_CONDITION_LABELS).map(([val, label]) => (
@@ -203,7 +209,7 @@ export function ProductFilterForm({
                 {label}
               </option>
             ))}
-          </select>
+          </Select>
         </div>
 
         <div className="bg-rewear-soft border-rewear-border flex flex-col gap-4 border p-4">

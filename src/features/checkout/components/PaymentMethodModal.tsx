@@ -2,6 +2,8 @@
 
 import { useState } from 'react';
 
+import { Banknote, QrCode } from 'lucide-react';
+
 import {
   Dialog,
   DialogContent,
@@ -18,27 +20,22 @@ export type { PaymentMethodId } from '../types';
 type PaymentMethodOption = {
   id: PaymentMethodId;
   name: string;
-  description: string;
-  badge?: string;
 };
 
 const PAYMENT_METHODS: PaymentMethodOption[] = [
   {
     id: 'PAYOS',
-    name: 'PayOS VietQR',
-    description: 'Bank transfer via VietQR with instant verification',
-    badge: 'VietQR',
+    name: 'VietQR',
   },
   {
     id: 'COD',
     name: 'Cash on Delivery (COD)',
-    description: 'Pay in cash when GHN delivers your parcel',
   },
 ];
 
 export function getPaymentMethodLabel(method: PaymentMethodId): string {
   const found = PAYMENT_METHODS.find((item) => item.id === method);
-  return found?.name ?? 'PayOS VietQR';
+  return found?.name ?? 'VietQR';
 }
 
 export type PaymentMethodModalProps = {
@@ -91,8 +88,8 @@ export function PaymentMethodModal({
           <DialogTitle className="text-[28px] leading-[34px] font-semibold tracking-[-0.02em]">
             Payment method
           </DialogTitle>
-          <DialogDescription className="text-rewear-muted text-sm">
-            Choose how you want to pay for this checkout.
+          <DialogDescription className="sr-only">
+            Select a payment method
           </DialogDescription>
         </DialogHeader>
 
@@ -103,6 +100,7 @@ export function PaymentMethodModal({
         >
           {PAYMENT_METHODS.map((method) => {
             const isSelected = method.id === tempMethod;
+            const Icon = method.id === 'PAYOS' ? QrCode : Banknote;
             return (
               <button
                 key={method.id}
@@ -111,7 +109,7 @@ export function PaymentMethodModal({
                 aria-checked={isSelected}
                 onClick={() => setTempMethod(method.id)}
                 className={cn(
-                  'flex min-h-[64px] w-full cursor-pointer items-center justify-between gap-3 border p-4 text-left transition-colors',
+                  'flex min-h-[60px] w-full cursor-pointer items-center justify-between gap-3 border p-4 text-left transition-colors',
                   isSelected
                     ? 'border-rewear-text bg-rewear-soft/70 ring-rewear-text ring-1'
                     : 'border-rewear-border bg-rewear-surface hover:border-rewear-text/60',
@@ -131,21 +129,17 @@ export function PaymentMethodModal({
                       <span className="bg-rewear-accent size-2 rounded-full" />
                     )}
                   </span>
-                  <div className="min-w-0">
-                    <p className="text-rewear-text text-base font-semibold">
-                      {method.name}
-                    </p>
-                    <p className="text-rewear-muted text-xs">
-                      {method.description}
-                    </p>
-                  </div>
+                  <p className="text-rewear-text text-base font-semibold">
+                    {method.name}
+                  </p>
                 </div>
 
-                {method.badge && (
-                  <span className="border-rewear-border bg-rewear-surface text-rewear-muted shrink-0 border px-2 py-0.5 text-[11px] font-semibold uppercase">
-                    {method.badge}
-                  </span>
-                )}
+                <Icon
+                  size={18}
+                  strokeWidth={1.75}
+                  className="text-rewear-muted shrink-0"
+                  aria-hidden="true"
+                />
               </button>
             );
           })}

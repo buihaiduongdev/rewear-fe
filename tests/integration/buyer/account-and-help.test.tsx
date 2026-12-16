@@ -201,13 +201,13 @@ describe('AccountPage & HelpPage', () => {
     vi.clearAllMocks();
   });
 
-  it('renders profile, saved addresses, pending invitation, and recent orders on /account', async () => {
+  it('renders profile, saved addresses, and pending invitation on /account', async () => {
     renderWithQuery(<AccountPage />);
 
     expect(
-      screen.getByRole('heading', { level: 1, name: 'Your account' }),
+      screen.getByRole('heading', { level: 1, name: 'Profile & addresses' }),
     ).toBeInTheDocument();
-    expect(screen.getByText('anh@test.vn')).toBeInTheDocument();
+    expect(screen.getByDisplayValue('anh@test.vn')).toBeDisabled();
     expect(
       screen.getByText('12 Hang Bac, Hang Bac, Hoan Kiem, Ha Noi'),
     ).toBeInTheDocument();
@@ -226,7 +226,6 @@ describe('AccountPage & HelpPage', () => {
         invitationId: 'inv-1',
       }),
     );
-    expect(screen.getByText('RW-2026-0001')).toBeInTheDocument();
 
     // Set non-default address as default
     fireEvent.click(screen.getByRole('button', { name: 'Set as default' }));
@@ -237,8 +236,7 @@ describe('AccountPage & HelpPage', () => {
       });
     });
 
-    // Open Edit profile dialog and save display name
-    fireEvent.click(screen.getByRole('button', { name: /Edit profile/i }));
+    // Edit display name inline and save
     const nameInput = screen.getByLabelText('Display name');
     fireEvent.change(nameInput, { target: { value: 'Tran Minh Anh' } });
     fireEvent.click(screen.getByRole('button', { name: 'Save changes' }));

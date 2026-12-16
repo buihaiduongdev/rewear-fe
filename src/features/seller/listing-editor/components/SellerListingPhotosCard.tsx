@@ -5,7 +5,8 @@ import type {
   ProductMediaControllerFindForManagement200DataItem,
 } from '@/shared/api/models';
 import { ProductPhoto } from '@/shared/components/marketplace/ProductPhoto';
-import { Upload } from 'lucide-react';
+import { Select } from '@/shared/components/ui/select';
+import { Camera, Upload } from 'lucide-react';
 
 type PhotoAngle = NonNullable<ProductMediaControllerConfirmUploadBodyAngle>;
 
@@ -23,7 +24,6 @@ export function SellerListingPhotosCard({
   setAngle,
   busy,
   isLocked,
-  fieldClassName,
   mediaItems,
   isMediaError,
   onUpload,
@@ -34,7 +34,6 @@ export function SellerListingPhotosCard({
   setAngle: (angle: PhotoAngle) => void;
   busy: boolean;
   isLocked: boolean;
-  fieldClassName: string;
   mediaItems: ProductMediaControllerFindForManagement200DataItem[];
   isMediaError: boolean;
   onUpload: (file: File) => void;
@@ -54,20 +53,22 @@ export function SellerListingPhotosCard({
       {productId && (
         <>
           <div className="bg-rewear-soft/60 border-rewear-border flex flex-col gap-4 rounded-[8px] border p-4 sm:flex-row sm:items-end">
-            <label className="text-rewear-text block text-sm font-semibold sm:w-48">
+            <label className="text-rewear-text block text-sm font-semibold sm:w-52">
               Photo angle
-              <select
+              <Select
                 value={angle}
                 disabled={busy || isLocked}
+                icon={<Camera size={15} aria-hidden="true" />}
+                wrapperClassName="mt-1.5"
+                className="rounded-[8px]"
                 onChange={(event) => setAngle(event.target.value as PhotoAngle)}
-                className={fieldClassName}
               >
                 {PHOTO_ANGLES.map((value) => (
                   <option key={value} value={value}>
                     {value}
                   </option>
                 ))}
-              </select>
+              </Select>
             </label>
 
             <label className="border-rewear-border bg-rewear-surface text-rewear-text hover:bg-rewear-soft inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-[8px] border px-4 text-sm font-semibold transition">

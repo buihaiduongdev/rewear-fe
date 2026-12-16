@@ -118,8 +118,8 @@ describe('SellerProductsPage', () => {
   it('filters products correctly by status select dropdown', () => {
     render(<SellerProductsPage products={sellerProducts} />);
 
-    const select = screen.getByLabelText('Filter by status');
-    fireEvent.change(select, { target: { value: 'Held' } });
+    fireEvent.click(screen.getByLabelText('Filter by status'));
+    fireEvent.click(screen.getByRole('option', { name: 'Held' }));
 
     expect(screen.getByText('Tailored wool jacket')).toBeInTheDocument();
     expect(screen.getByText('Locked')).toBeInTheDocument();

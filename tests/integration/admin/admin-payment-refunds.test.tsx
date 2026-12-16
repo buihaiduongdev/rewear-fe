@@ -61,9 +61,8 @@ describe('admin late-payment refunds', () => {
     expect(
       screen.getByRole('cell', { name: 'Credited to wallet' }),
     ).toBeInTheDocument();
-    fireEvent.change(screen.getByLabelText('Refund status'), {
-      target: { value: 'REVIEW_REQUIRED' },
-    });
+    fireEvent.click(screen.getByLabelText('Refund status'));
+    fireEvent.click(screen.getByRole('option', { name: 'Needs review' }));
     await waitFor(() =>
       expect(mocks.list).toHaveBeenLastCalledWith(
         { state: 'REVIEW_REQUIRED' },

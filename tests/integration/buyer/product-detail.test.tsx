@@ -7,6 +7,8 @@ import type { ProductControllerFindOne200Data } from '@/shared/api/models';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
+import { createQueryWrapper } from '../../_helpers/test-utils';
+
 const push = vi.hoisted(() => vi.fn());
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push }) }));
 vi.mock('next-auth/react', () => ({
@@ -89,6 +91,7 @@ describe('ProductDetailShell', () => {
       <ProductDetailShell>
         <p>Loading product details</p>
       </ProductDetailShell>,
+      { wrapper: createQueryWrapper() },
     );
     expect(
       screen.getByRole('link', { name: 'RE.WEAR home' }),
@@ -109,6 +112,7 @@ describe('ProductDetailShell', () => {
       <ProductDetailShell>
         <p>Product</p>
       </ProductDetailShell>,
+      { wrapper: createQueryWrapper() },
     );
     const input = screen.getAllByLabelText('Search clothing and brands')[0];
     fireEvent.change(input, { target: { value: 'linen coat' } });

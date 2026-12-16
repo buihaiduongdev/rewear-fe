@@ -41,17 +41,12 @@ export function AccountAddressesSection({
       className="border-rewear-border space-y-5 border p-6"
     >
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h2
-            id="addresses-heading"
-            className="text-[22px] leading-7 font-semibold tracking-[-0.02em]"
-          >
-            Saved addresses
-          </h2>
-          <p className="text-rewear-muted mt-1 text-sm">
-            Manage Vietnam delivery addresses for checkout.
-          </p>
-        </div>
+        <h2
+          id="addresses-heading"
+          className="text-[22px] leading-7 font-semibold tracking-[-0.02em]"
+        >
+          Saved addresses
+        </h2>
         <button
           type="button"
           onClick={openNewAddressDialog}

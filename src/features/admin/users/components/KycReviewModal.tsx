@@ -7,7 +7,8 @@ import {
   DialogDescription,
   DialogTitle,
 } from '@/shared/components/ui/dialog';
-import { FileText } from 'lucide-react';
+import { Select } from '@/shared/components/ui/select';
+import { FileText, ShieldCheck } from 'lucide-react';
 
 import { useKycReviewModal } from '../hooks/use-kyc-review-modal';
 
@@ -114,13 +115,14 @@ export function KycReviewModal({
               >
                 <label className="grid gap-1.5 font-semibold">
                   Decision
-                  <select
+                  <Select
+                    icon={<ShieldCheck size={14} aria-hidden="true" />}
                     {...register('outcome')}
-                    className="border-rewear-border min-h-11 rounded-lg border bg-white px-3 font-normal"
+                    className="rounded-lg bg-white font-normal"
                   >
                     <option value="APPROVED">Approve KYC</option>
                     <option value="REJECTED">Reject application</option>
-                  </select>
+                  </Select>
                 </label>
                 <label className="grid gap-1.5 font-semibold">
                   Reason shown to the seller

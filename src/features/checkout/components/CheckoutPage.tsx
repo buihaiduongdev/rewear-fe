@@ -20,7 +20,6 @@ import type { PaymentMethodId } from '../types';
 import { CheckoutOrdersColumn } from './CheckoutOrdersColumn';
 import { CheckoutOrderSummary } from './CheckoutOrderSummary';
 import { CheckoutPreReserve } from './CheckoutPreReserve';
-import { PaymentMethodModal } from './PaymentMethodModal';
 
 const actionClass =
   'bg-rewear-accent text-rewear-text flex h-[52px] w-full cursor-pointer items-center justify-center text-sm font-semibold transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50 md:h-12';
@@ -44,8 +43,7 @@ function resolvePlaceOrderLabel({
   if (paymentMethod === 'COD') {
     return `Place COD order · ${formatPrice(payableTotal)}`;
   }
-  const providerLabel = paymentMethod === 'PAYOS' ? 'PayOS' : 'MoMo';
-  return `Pay now via ${providerLabel} · ${formatPrice(payableTotal)}`;
+  return `Pay now · ${formatPrice(payableTotal)}`;
 }
 
 function getCheckoutStatusMessage(status: string): string {
@@ -80,8 +78,6 @@ export function CheckoutPage() {
     setAddressModalOpen,
     paymentMethod,
     setPaymentMethod,
-    paymentModalOpen,
-    setPaymentModalOpen,
     useWallet,
     handleToggleWallet,
     availableWalletBalance,
@@ -226,7 +222,10 @@ export function CheckoutPage() {
                 quote={quote}
                 onQuote={handleQuote}
                 paymentMethod={paymentMethod}
-                onOpenPaymentModal={() => setPaymentModalOpen(true)}
+                onSelectPaymentMethod={(next) => {
+                  setPaymentMethod(next);
+                  if (useWallet) handleToggleWallet(false);
+                }}
                 coinDiscount={coinDiscount}
                 useWallet={useWallet}
                 onToggleWallet={handleToggleWallet}
@@ -271,16 +270,6 @@ export function CheckoutPage() {
             disabled={data ? !canChangeAddress : create.isPending}
           />
         )}
-        <PaymentMethodModal
-          key={paymentMethod}
-          open={paymentModalOpen}
-          onOpenChange={setPaymentModalOpen}
-          selectedMethod={paymentMethod}
-          onSelectMethod={(next) => {
-            setPaymentMethod(next);
-            if (useWallet) handleToggleWallet(false);
-          }}
-        />
       </main>
       <footer className="border-rewear-border text-rewear-muted mx-auto hidden w-full max-w-[1280px] items-center justify-between border-t px-12 py-6 text-sm font-semibold md:flex">
         <span>© 2026 RE.WEAR</span>

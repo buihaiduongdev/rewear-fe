@@ -15,6 +15,20 @@ export const PRODUCT_CONDITION_LABELS: Record<
 export const formatCondition = (condition: Product['condition']) =>
   condition ? PRODUCT_CONDITION_LABELS[condition] : null;
 
+export function formatProductMeta(item: {
+  size?: string | null;
+  color?: string | null;
+  condition?: string | null;
+}): string {
+  const conditionLabel =
+    item.condition && item.condition in PRODUCT_CONDITION_LABELS
+      ? PRODUCT_CONDITION_LABELS[
+          item.condition as NonNullable<Product['condition']>
+        ]
+      : item.condition;
+  return [item.size, item.color, conditionLabel].filter(Boolean).join(' · ');
+}
+
 export const formatPrice = (price: number | null) =>
   price === null
     ? 'Price unavailable'

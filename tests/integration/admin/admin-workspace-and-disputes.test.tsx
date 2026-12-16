@@ -582,9 +582,12 @@ describe('Admin workspace, disputes, KYC & COD reconciliation', () => {
         screen.getByPlaceholderText(/Reason shown to the seller/i),
         { target: { value: 'CCCD verified cleanly.' } },
       );
-      fireEvent.change(screen.getByLabelText('Decision'), {
-        target: { value: outcome === 'STALE' ? 'REJECTED' : outcome },
-      });
+      fireEvent.click(screen.getByLabelText('Decision'));
+      fireEvent.click(
+        screen.getByRole('option', {
+          name: outcome === 'APPROVED' ? 'Approve KYC' : 'Reject application',
+        }),
+      );
       fireEvent.click(screen.getByRole('button', { name: 'Submit decision' }));
 
       await waitFor(() =>

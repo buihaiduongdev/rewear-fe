@@ -2,12 +2,10 @@
 
 import { useRouter } from 'next/navigation';
 
-import { ratingsControllerShop } from '@/shared/api/generated/shop-ratings/shop-ratings';
 import { useProductControllerFindAll } from '@/shared/api/query-generated/products/products';
 import { useShopControllerFindOne } from '@/shared/api/query-generated/shops/shops';
 import { formatMonthYear } from '@/shared/utils/date';
 import { parseAsPage } from '@/shared/utils/search-params.util';
-import { useQuery } from '@tanstack/react-query';
 import { useQueryState } from 'nuqs';
 
 const PAGE_LIMIT = 12;
@@ -30,25 +28,18 @@ export function useShopStorefront(shopId: string) {
     },
   );
 
-  const ratingsQuery = useQuery({
-    queryKey: ['/api/ratings/shops', shopId],
-    queryFn: ({ signal }) =>
-      ratingsControllerShop(shopId, { offset: 0 }, { signal }),
-    enabled: Boolean(shopQuery.data?.data.id),
-    retry: false,
-    meta: { skipErrorToast: true },
-  });
-
   const shop = shopQuery.data?.data;
   const shopLogo = (shop as { logoUrl?: string | null } | undefined)?.logoUrl;
   const ownerVerified =
     (shop as { ownerVerified?: boolean } | undefined)?.ownerVerified === true;
+  const followerCount =
+    (shop as { followerCount?: number } | undefined)?.followerCount ?? 0;
+  const location =
+    (shop as { location?: string | null } | undefined)?.location ?? null;
   const products = productsQuery.data?.data.data ?? [];
   const totalItems =
     productsQuery.data?.data.meta.totalItems ?? products.length;
   const totalPages = Math.max(1, productsQuery.data?.data.meta.totalPages ?? 1);
-  const ratingSummary = ratingsQuery.data?.data.summary;
-  const reviews = ratingsQuery.data?.data.ratings.slice(0, 4) ?? [];
 
   return {
     page,
@@ -56,6 +47,8 @@ export function useShopStorefront(shopId: string) {
     shop,
     shopLogo,
     ownerVerified,
+    followerCount,
+    location,
     joinedLabel: shop ? formatMonthYear(shop.createdAt) : '',
     isShopPending: shopQuery.isPending,
     isShopError: shopQuery.isError,
@@ -66,9 +59,6 @@ export function useShopStorefront(shopId: string) {
     isProductsError: productsQuery.isError,
     isProductsFetching: productsQuery.isFetching,
     refetchProducts: () => void productsQuery.refetch(),
-    ratingSummary,
-    isRatingsError: ratingsQuery.isError,
-    reviews,
     handleSearch: (value: string) =>
       router.push(`/products?search=${encodeURIComponent(value)}`),
   };

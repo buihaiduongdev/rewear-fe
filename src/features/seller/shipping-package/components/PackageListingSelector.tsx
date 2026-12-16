@@ -2,6 +2,8 @@
 
 import type { ProductControllerFindMine200 } from '@/shared/api/models';
 import { ListPagination } from '@/shared/components/marketplace/ListPagination';
+import { Select } from '@/shared/components/ui/select';
+import { Package } from 'lucide-react';
 
 export function PackageListingSelector({
   id,
@@ -30,9 +32,10 @@ export function PackageListingSelector({
       {items.length === 0 && listingsData && <p>No listings on this page.</p>}
       <label className="bg-rewear-soft block space-y-2 rounded-lg px-4 py-3">
         <span className="block text-sm font-semibold">Your listing</span>
-        <select
+        <Select
           aria-label="Your listing"
-          className="h-6 w-full min-w-0 bg-transparent text-base leading-6"
+          icon={<Package size={15} aria-hidden="true" />}
+          className="min-h-0 border-0 bg-transparent px-0 pl-6 text-base leading-6 focus:bg-transparent"
           value={id}
           onChange={(e) => onSelect(e.target.value)}
           disabled={disabled || isPending}
@@ -43,7 +46,7 @@ export function PackageListingSelector({
               {item.title ?? 'Untitled listing'} · {statusLabels[item.status]}
             </option>
           ))}
-        </select>
+        </Select>
       </label>
       {listingsData && (
         <ListPagination

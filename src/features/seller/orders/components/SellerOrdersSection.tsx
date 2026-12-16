@@ -76,15 +76,9 @@ export function SellerOrdersSection({
 
   return (
     <section className="space-y-6">
-      <div className="space-y-1">
-        <h1 className="text-[28px] leading-[34px] font-semibold tracking-[-0.02em] sm:text-[36px] sm:leading-[42px]">
-          Orders
-        </h1>
-        <p className="text-rewear-muted text-sm">
-          Confirm pending orders within 24 hours, book GHN shipments, print A5
-          shipping labels, and monitor 72-hour escrow settlement.
-        </p>
-      </div>
+      <h1 className="text-[28px] leading-[34px] font-semibold tracking-[-0.02em] sm:text-[36px] sm:leading-[42px]">
+        Orders
+      </h1>
 
       {/* Status Filter Tabs (Figma 53:1226) */}
       <div

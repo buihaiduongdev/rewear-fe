@@ -7,6 +7,7 @@ import {
   DialogContent,
   DialogTitle,
 } from '@/shared/components/ui/dialog';
+import { Select } from '@/shared/components/ui/select';
 import { Flag } from 'lucide-react';
 
 import { REPORT_REASON_OPTIONS } from '../constants/report-reasons';
@@ -40,10 +41,12 @@ export function ReportViolationDialog({
     return (
       <Link
         href={`/login?callbackUrl=${encodeURIComponent(callbackUrl)}`}
-        className="text-rewear-muted hover:text-rewear-text inline-flex min-h-11 items-center justify-center gap-1.5 text-xs font-semibold"
+        aria-label={productId ? 'Report' : reportLabel}
+        title={productId ? 'Report' : reportLabel}
+        className="text-rewear-muted hover:text-rewear-text inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 text-xs font-semibold"
       >
-        <Flag size={14} aria-hidden="true" />
-        {productId ? 'Report' : reportLabel}
+        <Flag size={15} aria-hidden="true" />
+        {productId ? 'Report' : null}
       </Link>
     );
   }
@@ -53,11 +56,12 @@ export function ReportViolationDialog({
       <button
         type="button"
         aria-label={reportLabel}
+        title={reportLabel}
         onClick={openDialog}
-        className="text-rewear-muted hover:text-rewear-text inline-flex min-h-11 cursor-pointer items-center justify-center gap-1.5 text-xs font-semibold whitespace-nowrap"
+        className="text-rewear-muted hover:text-rewear-text inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center gap-1.5 text-xs font-semibold whitespace-nowrap"
       >
-        <Flag size={14} aria-hidden="true" />
-        {productId ? 'Report' : reportLabel}
+        <Flag size={15} aria-hidden="true" />
+        {productId ? 'Report' : null}
       </button>
 
       <DialogContent
@@ -115,17 +119,18 @@ export function ReportViolationDialog({
             >
               Reason
             </label>
-            <select
+            <Select
               id="report-reason"
+              icon={<Flag size={14} aria-hidden="true" />}
               {...register('reason')}
-              className="w-full bg-transparent text-sm font-semibold outline-none"
+              className="min-h-0 border-0 bg-transparent px-0 pl-6 font-semibold focus:bg-transparent"
             >
               {REPORT_REASON_OPTIONS.map((option) => (
                 <option key={option.value} value={option.value}>
                   {option.label}
                 </option>
               ))}
-            </select>
+            </Select>
           </div>
 
           <div className="bg-rewear-soft space-y-1 p-3.5">

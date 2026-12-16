@@ -6,6 +6,8 @@ import type { ReactNode } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 
+import { shopControllerFindMine } from '@/shared/api/generated/shops/shops';
+import { useQuery } from '@tanstack/react-query';
 import {
   ChevronDown,
   Compass,
@@ -36,7 +38,16 @@ export function MarketplaceHeader({
   onSearch: (value: string) => void;
   cartAction: ReactNode;
 }) {
-  const { data: session } = useSession();
+  const { data: session, status } = useSession();
+  const enabled = status === 'authenticated' && !session?.error;
+  const memberships = useQuery({
+    queryKey: ['shop-memberships', session?.user.id ?? null],
+    queryFn: ({ signal }) => shopControllerFindMine({ signal }),
+    enabled,
+    retry: false,
+    meta: { skipErrorToast: true },
+  });
+  const hasShop = Boolean(memberships.data?.data?.shopId);
   const [searchOpen, setSearchOpen] = useState(false);
   const mobileInput = useRef<HTMLInputElement>(null);
 
@@ -183,10 +194,12 @@ export function MarketplaceHeader({
                   />
                   <span>Messages</span>
                 </Link>
-                <Link href="/selling" className={dropdownItemClass}>
-                  <Store size={16} strokeWidth={1.75} aria-hidden="true" />
-                  <span>Seller workspace</span>
-                </Link>
+                {hasShop && (
+                  <Link href="/selling" className={dropdownItemClass}>
+                    <Store size={16} strokeWidth={1.75} aria-hidden="true" />
+                    <span>Seller workspace</span>
+                  </Link>
+                )}
                 {session.user.role === 'ADMIN' && (
                   <Link href="/admin/products" className={dropdownItemClass}>
                     <Shield size={16} strokeWidth={1.75} aria-hidden="true" />

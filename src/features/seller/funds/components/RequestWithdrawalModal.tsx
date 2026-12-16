@@ -6,7 +6,9 @@ import {
   DialogContent,
   DialogTitle,
 } from '@/shared/components/ui/dialog';
+import { Select } from '@/shared/components/ui/select';
 import { formatPrice } from '@/shared/utils/product';
+import { Landmark } from 'lucide-react';
 
 import { useRequestWithdrawal } from '../hooks/use-request-withdrawal';
 import { maskAccountNumber } from '../utils/seller-funds.util';
@@ -75,10 +77,11 @@ export function RequestWithdrawalModal({
               >
                 Receiving account
               </label>
-              <select
+              <Select
                 id="withdraw-bank"
+                icon={<Landmark size={14} aria-hidden="true" />}
                 {...register('bankAccountId')}
-                className="text-rewear-text w-full bg-transparent text-sm font-semibold outline-none"
+                className="min-h-0 border-0 bg-transparent px-0 pl-6 font-semibold focus:bg-transparent"
               >
                 {accounts.map((acc) => (
                   <option key={acc.id} value={acc.id}>
@@ -86,7 +89,7 @@ export function RequestWithdrawalModal({
                     {acc.accountName}
                   </option>
                 ))}
-              </select>
+              </Select>
             </div>
           </div>
 

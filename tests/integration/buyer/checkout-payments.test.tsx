@@ -288,7 +288,7 @@ describe('CheckoutPage payments', () => {
     expect(
       await screen.findByText('GHN could not confirm shipping for this order.'),
     ).toBeInTheDocument();
-    const pay = screen.getByRole('button', { name: /payos/i });
+    const pay = screen.getByRole('button', { name: /Pay now ·/i });
     expect(pay).toBeDisabled();
     fireEvent.click(
       screen.getByRole('button', { name: 'Retry shipping estimate' }),
@@ -339,7 +339,7 @@ describe('CheckoutPage payments', () => {
     renderCheckout();
 
     const payButton = await screen.findByRole('button', {
-      name: /Pay now via PayOS/i,
+      name: /Pay now ·/i,
     });
     expect(payButton).toBeEnabled();
     fireEvent.click(payButton);
@@ -370,13 +370,10 @@ describe('CheckoutPage payments', () => {
     });
     fireEvent.click(changeButtons[changeButtons.length - 1]);
 
-    fireEvent.click(screen.getByRole('radio', { name: /PayOS VietQR/i }));
-    fireEvent.click(
-      screen.getByRole('button', { name: 'Use selected method' }),
-    );
+    fireEvent.click(screen.getByRole('radio', { name: /VietQR/i }));
 
     const payosButton = screen.getByRole('button', {
-      name: /Pay now via PayOS/i,
+      name: /Pay now ·/i,
     });
     fireEvent.click(payosButton);
 
@@ -401,9 +398,6 @@ describe('CheckoutPage payments', () => {
     fireEvent.click(changeButtons[changeButtons.length - 1]);
 
     fireEvent.click(screen.getByRole('radio', { name: /Cash on Delivery/i }));
-    fireEvent.click(
-      screen.getByRole('button', { name: 'Use selected method' }),
-    );
 
     fireEvent.click(screen.getByRole('button', { name: /Place COD order/i }));
 
@@ -473,7 +467,7 @@ describe('CheckoutPage payments', () => {
     });
     renderCheckout();
     fireEvent.click(
-      await screen.findByRole('button', { name: /Pay now via PayOS/i }),
+      await screen.findByRole('button', { name: /Pay now ·/i }),
     );
     await waitFor(() => expect(mockApi.createPayosPayment).toHaveBeenCalled());
     expect(mockApi.redirectToExternalUrl).not.toHaveBeenCalled();
@@ -496,7 +490,7 @@ describe('CheckoutPage payments', () => {
     });
     renderCheckout();
     fireEvent.click(
-      await screen.findByRole('button', { name: /Pay now via PayOS/i }),
+      await screen.findByRole('button', { name: /Pay now ·/i }),
     );
     await waitFor(() => expect(mockApi.createPayosPayment).toHaveBeenCalled());
     expect(mockApi.redirectToExternalUrl).not.toHaveBeenCalled();

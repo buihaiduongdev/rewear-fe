@@ -118,9 +118,8 @@ describe('buyer orders', () => {
       expect.objectContaining({ offset: 20 }),
       expect.anything(),
     );
-    fireEvent.change(screen.getByLabelText('Filter orders by status'), {
-      target: { value: 'cancelled' },
-    });
+    fireEvent.click(screen.getByLabelText('Filter orders by status'));
+    fireEvent.click(screen.getByRole('option', { name: 'Cancelled' }));
     expect(mocks.useOrders).toHaveBeenLastCalledWith(
       expect.objectContaining({ offset: 0, status: 'cancelled' }),
       expect.anything(),

@@ -51,10 +51,8 @@ const renderEditor = () =>
   renderWithQuery(<SellerListingEditorPage shopId="shop-1" />);
 
 async function chooseCategory() {
-  await screen.findByRole('option', { name: 'Outerwear' });
-  fireEvent.change(screen.getByLabelText('Category'), {
-    target: { value: 'cat-1' },
-  });
+  fireEvent.click(screen.getByLabelText('Category'));
+  fireEvent.click(await screen.findByRole('option', { name: 'Outerwear' }));
 }
 
 describe('seller listing editor', () => {
@@ -87,7 +85,10 @@ describe('seller listing editor', () => {
     fireEvent.change(screen.getByLabelText('Price (VND)'), {
       target: { value: '200000' },
     });
-    expect(screen.getByLabelText('Category')).toBeRequired();
+    expect(screen.getByLabelText('Category')).toHaveAttribute(
+      'aria-required',
+      'true',
+    );
     await chooseCategory();
     fireEvent.click(screen.getByRole('button', { name: 'Save draft' }));
     await waitFor(() =>
@@ -150,19 +151,13 @@ describe('seller listing editor', () => {
       },
     });
     renderEditor();
-    expect(
-      await screen.findByRole('option', { name: 'Outerwear' }),
-    ).toBeInTheDocument();
 
     fireEvent.change(screen.getByLabelText('Title'), {
       target: { value: 'Wool Overcoat' },
     });
-    fireEvent.change(screen.getByLabelText('Category'), {
-      target: { value: 'cat-1' },
-    });
-    fireEvent.change(screen.getByLabelText('Condition'), {
-      target: { value: 'EXCELLENT' },
-    });
+    await chooseCategory();
+    fireEvent.click(screen.getByLabelText('Condition'));
+    fireEvent.click(await screen.findByRole('option', { name: 'Very good' }));
     fireEvent.change(screen.getByLabelText('Brand'), {
       target: { value: 'Uniqlo' },
     });
