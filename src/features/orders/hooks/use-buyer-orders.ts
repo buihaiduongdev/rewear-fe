@@ -42,7 +42,8 @@ export function useBuyerOrders() {
   const [search, setSearch] = useState('');
   const [paymentFilter, setPaymentFilter] = useState<OrderPaymentFilter>('all');
   const [sortBy, setSortBy] = useState<OrderSort>('newest');
-  const limit = rawLimit > 0 && rawLimit <= 100 ? rawLimit : BUYER_ORDERS_PAGE_SIZE;
+  const limit =
+    rawLimit > 0 && rawLimit < 100 ? rawLimit : BUYER_ORDERS_PAGE_SIZE;
   const setOffset = (nextOffset: number) => setQuery({ offset: nextOffset });
   const setLimit = (nextLimit: number) =>
     setQuery({ limit: nextLimit, offset: 0 });
