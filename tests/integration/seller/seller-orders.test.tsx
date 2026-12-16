@@ -244,11 +244,12 @@ describe('SellerOrdersSection', () => {
       ),
     );
 
-    // Switch status filter tab to Preparing
-    fireEvent.click(screen.getByRole('tab', { name: 'Preparing' }));
+    // Switch status filter to Preparing
+    fireEvent.click(screen.getByRole('button', { name: 'Before delivery' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Preparing' }));
     expect(useShopOrders).toHaveBeenLastCalledWith(
       'shop-1',
-      { status: 'preparing', limit: 20, offset: 0 },
+      { status: 'preparing', limit: 21, offset: 0 },
       { query: { enabled: true } },
     );
   });
