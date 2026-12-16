@@ -16,8 +16,6 @@ import type {
 import type {
   OrderSettlementControllerConfirmReceipt200,
   OrderSettlementControllerConfirmReceiptBody,
-  OrderSettlementControllerVerifyDelivery200,
-  OrderSettlementControllerVerifyDeliveryBody,
 } from '../../models/index';
 import { orvalRequest } from '../../orval-request';
 
@@ -115,101 +113,6 @@ export const useOrderSettlementControllerConfirmReceipt = <
 > => {
   return useMutation(
     getOrderSettlementControllerConfirmReceiptMutationOptions(options),
-    queryClient,
-  );
-};
-export const orderSettlementControllerVerifyDelivery = (
-  id: string,
-  orderSettlementControllerVerifyDeliveryBody: OrderSettlementControllerVerifyDeliveryBody,
-  options?: SecondParameter<typeof orvalRequest>,
-  signal?: AbortSignal,
-) => {
-  return orvalRequest<OrderSettlementControllerVerifyDelivery200>(
-    {
-      url: `/api/admin/orders/${id}/delivery-verification`,
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      data: orderSettlementControllerVerifyDeliveryBody,
-      signal,
-    },
-    options,
-  );
-};
-
-export const getOrderSettlementControllerVerifyDeliveryMutationKey = () =>
-  ['orderSettlementControllerVerifyDelivery'] as const;
-
-export const getOrderSettlementControllerVerifyDeliveryMutationOptions = <
-  TError = unknown,
-  TContext = unknown,
->(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof orderSettlementControllerVerifyDelivery>>,
-    TError,
-    OrderSettlementControllerVerifyDeliveryMutationVariables,
-    TContext
-  >;
-  request?: SecondParameter<typeof orvalRequest>;
-}): UseMutationOptions<
-  Awaited<ReturnType<typeof orderSettlementControllerVerifyDelivery>>,
-  TError,
-  OrderSettlementControllerVerifyDeliveryMutationVariables,
-  TContext
-> => {
-  const mutationKey = getOrderSettlementControllerVerifyDeliveryMutationKey();
-  const { mutation: mutationOptions, request: requestOptions } = options
-    ? options.mutation &&
-      'mutationKey' in options.mutation &&
-      options.mutation.mutationKey
-      ? options
-      : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, request: undefined };
-
-  const mutationFn: MutationFunction<
-    Awaited<ReturnType<typeof orderSettlementControllerVerifyDelivery>>,
-    OrderSettlementControllerVerifyDeliveryMutationVariables
-  > = (props) => {
-    const { id, data } = props ?? {};
-
-    return orderSettlementControllerVerifyDelivery(id, data, requestOptions);
-  };
-
-  return { mutationFn, ...mutationOptions };
-};
-
-export type OrderSettlementControllerVerifyDeliveryMutationResult = NonNullable<
-  Awaited<ReturnType<typeof orderSettlementControllerVerifyDelivery>>
->;
-export type OrderSettlementControllerVerifyDeliveryMutationBody =
-  OrderSettlementControllerVerifyDeliveryBody;
-export type OrderSettlementControllerVerifyDeliveryMutationError = unknown;
-export type OrderSettlementControllerVerifyDeliveryMutationVariables = {
-  id: string;
-  data: OrderSettlementControllerVerifyDeliveryBody;
-};
-
-export const useOrderSettlementControllerVerifyDelivery = <
-  TError = unknown,
-  TContext = unknown,
->(
-  options?: {
-    mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof orderSettlementControllerVerifyDelivery>>,
-      TError,
-      OrderSettlementControllerVerifyDeliveryMutationVariables,
-      TContext
-    >;
-    request?: SecondParameter<typeof orvalRequest>;
-  },
-  queryClient?: QueryClient,
-): UseMutationResult<
-  Awaited<ReturnType<typeof orderSettlementControllerVerifyDelivery>>,
-  TError,
-  OrderSettlementControllerVerifyDeliveryMutationVariables,
-  TContext
-> => {
-  return useMutation(
-    getOrderSettlementControllerVerifyDeliveryMutationOptions(options),
     queryClient,
   );
 };

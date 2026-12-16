@@ -1843,6 +1843,7 @@ export type ProductControllerFindAll200DataDataItemShop = {
   name: string;
   /** @nullable */
   logoUrl: string | null;
+  ownerVerified?: boolean;
 };
 
 export type ProductControllerFindAll200DataDataItem = {
@@ -2220,6 +2221,7 @@ export type ProductControllerCreate201DataShop = {
   name: string;
   /** @nullable */
   logoUrl: string | null;
+  ownerVerified?: boolean;
 };
 
 export type ProductControllerCreate201Data = {
@@ -2782,6 +2784,7 @@ export type ProductControllerFindMine200DataDataItemShop = {
   name: string;
   /** @nullable */
   logoUrl: string | null;
+  ownerVerified?: boolean;
 };
 
 export type ProductControllerFindMine200DataDataItem = {
@@ -3016,6 +3019,7 @@ export type ProductControllerFindManaged200DataShop = {
   name: string;
   /** @nullable */
   logoUrl: string | null;
+  ownerVerified?: boolean;
 };
 
 export type ProductControllerFindManaged200Data = {
@@ -3215,6 +3219,7 @@ export type ProductControllerFindOne200DataShop = {
   name: string;
   /** @nullable */
   logoUrl: string | null;
+  ownerVerified?: boolean;
 };
 
 export type ProductControllerFindOne200Data = {
@@ -3555,6 +3560,7 @@ export type ProductControllerUpdate200DataShop = {
   name: string;
   /** @nullable */
   logoUrl: string | null;
+  ownerVerified?: boolean;
 };
 
 export type ProductControllerUpdate200Data = {
@@ -4090,6 +4096,8 @@ export type CheckoutControllerSelectCoins200DataOrdersItemItemsItem = {
   price: number;
   /** @nullable */
   size: string | null;
+  /** @nullable */
+  color?: string | null;
   condition: string;
   /** @nullable */
   coverUrl: string | null;
@@ -4301,6 +4309,8 @@ export type CheckoutControllerCreate200DataOrdersItemItemsItem = {
   price: number;
   /** @nullable */
   size: string | null;
+  /** @nullable */
+  color?: string | null;
   condition: string;
   /** @nullable */
   coverUrl: string | null;
@@ -4498,6 +4508,8 @@ export type CheckoutControllerFind200DataOrdersItemItemsItem = {
   price: number;
   /** @nullable */
   size: string | null;
+  /** @nullable */
+  color?: string | null;
   condition: string;
   /** @nullable */
   coverUrl: string | null;
@@ -4701,6 +4713,8 @@ export type CheckoutControllerChangeAddress200DataOrdersItemItemsItem = {
   price: number;
   /** @nullable */
   size: string | null;
+  /** @nullable */
+  color?: string | null;
   condition: string;
   /** @nullable */
   coverUrl: string | null;
@@ -4899,6 +4913,8 @@ export type CheckoutControllerCancel200DataOrdersItemItemsItem = {
   price: number;
   /** @nullable */
   size: string | null;
+  /** @nullable */
+  color?: string | null;
   condition: string;
   /** @nullable */
   coverUrl: string | null;
@@ -5395,7 +5411,6 @@ export type OrderControllerBuyerListStatus =
   (typeof OrderControllerBuyerListStatus)[keyof typeof OrderControllerBuyerListStatus];
 
 export const OrderControllerBuyerListStatus = {
-  waiting: 'waiting',
   pending: 'pending',
   preparing: 'preparing',
   shipping: 'shipping',
@@ -5438,7 +5453,6 @@ export type OrderControllerBuyerList200DataItemStatus =
   (typeof OrderControllerBuyerList200DataItemStatus)[keyof typeof OrderControllerBuyerList200DataItemStatus];
 
 export const OrderControllerBuyerList200DataItemStatus = {
-  waiting: 'waiting',
   pending: 'pending',
   preparing: 'preparing',
   shipping: 'shipping',
@@ -5537,6 +5551,10 @@ export type OrderControllerBuyerList200DataItem = {
   id: string;
   /** @pattern ^RW-[0-9A-F]{10}$ */
   orderCode: string;
+  /** @nullable */
+  trackingCode?: string | null;
+  /** @nullable */
+  deliveryEvidence?: string | null;
   /**
    * @nullable
    * @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
@@ -5673,7 +5691,6 @@ export type OrderControllerBuyerDetail200DataStatus =
   (typeof OrderControllerBuyerDetail200DataStatus)[keyof typeof OrderControllerBuyerDetail200DataStatus];
 
 export const OrderControllerBuyerDetail200DataStatus = {
-  waiting: 'waiting',
   pending: 'pending',
   preparing: 'preparing',
   shipping: 'shipping',
@@ -5772,6 +5789,10 @@ export type OrderControllerBuyerDetail200Data = {
   id: string;
   /** @pattern ^RW-[0-9A-F]{10}$ */
   orderCode: string;
+  /** @nullable */
+  trackingCode?: string | null;
+  /** @nullable */
+  deliveryEvidence?: string | null;
   /**
    * @nullable
    * @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
@@ -5910,7 +5931,6 @@ export type OrderControllerCancelWalletOrder200DataStatus =
   (typeof OrderControllerCancelWalletOrder200DataStatus)[keyof typeof OrderControllerCancelWalletOrder200DataStatus];
 
 export const OrderControllerCancelWalletOrder200DataStatus = {
-  waiting: 'waiting',
   pending: 'pending',
   preparing: 'preparing',
   shipping: 'shipping',
@@ -6009,6 +6029,10 @@ export type OrderControllerCancelWalletOrder200Data = {
   id: string;
   /** @pattern ^RW-[0-9A-F]{10}$ */
   orderCode: string;
+  /** @nullable */
+  trackingCode?: string | null;
+  /** @nullable */
+  deliveryEvidence?: string | null;
   /**
    * @nullable
    * @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
@@ -6147,7 +6171,6 @@ export type OrderControllerCancelPayosOrder200DataStatus =
   (typeof OrderControllerCancelPayosOrder200DataStatus)[keyof typeof OrderControllerCancelPayosOrder200DataStatus];
 
 export const OrderControllerCancelPayosOrder200DataStatus = {
-  waiting: 'waiting',
   pending: 'pending',
   preparing: 'preparing',
   shipping: 'shipping',
@@ -6246,6 +6269,10 @@ export type OrderControllerCancelPayosOrder200Data = {
   id: string;
   /** @pattern ^RW-[0-9A-F]{10}$ */
   orderCode: string;
+  /** @nullable */
+  trackingCode?: string | null;
+  /** @nullable */
+  deliveryEvidence?: string | null;
   /**
    * @nullable
    * @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
@@ -6368,7 +6395,6 @@ export type OrderControllerShopListStatus =
   (typeof OrderControllerShopListStatus)[keyof typeof OrderControllerShopListStatus];
 
 export const OrderControllerShopListStatus = {
-  waiting: 'waiting',
   pending: 'pending',
   preparing: 'preparing',
   shipping: 'shipping',
@@ -6411,7 +6437,6 @@ export type OrderControllerShopList200DataItemStatus =
   (typeof OrderControllerShopList200DataItemStatus)[keyof typeof OrderControllerShopList200DataItemStatus];
 
 export const OrderControllerShopList200DataItemStatus = {
-  waiting: 'waiting',
   pending: 'pending',
   preparing: 'preparing',
   shipping: 'shipping',
@@ -6510,6 +6535,10 @@ export type OrderControllerShopList200DataItem = {
   id: string;
   /** @pattern ^RW-[0-9A-F]{10}$ */
   orderCode: string;
+  /** @nullable */
+  trackingCode?: string | null;
+  /** @nullable */
+  deliveryEvidence?: string | null;
   /**
    * @nullable
    * @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
@@ -6646,7 +6675,6 @@ export type OrderControllerShopDetail200DataStatus =
   (typeof OrderControllerShopDetail200DataStatus)[keyof typeof OrderControllerShopDetail200DataStatus];
 
 export const OrderControllerShopDetail200DataStatus = {
-  waiting: 'waiting',
   pending: 'pending',
   preparing: 'preparing',
   shipping: 'shipping',
@@ -6745,6 +6773,10 @@ export type OrderControllerShopDetail200Data = {
   id: string;
   /** @pattern ^RW-[0-9A-F]{10}$ */
   orderCode: string;
+  /** @nullable */
+  trackingCode?: string | null;
+  /** @nullable */
+  deliveryEvidence?: string | null;
   /**
    * @nullable
    * @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
@@ -6883,7 +6915,6 @@ export type OrderControllerAccept200DataStatus =
   (typeof OrderControllerAccept200DataStatus)[keyof typeof OrderControllerAccept200DataStatus];
 
 export const OrderControllerAccept200DataStatus = {
-  waiting: 'waiting',
   pending: 'pending',
   preparing: 'preparing',
   shipping: 'shipping',
@@ -6978,6 +7009,10 @@ export type OrderControllerAccept200Data = {
   id: string;
   /** @pattern ^RW-[0-9A-F]{10}$ */
   orderCode: string;
+  /** @nullable */
+  trackingCode?: string | null;
+  /** @nullable */
+  deliveryEvidence?: string | null;
   /**
    * @nullable
    * @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
@@ -7122,7 +7157,6 @@ export type OrderControllerReject200DataStatus =
   (typeof OrderControllerReject200DataStatus)[keyof typeof OrderControllerReject200DataStatus];
 
 export const OrderControllerReject200DataStatus = {
-  waiting: 'waiting',
   pending: 'pending',
   preparing: 'preparing',
   shipping: 'shipping',
@@ -7217,6 +7251,10 @@ export type OrderControllerReject200Data = {
   id: string;
   /** @pattern ^RW-[0-9A-F]{10}$ */
   orderCode: string;
+  /** @nullable */
+  trackingCode?: string | null;
+  /** @nullable */
+  deliveryEvidence?: string | null;
   /**
    * @nullable
    * @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
@@ -7357,7 +7395,6 @@ export type OrderSettlementControllerConfirmReceipt200DataStatus =
   (typeof OrderSettlementControllerConfirmReceipt200DataStatus)[keyof typeof OrderSettlementControllerConfirmReceipt200DataStatus];
 
 export const OrderSettlementControllerConfirmReceipt200DataStatus = {
-  waiting: 'waiting',
   pending: 'pending',
   preparing: 'preparing',
   shipping: 'shipping',
@@ -7457,6 +7494,10 @@ export type OrderSettlementControllerConfirmReceipt200Data = {
   id: string;
   /** @pattern ^RW-[0-9A-F]{10}$ */
   orderCode: string;
+  /** @nullable */
+  trackingCode?: string | null;
+  /** @nullable */
+  deliveryEvidence?: string | null;
   /**
    * @nullable
    * @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
@@ -7559,257 +7600,6 @@ export type OrderSettlementControllerConfirmReceipt200 = {
   statusCode: OrderSettlementControllerConfirmReceipt200StatusCode;
   message: string;
   data: OrderSettlementControllerConfirmReceipt200Data;
-};
-
-export type OrderSettlementControllerVerifyDeliveryBody = {
-  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$ */
-  deliveredAt: string;
-  /**
-   * @minLength 1
-   * @maxLength 1000
-   */
-  reason: string;
-  /**
-   * @minLength 1
-   * @maxLength 2000
-   */
-  evidence: string;
-};
-
-export type OrderSettlementControllerVerifyDelivery200StatusCode =
-  (typeof OrderSettlementControllerVerifyDelivery200StatusCode)[keyof typeof OrderSettlementControllerVerifyDelivery200StatusCode];
-
-export const OrderSettlementControllerVerifyDelivery200StatusCode = {
-  NUMBER_200: 200,
-} as const;
-
-export type OrderSettlementControllerVerifyDelivery200DataPaymentMethod =
-  (typeof OrderSettlementControllerVerifyDelivery200DataPaymentMethod)[keyof typeof OrderSettlementControllerVerifyDelivery200DataPaymentMethod];
-
-export const OrderSettlementControllerVerifyDelivery200DataPaymentMethod = {
-  PAYOS: 'PAYOS',
-  COD: 'COD',
-  WALLET: 'WALLET',
-} as const;
-
-/**
- * @nullable
- */
-export type OrderSettlementControllerVerifyDelivery200DataCancelState =
-  | (typeof OrderSettlementControllerVerifyDelivery200DataCancelState)[keyof typeof OrderSettlementControllerVerifyDelivery200DataCancelState]
-  | null;
-
-export const OrderSettlementControllerVerifyDelivery200DataCancelState = {
-  APPROVED: 'APPROVED',
-  CLOSED: 'CLOSED',
-} as const;
-
-export type OrderSettlementControllerVerifyDelivery200DataStatus =
-  (typeof OrderSettlementControllerVerifyDelivery200DataStatus)[keyof typeof OrderSettlementControllerVerifyDelivery200DataStatus];
-
-export const OrderSettlementControllerVerifyDelivery200DataStatus = {
-  waiting: 'waiting',
-  pending: 'pending',
-  preparing: 'preparing',
-  shipping: 'shipping',
-  delivered: 'delivered',
-  completed: 'completed',
-  dispute: 'dispute',
-  returns: 'returns',
-  cancelled: 'cancelled',
-} as const;
-
-/**
- * @nullable
- */
-export type OrderSettlementControllerVerifyDelivery200DataCancellationReason =
-  | (typeof OrderSettlementControllerVerifyDelivery200DataCancellationReason)[keyof typeof OrderSettlementControllerVerifyDelivery200DataCancellationReason]
-  | null;
-
-export const OrderSettlementControllerVerifyDelivery200DataCancellationReason =
-  {
-    SELLER_REJECTED: 'SELLER_REJECTED',
-    SELLER_CONFIRM_TIMEOUT: 'SELLER_CONFIRM_TIMEOUT',
-    BUYER_CANCELLED: 'BUYER_CANCELLED',
-    BUYER_CANCEL_APPROVED: 'BUYER_CANCEL_APPROVED',
-    CARRIER_RETURNED: 'CARRIER_RETURNED',
-  } as const;
-
-export type OrderSettlementControllerVerifyDelivery200DataAddress = {
-  [key: string]: unknown;
-};
-
-export type OrderSettlementControllerVerifyDelivery200DataItemsItem = {
-  [key: string]: unknown;
-};
-
-/**
- * @nullable
- */
-export type OrderSettlementControllerVerifyDelivery200DataWalletRefund = {
-  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
-  id: string;
-  /**
-   * @maximum 9007199254740991
-   * @exclusiveMinimum 0
-   */
-  amount: number;
-  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
-  creditedAt: string;
-} | null;
-
-export type OrderSettlementControllerVerifyDelivery200DataEventsItemAction =
-  (typeof OrderSettlementControllerVerifyDelivery200DataEventsItemAction)[keyof typeof OrderSettlementControllerVerifyDelivery200DataEventsItemAction];
-
-export const OrderSettlementControllerVerifyDelivery200DataEventsItemAction = {
-  RECEIPT_CONFIRMED: 'RECEIPT_CONFIRMED',
-  DELIVERY_VERIFIED: 'DELIVERY_VERIFIED',
-  SETTLED: 'SETTLED',
-  COMPLETED: 'COMPLETED',
-  PAID: 'PAID',
-  PLACED: 'PLACED',
-  ACCEPTED: 'ACCEPTED',
-  REJECTED: 'REJECTED',
-  EXPIRED: 'EXPIRED',
-  BUYER_CANCELLED: 'BUYER_CANCELLED',
-  CANCEL_APPROVED: 'CANCEL_APPROVED',
-  SHIPPING: 'SHIPPING',
-  DELIVERED: 'DELIVERED',
-  RETURNING: 'RETURNING',
-  RETURN_INSPECTED: 'RETURN_INSPECTED',
-  CANCEL_REQUESTED: 'CANCEL_REQUESTED',
-  CANCEL_DECISION: 'CANCEL_DECISION',
-  CANCEL_REVIEW_REQUESTED: 'CANCEL_REVIEW_REQUESTED',
-  CANCEL_REVIEW_DECIDED: 'CANCEL_REVIEW_DECIDED',
-} as const;
-
-export type OrderSettlementControllerVerifyDelivery200DataEventsItem = {
-  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
-  id: string;
-  action: OrderSettlementControllerVerifyDelivery200DataEventsItemAction;
-  /**
-   * @nullable
-   * @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
-   */
-  actorId: string | null;
-  /** @nullable */
-  reason: string | null;
-  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
-  createdAt: string;
-};
-
-export type OrderSettlementControllerVerifyDelivery200Data = {
-  /**
-   * @minimum 0
-   * @maximum 9007199254740991
-   */
-  coinDiscount: number;
-  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
-  id: string;
-  /** @pattern ^RW-[0-9A-F]{10}$ */
-  orderCode: string;
-  /**
-   * @nullable
-   * @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
-   */
-  paymentId: string | null;
-  /**
-   * @nullable
-   * @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
-   */
-  walletDebitId: string | null;
-  paymentMethod: OrderSettlementControllerVerifyDelivery200DataPaymentMethod;
-  /**
-   * @nullable
-   * @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
-   */
-  checkoutId: string | null;
-  /**
-   * @nullable
-   * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
-   */
-  handoverBy: string | null;
-  handoverReviewRequired: boolean;
-  /**
-   * @nullable
-   * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
-   */
-  deliveryObservedAt: string | null;
-  /**
-   * @nullable
-   * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
-   */
-  receiptConfirmedAt: string | null;
-  /**
-   * @nullable
-   * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
-   */
-  deliveryVerifiedAt: string | null;
-  /**
-   * @nullable
-   * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
-   */
-  disputeDeadlineAt: string | null;
-  /**
-   * @nullable
-   * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
-   */
-  carrierReturnedAt: string | null;
-  /** @nullable */
-  cancelState: OrderSettlementControllerVerifyDelivery200DataCancelState;
-  /**
-   * @nullable
-   * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
-   */
-  cancelRequestedAt: string | null;
-  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
-  shopId: string;
-  shopName: string;
-  status: OrderSettlementControllerVerifyDelivery200DataStatus;
-  /**
-   * @minimum -9007199254740991
-   * @maximum 9007199254740991
-   */
-  subtotal: number;
-  /**
-   * @minimum -9007199254740991
-   * @maximum 9007199254740991
-   */
-  shippingFee: number;
-  /**
-   * @minimum -9007199254740991
-   * @maximum 9007199254740991
-   */
-  total: number;
-  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
-  sellerConfirmBy: string;
-  /**
-   * @nullable
-   * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
-   */
-  acceptedAt: string | null;
-  /**
-   * @nullable
-   * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
-   */
-  cancelledAt: string | null;
-  /** @nullable */
-  cancellationReason: OrderSettlementControllerVerifyDelivery200DataCancellationReason;
-  /** @nullable */
-  cancellationNote: string | null;
-  address: OrderSettlementControllerVerifyDelivery200DataAddress;
-  items: OrderSettlementControllerVerifyDelivery200DataItemsItem[];
-  /** @items.pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
-  stockReleaseReviewIds: string[];
-  /** @nullable */
-  walletRefund?: OrderSettlementControllerVerifyDelivery200DataWalletRefund;
-  events?: OrderSettlementControllerVerifyDelivery200DataEventsItem[];
-};
-
-export type OrderSettlementControllerVerifyDelivery200 = {
-  statusCode: OrderSettlementControllerVerifyDelivery200StatusCode;
-  message: string;
-  data: OrderSettlementControllerVerifyDelivery200Data;
 };
 
 export type DisputeControllerUploadBodyTagsItem =
@@ -10147,7 +9937,6 @@ export type CodControllerPlace200DataItemStatus =
   (typeof CodControllerPlace200DataItemStatus)[keyof typeof CodControllerPlace200DataItemStatus];
 
 export const CodControllerPlace200DataItemStatus = {
-  waiting: 'waiting',
   pending: 'pending',
   preparing: 'preparing',
   shipping: 'shipping',
@@ -10242,6 +10031,10 @@ export type CodControllerPlace200DataItem = {
   id: string;
   /** @pattern ^RW-[0-9A-F]{10}$ */
   orderCode: string;
+  /** @nullable */
+  trackingCode?: string | null;
+  /** @nullable */
+  deliveryEvidence?: string | null;
   /**
    * @nullable
    * @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
@@ -10575,7 +10368,6 @@ export type CodControllerCancel200DataStatus =
   (typeof CodControllerCancel200DataStatus)[keyof typeof CodControllerCancel200DataStatus];
 
 export const CodControllerCancel200DataStatus = {
-  waiting: 'waiting',
   pending: 'pending',
   preparing: 'preparing',
   shipping: 'shipping',
@@ -10670,6 +10462,10 @@ export type CodControllerCancel200Data = {
   id: string;
   /** @pattern ^RW-[0-9A-F]{10}$ */
   orderCode: string;
+  /** @nullable */
+  trackingCode?: string | null;
+  /** @nullable */
+  deliveryEvidence?: string | null;
   /**
    * @nullable
    * @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
@@ -10824,7 +10620,6 @@ export type CodControllerResolveReturned200DataStatus =
   (typeof CodControllerResolveReturned200DataStatus)[keyof typeof CodControllerResolveReturned200DataStatus];
 
 export const CodControllerResolveReturned200DataStatus = {
-  waiting: 'waiting',
   pending: 'pending',
   preparing: 'preparing',
   shipping: 'shipping',
@@ -10923,6 +10718,10 @@ export type CodControllerResolveReturned200Data = {
   id: string;
   /** @pattern ^RW-[0-9A-F]{10}$ */
   orderCode: string;
+  /** @nullable */
+  trackingCode?: string | null;
+  /** @nullable */
+  deliveryEvidence?: string | null;
   /**
    * @nullable
    * @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
@@ -12347,6 +12146,16 @@ export type RatingsControllerShop200DataSummaryDistribution = {
   [key: string]: number;
 };
 
+export type RatingsControllerShop200DataSummaryRank =
+  (typeof RatingsControllerShop200DataSummaryRank)[keyof typeof RatingsControllerShop200DataSummaryRank];
+
+export const RatingsControllerShop200DataSummaryRank = {
+  INSUFFICIENT_REVIEWS: 'INSUFFICIENT_REVIEWS',
+  RATED: 'RATED',
+  WELL_RATED: 'WELL_RATED',
+  TOP_RATED: 'TOP_RATED',
+} as const;
+
 export type RatingsControllerShop200DataSummary = {
   /**
    * @minimum -9007199254740991
@@ -12361,6 +12170,25 @@ export type RatingsControllerShop200DataSummary = {
    * @maximum 9007199254740991
    */
   verifiedBuyerCount: number;
+  rank: RatingsControllerShop200DataSummaryRank;
+};
+
+export type RatingsControllerShop200DataRatingsItemAttachmentsItemMimeType =
+  (typeof RatingsControllerShop200DataRatingsItemAttachmentsItemMimeType)[keyof typeof RatingsControllerShop200DataRatingsItemAttachmentsItemMimeType];
+
+export const RatingsControllerShop200DataRatingsItemAttachmentsItemMimeType = {
+  'image/jpeg': 'image/jpeg',
+  'image/png': 'image/png',
+  'image/webp': 'image/webp',
+  'video/mp4': 'video/mp4',
+  'video/webm': 'video/webm',
+} as const;
+
+export type RatingsControllerShop200DataRatingsItemAttachmentsItem = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  url: string;
+  mimeType: RatingsControllerShop200DataRatingsItemAttachmentsItemMimeType;
 };
 
 export type RatingsControllerShop200DataRatingsItem = {
@@ -12379,6 +12207,7 @@ export type RatingsControllerShop200DataRatingsItem = {
   /** @items.pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
   mediaIds: string[];
   mediaUrls: string[];
+  attachments: RatingsControllerShop200DataRatingsItemAttachmentsItem[];
   /** @nullable */
   reply: string | null;
   /**
@@ -12417,6 +12246,24 @@ export const RatingsControllerMine200StatusCode = {
   NUMBER_200: 200,
 } as const;
 
+export type RatingsControllerMine200DataItemAttachmentsItemMimeType =
+  (typeof RatingsControllerMine200DataItemAttachmentsItemMimeType)[keyof typeof RatingsControllerMine200DataItemAttachmentsItemMimeType];
+
+export const RatingsControllerMine200DataItemAttachmentsItemMimeType = {
+  'image/jpeg': 'image/jpeg',
+  'image/png': 'image/png',
+  'image/webp': 'image/webp',
+  'video/mp4': 'video/mp4',
+  'video/webm': 'video/webm',
+} as const;
+
+export type RatingsControllerMine200DataItemAttachmentsItem = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  url: string;
+  mimeType: RatingsControllerMine200DataItemAttachmentsItemMimeType;
+};
+
 export type RatingsControllerMine200DataItem = {
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
   id: string;
@@ -12433,6 +12280,7 @@ export type RatingsControllerMine200DataItem = {
   /** @items.pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
   mediaIds: string[];
   mediaUrls: string[];
+  attachments: RatingsControllerMine200DataItemAttachmentsItem[];
   /** @nullable */
   reply: string | null;
   /**
@@ -12464,6 +12312,23 @@ export type RatingsControllerMine200 = {
   data: RatingsControllerMine200DataItem[];
 };
 
+export type RatingsControllerEligibility200StatusCode =
+  (typeof RatingsControllerEligibility200StatusCode)[keyof typeof RatingsControllerEligibility200StatusCode];
+
+export const RatingsControllerEligibility200StatusCode = {
+  NUMBER_200: 200,
+} as const;
+
+export type RatingsControllerEligibility200Data = {
+  eligible: boolean;
+};
+
+export type RatingsControllerEligibility200 = {
+  statusCode: RatingsControllerEligibility200StatusCode;
+  message: string;
+  data: RatingsControllerEligibility200Data;
+};
+
 export type RatingsControllerUpsertBody = {
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
   orderId: string;
@@ -12491,6 +12356,24 @@ export const RatingsControllerUpsert200StatusCode = {
   NUMBER_200: 200,
 } as const;
 
+export type RatingsControllerUpsert200DataAttachmentsItemMimeType =
+  (typeof RatingsControllerUpsert200DataAttachmentsItemMimeType)[keyof typeof RatingsControllerUpsert200DataAttachmentsItemMimeType];
+
+export const RatingsControllerUpsert200DataAttachmentsItemMimeType = {
+  'image/jpeg': 'image/jpeg',
+  'image/png': 'image/png',
+  'image/webp': 'image/webp',
+  'video/mp4': 'video/mp4',
+  'video/webm': 'video/webm',
+} as const;
+
+export type RatingsControllerUpsert200DataAttachmentsItem = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  url: string;
+  mimeType: RatingsControllerUpsert200DataAttachmentsItemMimeType;
+};
+
 export type RatingsControllerUpsert200Data = {
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
   id: string;
@@ -12507,6 +12390,7 @@ export type RatingsControllerUpsert200Data = {
   /** @items.pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
   mediaIds: string[];
   mediaUrls: string[];
+  attachments: RatingsControllerUpsert200DataAttachmentsItem[];
   /** @nullable */
   reply: string | null;
   /**
@@ -12606,6 +12490,24 @@ export const RatingsControllerReply200StatusCode = {
   NUMBER_200: 200,
 } as const;
 
+export type RatingsControllerReply200DataAttachmentsItemMimeType =
+  (typeof RatingsControllerReply200DataAttachmentsItemMimeType)[keyof typeof RatingsControllerReply200DataAttachmentsItemMimeType];
+
+export const RatingsControllerReply200DataAttachmentsItemMimeType = {
+  'image/jpeg': 'image/jpeg',
+  'image/png': 'image/png',
+  'image/webp': 'image/webp',
+  'video/mp4': 'video/mp4',
+  'video/webm': 'video/webm',
+} as const;
+
+export type RatingsControllerReply200DataAttachmentsItem = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  url: string;
+  mimeType: RatingsControllerReply200DataAttachmentsItemMimeType;
+};
+
 export type RatingsControllerReply200Data = {
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
   id: string;
@@ -12622,6 +12524,7 @@ export type RatingsControllerReply200Data = {
   /** @items.pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
   mediaIds: string[];
   mediaUrls: string[];
+  attachments: RatingsControllerReply200DataAttachmentsItem[];
   /** @nullable */
   reply: string | null;
   /**
@@ -12742,6 +12645,24 @@ export const RatingsControllerModerate200StatusCode = {
   NUMBER_200: 200,
 } as const;
 
+export type RatingsControllerModerate200DataAttachmentsItemMimeType =
+  (typeof RatingsControllerModerate200DataAttachmentsItemMimeType)[keyof typeof RatingsControllerModerate200DataAttachmentsItemMimeType];
+
+export const RatingsControllerModerate200DataAttachmentsItemMimeType = {
+  'image/jpeg': 'image/jpeg',
+  'image/png': 'image/png',
+  'image/webp': 'image/webp',
+  'video/mp4': 'video/mp4',
+  'video/webm': 'video/webm',
+} as const;
+
+export type RatingsControllerModerate200DataAttachmentsItem = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  url: string;
+  mimeType: RatingsControllerModerate200DataAttachmentsItemMimeType;
+};
+
 export type RatingsControllerModerate200Data = {
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
   id: string;
@@ -12758,6 +12679,7 @@ export type RatingsControllerModerate200Data = {
   /** @items.pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
   mediaIds: string[];
   mediaUrls: string[];
+  attachments: RatingsControllerModerate200DataAttachmentsItem[];
   /** @nullable */
   reply: string | null;
   /**
@@ -14281,6 +14203,7 @@ export type ModerationControllerFindAll200DataDataItemShop = {
   name: string;
   /** @nullable */
   logoUrl: string | null;
+  ownerVerified?: boolean;
 };
 
 export type ModerationControllerFindAll200DataDataItem = {
@@ -14515,6 +14438,7 @@ export type ModerationControllerFindOne200DataShop = {
   name: string;
   /** @nullable */
   logoUrl: string | null;
+  ownerVerified?: boolean;
 };
 
 export type ModerationControllerFindOne200DataModeration = {
@@ -15089,6 +15013,14 @@ export type ShopControllerFindOne200Data = {
   createdAt: string;
   /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
   updatedAt: string;
+  ownerVerified: boolean;
+  /**
+   * @minimum 0
+   * @maximum 9007199254740991
+   */
+  followerCount: number;
+  /** @nullable */
+  location: string | null;
 };
 
 export type ShopControllerFindOne200 = {
@@ -16372,6 +16304,11 @@ export type ShipmentControllerWebhookBody = {
    * @maxLength 64
    */
   Status: string;
+  /**
+   * @minLength 1
+   * @maxLength 2000
+   */
+  Evidence?: string;
 };
 
 export type ShippingControllerUpdatePackageBody = {
@@ -16525,6 +16462,7 @@ export type ShippingControllerUpdatePackage200DataShop = {
   name: string;
   /** @nullable */
   logoUrl: string | null;
+  ownerVerified?: boolean;
 };
 
 export type ShippingControllerUpdatePackage200Data = {

@@ -1,30 +1,30 @@
 'use client';
 
-import Link from 'next/link';
-
+import type { DisputeCaseView } from '@/modules/disputes/api';
+import { disputeControllerShop } from '@/shared/api/generated/disputes/disputes';
+import { Badge } from '@/shared/components/ui/badge';
 import { useOrderControllerShopList } from '@/shared/api/query-generated/orders/orders';
+import { useShopFinanceControllerViewFinance } from '@/shared/api/query-generated/shop-finance/shop-finance';
 import { formatPrice } from '@/shared/utils/product';
+import { useQuery } from '@tanstack/react-query';
+import { Clock, RotateCcw, Truck, Wallet } from 'lucide-react';
 
 import {
   getOrderDisplayCode,
-  getSellerOrderStatusClass,
   getSellerOrderStatusLabel,
+  getSellerOrderStatusVariant,
   type SellerOrderFilter,
 } from '../../orders/utils/seller-order-display';
-import type { SellerNavKey, SellerProductItem } from '../types';
+import type { SellerNavKey } from '../types';
 
 export function SellerOverviewSection({
   shopId,
   enabled,
-  products,
-  totalListings,
   onNavigate,
 }: {
   shopId: string;
   shopName?: string;
   enabled: boolean;
-  products: SellerProductItem[];
-  totalListings?: number;
   onNavigate: (tab: SellerNavKey, orderFilter?: SellerOrderFilter) => void;
 }) {
   const ordersQuery = useOrderControllerShopList(
@@ -32,42 +32,46 @@ export function SellerOverviewSection({
     { limit: 50, offset: 0 },
     { query: { enabled: enabled && Boolean(shopId) } },
   );
+  const disputesQuery = useQuery({
+    queryKey: ['seller-shop-disputes', shopId],
+    queryFn: () => disputeControllerShop(shopId),
+    enabled: enabled && Boolean(shopId),
+    retry: false,
+  });
+  const financeQuery = useShopFinanceControllerViewFinance(shopId, undefined, {
+    query: {
+      enabled: enabled && Boolean(shopId),
+      queryKey: ['seller-finance', shopId],
+      retry: false,
+    },
+  });
 
   const orders = ordersQuery.data?.data ?? [];
   const pendingCount = orders.filter((o) => o.status === 'pending').length;
   const inFulfillmentCount = orders.filter(
     (o) => o.status === 'preparing' || o.status === 'shipping',
   ).length;
-  const deliveredOrDoneCount = orders.filter(
-    (o) => o.status === 'delivered' || o.status === 'completed',
-  ).length;
-  const activeListingsCount = products.filter(
-    (p) => p.status === 'Active',
-  ).length;
+  const disputes = (disputesQuery.data?.data ??
+    []) as unknown as DisputeCaseView[];
+  const openReturnsCount = disputes.filter((d) => d.state === 'OPEN').length;
+  const availableBalance = financeQuery.data?.data.available;
   const recentOrders = orders.slice(0, 5);
 
   return (
     <div className="space-y-8">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-[28px] leading-[34px] font-semibold tracking-[-0.02em] sm:text-[36px] sm:leading-[42px]">
-          Overview
-        </h1>
-        <Link
-          href="/selling/new"
-          className="bg-rewear-accent text-rewear-text inline-flex min-h-11 items-center justify-center px-6 text-sm font-semibold transition-opacity hover:opacity-90"
-        >
-          New listing
-        </Link>
-      </div>
+      <h1 className="text-[28px] leading-[34px] font-semibold tracking-[-0.02em] sm:text-[36px] sm:leading-[42px]">
+        Overview
+      </h1>
 
       <section aria-label="Shop activity">
         <div className="border-rewear-border bg-rewear-surface grid grid-cols-2 border md:grid-cols-4 md:divide-x">
           <button
             type="button"
             onClick={() => onNavigate('orders', 'pending')}
-            className="border-rewear-border hover:bg-rewear-soft/50 flex cursor-pointer flex-col gap-1 border-b p-5 text-left transition-colors md:border-b-0"
+            className="border-rewear-border hover:bg-rewear-soft/50 flex cursor-pointer flex-col gap-1.5 border-b p-5 text-left transition-colors md:border-b-0"
           >
-            <span className="text-rewear-muted text-xs font-semibold">
+            <span className="text-rewear-muted inline-flex items-center gap-1.5 text-xs font-semibold">
+              <Clock size={14} aria-hidden="true" />
               Pending orders
             </span>
             <span className="text-[28px] leading-[34px] font-semibold tabular-nums">
@@ -78,9 +82,10 @@ export function SellerOverviewSection({
           <button
             type="button"
             onClick={() => onNavigate('orders', 'preparing')}
-            className="border-rewear-border hover:bg-rewear-soft/50 flex cursor-pointer flex-col gap-1 border-b border-l p-5 text-left transition-colors md:border-b-0 md:border-l-0"
+            className="border-rewear-border hover:bg-rewear-soft/50 flex cursor-pointer flex-col gap-1.5 border-b border-l p-5 text-left transition-colors md:border-b-0 md:border-l-0"
           >
-            <span className="text-rewear-muted text-xs font-semibold">
+            <span className="text-rewear-muted inline-flex items-center gap-1.5 text-xs font-semibold">
+              <Truck size={14} aria-hidden="true" />
               Preparing &amp; shipping
             </span>
             <span className="text-[28px] leading-[34px] font-semibold tabular-nums">
@@ -90,30 +95,35 @@ export function SellerOverviewSection({
 
           <button
             type="button"
-            onClick={() => onNavigate('products')}
-            className="border-rewear-border hover:bg-rewear-soft/50 flex cursor-pointer flex-col gap-1 p-5 text-left transition-colors"
+            onClick={() => onNavigate('returns')}
+            className="border-rewear-border hover:bg-rewear-soft/50 flex cursor-pointer flex-col gap-1.5 p-5 text-left transition-colors"
           >
-            <span className="text-rewear-muted text-xs font-semibold">
-              Active listings
+            <span className="text-rewear-muted inline-flex items-center gap-1.5 text-xs font-semibold">
+              <RotateCcw size={14} aria-hidden="true" />
+              Open returns
             </span>
             <span className="text-[28px] leading-[34px] font-semibold tabular-nums">
-              {activeListingsCount}
-              <span className="text-rewear-muted ml-1.5 text-sm font-normal">
-                / {totalListings ?? products.length}
-              </span>
+              {disputesQuery.isPending || disputesQuery.isError
+                ? '—'
+                : openReturnsCount}
             </span>
           </button>
 
           <button
             type="button"
-            onClick={() => onNavigate('orders', 'delivered')}
-            className="border-rewear-border hover:bg-rewear-soft/50 flex cursor-pointer flex-col gap-1 border-l p-5 text-left transition-colors md:border-l-0"
+            onClick={() => onNavigate('funds')}
+            className="border-rewear-border hover:bg-rewear-soft/50 flex cursor-pointer flex-col gap-1.5 border-l p-5 text-left transition-colors md:border-l-0"
           >
-            <span className="text-rewear-muted text-xs font-semibold">
-              Delivered &amp; completed
+            <span className="text-rewear-muted inline-flex items-center gap-1.5 text-xs font-semibold">
+              <Wallet size={14} aria-hidden="true" />
+              Available balance
             </span>
             <span className="text-[28px] leading-[34px] font-semibold tabular-nums">
-              {ordersQuery.isPending ? '—' : deliveredOrDoneCount}
+              {financeQuery.isPending ||
+              financeQuery.isError ||
+              availableBalance === undefined
+                ? '—'
+                : formatPrice(availableBalance)}
             </span>
           </button>
         </div>
@@ -164,11 +174,11 @@ export function SellerOverviewSection({
                       <span className="text-xs font-semibold">
                         {getOrderDisplayCode(order)}
                       </span>
-                      <span
-                        className={`border px-2 py-0.5 text-[11px] font-semibold ${getSellerOrderStatusClass(order.status)}`}
+                      <Badge
+                        variant={getSellerOrderStatusVariant(order.status)}
                       >
                         {getSellerOrderStatusLabel(order.status)}
-                      </span>
+                      </Badge>
                     </div>
                     <p className="text-rewear-muted text-xs">
                       {order.items.length}{' '}
@@ -182,12 +192,7 @@ export function SellerOverviewSection({
                     </span>
                     <button
                       type="button"
-                      onClick={() =>
-                        onNavigate(
-                          'orders',
-                          order.status === 'waiting' ? 'all' : order.status,
-                        )
-                      }
+                      onClick={() => onNavigate('orders', order.status)}
                       className="text-rewear-text cursor-pointer text-xs font-semibold underline"
                     >
                       Open

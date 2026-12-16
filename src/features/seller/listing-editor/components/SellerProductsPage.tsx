@@ -6,10 +6,24 @@ import Link from 'next/link';
 
 import { ListPagination } from '@/shared/components/marketplace/ListPagination';
 import { ProductPhoto } from '@/shared/components/marketplace/ProductPhoto';
+import { Badge } from '@/shared/components/ui/badge';
 import { Select } from '@/shared/components/ui/select';
 import { Search, SlidersHorizontal } from 'lucide-react';
 
 import type { SellerProductItem } from '../../workspace/types';
+
+const PRODUCT_STATUS_VARIANTS: Record<
+  SellerProductItem['status'],
+  'success' | 'warning' | 'secondary' | 'outline' | 'destructive'
+> = {
+  Active: 'success',
+  'In review': 'warning',
+  Draft: 'secondary',
+  Held: 'outline',
+  Inactive: 'outline',
+  Sold: 'secondary',
+  Suspended: 'destructive',
+};
 
 export type { SellerProductItem } from '../../workspace/types';
 
@@ -189,13 +203,17 @@ export function SellerProductsPage({
                   <td className="px-4 py-3 text-base">
                     {item.status === 'Held' ? (
                       <div className="space-y-0.5">
-                        <p className="text-rewear-text font-semibold">Held</p>
+                        <Badge variant={PRODUCT_STATUS_VARIANTS[item.status]}>
+                          Held
+                        </Badge>
                         <p className="text-rewear-muted text-xs">
                           Editing locked
                         </p>
                       </div>
                     ) : (
-                      <span className="font-semibold">{item.status}</span>
+                      <Badge variant={PRODUCT_STATUS_VARIANTS[item.status]}>
+                        {item.status}
+                      </Badge>
                     )}
                   </td>
 

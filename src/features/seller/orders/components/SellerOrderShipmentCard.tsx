@@ -2,8 +2,56 @@
 
 import type { OrderControllerShopList200DataItem } from '@/shared/api/models';
 import { useShipmentControllerShopView } from '@/shared/api/query-generated/shipments/shipments';
-import { formatPrice } from '@/shared/utils/product';
+import { Badge } from '@/shared/components/ui/badge';
 import { isAxiosError } from 'axios';
+
+const SHIPMENT_STATE_META: Record<
+  string,
+  { label: string; variant: 'success' | 'secondary' | 'info' | 'warning' }
+> = {
+  BOOKED: { label: 'Booked', variant: 'info' },
+  CANCELLED: { label: 'Cancelled', variant: 'secondary' },
+  CANCEL_PENDING: { label: 'Cancelling', variant: 'warning' },
+  CREATING: { label: 'Booking', variant: 'info' },
+  UNKNOWN: { label: 'Checking', variant: 'warning' },
+};
+
+function getShipmentDisplayStatus(
+  state?: string | null,
+  providerStatus?: string | null,
+): { label: string; variant: 'success' | 'secondary' | 'info' | 'warning' } | null {
+  if (!state) return null;
+  if (state === 'CANCELLED') return SHIPMENT_STATE_META.CANCELLED;
+  switch (providerStatus) {
+    case 'delivered':
+      return { label: 'Delivered', variant: 'success' };
+    case 'delivering':
+    case 'money_collect_delivering':
+      return { label: 'Out for delivery', variant: 'info' };
+    case 'picked':
+    case 'storing':
+    case 'sorting':
+    case 'transporting':
+      return { label: 'In transit', variant: 'info' };
+    case 'returned':
+      return { label: 'Returned', variant: 'warning' };
+    case 'return':
+    case 'returning':
+    case 'return_transporting':
+    case 'return_sorting':
+    case 'waiting_to_return':
+      return { label: 'Returning', variant: 'warning' };
+    case 'cancel':
+      return { label: 'Cancelled', variant: 'secondary' };
+    default:
+      return (
+        SHIPMENT_STATE_META[state] ?? {
+          label: state.toLowerCase(),
+          variant: 'info',
+        }
+      );
+  }
+}
 
 export function SellerOrderShipmentCard({
   shopId,
@@ -29,8 +77,10 @@ export function SellerOrderShipmentCard({
   });
 
   const shipment = shipmentQuery.data?.data;
-  const simulated =
-    shipment && 'simulated' in shipment && shipment.simulated === true;
+  const shipmentStateMeta = getShipmentDisplayStatus(
+    shipment?.state,
+    shipment?.providerStatus,
+  );
   const shipmentMissing =
     isAxiosError(shipmentQuery.error) &&
     shipmentQuery.error.response?.status === 404;
@@ -42,11 +92,11 @@ export function SellerOrderShipmentCard({
   return (
     <div className="border-rewear-border bg-rewear-surface space-y-3 border p-4">
       <div className="flex items-center justify-between gap-2">
-        <p className="text-xs font-semibold uppercase">GHN Shipment</p>
-        {shipment?.state && (
-          <span className="border-rewear-border bg-rewear-soft px-2 py-0.5 text-[11px] font-semibold">
-            {shipment.state}
-          </span>
+        <p className="text-xs font-semibold">Carrier shipment</p>
+        {shipmentStateMeta && (
+          <Badge variant={shipmentStateMeta.variant}>
+            {shipmentStateMeta.label}
+          </Badge>
         )}
       </div>
 
@@ -55,31 +105,25 @@ export function SellerOrderShipmentCard({
       ) : shipment ? (
         <div className="space-y-2 text-xs">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-rewear-muted">GHN tracking code</span>
-            <span className="font-semibold">
-              {shipment.orderCode ??
-                (simulated ? 'No GHN booking (demo)' : 'Pending carrier code')}
-            </span>
-          </div>
-          {simulated && (
-            <p className="rounded bg-amber-50 px-2 py-1 text-amber-950">
-              Delivery status is simulated for this demo order.
-            </p>
-          )}
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-rewear-muted">Amount to collect</span>
-            <span className="font-semibold">
-              {formatPrice(shipment.codAmount)}
-            </span>
-          </div>
-          {shipment.carrierFee !== null && (
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-rewear-muted">Carrier fee</span>
+            <span className="text-rewear-muted">Tracking code</span>
+            <div className="flex items-center gap-2.5">
               <span className="font-semibold">
-                {formatPrice(shipment.carrierFee)}
+                {shipment.orderCode ?? '—'}
               </span>
+              {shipment.orderCode &&
+                (order.status === 'preparing' ||
+                  order.status === 'shipping') && (
+                  <a
+                    href={`/demo/shipper?code=${encodeURIComponent(shipment.orderCode)}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-rewear-muted hover:text-rewear-text text-[11px] font-semibold underline"
+                  >
+                    Simulate ↗
+                  </a>
+                )}
             </div>
-          )}
+          </div>
 
           {canPrintLabel && (
             <div className="flex flex-wrap items-center gap-3 pt-2">
@@ -89,7 +133,7 @@ export function SellerOrderShipmentCard({
                 onClick={onPrintLabel}
                 className="bg-rewear-accent text-rewear-text min-h-10 cursor-pointer px-4 text-xs font-semibold disabled:opacity-50"
               >
-                {busy ? 'Loading label…' : 'Print GHN A5 label'}
+                {busy ? 'Loading label…' : 'Print A5 label'}
               </button>
               {labelUrl && (
                 <a
@@ -106,7 +150,7 @@ export function SellerOrderShipmentCard({
         </div>
       ) : shipmentQuery.isError && !shipmentMissing ? (
         <div className="space-y-2 text-xs" role="alert">
-          <p>Could not load GHN shipment details.</p>
+          <p>Could not load carrier shipment details.</p>
           <button
             type="button"
             disabled={shipmentQuery.isFetching}
@@ -119,7 +163,7 @@ export function SellerOrderShipmentCard({
       ) : order.status === 'preparing' ? (
         <div className="space-y-3 text-xs">
           <p className="text-rewear-muted leading-5">
-            No GHN shipment booked yet. Create a shipment using the order&apos;s
+            No carrier shipment booked yet. Create a shipment using the order&apos;s
             quoted parcel dimensions to generate a tracking code and A5 shipping
             label.
           </p>
@@ -129,12 +173,12 @@ export function SellerOrderShipmentCard({
             onClick={onCreateShipment}
             className="bg-rewear-accent text-rewear-text min-h-10 cursor-pointer px-4 text-xs font-semibold disabled:opacity-50"
           >
-            {busy ? 'Creating shipment…' : 'Book GHN shipment'}
+            {busy ? 'Creating shipment…' : 'Book carrier'}
           </button>
         </div>
       ) : (
         <p className="text-rewear-muted text-xs">
-          Shipment details unavailable.
+          No carrier shipment recorded.
         </p>
       )}
     </div>

@@ -1,4 +1,5 @@
 import type { OrderControllerBuyerDetail200Data } from '@/shared/api/models';
+import { DeliveryProofCard } from '@/shared/components/marketplace/DeliveryProofCard';
 
 import type { useBuyerOrderDetail } from '../hooks/use-buyer-order-detail';
 import { useOrderActions } from '../hooks/use-order-actions';
@@ -77,6 +78,7 @@ export function BuyerOrderDetailContent({
       {showShipment && (
         <BuyerOrderShipment shipment={actions.shipment} label={status.label} />
       )}
+      <DeliveryProofCard evidence={order.deliveryEvidence} />
       {canHaveDisputeHistory && (
         <BuyerDisputePanel
           orderId={order.id}

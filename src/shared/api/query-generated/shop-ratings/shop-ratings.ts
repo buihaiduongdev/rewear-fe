@@ -22,6 +22,7 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
+  RatingsControllerEligibility200,
   RatingsControllerHistory200,
   RatingsControllerHistoryParams,
   RatingsControllerMine200,
@@ -381,6 +382,174 @@ export function useRatingsControllerMine<
   queryKey: DataTag<QueryKey, TData, TError>;
 } {
   const queryOptions = getRatingsControllerMineQueryOptions(params, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export const ratingsControllerEligibility = (
+  orderId: string,
+  options?: SecondParameter<typeof orvalRequest>,
+  signal?: AbortSignal,
+) => {
+  return orvalRequest<RatingsControllerEligibility200>(
+    {
+      url: `/api/ratings/orders/${orderId}/eligibility`,
+      method: 'GET',
+      signal,
+    },
+    options,
+  );
+};
+
+export const getRatingsControllerEligibilityQueryKey = (orderId: string) => {
+  return [`/api/ratings/orders/${orderId}/eligibility`] as const;
+};
+
+export const getRatingsControllerEligibilityQueryOptions = <
+  TData = Awaited<ReturnType<typeof ratingsControllerEligibility>>,
+  TError = unknown,
+>(
+  orderId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof ratingsControllerEligibility>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof orvalRequest>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getRatingsControllerEligibilityQueryKey(orderId);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof ratingsControllerEligibility>>
+  > = ({ signal }) =>
+    ratingsControllerEligibility(orderId, requestOptions, signal);
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: orderId !== null && orderId !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof ratingsControllerEligibility>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type RatingsControllerEligibilityQueryResult = NonNullable<
+  Awaited<ReturnType<typeof ratingsControllerEligibility>>
+>;
+export type RatingsControllerEligibilityQueryError = unknown;
+
+export function useRatingsControllerEligibility<
+  TData = Awaited<ReturnType<typeof ratingsControllerEligibility>>,
+  TError = unknown,
+>(
+  orderId: string,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof ratingsControllerEligibility>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof ratingsControllerEligibility>>,
+          TError,
+          Awaited<ReturnType<typeof ratingsControllerEligibility>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof orvalRequest>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useRatingsControllerEligibility<
+  TData = Awaited<ReturnType<typeof ratingsControllerEligibility>>,
+  TError = unknown,
+>(
+  orderId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof ratingsControllerEligibility>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof ratingsControllerEligibility>>,
+          TError,
+          Awaited<ReturnType<typeof ratingsControllerEligibility>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof orvalRequest>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useRatingsControllerEligibility<
+  TData = Awaited<ReturnType<typeof ratingsControllerEligibility>>,
+  TError = unknown,
+>(
+  orderId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof ratingsControllerEligibility>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof orvalRequest>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+
+export function useRatingsControllerEligibility<
+  TData = Awaited<ReturnType<typeof ratingsControllerEligibility>>,
+  TError = unknown,
+>(
+  orderId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof ratingsControllerEligibility>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof orvalRequest>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+} {
+  const queryOptions = getRatingsControllerEligibilityQueryOptions(
+    orderId,
+    options,
+  );
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<
     TData,

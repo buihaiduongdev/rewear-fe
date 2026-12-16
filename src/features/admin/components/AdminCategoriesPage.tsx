@@ -1,5 +1,6 @@
 'use client';
 
+import { Badge } from '@/shared/components/ui/badge';
 import { AlertTriangle, CheckCircle2, Plus, Search } from 'lucide-react';
 
 import { useAdminCategories } from '../hooks/use-admin-categories';
@@ -166,15 +167,11 @@ export function AdminCategoriesPage() {
                         : 'None'}
                     </td>
                     <td className="px-4 py-3.5">
-                      <span
-                        className={`inline-flex rounded-[8px] border px-2.5 py-1 text-xs font-semibold ${
-                          category.isActive
-                            ? 'border-rewear-text bg-rewear-accent text-rewear-text'
-                            : 'border-rewear-border bg-rewear-soft text-rewear-muted'
-                        }`}
+                      <Badge
+                        variant={category.isActive ? 'success' : 'secondary'}
                       >
                         {category.isActive ? 'Active' : 'Inactive'}
-                      </span>
+                      </Badge>
                     </td>
                     <td className="px-4 py-3.5 text-right">
                       <div className="inline-flex items-center gap-2">

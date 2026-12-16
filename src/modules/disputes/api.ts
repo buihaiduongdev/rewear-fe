@@ -155,6 +155,26 @@ export const DISPUTE_ISSUE_STATUS_LABELS: Record<DisputeIssueState, string> = {
   RESOLVED_REFUND: 'Resolved · Refunded',
 };
 
+export function getDisputeIssueStatusVariant(
+  status: DisputeIssueState,
+  overdue?: boolean,
+): 'warning' | 'info' | 'success' | 'destructive' | 'secondary' {
+  if (overdue) return 'destructive';
+  switch (status) {
+    case 'ACTIVE':
+    case 'APPEAL_REVIEW':
+    case 'AWAITING_EXECUTION':
+      return 'warning';
+    case 'AWAITING_APPEAL':
+      return 'info';
+    case 'RESOLVED_REFUND':
+      return 'success';
+    case 'RESOLVED_NO_REFUND':
+    default:
+      return 'secondary';
+  }
+}
+
 export const DISPUTE_OUTCOME_LABELS: Record<DisputeDecisionOutcome, string> = {
   UPHOLD_CLAIM: 'Approve refund (no return)',
   REQUIRE_RETURN: 'Require return before refund',

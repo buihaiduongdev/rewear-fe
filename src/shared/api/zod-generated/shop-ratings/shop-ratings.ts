@@ -51,6 +51,12 @@ export const ratingsControllerShopResponseDataRatingsItemMediaIdsItemRegExp =
     '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
   );
 export const ratingsControllerShopResponseDataRatingsItemMediaUrlsDefault = [];
+export const ratingsControllerShopResponseDataRatingsItemAttachmentsItemIdRegExp =
+  new RegExp(
+    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+  );
+export const ratingsControllerShopResponseDataRatingsItemAttachmentsDefault =
+  [];
 export const ratingsControllerShopResponseDataRatingsItemRevisionMin =
   -9007199254740991;
 export const ratingsControllerShopResponseDataRatingsItemRevisionMax = 9007199254740991;
@@ -75,6 +81,12 @@ export const RatingsControllerShopResponse = zod.object({
         .int()
         .min(ratingsControllerShopResponseDataSummaryVerifiedBuyerCountMin)
         .max(ratingsControllerShopResponseDataSummaryVerifiedBuyerCountMax),
+      rank: zod.enum([
+        'INSUFFICIENT_REVIEWS',
+        'RATED',
+        'WELL_RATED',
+        'TOP_RATED',
+      ]),
     }),
     ratings: zod.array(
       zod.object({
@@ -101,6 +113,27 @@ export const RatingsControllerShopResponse = zod.object({
           .array(zod.string())
           .default(
             ratingsControllerShopResponseDataRatingsItemMediaUrlsDefault,
+          ),
+        attachments: zod
+          .array(
+            zod.object({
+              id: zod
+                .uuid()
+                .regex(
+                  ratingsControllerShopResponseDataRatingsItemAttachmentsItemIdRegExp,
+                ),
+              url: zod.url(),
+              mimeType: zod.enum([
+                'image/jpeg',
+                'image/png',
+                'image/webp',
+                'video/mp4',
+                'video/webm',
+              ]),
+            }),
+          )
+          .default(
+            ratingsControllerShopResponseDataRatingsItemAttachmentsDefault,
           ),
         reply: zod.string().nullable(),
         revision: zod
@@ -142,6 +175,11 @@ export const ratingsControllerMineResponseDataItemMediaIdsItemRegExp =
     '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
   );
 export const ratingsControllerMineResponseDataItemMediaUrlsDefault = [];
+export const ratingsControllerMineResponseDataItemAttachmentsItemIdRegExp =
+  new RegExp(
+    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+  );
+export const ratingsControllerMineResponseDataItemAttachmentsDefault = [];
 export const ratingsControllerMineResponseDataItemRevisionMin =
   -9007199254740991;
 export const ratingsControllerMineResponseDataItemRevisionMax = 9007199254740991;
@@ -183,6 +221,25 @@ export const RatingsControllerMineResponse = zod.object({
       mediaUrls: zod
         .array(zod.string())
         .default(ratingsControllerMineResponseDataItemMediaUrlsDefault),
+      attachments: zod
+        .array(
+          zod.object({
+            id: zod
+              .uuid()
+              .regex(
+                ratingsControllerMineResponseDataItemAttachmentsItemIdRegExp,
+              ),
+            url: zod.url(),
+            mimeType: zod.enum([
+              'image/jpeg',
+              'image/png',
+              'image/webp',
+              'video/mp4',
+              'video/webm',
+            ]),
+          }),
+        )
+        .default(ratingsControllerMineResponseDataItemAttachmentsDefault),
       reply: zod.string().nullable(),
       revision: zod
         .int()
@@ -208,6 +265,22 @@ export const RatingsControllerMineResponse = zod.object({
         .regex(ratingsControllerMineResponseDataItemCreatedAtRegExp),
     }),
   ),
+});
+
+export const ratingsControllerEligibilityPathOrderIdRegExp = new RegExp(
+  '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+);
+
+export const RatingsControllerEligibilityParams = zod.object({
+  orderId: zod.uuid().regex(ratingsControllerEligibilityPathOrderIdRegExp),
+});
+
+export const RatingsControllerEligibilityResponse = zod.object({
+  statusCode: zod.literal(200),
+  message: zod.string(),
+  data: zod.object({
+    eligible: zod.boolean(),
+  }),
 });
 
 export const ratingsControllerUpsertBodyOrderIdRegExp = new RegExp(
@@ -251,6 +324,11 @@ export const ratingsControllerUpsertResponseDataMediaIdsItemRegExp = new RegExp(
   '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
 );
 export const ratingsControllerUpsertResponseDataMediaUrlsDefault = [];
+export const ratingsControllerUpsertResponseDataAttachmentsItemIdRegExp =
+  new RegExp(
+    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+  );
+export const ratingsControllerUpsertResponseDataAttachmentsDefault = [];
 export const ratingsControllerUpsertResponseDataRevisionMin = -9007199254740991;
 export const ratingsControllerUpsertResponseDataRevisionMax = 9007199254740991;
 
@@ -286,6 +364,23 @@ export const RatingsControllerUpsertResponse = zod.object({
     mediaUrls: zod
       .array(zod.string())
       .default(ratingsControllerUpsertResponseDataMediaUrlsDefault),
+    attachments: zod
+      .array(
+        zod.object({
+          id: zod
+            .uuid()
+            .regex(ratingsControllerUpsertResponseDataAttachmentsItemIdRegExp),
+          url: zod.url(),
+          mimeType: zod.enum([
+            'image/jpeg',
+            'image/png',
+            'image/webp',
+            'video/mp4',
+            'video/webm',
+          ]),
+        }),
+      )
+      .default(ratingsControllerUpsertResponseDataAttachmentsDefault),
     reply: zod.string().nullable(),
     revision: zod
       .int()
@@ -412,6 +507,11 @@ export const ratingsControllerReplyResponseDataMediaIdsItemRegExp = new RegExp(
   '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
 );
 export const ratingsControllerReplyResponseDataMediaUrlsDefault = [];
+export const ratingsControllerReplyResponseDataAttachmentsItemIdRegExp =
+  new RegExp(
+    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+  );
+export const ratingsControllerReplyResponseDataAttachmentsDefault = [];
 export const ratingsControllerReplyResponseDataRevisionMin = -9007199254740991;
 export const ratingsControllerReplyResponseDataRevisionMax = 9007199254740991;
 
@@ -440,6 +540,23 @@ export const RatingsControllerReplyResponse = zod.object({
     mediaUrls: zod
       .array(zod.string())
       .default(ratingsControllerReplyResponseDataMediaUrlsDefault),
+    attachments: zod
+      .array(
+        zod.object({
+          id: zod
+            .uuid()
+            .regex(ratingsControllerReplyResponseDataAttachmentsItemIdRegExp),
+          url: zod.url(),
+          mimeType: zod.enum([
+            'image/jpeg',
+            'image/png',
+            'image/webp',
+            'video/mp4',
+            'video/webm',
+          ]),
+        }),
+      )
+      .default(ratingsControllerReplyResponseDataAttachmentsDefault),
     reply: zod.string().nullable(),
     revision: zod
       .int()
@@ -582,6 +699,11 @@ export const ratingsControllerModerateResponseDataMediaIdsItemRegExp =
     '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
   );
 export const ratingsControllerModerateResponseDataMediaUrlsDefault = [];
+export const ratingsControllerModerateResponseDataAttachmentsItemIdRegExp =
+  new RegExp(
+    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+  );
+export const ratingsControllerModerateResponseDataAttachmentsDefault = [];
 export const ratingsControllerModerateResponseDataRevisionMin =
   -9007199254740991;
 export const ratingsControllerModerateResponseDataRevisionMax = 9007199254740991;
@@ -618,6 +740,25 @@ export const RatingsControllerModerateResponse = zod.object({
     mediaUrls: zod
       .array(zod.string())
       .default(ratingsControllerModerateResponseDataMediaUrlsDefault),
+    attachments: zod
+      .array(
+        zod.object({
+          id: zod
+            .uuid()
+            .regex(
+              ratingsControllerModerateResponseDataAttachmentsItemIdRegExp,
+            ),
+          url: zod.url(),
+          mimeType: zod.enum([
+            'image/jpeg',
+            'image/png',
+            'image/webp',
+            'video/mp4',
+            'video/webm',
+          ]),
+        }),
+      )
+      .default(ratingsControllerModerateResponseDataAttachmentsDefault),
     reply: zod.string().nullable(),
     revision: zod
       .int()

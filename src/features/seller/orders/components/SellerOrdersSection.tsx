@@ -1,9 +1,13 @@
 'use client';
 
-import { Fragment, useState } from 'react';
+import { useState } from 'react';
 
 import type { OrderControllerShopList200DataItem } from '@/shared/api/models';
 import { ListPagination } from '@/shared/components/marketplace/ListPagination';
+import { OrderFilterBar } from '@/shared/components/marketplace/OrderFilterBar';
+import { OrderStatusFilter } from '@/shared/components/marketplace/OrderStatusFilter';
+import { ProductPhoto } from '@/shared/components/marketplace/ProductPhoto';
+import { Badge } from '@/shared/components/ui/badge';
 import {
   Dialog,
   DialogContent,
@@ -13,18 +17,16 @@ import {
 } from '@/shared/components/ui/dialog';
 import { formatPrice } from '@/shared/utils/product';
 
-import {
-  SELLER_ORDERS_PAGE_SIZE,
-  useSellerOrders,
-} from '../hooks/use-seller-orders';
+import { useSellerOrders } from '../hooks/use-seller-orders';
 import {
   formatDeadlineCountdown,
   formatVietnamDateTime,
   getEscrowSummary,
   getOrderDisplayCode,
-  getSellerOrderStatusClass,
+  getSellerItemText,
   getSellerOrderStatusLabel,
-  SELLER_ORDER_FILTER_TABS,
+  getSellerOrderStatusVariant,
+  SELLER_ORDER_FILTER_GROUPS,
   type SellerOrderFilter,
 } from '../utils/seller-order-display';
 import { SellerOrderRowDetail } from './SellerOrderRowDetail';
@@ -43,8 +45,16 @@ export function SellerOrdersSection({
     handleFilterChange,
     search,
     setSearch,
+    paymentFilter,
+    setPaymentFilter,
+    sortBy,
+    setSortBy,
     offset,
     setOffset,
+    limit,
+    setLimit,
+    hasNext,
+    hasClientFilter,
     expandedId,
     setExpandedId,
     busyId,
@@ -63,6 +73,7 @@ export function SellerOrdersSection({
   const [rejectTarget, setRejectTarget] =
     useState<OrderControllerShopList200DataItem | null>(null);
   const [rejectReason, setRejectReason] = useState('');
+  const selectedOrder = items.find((o) => o.id === expandedId) ?? null;
 
   const handleConfirmReject = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -80,47 +91,23 @@ export function SellerOrdersSection({
         Orders
       </h1>
 
-      {/* Status Filter Tabs (Figma 53:1226) */}
-      <div
-        role="tablist"
-        aria-label="Filter orders by status"
-        className="border-rewear-border flex flex-wrap gap-2 border-b pb-3"
-      >
-        {SELLER_ORDER_FILTER_TABS.map((tab) => {
-          const active = statusFilter === tab.key;
-          return (
-            <button
-              key={tab.key}
-              type="button"
-              role="tab"
-              aria-selected={active}
-              onClick={() => handleFilterChange(tab.key)}
-              className={`min-h-11 cursor-pointer px-4 text-sm font-semibold transition-colors ${
-                active
-                  ? 'bg-rewear-text text-rewear-surface'
-                  : 'bg-rewear-soft text-rewear-text hover:bg-rewear-border/60'
-              }`}
-            >
-              {tab.label}
-            </button>
-          );
-        })}
-      </div>
+      {/* Status Filter Tabs */}
+      <OrderStatusFilter
+        value={statusFilter}
+        onChange={handleFilterChange}
+        groups={SELLER_ORDER_FILTER_GROUPS}
+      />
 
-      {/* Search Field (Figma 71:420) */}
-      <div className="max-w-[560px]">
-        <label htmlFor="seller-order-search" className="sr-only">
-          Search orders
-        </label>
-        <input
-          id="seller-order-search"
-          type="search"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          placeholder="Search by order code, item or recipient"
-          className="border-rewear-border bg-rewear-surface text-rewear-text placeholder:text-rewear-muted h-11 w-full border px-4 text-sm outline-none focus:border-[#1A1C1D]"
-        />
-      </div>
+      {/* Search, Filter & Sort Bar */}
+      <OrderFilterBar
+        searchId="seller-order-search"
+        search={search}
+        onSearchChange={setSearch}
+        paymentFilter={paymentFilter}
+        onPaymentFilterChange={setPaymentFilter}
+        sortBy={sortBy}
+        onSortChange={setSortBy}
+      />
 
       {notice && (
         <p
@@ -184,29 +171,67 @@ export function SellerOrdersSection({
                       : null;
                   const escrow = getEscrowSummary(order, nowMs);
 
+                  const firstItem = order.items[0];
+                  const firstItemTitle = firstItem
+                    ? (getSellerItemText(firstItem, 'title') ?? displayCode)
+                    : displayCode;
+                  const firstItemCover = firstItem
+                    ? (getSellerItemText(firstItem, 'coverUrl') ?? null)
+                    : null;
+
                   return (
-                    <Fragment key={order.id}>
-                      <tr className="hover:bg-rewear-soft/30">
+                    <tr
+                      key={order.id}
+                      tabIndex={0}
+                      aria-expanded={isExpanded}
+                      onClick={() => setExpandedId(isExpanded ? '' : order.id)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          setExpandedId(isExpanded ? '' : order.id);
+                        }
+                      }}
+                      className="hover:bg-rewear-soft/40 cursor-pointer transition-colors"
+                    >
                         <td className="px-5 py-4 align-top">
-                          <div className="space-y-1">
-                            <p className="text-xs font-semibold">
-                              {displayCode}
-                            </p>
-                            <p className="text-rewear-muted">
-                              {order.items.length}{' '}
-                              {order.items.length === 1 ? 'item' : 'items'}
-                            </p>
+                          <div className="flex items-center gap-3">
+                            <div className="bg-rewear-soft relative size-11 shrink-0 overflow-hidden">
+                              <ProductPhoto
+                                url={firstItemCover}
+                                title={firstItemTitle}
+                                sizes="44px"
+                              />
+                            </div>
+                            <div className="min-w-0 space-y-0.5">
+                              <p className="max-w-[200px] truncate text-xs font-semibold">
+                                {firstItemTitle}
+                              </p>
+                              <p className="text-rewear-muted text-[11px]">
+                                {displayCode}
+                                {order.trackingCode
+                                  ? ` · ${order.trackingCode}`
+                                  : ''}
+                              </p>
+                              <p className="text-rewear-muted text-[11px]">
+                                {order.items.length}{' '}
+                                {order.items.length === 1 ? 'item' : 'items'}
+                              </p>
+                            </div>
                           </div>
                         </td>
                         <td className="px-4 py-4 align-top">
-                          <span
-                            className={`inline-block border px-2 py-0.5 text-[11px] font-semibold ${getSellerOrderStatusClass(order.status)}`}
+                          <Badge
+                            variant={getSellerOrderStatusVariant(order.status)}
                           >
                             {getSellerOrderStatusLabel(order.status)}
-                          </span>
+                          </Badge>
                         </td>
                         <td className="px-4 py-4 align-top font-semibold">
-                          {order.paymentMethod}
+                          {order.paymentMethod === 'PAYOS'
+                            ? 'VietQR'
+                            : order.paymentMethod === 'WALLET'
+                              ? 'Wallet'
+                              : order.paymentMethod}
                         </td>
                         <td className="px-4 py-4 align-top font-semibold tabular-nums">
                           {formatPrice(order.total)}
@@ -250,7 +275,11 @@ export function SellerOrdersSection({
                           )}
                         </td>
                         <td className="px-4 py-4 align-top">
-                          <div className="flex flex-wrap items-center gap-2">
+                          <div
+                            className="flex flex-wrap items-center gap-2"
+                            onClick={(e) => e.stopPropagation()}
+                            onKeyDown={(e) => e.stopPropagation()}
+                          >
                             {order.status === 'pending' && (
                               <>
                                 <button
@@ -282,44 +311,12 @@ export function SellerOrdersSection({
                                 onClick={() => void createShipment(order.id)}
                                 className="bg-rewear-accent text-rewear-text min-h-9 cursor-pointer px-3 font-semibold disabled:opacity-50"
                               >
-                                {isBusy ? 'Booking…' : 'Book GHN'}
+                                {isBusy ? 'Booking…' : 'Book carrier'}
                               </button>
                             )}
-
-                            <button
-                              type="button"
-                              onClick={() =>
-                                setExpandedId(isExpanded ? '' : order.id)
-                              }
-                              aria-expanded={isExpanded}
-                              className="text-rewear-text min-h-9 cursor-pointer px-2 font-semibold underline"
-                            >
-                              {isExpanded ? 'Hide' : 'Details'}
-                            </button>
                           </div>
                         </td>
                       </tr>
-
-                      {isExpanded && (
-                        <tr>
-                          <td colSpan={6} className="p-0">
-                            <SellerOrderRowDetail
-                              shopId={shopId}
-                              order={order}
-                              nowMs={nowMs}
-                              busy={isBusy}
-                              labelUrl={labelLinks[order.id]}
-                              onCreateShipment={() =>
-                                void createShipment(order.id)
-                              }
-                              onPrintLabel={() =>
-                                void printShippingLabel(order.id)
-                              }
-                            />
-                          </td>
-                        </tr>
-                      )}
-                    </Fragment>
                   );
                 })}
               </tbody>
@@ -327,19 +324,79 @@ export function SellerOrdersSection({
           </div>
         )}
 
-        {(offset > 0 || items.length === SELLER_ORDERS_PAGE_SIZE) &&
-          !ordersQuery.isError && (
+        {!hasClientFilter &&
+          !ordersQuery.isError &&
+          (offset > 0 || items.length > 0) && (
             <ListPagination
-              page={offset / SELLER_ORDERS_PAGE_SIZE + 1}
-              hasNext={items.length === SELLER_ORDERS_PAGE_SIZE}
+              page={Math.floor(offset / limit) + 1}
+              limit={limit}
+              hasNext={hasNext}
               isFetching={ordersQuery.isFetching}
-              onPageChange={(nextPage) =>
-                setOffset((nextPage - 1) * SELLER_ORDERS_PAGE_SIZE)
-              }
+              onPageChange={(nextPage) => setOffset((nextPage - 1) * limit)}
+              onLimitChange={setLimit}
               className="border-rewear-border border-t px-5 py-4"
             />
           )}
       </div>
+
+      {/* Order Detail Left Drawer */}
+      <Dialog
+        open={Boolean(selectedOrder)}
+        onOpenChange={(open) => {
+          if (!open) setExpandedId('');
+        }}
+      >
+        <DialogContent
+          showCloseButton={false}
+          className="bg-rewear-surface text-rewear-text border-rewear-border data-open:slide-in-from-left data-closed:slide-out-to-left data-open:zoom-in-100 data-closed:zoom-out-100 top-0 left-0 flex h-dvh max-h-dvh w-full max-w-[560px] translate-x-0 translate-y-0 flex-col gap-0 rounded-none border-0 border-r p-0 shadow-2xl duration-200 outline-none sm:max-w-[560px]"
+        >
+          {selectedOrder && (
+            <>
+              <div className="border-rewear-border shrink-0 space-y-4 border-b p-6">
+                <div className="flex items-center justify-between gap-4">
+                  <button
+                    type="button"
+                    onClick={() => setExpandedId('')}
+                    className="text-rewear-muted hover:text-rewear-text inline-flex min-h-11 cursor-pointer items-center gap-1 text-sm font-semibold transition"
+                  >
+                    <span>Close</span>
+                    <span aria-hidden="true">×</span>
+                  </button>
+                  <Badge
+                    variant={getSellerOrderStatusVariant(selectedOrder.status)}
+                  >
+                    {getSellerOrderStatusLabel(selectedOrder.status)}
+                  </Badge>
+                </div>
+                <DialogHeader className="gap-1">
+                  <DialogTitle className="text-[24px] leading-[30px] font-semibold tracking-[-0.02em]">
+                    {getOrderDisplayCode(selectedOrder)}
+                  </DialogTitle>
+                  <DialogDescription className="sr-only">
+                    Order details and carrier shipment status for{' '}
+                    {getOrderDisplayCode(selectedOrder)}.
+                  </DialogDescription>
+                </DialogHeader>
+              </div>
+              <div className="flex-1 overflow-y-auto">
+                <SellerOrderRowDetail
+                  shopId={shopId}
+                  order={selectedOrder}
+                  nowMs={nowMs}
+                  busy={busyId === selectedOrder.id}
+                  labelUrl={labelLinks[selectedOrder.id]}
+                  onCreateShipment={() =>
+                    void createShipment(selectedOrder.id)
+                  }
+                  onPrintLabel={() =>
+                    void printShippingLabel(selectedOrder.id)
+                  }
+                />
+              </div>
+            </>
+          )}
+        </DialogContent>
+      </Dialog>
 
       {/* Reject Order Modal (Figma 48:1644) */}
       <Dialog

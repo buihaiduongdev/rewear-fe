@@ -6,6 +6,7 @@
  * OpenAPI spec version: 1.0
  */
 import type {
+  RatingsControllerEligibility200,
   RatingsControllerHistory200,
   RatingsControllerHistoryParams,
   RatingsControllerMine200,
@@ -41,6 +42,17 @@ export const ratingsControllerMine = (
 ) => {
   return orvalRequest<RatingsControllerMine200>(
     { url: `/api/ratings/mine`, method: 'GET', params },
+    options,
+  );
+};
+export const ratingsControllerEligibility = (
+  orderId: string,
+  options?: SecondParameter<
+    typeof orvalRequest<RatingsControllerEligibility200>
+  >,
+) => {
+  return orvalRequest<RatingsControllerEligibility200>(
+    { url: `/api/ratings/orders/${orderId}/eligibility`, method: 'GET' },
     options,
   );
 };
@@ -115,6 +127,9 @@ export type RatingsControllerShopResult = NonNullable<
 >;
 export type RatingsControllerMineResult = NonNullable<
   Awaited<ReturnType<typeof ratingsControllerMine>>
+>;
+export type RatingsControllerEligibilityResult = NonNullable<
+  Awaited<ReturnType<typeof ratingsControllerEligibility>>
 >;
 export type RatingsControllerUpsertResult = NonNullable<
   Awaited<ReturnType<typeof ratingsControllerUpsert>>

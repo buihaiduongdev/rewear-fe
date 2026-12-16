@@ -10,7 +10,19 @@ import {
   type PolicyModalType,
 } from '@/shared/components/marketplace/PolicyModals';
 import { ShopAvatar } from '@/shared/components/marketplace/ShopAvatar';
-import { Menu, X } from 'lucide-react';
+import {
+  ClipboardList,
+  LayoutDashboard,
+  Menu,
+  MessageSquare,
+  RotateCcw,
+  Settings,
+  Shirt,
+  Star,
+  Wallet,
+  X,
+  type LucideIcon,
+} from 'lucide-react';
 import { useSession } from 'next-auth/react';
 
 import type { SellerNavKey } from '../types';
@@ -24,15 +36,15 @@ interface SellerWorkspaceLayoutProps {
   shopLogo?: string | null;
 }
 
-const NAV_ITEMS: { key: SellerNavKey; label: string; href?: string }[] = [
-  { key: 'overview', label: 'Overview' },
-  { key: 'products', label: 'Products' },
-  { key: 'orders', label: 'Orders' },
-  { key: 'returns', label: 'Returns' },
-  { key: 'funds', label: 'Funds' },
-  { key: 'reviews', label: 'Reviews' },
-  { key: 'settings', label: 'Shop settings' },
-  { key: 'messages', label: 'Messages' },
+const NAV_ITEMS: { key: SellerNavKey; label: string; icon: LucideIcon }[] = [
+  { key: 'overview', label: 'Overview', icon: LayoutDashboard },
+  { key: 'products', label: 'Products', icon: Shirt },
+  { key: 'orders', label: 'Orders', icon: ClipboardList },
+  { key: 'returns', label: 'Returns', icon: RotateCcw },
+  { key: 'funds', label: 'Funds', icon: Wallet },
+  { key: 'reviews', label: 'Reviews', icon: Star },
+  { key: 'settings', label: 'Shop settings', icon: Settings },
+  { key: 'messages', label: 'Messages', icon: MessageSquare },
 ];
 
 export function SellerWorkspaceLayout({
@@ -77,27 +89,48 @@ export function SellerWorkspaceLayout({
 
       {/* Sidebar */}
       <aside
-        className={`border-rewear-border bg-rewear-surface fixed inset-y-0 left-0 z-40 flex w-60 flex-col justify-between border-r p-6 transition-transform lg:static lg:translate-x-0 ${
+        className={`border-rewear-border bg-rewear-surface fixed inset-y-0 left-0 z-40 flex w-60 shrink-0 flex-col justify-between border-r px-5 pb-6 transition-transform lg:sticky lg:top-0 lg:h-dvh lg:translate-x-0 ${
           mobileMenuOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
-        <div className="space-y-8">
-          <Link href="/" className="inline-flex items-center">
-            <Image
-              src="/brands/rewear-wordmark.svg"
-              alt="RE.WEAR"
-              width={91}
-              height={16}
-              className="h-auto w-[84px]"
-              unoptimized
-            />
-          </Link>
+        <div className="space-y-6">
+          <div className="space-y-4">
+            <div className="flex h-16 items-center px-1 sm:h-20">
+              <Link href="/" className="inline-flex items-center">
+                <Image
+                  src="/brands/rewear-wordmark.svg"
+                  alt="RE.WEAR"
+                  width={91}
+                  height={16}
+                  className="h-auto w-[84px]"
+                  unoptimized
+                />
+              </Link>
+            </div>
+
+            <Link
+              href={shopId ? `/shops/${shopId}` : '/account'}
+              onClick={() => setMobileMenuOpen(false)}
+              className="border-rewear-border hover:bg-rewear-soft/60 flex items-center gap-3 border-b px-1.5 pb-5 pt-1 transition"
+            >
+              <ShopAvatar
+                name={shopName}
+                logoUrl={shopLogo}
+                size="md"
+                className="border-rewear-border shrink-0 border"
+              />
+              <span className="text-rewear-text min-w-0 truncate text-sm font-semibold">
+                {shopName}
+              </span>
+            </Link>
+          </div>
 
           {/* Navigation Items */}
-          <nav className="space-y-1.5" aria-label="Seller workspace">
+          <nav className="space-y-1" aria-label="Seller workspace">
             {NAV_ITEMS.map((item) => {
               const isActive = activeNav === item.key;
-              const itemClasses = `flex h-11 w-full items-center px-3.5 text-left text-sm font-semibold transition ${
+              const Icon = item.icon;
+              const itemClasses = `flex h-10 w-full items-center gap-2.5 px-3.5 text-left text-sm font-semibold transition ${
                 isActive
                   ? 'bg-rewear-accent text-rewear-text'
                   : 'text-rewear-text hover:bg-rewear-soft'
@@ -110,6 +143,7 @@ export function SellerWorkspaceLayout({
                     onClick={() => setMobileMenuOpen(false)}
                     className={itemClasses}
                   >
+                    <Icon size={16} aria-hidden="true" className="shrink-0" />
                     {item.label}
                   </Link>
                 );
@@ -123,6 +157,7 @@ export function SellerWorkspaceLayout({
                   }}
                   className={itemClasses}
                 >
+                  <Icon size={16} aria-hidden="true" className="shrink-0" />
                   {item.label}
                 </button>
               );
@@ -131,10 +166,10 @@ export function SellerWorkspaceLayout({
         </div>
 
         {/* View marketplace link: Figma 48:2088 */}
-        <div className="pt-8">
+        <div className="border-rewear-border border-t pt-4">
           <Link
             href="/"
-            className="text-rewear-text hover:text-rewear-muted inline-flex items-center gap-1.5 text-sm font-semibold transition"
+            className="text-rewear-text hover:text-rewear-muted inline-flex items-center gap-1.5 px-3.5 text-sm font-semibold transition"
           >
             View marketplace ↗
           </Link>
@@ -153,20 +188,6 @@ export function SellerWorkspaceLayout({
               {accountName}
             </Link>
           )}
-          <Link
-            href={shopId ? `/shops/${shopId}` : '/account'}
-            className="hover:bg-rewear-soft inline-flex min-h-11 items-center gap-2.5 px-2.5 transition"
-          >
-            <span className="text-rewear-text text-sm font-semibold">
-              {shopName}
-            </span>
-            <ShopAvatar
-              name={shopName}
-              logoUrl={shopLogo}
-              size="sm"
-              className="border-rewear-border border"
-            />
-          </Link>
         </header>
 
         {/* Page Content Slot */}

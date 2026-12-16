@@ -2,6 +2,7 @@
 
 import { ListPagination } from '@/shared/components/marketplace/ListPagination';
 import { ProductPhoto } from '@/shared/components/marketplace/ProductPhoto';
+import { Badge } from '@/shared/components/ui/badge';
 import { formatCondition, formatPrice } from '@/shared/utils/product';
 import { CheckCircle2, Search } from 'lucide-react';
 
@@ -19,12 +20,15 @@ const STATUS_TABS: Array<{ key: ModerationStatusTab; label: string }> = [
   { key: 'SUSPENDED', label: 'Suspended' },
 ];
 
-const STATUS_STYLE: Record<string, string> = {
-  PENDING_REVIEW: 'border-amber-300 bg-amber-50 text-amber-900',
-  ACTIVE: 'border-rewear-text bg-rewear-accent text-rewear-text',
-  DRAFT: 'border-rewear-border bg-rewear-soft text-rewear-muted',
-  INACTIVE: 'border-rewear-border bg-rewear-soft text-rewear-muted',
-  SUSPENDED: 'border-red-300 bg-red-50 text-[#BA1A1A]',
+const STATUS_VARIANTS: Record<
+  string,
+  'warning' | 'success' | 'secondary' | 'destructive'
+> = {
+  PENDING_REVIEW: 'warning',
+  ACTIVE: 'success',
+  DRAFT: 'secondary',
+  INACTIVE: 'secondary',
+  SUSPENDED: 'destructive',
 };
 
 export function AdminProductModerationPage() {
@@ -183,14 +187,9 @@ export function AdminProductModerationPage() {
                       {formatPrice(item.price)}
                     </td>
                     <td className="px-4 py-3.5">
-                      <span
-                        className={`inline-flex rounded-[8px] border px-2.5 py-1 text-xs font-semibold ${
-                          STATUS_STYLE[item.status] ??
-                          'border-rewear-border bg-rewear-soft text-rewear-text'
-                        }`}
-                      >
+                      <Badge variant={STATUS_VARIANTS[item.status] ?? 'secondary'}>
                         {item.status.replace('_', ' ')}
-                      </span>
+                      </Badge>
                     </td>
                     <td className="px-4 py-3.5 text-right">
                       <button

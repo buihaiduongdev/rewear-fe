@@ -4,6 +4,7 @@ import { useState } from 'react';
 
 import Link from 'next/link';
 
+import { Badge } from '@/shared/components/ui/badge';
 import { Select } from '@/shared/components/ui/select';
 import { ArrowLeft, CheckCircle2, Tag } from 'lucide-react';
 
@@ -13,35 +14,20 @@ import { SellerListingPhotosCard } from './SellerListingPhotosCard';
 import { SellerListingSpecsFieldsets } from './SellerListingSpecsFieldsets';
 import { SellerListingStatusBanners } from './SellerListingStatusBanners';
 
-const STATUS_BADGE_MAP: Record<string, { label: string; className: string }> = {
-  DRAFT: {
-    label: 'Draft',
-    className: 'border-rewear-border bg-rewear-soft text-rewear-text',
-  },
-  PENDING_REVIEW: {
-    label: 'In review',
-    className: 'border-amber-300 bg-amber-50 text-amber-900',
-  },
-  ACTIVE: {
-    label: 'Active',
-    className: 'border-rewear-text bg-rewear-accent text-rewear-text',
-  },
-  INACTIVE: {
-    label: 'Inactive',
-    className: 'border-rewear-border bg-rewear-soft text-rewear-muted',
-  },
-  HELD: {
-    label: 'Held',
-    className: 'border-rewear-border bg-rewear-soft text-rewear-muted',
-  },
-  SOLD: {
-    label: 'Sold',
-    className: 'border-rewear-border bg-rewear-soft text-rewear-muted',
-  },
-  SUSPENDED: {
-    label: 'Suspended',
-    className: 'border-red-300 bg-red-50 text-red-800',
-  },
+const STATUS_BADGE_MAP: Record<
+  string,
+  {
+    label: string;
+    variant: 'secondary' | 'warning' | 'success' | 'outline' | 'destructive';
+  }
+> = {
+  DRAFT: { label: 'Draft', variant: 'secondary' },
+  PENDING_REVIEW: { label: 'In review', variant: 'warning' },
+  ACTIVE: { label: 'Active', variant: 'success' },
+  INACTIVE: { label: 'Inactive', variant: 'outline' },
+  HELD: { label: 'Held', variant: 'outline' },
+  SOLD: { label: 'Sold', variant: 'secondary' },
+  SUSPENDED: { label: 'Suspended', variant: 'destructive' },
 };
 
 const ATTRIBUTE_FIELDS = [
@@ -154,11 +140,7 @@ export function SellerListingEditorPage({ shopId }: { shopId: string }) {
               {productId ? 'Edit listing' : 'Create listing'}
             </h1>
             {statusBadge && (
-              <span
-                className={`inline-flex items-center rounded-[8px] border px-2.5 py-1 text-xs font-semibold ${statusBadge.className}`}
-              >
-                {statusBadge.label}
-              </span>
+              <Badge variant={statusBadge.variant}>{statusBadge.label}</Badge>
             )}
           </div>
         </div>
