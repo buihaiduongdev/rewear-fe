@@ -82,6 +82,7 @@ export const SELLER_ORDER_FILTER_GROUPS = [
       ['delivered', 'Delivered'],
       ['completed', 'Completed'],
       ['dispute', 'Disputed'],
+      ['returns', 'Returns'],
       ['cancelled', 'Cancelled'],
     ],
   },
