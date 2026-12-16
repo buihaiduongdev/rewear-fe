@@ -192,8 +192,8 @@ describe('SellerOrdersSection', () => {
       error: { isAxiosError: true, response: { status: 503 } },
       refetch,
     });
-    fireEvent.click(screen.getByText('RW-BBB2222222'));
-    fireEvent.click(screen.getByText('RW-BBB2222222'));
+    fireEvent.click(screen.getByRole('button', { name: /close/i }));
+    fireEvent.click(screen.getAllByText('RW-BBB2222222')[0]);
     expect(
       screen.getByText('Could not load carrier shipment details.'),
     ).toBeInTheDocument();
@@ -303,8 +303,8 @@ describe('SellerOrdersSection', () => {
         },
       },
     });
-    fireEvent.click(screen.getByText('RW-BBB2222222'));
-    fireEvent.click(screen.getByText('RW-BBB2222222'));
+    fireEvent.click(screen.getByRole('button', { name: /close/i }));
+    fireEvent.click(screen.getAllByText('RW-BBB2222222')[0]);
     fireEvent.click(screen.getByRole('button', { name: 'Print A5 label' }));
     await waitFor(() =>
       expect(shipmentControllerLabel).toHaveBeenCalledWith(

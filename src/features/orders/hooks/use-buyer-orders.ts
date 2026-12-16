@@ -51,11 +51,13 @@ export function useBuyerOrders() {
   };
   const enabled = status === 'authenticated' && !session?.error;
   const hasClientFilter =
-    Boolean(search.trim()) || paymentFilter !== 'all';
+    Boolean(search.trim()) ||
+    paymentFilter !== 'all' ||
+    sortBy !== 'newest';
   const params = {
     limit: hasClientFilter ? 100 : limit + 1,
     offset: hasClientFilter ? 0 : offset,
-    ...(!search.trim() && filter !== 'all' ? { status: filter } : {}),
+    ...(filter !== 'all' ? { status: filter } : {}),
   };
   const orders = useOrderControllerBuyerList(params, {
     query: { enabled, queryKey: ['buyer-orders', session?.user.id, params] },

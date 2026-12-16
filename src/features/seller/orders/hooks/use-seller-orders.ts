@@ -59,16 +59,15 @@ export function useSellerOrders(
     return () => clearInterval(timer);
   }, []);
 
-  const normalizedSearch = search.trim().toLowerCase();
   const hasClientFilter =
-    Boolean(normalizedSearch) || paymentFilter !== 'all';
+    Boolean(search.trim()) ||
+    paymentFilter !== 'all' ||
+    sortBy !== 'newest';
 
   const ordersQuery = useOrderControllerShopList(
     shopId,
     {
-      ...(!normalizedSearch && statusFilter !== 'all'
-        ? { status: statusFilter }
-        : {}),
+      ...(statusFilter !== 'all' ? { status: statusFilter } : {}),
       limit: hasClientFilter ? 100 : limit + 1,
       offset: hasClientFilter ? 0 : offset,
     },
