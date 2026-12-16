@@ -1027,3 +1027,10 @@ Ghi một mục cho mỗi task có dùng AI. Cập nhật liên kết PR/commit 
 - **Mục tiêu:** Đưa thành phần phân trang dùng chung về một nơi duy nhất và thay thế toàn bộ các cụm phân trang viết tay rải rác ở trang mua sắm, gian hàng, người bán và quản trị viên.
 - **AI đã hỗ trợ:** Thiết kế component phân trang dùng chung hỗ trợ cả chế độ có tổng số trang (`totalPages` + dấu `...`) lẫn chế độ `hasNext` và tùy chọn chọn số dòng mỗi trang; thay thế 10 vị trí phân trang rời rạc; kiểm tra TypeScript (`tsc --noEmit`) và chạy test mục tiêu.
 - **Sinh viên đã rà soát & đối chiếu:** Xác nhận giữ nguyên logic điều hướng phân trang dạng stack cursor ở màn hình đối soát COD để không làm sai luồng trang; kiểm tra diff và test đạt trước khi mở PR.
+
+### 2026-12-16 — Tinh chỉnh trải nghiệm luồng thanh toán, đơn hàng, tài khoản, cửa hàng và không gian người bán
+
+- **PR:** #87 (branch `feat/ux-checkout-orders-shop-seller-ui`, commit `6752a4c`)
+- **Mục tiêu:** Cải thiện trải nghiệm người dùng theo phản hồi thiết kế thực tế trên các luồng Checkout, Orders, Account, Shop Storefront, Product Detail và Seller Workspace, đồng thời thay thế toàn bộ native select bằng custom dropdown đồng bộ giao diện.
+- **AI đã hỗ trợ:** Tái cấu trúc tóm tắt thanh toán, đồng bộ item card giữa giỏ hàng và thanh toán, nhóm bộ lọc đơn hàng Before/After delivery, chuyển trang tài khoản sang chỉnh sửa inline, gom đánh giá cửa hàng vào drawer bên trái kèm tab About và dấu tích xác thực xanh lá, chia tab cho form tạo sản phẩm và xây dựng component Select dùng chung theo theme sáng.
+- **Sinh viên đã rà soát & đối chiếu:** Kiểm tra trực tiếp từng màn hình trên trình duyệt để bỏ các subtitle thừa, cân chỉnh ngữ nghĩa icon và xác nhận toàn bộ kiểm thử lint/type/integration đạt 100%.

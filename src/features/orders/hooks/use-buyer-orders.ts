@@ -1,6 +1,8 @@
 'use client';
 
-import { parseAsStringLiteral, useQueryStates } from 'nuqs';
+import { useState } from 'react';
+
+import { parseAsInteger, parseAsStringLiteral, useQueryStates } from 'nuqs';
 
 import type { OrderControllerBuyerListStatus } from '@/shared/api/models';
 import { useOrderControllerBuyerList } from '@/shared/api/query-generated/orders/orders';
@@ -11,7 +13,6 @@ export const BUYER_ORDERS_PAGE_SIZE = 20;
 
 const BUYER_ORDER_FILTERS = [
   'all',
-  'waiting',
   'pending',
   'preparing',
   'shipping',
@@ -24,20 +25,53 @@ const BUYER_ORDER_FILTERS = [
 
 const BUYER_ORDERS_SEARCH_PARAMS = {
   offset: parseAsOffset,
+  limit: parseAsInteger.withDefault(BUYER_ORDERS_PAGE_SIZE),
   status: parseAsStringLiteral(BUYER_ORDER_FILTERS).withDefault('all'),
 };
 
+const BEFORE_DELIVERY_FILTERS = new Set<string>([
+  'pending',
+  'preparing',
+  'shipping',
+]);
+
 export function useBuyerOrders() {
   const { data: session, status } = useSession();
-  const [{ offset, status: filter }, setQuery] = useQueryStates(
+  const [{ offset, limit: rawLimit, status: filter }, setQuery] = useQueryStates(
     BUYER_ORDERS_SEARCH_PARAMS,
   );
+  const limit = rawLimit > 0 && rawLimit <= 100 ? rawLimit : BUYER_ORDERS_PAGE_SIZE;
+  const [expandedGroup, setExpandedGroup] = useState<'before' | 'after' | null>(
+    () =>
+      filter === 'all'
+        ? null
+        : BEFORE_DELIVERY_FILTERS.has(filter)
+          ? 'before'
+          : 'after',
+  );
   const setOffset = (nextOffset: number) => setQuery({ offset: nextOffset });
-  const setFilter = (nextFilter: (typeof BUYER_ORDER_FILTERS)[number]) =>
+  const setLimit = (nextLimit: number) =>
+    setQuery({ limit: nextLimit, offset: 0 });
+  const setFilter = (nextFilter: (typeof BUYER_ORDER_FILTERS)[number]) => {
     setQuery({ status: nextFilter, offset: 0 });
+    if (nextFilter === 'all') {
+      setExpandedGroup(null);
+    } else {
+      setExpandedGroup(
+        BEFORE_DELIVERY_FILTERS.has(nextFilter) ? 'before' : 'after',
+      );
+    }
+  };
+  const selectGroup = (group: 'all' | 'before' | 'after') => {
+    if (group === 'all') {
+      setFilter('all');
+      return;
+    }
+    setExpandedGroup((prev) => (prev === group ? null : group));
+  };
   const enabled = status === 'authenticated' && !session?.error;
   const params = {
-    limit: BUYER_ORDERS_PAGE_SIZE + 1,
+    limit: limit + 1,
     offset,
     ...(filter === 'all' ? {} : { status: filter }),
   };
@@ -45,13 +79,17 @@ export function useBuyerOrders() {
     query: { enabled, queryKey: ['buyer-orders', session?.user.id, params] },
   });
   const items = orders.data?.data ?? [];
-  const visible = items.slice(0, BUYER_ORDERS_PAGE_SIZE);
+  const visible = items.slice(0, limit);
 
   return {
     offset,
     setOffset,
+    limit,
+    setLimit,
     filter,
     setFilter,
+    activeGroup: expandedGroup,
+    selectGroup,
     enabled,
     authLoading: status === 'loading',
     orders,

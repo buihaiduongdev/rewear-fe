@@ -8,11 +8,10 @@ import { ListPagination } from '@/shared/components/marketplace/ListPagination';
 import { MarketplaceFooter } from '@/shared/components/marketplace/MarketplaceFooter';
 import { MarketplaceHeader } from '@/shared/components/marketplace/MarketplaceHeader';
 import { MobileNavigation } from '@/shared/components/marketplace/MobileNavigation';
+import { Select } from '@/shared/components/ui/select';
+import { SlidersHorizontal } from 'lucide-react';
 
-import {
-  BUYER_ORDERS_PAGE_SIZE,
-  useBuyerOrders,
-} from '../hooks/use-buyer-orders';
+import { useBuyerOrders } from '../hooks/use-buyer-orders';
 import { ORDER_STATUS_LABELS } from '../utils/order-display';
 import { BuyerOrderCard } from './BuyerOrderCard';
 
@@ -21,8 +20,12 @@ export function BuyerOrdersPage() {
   const {
     offset,
     setOffset,
+    limit,
+    setLimit,
     filter,
     setFilter,
+    activeGroup,
+    selectGroup,
     enabled,
     authLoading,
     orders,
@@ -47,53 +50,107 @@ export function BuyerOrdersPage() {
           <h1 className="text-[28px] font-semibold md:text-[40px]">
             Your orders
           </h1>
-          <label className="text-sm font-semibold md:hidden">
-            Status{' '}
-            <select
+          <label className="inline-flex items-center gap-2 text-sm font-semibold md:hidden">
+            <span>Status</span>
+            <Select
               aria-label="Filter orders by status"
               value={filter}
+              icon={<SlidersHorizontal size={14} aria-hidden="true" />}
+              wrapperClassName="w-auto"
+              className="border-0 font-semibold"
               onChange={(event) =>
                 setFilter(event.target.value as typeof filter)
               }
-              className="bg-rewear-soft ml-2 min-h-11 px-3"
             >
               <option value="all">All orders</option>
-              {Object.entries(ORDER_STATUS_LABELS).map(([value, label]) => (
-                <option key={value} value={value}>
-                  {label}
-                </option>
-              ))}
-            </select>
+              {Object.entries(ORDER_STATUS_LABELS)
+                .filter(([value]) => value !== 'waiting')
+                .map(([value, label]) => (
+                  <option key={value} value={value}>
+                    {label}
+                  </option>
+                ))}
+            </Select>
           </label>
         </div>
         <nav
           aria-label="Order status"
-          className="mt-6 hidden gap-2 overflow-x-auto pb-1 md:flex"
+          className="mt-6 hidden flex-wrap items-center gap-2 md:flex"
         >
+          <button
+            type="button"
+            aria-pressed={filter === 'all' && activeGroup === null}
+            onClick={() => selectGroup('all')}
+            className={`min-h-10 shrink-0 rounded-md px-4 text-sm font-semibold transition-colors ${filter === 'all' && activeGroup === null ? 'bg-rewear-text text-white' : 'bg-rewear-soft text-rewear-text hover:opacity-80'}`}
+          >
+            All
+          </button>
+
           {(
             [
-              ['all', 'All'],
-              ['waiting', 'Awaiting payment'],
-              ['pending', 'Awaiting confirmation'],
-              ['preparing', 'Preparing'],
-              ['shipping', 'Shipping'],
-              ['delivered', 'Delivered'],
-              ['completed', 'Completed'],
-              ['dispute', 'In dispute'],
-              ['returns', 'Returns'],
-              ['cancelled', 'Cancelled'],
+              {
+                key: 'before',
+                label: 'Before delivery',
+                items: [
+                  ['pending', 'Awaiting confirmation'],
+                  ['preparing', 'Preparing'],
+                  ['shipping', 'Shipping'],
+                ],
+              },
+              {
+                key: 'after',
+                label: 'After delivery',
+                items: [
+                  ['delivered', 'Delivered'],
+                  ['completed', 'Completed'],
+                  ['dispute', 'In dispute'],
+                  ['returns', 'Returns'],
+                  ['cancelled', 'Cancelled'],
+                ],
+              },
             ] as const
-          ).map(([value, label]) => (
-            <button
-              key={value}
-              type="button"
-              aria-pressed={filter === value}
-              onClick={() => setFilter(value)}
-              className={`min-h-11 shrink-0 px-5 text-sm font-semibold ${filter === value ? 'bg-rewear-text text-white' : 'bg-rewear-soft text-rewear-text hover:opacity-80'}`}
-            >
-              {label}
-            </button>
-          ))}
+          ).map((group) => {
+            const isOpen = activeGroup === group.key;
+            return (
+              <div
+                key={group.key}
+                className="bg-rewear-soft/70 flex items-center rounded-md p-1"
+              >
+                <button
+                  type="button"
+                  aria-expanded={isOpen}
+                  aria-pressed={isOpen}
+                  onClick={() => selectGroup(group.key)}
+                  className={`min-h-8 shrink-0 rounded px-3 text-sm font-semibold transition-colors ${isOpen ? 'bg-rewear-text text-white' : 'text-rewear-text hover:bg-rewear-soft'}`}
+                >
+                  {group.label}
+                </button>
+                <div
+                  aria-hidden={!isOpen}
+                  className={`grid transition-[grid-template-columns,opacity,margin] duration-250 ease-out ${
+                    isOpen
+                      ? 'ml-1.5 grid-cols-[1fr] opacity-100'
+                      : 'pointer-events-none ml-0 grid-cols-[0fr] opacity-0'
+                  }`}
+                >
+                  <div className="flex items-center gap-1.5 overflow-hidden">
+                    {group.items.map(([value, label]) => (
+                      <button
+                        key={value}
+                        type="button"
+                        tabIndex={isOpen ? 0 : -1}
+                        aria-pressed={filter === value}
+                        onClick={() => setFilter(value)}
+                        className={`min-h-8 shrink-0 rounded px-3 text-xs font-semibold transition-colors ${filter === value ? 'bg-rewear-text text-white' : 'bg-rewear-surface text-rewear-text hover:opacity-80'}`}
+                      >
+                        {label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            );
+          })}
         </nav>
         {authLoading ? (
           <p role="status" className="text-rewear-muted py-10">
@@ -142,18 +199,16 @@ export function BuyerOrdersPage() {
             ))}
           </div>
         )}
-        {!orders.isError &&
-          (offset > 0 || items.length > BUYER_ORDERS_PAGE_SIZE) && (
-            <ListPagination
-              page={offset / BUYER_ORDERS_PAGE_SIZE + 1}
-              hasNext={items.length > BUYER_ORDERS_PAGE_SIZE}
-              isFetching={orders.isFetching}
-              onPageChange={(nextPage) =>
-                setOffset((nextPage - 1) * BUYER_ORDERS_PAGE_SIZE)
-              }
-              className="border-rewear-border border-t py-5"
-            />
-          )}
+        {!orders.isError && (offset > 0 || items.length > limit) && (
+          <ListPagination
+            page={Math.floor(offset / limit) + 1}
+            limit={limit}
+            hasNext={items.length > limit}
+            isFetching={orders.isFetching}
+            onPageChange={(nextPage) => setOffset((nextPage - 1) * limit)}
+            onLimitChange={setLimit}
+          />
+        )}
       </main>
       <MarketplaceFooter />
       <MobileNavigation

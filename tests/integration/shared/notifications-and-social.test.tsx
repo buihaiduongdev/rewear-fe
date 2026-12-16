@@ -293,9 +293,8 @@ describe('Notifications, Reviews, Follow & Report', () => {
       screen.getByRole('button', { name: /Report listing \/ shop/i }),
     );
     fireEvent.click(await screen.findByRole('button', { name: 'This shop' }));
-    fireEvent.change(screen.getByLabelText('Reason'), {
-      target: { value: 'COUNTERFEIT' },
-    });
+    fireEvent.click(screen.getByLabelText('Reason'));
+    fireEvent.click(screen.getByRole('option', { name: /Counterfeit/i }));
     fireEvent.change(screen.getByLabelText(/Details/i), {
       target: {
         value: 'Photos appear to show counterfeit tags and stitching.',

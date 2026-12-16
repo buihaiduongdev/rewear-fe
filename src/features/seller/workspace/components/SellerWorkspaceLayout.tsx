@@ -11,6 +11,7 @@ import {
 } from '@/shared/components/marketplace/PolicyModals';
 import { ShopAvatar } from '@/shared/components/marketplace/ShopAvatar';
 import { Menu, X } from 'lucide-react';
+import { useSession } from 'next-auth/react';
 
 import type { SellerNavKey } from '../types';
 
@@ -18,6 +19,7 @@ interface SellerWorkspaceLayoutProps {
   children: React.ReactNode;
   activeNav?: SellerNavKey;
   onSelectNav?: (nav: SellerNavKey) => void;
+  shopId?: string;
   shopName?: string;
   shopLogo?: string | null;
 }
@@ -37,11 +39,14 @@ export function SellerWorkspaceLayout({
   children,
   activeNav = 'overview',
   onSelectNav,
+  shopId,
   shopName = 'My shop',
   shopLogo,
 }: SellerWorkspaceLayoutProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false);
   const [policyModal, setPolicyModal] = React.useState<PolicyModalType>(null);
+  const { data: session } = useSession();
+  const accountName = session?.user?.name;
 
   return (
     <div className="bg-rewear-surface text-rewear-text flex min-h-dvh flex-col lg:flex-row">
@@ -70,29 +75,29 @@ export function SellerWorkspaceLayout({
         </div>
       </div>
 
-      {/* Sidebar: Figma 1:476 / 48:2075 */}
+      {/* Sidebar */}
       <aside
-        className={`border-rewear-border fixed inset-y-0 left-0 z-40 flex w-64 flex-col justify-between border-r bg-[#FAF9F6] p-6 transition-transform lg:static lg:translate-x-0 ${
+        className={`border-rewear-border bg-rewear-surface fixed inset-y-0 left-0 z-40 flex w-60 flex-col justify-between border-r p-6 transition-transform lg:static lg:translate-x-0 ${
           mobileMenuOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
         <div className="space-y-8">
-          {/* Logo & Shop Subtitle */}
-          <div className="space-y-3">
-            <Link
-              href="/"
-              className="text-rewear-text block font-sans text-[22px] font-semibold tracking-tight"
-            >
-              RE.WEAR
-            </Link>
-            <p className="text-rewear-muted text-sm">{shopName}</p>
-          </div>
+          <Link href="/" className="inline-flex items-center">
+            <Image
+              src="/brands/rewear-wordmark.svg"
+              alt="RE.WEAR"
+              width={91}
+              height={16}
+              className="h-auto w-[84px]"
+              unoptimized
+            />
+          </Link>
 
-          {/* Navigation Items: Figma 48:2075 */}
-          <nav className="space-y-3" aria-label="Seller workspace">
+          {/* Navigation Items */}
+          <nav className="space-y-1.5" aria-label="Seller workspace">
             {NAV_ITEMS.map((item) => {
               const isActive = activeNav === item.key;
-              const itemClasses = `flex h-11 w-full items-center rounded-[8px] px-3 text-left text-sm font-semibold transition ${
+              const itemClasses = `flex h-11 w-full items-center px-3.5 text-left text-sm font-semibold transition ${
                 isActive
                   ? 'bg-rewear-accent text-rewear-text'
                   : 'text-rewear-text hover:bg-rewear-soft'
@@ -138,22 +143,30 @@ export function SellerWorkspaceLayout({
 
       {/* Main Column */}
       <div className="flex min-w-0 flex-1 flex-col">
-        {/* Header: Figma 1:453 */}
-        <header className="border-rewear-border flex h-16 items-center justify-end border-b px-6 sm:h-20 lg:px-8">
-          <div className="flex items-center gap-4">
-            {/* Shop Profile */}
-            <div className="flex items-center gap-2.5">
-              <span className="text-rewear-text text-sm font-semibold">
-                {shopName}
-              </span>
-              <ShopAvatar
-                name={shopName}
-                logoUrl={shopLogo}
-                size="sm"
-                className="border-rewear-border border"
-              />
-            </div>
-          </div>
+        {/* Header */}
+        <header className="border-rewear-border flex h-16 items-center justify-end gap-4 border-b px-6 sm:h-20 lg:px-8">
+          {accountName && (
+            <Link
+              href="/account"
+              className="text-rewear-muted hover:text-rewear-text inline-flex min-h-11 items-center px-2 text-sm font-medium transition"
+            >
+              {accountName}
+            </Link>
+          )}
+          <Link
+            href={shopId ? `/shops/${shopId}` : '/account'}
+            className="hover:bg-rewear-soft inline-flex min-h-11 items-center gap-2.5 px-2.5 transition"
+          >
+            <span className="text-rewear-text text-sm font-semibold">
+              {shopName}
+            </span>
+            <ShopAvatar
+              name={shopName}
+              logoUrl={shopLogo}
+              size="sm"
+              className="border-rewear-border border"
+            />
+          </Link>
         </header>
 
         {/* Page Content Slot */}

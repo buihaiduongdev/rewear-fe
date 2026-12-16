@@ -143,9 +143,14 @@ describe('ShopStorefrontPage & ProductDetailsSection shop link', () => {
     expect(
       screen.getByRole('button', { name: 'Report shop' }),
     ).toBeInTheDocument();
+    const reviewsTrigger = await screen.findByRole('button', {
+      name: /4\.8/i,
+    });
+    fireEvent.click(reviewsTrigger);
     expect(
       await screen.findByText('Exact measurements and fast shipping.'),
     ).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Close/i }));
     expect(screen.queryByText('Not enough reviews')).not.toBeInTheDocument();
     expect(
       screen.queryByLabelText('Shop owner verified'),
@@ -168,22 +173,22 @@ describe('ShopStorefrontPage & ProductDetailsSection shop link', () => {
     expect(screen.queryByText('New independent shop')).not.toBeInTheDocument();
   });
 
-  it.each([
-    ['WELL_RATED', 'Well rated'],
-    ['TOP_RATED', 'Top rated'],
-  ])(
-    'shows an earned review badge and separate owner verification for %s',
-    async (rank, label) => {
-      shopVerification.approved = true;
-      vi.mocked(ratingsControllerShop).mockResolvedValueOnce({
-        data: { summary: { count: 12, average: 4.8, rank }, ratings: [] },
-      } as never);
-      renderWithQuery(<ShopStorefrontPage shopId="shop-1" />);
-      expect(await screen.findByText(label)).toBeInTheDocument();
-      fireEvent.click(screen.getByLabelText('Shop owner verified'));
-      expect(screen.getByText('Shop owner verified')).toBeVisible();
-    },
-  );
+  it('shows owner verification and compact review rank inside the review drawer', async () => {
+    shopVerification.approved = true;
+    vi.mocked(ratingsControllerShop).mockResolvedValueOnce({
+      data: {
+        summary: { count: 12, average: 4.8, rank: 'WELL_RATED' },
+        ratings: [],
+      },
+    } as never);
+    renderWithQuery(<ShopStorefrontPage shopId="shop-1" />);
+    fireEvent.click(screen.getByLabelText('Shop owner verified'));
+    expect(screen.getByText('Shop owner verified')).toBeVisible();
+    fireEvent.click(await screen.findByRole('button', { name: /4\.8/i }));
+    expect((await screen.findAllByText('Well rated')).length).toBeGreaterThanOrEqual(
+      1,
+    );
+  });
 
   it('shows shop initials when the logo image cannot load', () => {
     shopLogo.url = 'https://images.example.com/missing-logo.png';

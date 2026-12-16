@@ -1,8 +1,11 @@
 'use client';
 
+import { ChevronDown, MapPin } from 'lucide-react';
+
+import Link from 'next/link';
+
 import type { CheckoutControllerFind200 } from '@/shared/api/models';
-import { ProductPhoto } from '@/shared/components/marketplace/ProductPhoto';
-import { formatPrice } from '@/shared/utils/product';
+import { OrderItemRow } from '@/shared/components/marketplace/OrderItemRow';
 
 import type {
   getShippingEstimateState,
@@ -28,63 +31,77 @@ export function CheckoutOrdersColumn({
 }) {
   return (
     <div className="space-y-8 md:space-y-10">
-      <section className="space-y-2">
-        <h2 className="text-lg leading-6 font-semibold md:text-[28px] md:leading-[34px] md:tracking-[-0.02em]">
-          Delivery address
-        </h2>
-        <div className="space-y-1 text-sm md:text-base">
-          <p className="font-normal">
+      <details className="group border-rewear-border bg-rewear-soft/40 rounded-lg border">
+        <summary className="flex cursor-pointer list-none items-center justify-between gap-3 rounded-lg px-4 py-3 [&::-webkit-details-marker]:hidden">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <MapPin
+              size={16}
+              strokeWidth={1.75}
+              className="text-rewear-muted shrink-0"
+              aria-hidden="true"
+            />
+            <div className="min-w-0">
+              <span className="text-rewear-text text-sm font-semibold">
+                Delivery address
+              </span>
+              <p className="text-rewear-muted truncate text-xs group-open:hidden">
+                {data.address.recipientName} · {data.address.addressLine1},{' '}
+                {data.address.provinceName}
+              </p>
+            </div>
+          </div>
+          <div className="flex shrink-0 items-center gap-3">
+            <button
+              type="button"
+              disabled={!canChangeAddress}
+              onClick={(e) => {
+                e.preventDefault();
+                onOpenAddressModal();
+              }}
+              className="text-rewear-text cursor-pointer text-xs font-semibold hover:underline disabled:opacity-50"
+            >
+              Change
+            </button>
+            <ChevronDown
+              size={16}
+              className="text-rewear-muted transition-transform group-open:rotate-180"
+              aria-hidden="true"
+            />
+          </div>
+        </summary>
+        <div className="border-rewear-border/70 space-y-1 border-t px-4 py-3 text-sm">
+          <p className="font-medium">
             {data.address.recipientName} · {data.address.phone}
           </p>
           <p className="text-rewear-muted">
             {data.address.addressLine1}, {data.address.wardName},{' '}
             {data.address.provinceName}
           </p>
-          <div className="pt-1">
-            <button
-              type="button"
-              disabled={!canChangeAddress}
-              onClick={onOpenAddressModal}
-              className="text-rewear-text cursor-pointer text-sm font-semibold hover:underline disabled:opacity-50"
-            >
-              Change
-            </button>
-          </div>
         </div>
-      </section>
+      </details>
 
       {data.orders.map((order) => (
         <section key={order.id} className="space-y-4 md:space-y-[18px]">
           <h2 className="text-lg leading-6 font-semibold md:text-[28px] md:leading-[34px] md:tracking-[-0.02em]">
-            {order.shopName}
+            <Link
+              href={`/shops/${encodeURIComponent(order.shopId)}`}
+              className="hover:underline"
+            >
+              {order.shopName}
+            </Link>
           </h2>
           <div className="space-y-6">
             {order.items.map((item) => (
-              <article
+              <OrderItemRow
                 key={item.productId}
-                className="grid grid-cols-[80px_minmax(0,1fr)] gap-x-4 gap-y-2.5 md:grid-cols-[148px_minmax(0,1fr)] md:items-start md:gap-x-6 md:gap-y-3"
-              >
-                <div className="bg-rewear-soft relative aspect-[4/5] w-20 shrink-0 self-start md:w-[148px]">
-                  <ProductPhoto
-                    title={item.title}
-                    url={item.coverUrl}
-                    sizes="(min-width: 768px) 148px, 80px"
-                  />
-                </div>
-                <div className="flex min-w-0 flex-1 flex-col items-start gap-1.5 md:gap-2.5">
-                  <h3 className="text-base leading-6 md:text-[28px] md:leading-[34px] md:font-semibold md:tracking-[-0.02em]">
-                    {item.title}
-                  </h3>
-                  {item.size && (
-                    <p className="text-rewear-muted text-sm md:text-base">
-                      {item.size}
-                    </p>
-                  )}
-                  <p className="text-base leading-6 font-semibold tabular-nums md:text-[28px] md:leading-[34px] md:tracking-[-0.02em]">
-                    {formatPrice(item.price)}
-                  </p>
-                </div>
-              </article>
+                productId={item.productId}
+                title={item.title}
+                coverUrl={item.coverUrl}
+                size={item.size}
+                color={(item as { color?: string | null }).color}
+                condition={item.condition}
+                price={item.price}
+              />
             ))}
           </div>
 

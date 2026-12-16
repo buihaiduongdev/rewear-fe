@@ -6,6 +6,8 @@ import {
   DialogDescription,
   DialogTitle,
 } from '@/shared/components/ui/dialog';
+import { Select } from '@/shared/components/ui/select';
+import { AlertCircle, Package } from 'lucide-react';
 
 import type { OrderIssueInput } from '../api/order-issue.api';
 import { useReportIssueDialog } from '../hooks/use-report-issue-dialog';
@@ -49,7 +51,7 @@ export function ReportIssueDialog({
     <Dialog open={open} onOpenChange={setOpen}>
       <button
         type="button"
-        className="border-rewear-border min-h-12 w-full border font-semibold"
+        className="border-rewear-border hover:bg-rewear-soft hover:border-rewear-text/40 min-h-12 w-full cursor-pointer border font-semibold transition-colors"
         onClick={openDialog}
       >
         Report an issue
@@ -62,8 +64,9 @@ export function ReportIssueDialog({
         <form onSubmit={handleSubmit} noValidate className="grid gap-4">
           <label className="grid gap-1">
             Item
-            <select
-              className="border-rewear-border min-h-11 border p-2"
+            <Select
+              icon={<Package size={14} aria-hidden="true" />}
+              className="bg-rewear-surface"
               {...register('productId')}
             >
               {items.map((item) => (
@@ -71,19 +74,20 @@ export function ReportIssueDialog({
                   {item.title}
                 </option>
               ))}
-            </select>
+            </Select>
           </label>
           <label className="grid gap-1">
             Issue
-            <select
-              className="border-rewear-border min-h-11 border p-2"
+            <Select
+              icon={<AlertCircle size={14} aria-hidden="true" />}
+              className="bg-rewear-surface"
               {...register('kind')}
             >
               <option value="NOT_AS_DESCRIBED">Not as described</option>
               <option value="WRONG_ITEM">Wrong item</option>
               <option value="MISSING_ITEM">Missing item</option>
               <option value="TRANSIT_DAMAGE">Damaged in transit</option>
-            </select>
+            </Select>
           </label>
           <label className="grid gap-1">
             Description

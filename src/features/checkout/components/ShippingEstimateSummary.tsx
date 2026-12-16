@@ -1,18 +1,31 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
+
+import { Banknote, QrCode } from 'lucide-react';
 
 import { getApiErrorMessage } from '@/shared/api/api-error';
 import type { CheckoutControllerFind200 } from '@/shared/api/models';
 import { useCheckoutControllerQuote } from '@/shared/api/query-generated/checkout/checkout';
 import { formatPrice } from '@/shared/utils/product';
+import { cn } from 'cn';
 
 import type { PaymentMethodId } from '../types';
 import {
   getShippingEstimateState,
   type ShippingQuote,
 } from '../utils/shipping-estimate-state';
-import { getPaymentMethodLabel } from './PaymentMethodModal';
+
+const PAYMENT_METHODS: { id: PaymentMethodId; name: string }[] = [
+  { id: 'PAYOS', name: 'VietQR' },
+  { id: 'COD', name: 'Cash on Delivery (COD)' },
+];
+
+export function getPaymentMethodLabel(method: PaymentMethodId): string {
+  return (
+    PAYMENT_METHODS.find((item) => item.id === method)?.name ?? 'VietQR'
+  );
+}
 
 type Checkout = CheckoutControllerFind200['data'];
 type State = ReturnType<typeof getShippingEstimateState>;
@@ -58,7 +71,7 @@ export function ShippingEstimateSummary({
   state,
   onQuote,
   selectedPaymentMethod = 'PAYOS',
-  onChangePaymentMethod,
+  onSelectPaymentMethod,
   coinDiscount = 0,
   useWallet = false,
   payableTotal,
@@ -69,12 +82,13 @@ export function ShippingEstimateSummary({
   quote: ShippingQuote | undefined;
   onQuote: (quote: ShippingQuote) => void;
   selectedPaymentMethod?: PaymentMethodId;
-  onChangePaymentMethod?: () => void;
+  onSelectPaymentMethod?: (method: PaymentMethodId) => void;
   coinDiscount?: number;
   useWallet?: boolean;
   payableTotal?: number;
   addressPending?: boolean;
 }) {
+  const [paymentExpanded, setPaymentExpanded] = useState(false);
   const refresh = useCheckoutControllerQuote({
     mutation: {
       meta: { skipSuccessToast: true, skipErrorToast: true },
@@ -115,7 +129,7 @@ export function ShippingEstimateSummary({
         <span className="text-rewear-muted">
           Shipping · {sellerCount} {sellerCount === 1 ? 'seller' : 'sellers'}
         </span>
-        <span className="text-sm font-semibold">
+        <span className="text-sm font-semibold tabular-nums">
           {resolveShippingText(refresh.isPending, hasQuotedFee, quote)}
         </span>
       </div>
@@ -123,7 +137,7 @@ export function ShippingEstimateSummary({
       {coinDiscount > 0 && (
         <div className="flex items-center justify-between text-sm">
           <span className="text-rewear-muted">Reward coins applied</span>
-          <span className="font-semibold text-emerald-700">
+          <span className="font-semibold text-emerald-700 tabular-nums">
             -{formatPrice(coinDiscount)}
           </span>
         </div>
@@ -132,7 +146,7 @@ export function ShippingEstimateSummary({
       {useWallet && (
         <div className="flex items-center justify-between text-sm">
           <span className="text-rewear-muted">Paid from RE.WEAR Wallet</span>
-          <span className="font-semibold text-emerald-700">
+          <span className="font-semibold text-emerald-700 tabular-nums">
             -{formatPrice(finalTotal)}
           </span>
         </div>
@@ -150,25 +164,81 @@ export function ShippingEstimateSummary({
         </span>
       </div>
 
-      <div className="space-y-1 pt-1">
-        <p className="text-sm font-semibold">Payment method &rsaquo;</p>
-        <p className="text-rewear-muted text-sm md:text-base">
-          {useWallet
-            ? 'RE.WEAR Refund Wallet (100%)'
-            : getPaymentMethodLabel(selectedPaymentMethod)}
-          {!useWallet && onChangePaymentMethod && (
-            <>
-              {' · '}
-              <button
-                type="button"
-                onClick={onChangePaymentMethod}
-                className="text-rewear-text cursor-pointer font-semibold hover:underline"
-              >
-                Change
-              </button>
-            </>
+      <div className="space-y-2 pt-1">
+        <div className="flex items-center justify-between">
+          <p className="text-sm font-semibold">Payment method</p>
+          {!useWallet && onSelectPaymentMethod && (
+            <button
+              type="button"
+              aria-expanded={paymentExpanded}
+              onClick={() => setPaymentExpanded((prev) => !prev)}
+              className="text-rewear-text cursor-pointer text-xs font-semibold hover:underline"
+            >
+              {paymentExpanded ? 'Close' : 'Change'}
+            </button>
           )}
-        </p>
+        </div>
+        {!paymentExpanded || useWallet ? (
+          <p className="text-rewear-muted text-sm">
+            {useWallet
+              ? 'RE.WEAR Refund Wallet (100%)'
+              : getPaymentMethodLabel(selectedPaymentMethod)}
+          </p>
+        ) : (
+          <div
+            className="bg-rewear-surface divide-rewear-border/60 divide-y overflow-hidden rounded-lg"
+            role="radiogroup"
+            aria-label="Payment method"
+          >
+            {PAYMENT_METHODS.map((method) => {
+              const isSelected = method.id === selectedPaymentMethod;
+              const Icon = method.id === 'PAYOS' ? QrCode : Banknote;
+              return (
+                <button
+                  key={method.id}
+                  type="button"
+                  role="radio"
+                  aria-checked={isSelected}
+                  onClick={() => {
+                    onSelectPaymentMethod?.(method.id);
+                    setPaymentExpanded(false);
+                  }}
+                  className={cn(
+                    'flex w-full cursor-pointer items-center justify-between gap-3 px-3.5 py-2.5 text-left transition-colors',
+                    isSelected
+                      ? 'bg-rewear-surface font-semibold'
+                      : 'hover:bg-rewear-soft/40',
+                  )}
+                >
+                  <div className="flex min-w-0 items-center gap-2.5">
+                    <span
+                      className={cn(
+                        'flex size-4 shrink-0 items-center justify-center rounded-full border',
+                        isSelected
+                          ? 'border-rewear-text bg-rewear-text'
+                          : 'border-rewear-muted bg-transparent',
+                      )}
+                      aria-hidden="true"
+                    >
+                      {isSelected && (
+                        <span className="bg-rewear-accent size-1.5 rounded-full" />
+                      )}
+                    </span>
+                    <span className="text-rewear-text text-sm">
+                      {method.name}
+                    </span>
+                  </div>
+                  <Icon
+                    size={16}
+                    strokeWidth={1.75}
+                    className="text-rewear-muted shrink-0"
+                    aria-hidden="true"
+                  />
+                </button>
+              );
+            })}
+          </div>
+        )}
       </div>
 
       {state.invalid && (

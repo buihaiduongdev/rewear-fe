@@ -6,7 +6,9 @@ import {
   PaymentControllerListRefundsState,
   type PaymentControllerListRefundsState as RefundState,
 } from '@/shared/api/models';
+import { Select } from '@/shared/components/ui/select';
 import { formatPrice } from '@/shared/utils/product';
+import { SlidersHorizontal } from 'lucide-react';
 
 import { useAdminPaymentRefunds } from '../hooks/use-admin-payment-refunds';
 
@@ -31,12 +33,13 @@ export function AdminPaymentRefundsPage() {
         <div className="flex flex-wrap items-end justify-between gap-4">
           <label className="grid gap-2 text-sm">
             <span className="font-semibold">Refund status</span>
-            <select
+            <Select
               value={filter}
+              icon={<SlidersHorizontal size={14} aria-hidden="true" />}
               onChange={(event) =>
                 setFilter(event.target.value as RefundState | 'ALL')
               }
-              className="border-rewear-border min-h-11 border bg-white px-3"
+              className="bg-white"
             >
               <option value="ALL">All statuses</option>
               <option value={PaymentControllerListRefundsState.REVIEW_REQUIRED}>
@@ -45,7 +48,7 @@ export function AdminPaymentRefundsPage() {
               <option value={PaymentControllerListRefundsState.COMPLETED}>
                 Credited to wallet
               </option>
-            </select>
+            </Select>
           </label>
           <button
             type="button"

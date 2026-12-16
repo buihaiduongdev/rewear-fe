@@ -6,7 +6,8 @@ import Link from 'next/link';
 
 import { ListPagination } from '@/shared/components/marketplace/ListPagination';
 import { ProductPhoto } from '@/shared/components/marketplace/ProductPhoto';
-import { ChevronDown, Search } from 'lucide-react';
+import { Select } from '@/shared/components/ui/select';
+import { Search, SlidersHorizontal } from 'lucide-react';
 
 import type { SellerProductItem } from '../../workspace/types';
 
@@ -14,10 +15,12 @@ export type { SellerProductItem } from '../../workspace/types';
 
 interface SellerProductsPageProps {
   products: SellerProductItem[];
-  totalItems?: number;
   page?: number;
+  totalPages?: number;
+  limit?: number;
   hasNext?: boolean;
   onPageChange?: (page: number) => void;
+  onLimitChange?: (limit: number) => void;
   onCreateListing?: () => void;
   searchTerm?: string;
   onSearchTermChange?: (value: string) => void;
@@ -27,10 +30,12 @@ interface SellerProductsPageProps {
 
 export function SellerProductsPage({
   products,
-  totalItems,
   page = 1,
+  totalPages,
+  limit,
   hasNext = false,
   onPageChange,
+  onLimitChange,
   onCreateListing,
   searchTerm: controlledSearchTerm,
   onSearchTermChange,
@@ -63,11 +68,6 @@ export function SellerProductsPage({
     });
   }, [products, searchTerm, statusFilter]);
 
-  const reservedCount = React.useMemo(
-    () => products.filter((p) => p.status === 'Held').length,
-    [products],
-  );
-
   return (
     <div className="space-y-8">
       {/* Title: Figma 53:1153 */}
@@ -91,31 +91,27 @@ export function SellerProductsPage({
           </div>
 
           {/* Status Dropdown: Figma 53:1158 */}
-          <div className="relative">
-            <select
-              aria-label="Filter by status"
-              value={statusFilter}
-              onChange={(e) =>
-                setStatusFilter(
-                  e.target.value as 'All' | SellerProductItem['status'],
-                )
-              }
-              className="bg-rewear-soft text-rewear-text h-11 cursor-pointer appearance-none px-4 pr-10 text-sm font-semibold outline-none"
-            >
-              <option value="All">All statuses</option>
-              <option value="Active">Active</option>
-              <option value="Held">Held</option>
-              <option value="In review">In review</option>
-              <option value="Draft">Draft</option>
-              <option value="Suspended">Suspended</option>
-              <option value="Sold">Sold</option>
-              <option value="Inactive">Inactive</option>
-            </select>
-            <ChevronDown
-              size={14}
-              className="text-rewear-text pointer-events-none absolute top-1/2 right-3 -translate-y-1/2"
-            />
-          </div>
+          <Select
+            aria-label="Filter by status"
+            value={statusFilter}
+            icon={<SlidersHorizontal size={14} aria-hidden="true" />}
+            wrapperClassName="w-auto"
+            className="h-11 border-0 font-semibold"
+            onChange={(e) =>
+              setStatusFilter(
+                e.target.value as 'All' | SellerProductItem['status'],
+              )
+            }
+          >
+            <option value="All">All statuses</option>
+            <option value="Active">Active</option>
+            <option value="Held">Held</option>
+            <option value="In review">In review</option>
+            <option value="Draft">Draft</option>
+            <option value="Suspended">Suspended</option>
+            <option value="Sold">Sold</option>
+            <option value="Inactive">Inactive</option>
+          </Select>
         </div>
 
         {/* Create Listing Button: Figma 53:1159 */}
@@ -137,16 +133,6 @@ export function SellerProductsPage({
         )}
       </div>
 
-      {/* Listings summary count: Figma 53:1161 */}
-      <p className="text-rewear-muted text-base">
-        {filteredProducts.length} listings · {reservedCount} reserved item
-        {reservedCount !== 1 ? 's' : ''}
-      </p>
-
-      <p className="text-rewear-muted text-sm">
-        Search and status filters apply to this page.
-        {totalItems !== undefined ? ` ${totalItems} total listings.` : ''}
-      </p>
       {/* Product Table: Figma 53:1162 */}
       <div className="border-rewear-border overflow-hidden border">
         <div className="overflow-x-auto">
@@ -172,19 +158,26 @@ export function SellerProductsPage({
                 >
                   {/* Product info: thumbnail + title + size/condition */}
                   <td className="px-4 py-3">
-                    <div className="flex items-center gap-4">
+                    <Link
+                      href={
+                        item.status === 'Active'
+                          ? `/products/${encodeURIComponent(item.id)}`
+                          : `/selling/new?id=${encodeURIComponent(item.id)}`
+                      }
+                      className="group flex items-center gap-4"
+                    >
                       <div className="bg-rewear-soft relative h-20 w-16 shrink-0 overflow-hidden">
                         <ProductPhoto url={item.image} title={item.title} />
                       </div>
                       <div className="space-y-1">
-                        <p className="text-rewear-text text-base font-semibold">
+                        <p className="text-rewear-text text-base font-semibold group-hover:underline">
                           {item.title}
                         </p>
                         <p className="text-rewear-muted text-sm">
                           {item.size} · {item.condition}
                         </p>
                       </div>
-                    </div>
+                    </Link>
                   </td>
 
                   {/* Price */}
@@ -242,8 +235,11 @@ export function SellerProductsPage({
         {onPageChange && (
           <ListPagination
             page={page}
+            totalPages={totalPages}
+            limit={limit}
             hasNext={hasNext}
             onPageChange={onPageChange}
+            onLimitChange={onLimitChange}
             className="border-t p-4"
           />
         )}

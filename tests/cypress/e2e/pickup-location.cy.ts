@@ -1,7 +1,7 @@
 // Disposable FE 5011 / seeded BE 5010. No API mocks or external carrier calls.
 describe('Private pickup addresses', () => {
   const api = 'http://localhost:5010/api';
-  const email = 'shop-owner-1.demo@seed.rewear.test';
+  const email = 'second-story.demo@seed.rewear.test';
   const login = () => {
     cy.visit('/login');
     cy.get('input[name="email"]').type(email);

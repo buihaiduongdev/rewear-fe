@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 
+import { VerifiedShopBadge } from '@/shared/components/marketplace/VerifiedShopBadge';
 import {
   Dialog,
   DialogContent,
@@ -14,21 +15,29 @@ import { Star } from 'lucide-react';
 import { useShopRatings } from '../hooks/use-shop-ratings';
 import { getReviewAttachments } from '../rating-attachments';
 import { ReviewEntryBody } from './ReviewEntryBody';
+import { ReviewReplyQuote } from './ReviewReplyQuote';
 import { ShopReviewRank } from './ShopReviewRank';
 import { StarRow } from './StarRow';
 
 export function ShopRatingSummary({
   shopId,
   shopName,
+  ownerVerified = false,
 }: {
   shopId: string;
   shopName: string;
+  ownerVerified?: boolean;
 }) {
   const [reviewsOpen, setReviewsOpen] = useState(false);
 
   const query = useShopRatings(shopId);
 
-  if (query.isPending || query.isError || !query.data) return null;
+  if (query.isPending) return null;
+  if (query.isError || !query.data) {
+    return (
+      <span className="text-rewear-muted text-xs">Reviews unavailable</span>
+    );
+  }
 
   const { summary, ratings } = query.data.data;
 
@@ -41,22 +50,25 @@ export function ShopRatingSummary({
 
   return (
     <>
-      <button
-        type="button"
-        onClick={() => setReviewsOpen(true)}
-        className="text-rewear-text inline-flex cursor-pointer items-center gap-1.5 text-xs font-semibold hover:underline"
-      >
-        <Star
-          size={14}
-          fill="#c3f832"
-          className="text-[#4d7c0f]"
-          aria-hidden="true"
-        />
-        <span className="">{formattedAverage}</span>
-        <span className="text-rewear-muted font-normal">
-          ({summary.count} {summary.count === 1 ? 'review' : 'reviews'})
-        </span>
-      </button>
+      <span className="inline-flex flex-wrap items-center gap-2.5">
+        <button
+          type="button"
+          onClick={() => setReviewsOpen(true)}
+          className="text-rewear-text inline-flex cursor-pointer items-center gap-1.5 text-xs font-semibold hover:underline"
+        >
+          <Star
+            size={14}
+            fill="#c3f832"
+            className="text-[#4d7c0f]"
+            aria-hidden="true"
+          />
+          <span>{formattedAverage}</span>
+          <span className="text-rewear-muted font-normal">
+            ({summary.count} {summary.count === 1 ? 'review' : 'reviews'})
+          </span>
+        </button>
+        <ShopReviewRank summary={summary} />
+      </span>
 
       <Dialog open={reviewsOpen} onOpenChange={setReviewsOpen}>
         <DialogContent
@@ -76,8 +88,9 @@ export function ShopRatingSummary({
             </div>
 
             <DialogHeader className="gap-1">
-              <DialogTitle className="text-[28px] leading-[34px] font-semibold tracking-[-0.02em]">
-                {shopName} reviews
+              <DialogTitle className="flex items-center gap-1.5 text-[28px] leading-[34px] font-semibold tracking-[-0.02em]">
+                <span>{shopName} reviews</span>
+                {ownerVerified && <VerifiedShopBadge size={20} />}
               </DialogTitle>
               <DialogDescription className="sr-only">
                 Verified buyer reviews for {shopName}.
@@ -91,10 +104,12 @@ export function ShopRatingSummary({
                 </span>
                 <StarRow count={Math.round(summary.average ?? 0)} size={15} />
               </div>
-              <ShopReviewRank summary={summary} />
-              <span className="text-rewear-muted text-xs font-semibold">
-                {summary.count} {summary.count === 1 ? 'review' : 'reviews'}
-              </span>
+              <div className="flex flex-col items-end gap-0.5">
+                <ShopReviewRank summary={summary} />
+                <span className="text-rewear-muted text-xs font-semibold">
+                  {summary.count} {summary.count === 1 ? 'review' : 'reviews'}
+                </span>
+              </div>
             </div>
           </div>
 
@@ -108,11 +123,7 @@ export function ShopRatingSummary({
                   comment={item.comment}
                   attachments={getReviewAttachments(item)}
                 />
-                {item.reply && (
-                  <p className="border-rewear-text bg-rewear-soft/70 text-rewear-muted border-l-2 py-2.5 pr-3 pl-3.5 text-xs leading-5">
-                    {item.reply}
-                  </p>
-                )}
+                {item.reply && <ReviewReplyQuote reply={item.reply} />}
               </li>
             ))}
           </ul>

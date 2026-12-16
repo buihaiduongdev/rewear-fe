@@ -33,6 +33,8 @@ export function SellerDashboardPage() {
     setActiveTab,
     productsPage,
     setProductsPage,
+    productsLimit,
+    setProductsLimit,
     orderFilter,
     setOrderFilter,
     productSearch,
@@ -127,6 +129,7 @@ export function SellerDashboardPage() {
         if (nav === 'orders') setOrderFilter('all');
         setActiveTab(nav);
       }}
+      shopId={shopId}
       shopName={shopName}
       shopLogo={shopLogo}
     >
@@ -175,10 +178,12 @@ export function SellerDashboardPage() {
         ) : (
           <SellerProductsPage
             products={sellerProducts}
-            totalItems={myProductsQuery.data?.data.meta.totalItems}
             page={productsPage}
+            totalPages={myProductsQuery.data?.data.meta.totalPages}
+            limit={productsLimit}
             hasNext={!!myProductsQuery.data?.data.links.next}
             onPageChange={(nextPage) => void setProductsPage(nextPage)}
+            onLimitChange={setProductsLimit}
             searchTerm={productSearch}
             onSearchTermChange={(value) => void setProductSearch(value || null)}
             statusFilter={productStatus}

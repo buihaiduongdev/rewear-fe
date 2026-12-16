@@ -7,6 +7,8 @@ import {
   DialogDescription,
   DialogTitle,
 } from '@/shared/components/ui/dialog';
+import { Select } from '@/shared/components/ui/select';
+import { ShieldCheck, UserCog } from 'lucide-react';
 
 import { useUserAccountModal } from '../hooks/use-user-account-modal';
 
@@ -34,23 +36,25 @@ export function UserAccountModal({
         <form className="space-y-4" onSubmit={handleSubmit} noValidate>
           <label className="grid gap-1.5 text-sm font-semibold">
             Account status
-            <select
+            <Select
+              icon={<ShieldCheck size={14} aria-hidden="true" />}
               {...register('status')}
-              className="border-rewear-border min-h-11 rounded-lg border bg-white px-3 font-normal"
+              className="rounded-lg bg-white font-normal"
             >
               <option value="ACTIVE">Active</option>
               <option value="INACTIVE">Suspended / Inactive</option>
-            </select>
+            </Select>
           </label>
           <label className="grid gap-1.5 text-sm font-semibold">
             Role
-            <select
+            <Select
+              icon={<UserCog size={14} aria-hidden="true" />}
               {...register('role')}
-              className="border-rewear-border min-h-11 rounded-lg border bg-white px-3 font-normal"
+              className="rounded-lg bg-white font-normal"
             >
               <option value="USER">User</option>
               <option value="ADMIN">Admin</option>
-            </select>
+            </Select>
           </label>
           {error && (
             <p role="alert" className="text-sm text-[#BA1A1A]">

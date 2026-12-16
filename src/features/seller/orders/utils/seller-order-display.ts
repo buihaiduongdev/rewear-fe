@@ -4,11 +4,8 @@ import type {
 } from '@/shared/api/models';
 import { formatVietnamDateTime as formatSharedVietnamDateTime } from '@/shared/utils/date';
 
-export type SellerOrderFilter = 'all' | OrderControllerShopListStatus;
-
 export const SELLER_ORDER_FILTERS = [
   'all',
-  'waiting',
   'pending',
   'preparing',
   'shipping',
@@ -17,7 +14,9 @@ export const SELLER_ORDER_FILTERS = [
   'dispute',
   'returns',
   'cancelled',
-] as const satisfies readonly SellerOrderFilter[];
+] as const satisfies readonly ('all' | OrderControllerShopListStatus)[];
+
+export type SellerOrderFilter = (typeof SELLER_ORDER_FILTERS)[number];
 
 const SELLER_ORDER_STATUS_LABELS: Record<
   OrderControllerShopListStatus,

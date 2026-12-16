@@ -7,6 +7,7 @@ import { ReportViolationDialog } from '@/modules/reports/components/ReportViolat
 import { FollowShopButton } from '@/modules/shop-follows/components/FollowShopButton';
 import type { ProductControllerFindOne200Data } from '@/shared/api/models';
 import { ShopAvatar } from '@/shared/components/marketplace/ShopAvatar';
+import { VerifiedShopBadge } from '@/shared/components/marketplace/VerifiedShopBadge';
 import { MessageSquare } from 'lucide-react';
 
 import { ProductConditionDetails } from './ProductConditionDetails';
@@ -27,6 +28,9 @@ export function ProductDetailsSection({
   const defects = product.defects || [];
   const shopLogo = (product.shop as { logoUrl?: string | null } | undefined)
     ?.logoUrl;
+  const ownerVerified =
+    (product.shop as { ownerVerified?: boolean } | undefined)?.ownerVerified ===
+    true;
   const shopName = product.shop?.name || 'Seller';
   return (
     <>
@@ -47,7 +51,7 @@ export function ProductDetailsSection({
                 className="border-rewear-border border"
               />
               <div className="min-w-0 space-y-0.5">
-                <h3 className="text-rewear-text text-xl leading-snug font-semibold break-words">
+                <h3 className="text-rewear-text flex flex-wrap items-center gap-1.5 text-xl leading-snug font-semibold break-words">
                   {product.shopId ? (
                     <Link
                       href={`/shops/${encodeURIComponent(product.shopId)}`}
@@ -58,19 +62,15 @@ export function ProductDetailsSection({
                   ) : (
                     shopName
                   )}
+                  {ownerVerified && <VerifiedShopBadge size={18} />}
                 </h3>
                 {product.shopId && (
-                  <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                     <ShopRatingSummary
                       shopId={product.shopId}
                       shopName={shopName}
+                      ownerVerified={ownerVerified}
                     />
-                    <span
-                      aria-hidden="true"
-                      className="text-rewear-muted/60 text-xs"
-                    >
-                      ·
-                    </span>
                     <ReportViolationDialog
                       productId={product.id}
                       shopId={product.shopId}

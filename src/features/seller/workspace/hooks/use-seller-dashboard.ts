@@ -1,14 +1,13 @@
 'use client';
 
-import { useMemo } from 'react';
-
-import { useQueryStates } from 'nuqs';
+import { useMemo, useState } from 'react';
 
 import { useShopMemberships } from '@/modules/shop/hooks/use-shop-memberships';
 import { useProductControllerFindMine } from '@/shared/api/query-generated/products/products';
 import { formatCondition, formatPrice } from '@/shared/utils/product';
 import { searchUrlUpdateOptions } from '@/shared/utils/search-params.util';
 import { useSession } from 'next-auth/react';
+import { useQueryStates } from 'nuqs';
 
 import { type SellerOrderFilter } from '../../orders/utils/seller-order-display';
 import type { SellerNavKey, SellerProductItem } from '../types';
@@ -28,9 +27,14 @@ export function useSellerDashboard() {
     setQueryState,
   ] = useQueryStates(sellerDashboardSearchParams);
 
+  const [productsLimit, setProductsLimitState] = useState(20);
   const setActiveTab = (tab: SellerNavKey) => setQueryState({ tab });
   const setProductsPage = (nextPage: number) =>
     setQueryState({ productsPage: nextPage });
+  const setProductsLimit = (nextLimit: number) => {
+    setProductsLimitState(nextLimit);
+    void setQueryState({ productsPage: 1 });
+  };
   const setOrderFilter = (orderStatus: SellerOrderFilter) =>
     setQueryState({ orderStatus });
   const setProductSearch = (value: string | null) =>
@@ -59,12 +63,12 @@ export function useSellerDashboard() {
 
   // Query seller products if shopId is present
   const myProductsQuery = useProductControllerFindMine(
-    { page: productsPage, limit: 20 },
+    { page: productsPage, limit: productsLimit },
     {
       request: { headers: { 'X-Shop-Id': shopId } },
       query: {
         enabled: Boolean(enabled && shopId),
-        queryKey: ['seller-my-products', shopId, productsPage],
+        queryKey: ['seller-my-products', shopId, productsPage, productsLimit],
       },
     },
   );
@@ -106,6 +110,8 @@ export function useSellerDashboard() {
     setActiveTab,
     productsPage,
     setProductsPage,
+    productsLimit,
+    setProductsLimit,
     orderFilter,
     setOrderFilter,
     productSearch,

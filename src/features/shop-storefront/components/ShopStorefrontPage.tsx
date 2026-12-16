@@ -1,9 +1,11 @@
 'use client';
 
+import { useState } from 'react';
+
 import Link from 'next/link';
 
 import { CartLink } from '@/modules/cart/components/CartLink';
-import { ShopReviewRank } from '@/modules/ratings/components/ShopReviewRank';
+import { ShopRatingSummary } from '@/modules/ratings/components/ShopRatingSummary';
 import { ReportViolationDialog } from '@/modules/reports/components/ReportViolationDialog';
 import { FollowShopButton } from '@/modules/shop-follows/components/FollowShopButton';
 import { ListPagination } from '@/shared/components/marketplace/ListPagination';
@@ -12,18 +14,21 @@ import { MarketplaceHeader } from '@/shared/components/marketplace/MarketplaceHe
 import { MobileNavigation } from '@/shared/components/marketplace/MobileNavigation';
 import { ProductCard } from '@/shared/components/marketplace/ProductCard';
 import { ShopAvatar } from '@/shared/components/marketplace/ShopAvatar';
-import { BadgeCheck, Star, Store } from 'lucide-react';
+import { VerifiedShopBadge } from '@/shared/components/marketplace/VerifiedShopBadge';
+import { MapPin, Store } from 'lucide-react';
 
 import { useShopStorefront } from '../hooks/use-shop-storefront';
-import { ShopReviewsSection } from './ShopReviewsSection';
 
 export function ShopStorefrontPage({ shopId }: { shopId: string }) {
+  const [activeTab, setActiveTab] = useState<'listings' | 'about'>('listings');
   const {
     page,
     setPage,
     shop,
     shopLogo,
     ownerVerified,
+    followerCount,
+    location,
     joinedLabel,
     isShopPending,
     isShopError,
@@ -34,9 +39,6 @@ export function ShopStorefrontPage({ shopId }: { shopId: string }) {
     isProductsError,
     isProductsFetching,
     refetchProducts,
-    ratingSummary,
-    isRatingsError,
-    reviews,
     handleSearch,
   } = useShopStorefront(shopId);
 
@@ -94,68 +96,29 @@ export function ShopStorefrontPage({ shopId }: { shopId: string }) {
               <div className="flex items-start gap-5">
                 <ShopAvatar name={shop.name} logoUrl={shopLogo} size="xl" />
 
-                <div className="min-w-0 space-y-2.5">
-                  <div className="flex flex-wrap items-center gap-3">
+                <div className="min-w-0 space-y-1.5">
+                  <div className="flex flex-wrap items-center gap-2.5">
                     <h1
                       id="shop-name-heading"
                       className="text-[32px] leading-[38px] font-semibold tracking-[-0.02em] md:text-[40px] md:leading-[46px]"
                     >
                       {shop.name}
                     </h1>
-                    {ownerVerified && (
-                      <details className="relative shrink-0">
-                        <summary
-                          aria-label="Shop owner verified"
-                          className="flex size-9 cursor-pointer list-none items-center justify-center rounded-full bg-sky-50 text-sky-800 hover:bg-sky-100 focus-visible:ring-2 focus-visible:ring-sky-600 [&::-webkit-details-marker]:hidden"
-                        >
-                          <BadgeCheck size={20} aria-hidden="true" />
-                        </summary>
-                        <p className="border-rewear-border bg-rewear-surface text-rewear-text absolute top-full left-0 z-10 mt-2 w-max rounded-md border px-3 py-2 text-xs font-semibold shadow-sm max-sm:right-0 max-sm:left-auto">
-                          Shop owner verified
-                        </p>
-                      </details>
-                    )}
+                    {ownerVerified && <VerifiedShopBadge size={22} />}
                   </div>
 
-                  {shop.description && (
-                    <p className="text-rewear-muted max-w-[65ch] text-base leading-6">
-                      {shop.description}
-                    </p>
-                  )}
-
-                  <div className="text-rewear-muted flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
+                  <div className="text-rewear-muted flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
                     <span>
                       <strong className="text-rewear-text font-semibold">
-                        {totalItems}
+                        {followerCount}
                       </strong>{' '}
-                      {totalItems === 1 ? 'listing' : 'listings'}
+                      {followerCount === 1 ? 'follower' : 'followers'}
                     </span>
-                    {ratingSummary && ratingSummary.count > 0 ? (
-                      <span className="inline-flex flex-wrap items-center gap-2">
-                        <Star
-                          size={14}
-                          className="fill-rewear-text text-rewear-text"
-                          aria-hidden="true"
-                        />
-                        <strong className="text-rewear-text font-semibold">
-                          {ratingSummary.average?.toFixed(1)}
-                        </strong>
-                        <span>
-                          ({ratingSummary.count}{' '}
-                          {ratingSummary.count === 1 ? 'review' : 'reviews'})
-                        </span>
-                        <ShopReviewRank summary={ratingSummary} />
-                      </span>
-                    ) : (
-                      <span>
-                        {ratingSummary
-                          ? 'No reviews yet'
-                          : isRatingsError
-                            ? 'Reviews unavailable'
-                            : 'Loading reviews...'}
-                      </span>
-                    )}
-                    {joinedLabel && <span>Joined {joinedLabel}</span>}
+                    <ShopRatingSummary
+                      shopId={shop.id}
+                      shopName={shop.name}
+                      ownerVerified={ownerVerified}
+                    />
                   </div>
                 </div>
               </div>
@@ -170,86 +133,140 @@ export function ShopStorefrontPage({ shopId }: { shopId: string }) {
               </div>
             </section>
 
-            {/* Active Listings Grid */}
-            <section
-              aria-labelledby="shop-listings-heading"
-              className="space-y-6"
-            >
-              <div className="flex flex-wrap items-baseline justify-between gap-4">
-                <h2
-                  id="shop-listings-heading"
-                  className="text-[28px] leading-[34px] font-semibold tracking-[-0.02em]"
+            {/* Storefront Tabs */}
+            <div className="space-y-6">
+              <div
+                role="tablist"
+                aria-label="Shop sections"
+                className="border-rewear-border flex items-center gap-6 border-b"
+              >
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={activeTab === 'listings'}
+                  onClick={() => setActiveTab('listings')}
+                  className={`-mb-px cursor-pointer border-b-2 pb-3 text-sm font-semibold transition ${
+                    activeTab === 'listings'
+                      ? 'border-rewear-text text-rewear-text'
+                      : 'text-rewear-muted hover:text-rewear-text border-transparent'
+                  }`}
                 >
-                  Available pieces
-                </h2>
-                <span className="text-rewear-muted text-xs">
-                  {totalItems} {totalItems === 1 ? 'piece' : 'pieces'}
-                </span>
+                  Listings ({totalItems})
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={activeTab === 'about'}
+                  onClick={() => setActiveTab('about')}
+                  className={`-mb-px cursor-pointer border-b-2 pb-3 text-sm font-semibold transition ${
+                    activeTab === 'about'
+                      ? 'border-rewear-text text-rewear-text'
+                      : 'text-rewear-muted hover:text-rewear-text border-transparent'
+                  }`}
+                >
+                  About
+                </button>
               </div>
 
-              {isProductsPending ? (
-                <div
-                  className="grid grid-cols-2 gap-x-4 gap-y-6 md:grid-cols-4 md:gap-x-6 md:gap-y-8"
-                  role="status"
-                >
-                  {Array.from({ length: 4 }).map((_, index) => (
+              {activeTab === 'listings' ? (
+                <section aria-label="Shop listings" className="space-y-6">
+                  {isProductsPending ? (
                     <div
-                      key={index}
-                      className="bg-rewear-soft aspect-[278/348] w-full animate-pulse"
-                    />
-                  ))}
-                </div>
-              ) : isProductsError ? (
-                <div
-                  role="alert"
-                  className="bg-rewear-soft space-y-3 p-8 text-center text-sm"
-                >
-                  <p className="font-semibold">
-                    Could not load this shop&apos;s pieces.
-                  </p>
-                  <button
-                    type="button"
-                    onClick={refetchProducts}
-                    className="min-h-11 cursor-pointer font-semibold underline"
-                  >
-                    Retry
-                  </button>
-                </div>
-              ) : products.length === 0 ? (
-                <div className="bg-rewear-soft space-y-2 p-8 text-center">
-                  <p className="text-base font-semibold">
-                    No active pieces right now
-                  </p>
-                  <p className="text-rewear-muted text-sm">
-                    Follow this shop to catch new arrivals when they drop.
-                  </p>
-                </div>
-              ) : (
-                <>
-                  <div className="grid grid-cols-2 gap-x-4 gap-y-6 md:grid-cols-4 md:gap-x-6 md:gap-y-8">
-                    {products.map((product) => (
-                      <ProductCard key={product.id} product={product} />
-                    ))}
-                  </div>
+                      className="grid grid-cols-2 gap-x-4 gap-y-6 md:grid-cols-4 md:gap-x-6 md:gap-y-8"
+                      role="status"
+                    >
+                      {Array.from({ length: 4 }).map((_, index) => (
+                        <div
+                          key={index}
+                          className="bg-rewear-soft aspect-[278/348] w-full animate-pulse"
+                        />
+                      ))}
+                    </div>
+                  ) : isProductsError ? (
+                    <div
+                      role="alert"
+                      className="bg-rewear-soft space-y-3 p-8 text-center text-sm"
+                    >
+                      <p className="font-semibold">
+                        Could not load this shop&apos;s pieces.
+                      </p>
+                      <button
+                        type="button"
+                        onClick={refetchProducts}
+                        className="min-h-11 cursor-pointer font-semibold underline"
+                      >
+                        Retry
+                      </button>
+                    </div>
+                  ) : products.length === 0 ? (
+                    <div className="bg-rewear-soft space-y-2 p-8 text-center">
+                      <p className="text-base font-semibold">
+                        No active pieces right now
+                      </p>
+                      <p className="text-rewear-muted text-sm">
+                        Follow this shop to catch new arrivals when they drop.
+                      </p>
+                    </div>
+                  ) : (
+                    <>
+                      <div className="grid grid-cols-2 gap-x-4 gap-y-6 md:grid-cols-4 md:gap-x-6 md:gap-y-8">
+                        {products.map((product) => (
+                          <ProductCard key={product.id} product={product} />
+                        ))}
+                      </div>
 
-                  {totalPages > 1 && (
-                    <ListPagination
-                      page={page}
-                      totalPages={totalPages}
-                      isFetching={isProductsFetching}
-                      onPageChange={setPage}
-                      className="border-rewear-border border-t pt-6"
-                    />
+                      {totalPages > 1 && (
+                        <ListPagination
+                          page={page}
+                          totalPages={totalPages}
+                          isFetching={isProductsFetching}
+                          onPageChange={setPage}
+                          className="border-rewear-border border-t pt-6"
+                        />
+                      )}
+                    </>
                   )}
-                </>
+                </section>
+              ) : (
+                <section
+                  aria-label={`About ${shop.name}`}
+                  className="bg-rewear-soft/60 max-w-2xl space-y-5 p-6"
+                >
+                  {shop.description ? (
+                    <p className="text-rewear-text text-sm leading-6">
+                      {shop.description}
+                    </p>
+                  ) : (
+                    <p className="text-rewear-muted text-sm">
+                      No shop description provided yet.
+                    </p>
+                  )}
+                  <dl className="border-rewear-border grid gap-3 border-t pt-4 text-xs sm:grid-cols-2">
+                    {location && (
+                      <div className="space-y-1">
+                        <dt className="text-rewear-muted font-semibold">
+                          Ships from
+                        </dt>
+                        <dd className="text-rewear-text inline-flex items-center gap-1.5 font-medium">
+                          <MapPin size={13} aria-hidden="true" />
+                          {location}
+                        </dd>
+                      </div>
+                    )}
+                    {joinedLabel && (
+                      <div className="space-y-1">
+                        <dt className="text-rewear-muted font-semibold">
+                          Joined
+                        </dt>
+                        <dd className="text-rewear-text font-medium">
+                          {joinedLabel}
+                        </dd>
+                      </div>
+                    )}
+                  </dl>
+                </section>
               )}
-            </section>
-
-            <ShopReviewsSection
-              shopName={shop.name}
-              reviews={reviews}
-              ratingSummary={ratingSummary}
-            />
+            </div>
           </>
         )}
       </main>

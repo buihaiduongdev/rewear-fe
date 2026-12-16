@@ -1,11 +1,13 @@
 'use client';
 
+import { useState } from 'react';
+
 import Link from 'next/link';
 
-import { ArrowLeft, ListChecks } from 'lucide-react';
+import { Select } from '@/shared/components/ui/select';
+import { ArrowLeft, CheckCircle2, Tag } from 'lucide-react';
 
 import { useSellerListingEditorView } from '../hooks/use-seller-listing-editor-view';
-import { ListingChecklistModal } from './ListingChecklistModal';
 import { SellerListingDescriptionField } from './SellerListingDescriptionField';
 import { SellerListingPhotosCard } from './SellerListingPhotosCard';
 import { SellerListingSpecsFieldsets } from './SellerListingSpecsFieldsets';
@@ -57,6 +59,9 @@ const FIELD_CLASS_NAME =
   'border-rewear-border bg-rewear-soft text-rewear-text placeholder:text-rewear-muted focus:border-rewear-text focus:bg-rewear-surface mt-1.5 block min-h-11 w-full rounded-[8px] border px-3.5 py-2.5 text-sm outline-none transition';
 
 export function SellerListingEditorPage({ shopId }: { shopId: string }) {
+  const [activeTab, setActiveTab] = useState<
+    'basic' | 'details' | 'specs' | 'photos'
+  >('basic');
   const {
     productId,
     busy,
@@ -82,8 +87,6 @@ export function SellerListingEditorPage({ shopId }: { shopId: string }) {
     activeCategories,
     mediaItems,
     moderationReason,
-    checklistOpen,
-    setChecklistOpen,
     aiNotes,
     setAiNotes,
     handleSuggestDescription,
@@ -158,20 +161,7 @@ export function SellerListingEditorPage({ shopId }: { shopId: string }) {
               </span>
             )}
           </div>
-          <p className="text-rewear-muted text-sm">
-            Describe one unique pre-owned piece accurately, upload clear photos,
-            then submit for content review.
-          </p>
         </div>
-
-        <button
-          type="button"
-          onClick={() => setChecklistOpen(true)}
-          className="border-rewear-border text-rewear-text hover:bg-rewear-soft inline-flex min-h-11 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-[8px] border px-4 text-sm font-semibold transition"
-        >
-          <ListChecks size={16} aria-hidden="true" />
-          Listing checklist
-        </button>
       </div>
 
       <SellerListingStatusBanners
@@ -187,13 +177,50 @@ export function SellerListingEditorPage({ shopId }: { shopId: string }) {
         onCancelSubmission={() => void cancelSubmission()}
       />
 
-      {/* Listing Form */}
-      <form onSubmit={handleSaveDraft} noValidate className="space-y-6">
-        <section className="border-rewear-border bg-rewear-surface space-y-5 rounded-[8px] border p-6">
-          <h2 className="text-rewear-text text-lg font-semibold">
-            Item details
-          </h2>
+      {/* Editor Tabs */}
+      <div
+        role="tablist"
+        aria-label="Listing editor sections"
+        className="border-rewear-border flex flex-wrap items-center gap-6 border-b"
+      >
+        {(
+          [
+            { key: 'basic', label: 'Basic info' },
+            { key: 'details', label: 'Details & description' },
+            { key: 'specs', label: 'Measurements & shipping' },
+            { key: 'photos', label: `Photos (${mediaItems.length})` },
+          ] as const
+        ).map((tab) => (
+          <button
+            key={tab.key}
+            type="button"
+            role="tab"
+            aria-selected={activeTab === tab.key}
+            onClick={() => setActiveTab(tab.key)}
+            className={`-mb-px cursor-pointer border-b-2 pb-3 text-sm font-semibold transition ${
+              activeTab === tab.key
+                ? 'border-rewear-text text-rewear-text'
+                : 'text-rewear-muted hover:text-rewear-text border-transparent'
+            }`}
+          >
+            {tab.label}
+          </button>
+        ))}
+      </div>
 
+      {/* Listing Form */}
+      <form
+        onSubmit={handleSaveDraft}
+        noValidate
+        className={activeTab === 'photos' ? 'hidden' : 'space-y-6'}
+      >
+        <section
+          className={
+            activeTab === 'basic'
+              ? 'border-rewear-border bg-rewear-surface space-y-5 rounded-[8px] border p-6'
+              : 'hidden'
+          }
+        >
           <div className="grid gap-5 sm:grid-cols-2">
             <label className="text-rewear-text block text-sm font-semibold sm:col-span-2">
               Title
@@ -208,12 +235,13 @@ export function SellerListingEditorPage({ shopId }: { shopId: string }) {
 
             <label className="text-rewear-text block text-sm font-semibold">
               Category
-              <select
-                key={String(categories.isPending)}
+              <Select
                 disabled={isLocked}
                 required
+                icon={<Tag size={15} aria-hidden="true" />}
+                wrapperClassName="mt-1.5"
+                className="rounded-[8px]"
                 {...register('categoryId')}
-                className={FIELD_CLASS_NAME}
               >
                 <option value="">Select category</option>
                 {activeCategories.map((c) => (
@@ -221,22 +249,37 @@ export function SellerListingEditorPage({ shopId }: { shopId: string }) {
                     {c.name}
                   </option>
                 ))}
-              </select>
+              </Select>
             </label>
 
             <label className="text-rewear-text block text-sm font-semibold">
               Condition
-              <select
+              <Select
                 disabled={isLocked}
+                icon={<CheckCircle2 size={15} aria-hidden="true" />}
+                wrapperClassName="mt-1.5"
+                className="rounded-[8px]"
                 {...register('condition')}
-                className={FIELD_CLASS_NAME}
               >
                 <option value="">Select condition</option>
                 <option value="PRISTINE">Like new</option>
                 <option value="EXCELLENT">Very good</option>
                 <option value="GOOD">Good</option>
                 <option value="FAIR">Fair</option>
-              </select>
+              </Select>
+            </label>
+
+            <label className="text-rewear-text block text-sm font-semibold">
+              Price (VND)
+              <input
+                type="number"
+                min="0"
+                step="1"
+                disabled={isLocked}
+                {...register('price')}
+                placeholder="350000"
+                className={`${FIELD_CLASS_NAME} tabular-nums`}
+              />
             </label>
           </div>
 
@@ -255,7 +298,15 @@ export function SellerListingEditorPage({ shopId }: { shopId: string }) {
               </button>
             </div>
           )}
+        </section>
 
+        <section
+          className={
+            activeTab === 'details'
+              ? 'border-rewear-border bg-rewear-surface space-y-5 rounded-[8px] border p-6'
+              : 'hidden'
+          }
+        >
           <div className="grid gap-5 sm:grid-cols-2">
             {ATTRIBUTE_FIELDS.map(({ name, label, placeholder }) => (
               <label
@@ -285,28 +336,15 @@ export function SellerListingEditorPage({ shopId }: { shopId: string }) {
             isLocked={isLocked}
             onSuggest={() => void handleSuggestDescription()}
           />
-
-          <div className="max-w-xs">
-            <label className="text-rewear-text block text-sm font-semibold">
-              Price (VND)
-              <input
-                type="number"
-                min="0"
-                step="1"
-                disabled={isLocked}
-                {...register('price')}
-                placeholder="350000"
-                className={`${FIELD_CLASS_NAME} tabular-nums`}
-              />
-            </label>
-          </div>
         </section>
 
-        <SellerListingSpecsFieldsets
-          register={register}
-          isLocked={isLocked}
-          fieldClassName={FIELD_CLASS_NAME}
-        />
+        <div className={activeTab === 'specs' ? 'block' : 'hidden'}>
+          <SellerListingSpecsFieldsets
+            register={register}
+            isLocked={isLocked}
+            fieldClassName={FIELD_CLASS_NAME}
+          />
+        </div>
 
         <div className="flex flex-wrap items-center gap-3">
           <button
@@ -329,23 +367,19 @@ export function SellerListingEditorPage({ shopId }: { shopId: string }) {
         </div>
       </form>
 
-      <SellerListingPhotosCard
-        productId={productId}
-        angle={angle}
-        setAngle={setAngle}
-        busy={busy}
-        isLocked={isLocked}
-        fieldClassName={FIELD_CLASS_NAME}
-        mediaItems={mediaItems}
-        isMediaError={media.isError}
-        onUpload={(file) => void upload(file)}
-        onUpdatePhoto={(action, id) => void updatePhoto(action, id)}
-      />
-
-      <ListingChecklistModal
-        open={checklistOpen}
-        onOpenChange={setChecklistOpen}
-      />
+      <div className={activeTab === 'photos' ? 'block' : 'hidden'}>
+        <SellerListingPhotosCard
+          productId={productId}
+          angle={angle}
+          setAngle={setAngle}
+          busy={busy}
+          isLocked={isLocked}
+          mediaItems={mediaItems}
+          isMediaError={media.isError}
+          onUpload={(file) => void upload(file)}
+          onUpdatePhoto={(action, id) => void updatePhoto(action, id)}
+        />
+      </div>
     </div>
   );
 }

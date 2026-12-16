@@ -53,15 +53,9 @@ export function SellerReturnsSection({
   return (
     <section className="mx-auto max-w-[960px] space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="text-[28px] leading-[36px] font-semibold tracking-[-0.02em]">
-            Returns &amp; disputes
-          </h1>
-          <p className="text-rewear-muted mt-1 text-sm">
-            Respond to buyer claims within 1 business day and confirm returned
-            parcels upon arrival.
-          </p>
-        </div>
+        <h1 className="text-[28px] leading-[36px] font-semibold tracking-[-0.02em]">
+          Returns &amp; disputes
+        </h1>
 
         <div className="flex gap-2" role="tablist" aria-label="Filter returns">
           {(['ALL', 'OPEN', 'CLOSED'] as const).map((tab) => (

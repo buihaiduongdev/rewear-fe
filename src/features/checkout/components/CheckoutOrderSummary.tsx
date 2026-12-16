@@ -1,5 +1,9 @@
 'use client';
 
+import { useState } from 'react';
+
+import { ChevronDown, Coins, Wallet } from 'lucide-react';
+
 import type { CheckoutControllerFind200 } from '@/shared/api/models';
 import { formatPrice } from '@/shared/utils/product';
 
@@ -22,7 +26,7 @@ export function CheckoutOrderSummary({
   quote,
   onQuote,
   paymentMethod,
-  onOpenPaymentModal,
+  onSelectPaymentMethod,
   coinDiscount,
   useWallet,
   onToggleWallet,
@@ -57,7 +61,7 @@ export function CheckoutOrderSummary({
   quote: ShippingQuote | undefined;
   onQuote: (quote: ShippingQuote) => void;
   paymentMethod: PaymentMethodId;
-  onOpenPaymentModal: () => void;
+  onSelectPaymentMethod: (method: PaymentMethodId) => void;
   coinDiscount: number;
   useWallet: boolean;
   onToggleWallet: (checked: boolean) => void;
@@ -86,103 +90,164 @@ export function CheckoutOrderSummary({
   isCypress: boolean;
   actionClass: string;
 }) {
-  const walletHint =
-    !canCoverWithWallet && availableWalletBalance > 0
-      ? ' · Full order coverage required'
-      : canCoverWithWallet
-        ? ' · Covers 100% of total'
-        : ' · No refund balance';
+  const [coinsDetailOpen, setCoinsDetailOpen] = useState(false);
+  const [walletDetailOpen, setWalletDetailOpen] = useState(false);
+
+  const walletHint = canCoverWithWallet
+    ? 'Covers 100%'
+    : availableWalletBalance > 0
+      ? 'Full order required'
+      : 'Empty';
 
   return (
     <aside
-      className="bg-rewear-soft h-fit space-y-5 p-6"
+      className="bg-rewear-soft h-fit space-y-5 rounded-xl p-6"
       aria-label="Checkout summary"
     >
-      <div className="space-y-2">
-        <h2 className="text-xl leading-6 font-semibold tracking-[-0.02em] md:text-[28px] md:leading-[34px]">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 className="text-xl leading-6 font-semibold tracking-[-0.02em] md:text-2xl">
           Order summary
         </h2>
         {data.status === 'HELD' && data.expiresAt && (
-          <div className="text-rewear-muted text-sm">
+          <div className="bg-rewear-surface flex items-center rounded-full px-2.5 py-1">
             <CheckoutCountdown deadline={data.expiresAt} />
           </div>
         )}
       </div>
 
       {data.status === 'HELD' && (
-        <div className="border-rewear-border space-y-3 border-y py-4">
-          <label className="flex cursor-pointer items-start justify-between gap-3">
-            <div className="space-y-0.5">
-              <span className="text-rewear-text block text-sm font-semibold">
-                Use Reward Coins
-              </span>
-              <span className="text-rewear-muted block text-xs">
-                Available:{' '}
-                <span className="">{formatPrice(availableCoinBalance)}</span> ·
-                Up to 10% of items (
-                <span className="">{formatPrice(maxApplicableCoins)}</span>)
-              </span>
-            </div>
-            <input
-              type="checkbox"
-              aria-label="Use Reward Coins"
-              checked={useCoins}
-              disabled={
-                coinPending ||
-                paymentSelectionLocked ||
-                placingPayment ||
-                (!useCoins && maxApplicableCoins <= 0)
-              }
-              onChange={(e) => void onToggleCoins(e.target.checked)}
-              className="accent-rewear-text mt-1 size-4 shrink-0 cursor-pointer disabled:cursor-not-allowed"
-            />
-          </label>
+        <div className="bg-rewear-surface divide-rewear-border/60 divide-y overflow-hidden rounded-lg">
+          <div className="px-3.5 py-3">
+            <label className="flex cursor-pointer items-center justify-between gap-3 has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-55">
+              <div className="flex min-w-0 items-center gap-3">
+                <span className="bg-rewear-soft text-rewear-muted flex size-8 shrink-0 items-center justify-center rounded-md">
+                  <Coins size={15} strokeWidth={1.75} aria-hidden="true" />
+                </span>
+                <div className="min-w-0">
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-rewear-text text-sm font-medium">
+                      Reward Coins
+                    </span>
+                    <button
+                      type="button"
+                      aria-expanded={coinsDetailOpen}
+                      aria-label="Reward Coins details"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        setCoinsDetailOpen((prev) => !prev);
+                      }}
+                      className="text-rewear-muted hover:text-rewear-text inline-flex size-5 cursor-pointer items-center justify-center rounded transition-colors"
+                    >
+                      <ChevronDown
+                        size={14}
+                        className={`transition-transform ${coinsDetailOpen ? 'rotate-180' : ''}`}
+                        aria-hidden="true"
+                      />
+                    </button>
+                  </div>
+                  <p className="text-rewear-muted text-xs tabular-nums">
+                    {formatPrice(availableCoinBalance)}
+                  </p>
+                </div>
+              </div>
+              <input
+                type="checkbox"
+                aria-label="Use Reward Coins"
+                checked={useCoins}
+                disabled={
+                  coinPending ||
+                  paymentSelectionLocked ||
+                  placingPayment ||
+                  (!useCoins && maxApplicableCoins <= 0)
+                }
+                onChange={(e) => void onToggleCoins(e.target.checked)}
+                className="accent-rewear-text size-4 shrink-0 cursor-pointer disabled:cursor-not-allowed"
+              />
+            </label>
+            {coinsDetailOpen && (
+              <p className="text-rewear-muted mt-1.5 pl-11 text-xs">
+                Up to 10% of items ({formatPrice(maxApplicableCoins)})
+              </p>
+            )}
+          </div>
 
-          <label className="flex cursor-pointer items-start justify-between gap-3">
-            <div className="space-y-0.5">
-              <span className="text-rewear-text block text-sm font-semibold">
-                Pay with Refund Wallet
-              </span>
-              <span className="text-rewear-muted block text-xs">
-                Balance:{' '}
-                <span className="">{formatPrice(availableWalletBalance)}</span>
+          <div className="px-3.5 py-3">
+            <label className="flex cursor-pointer items-center justify-between gap-3 has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-55">
+              <div className="flex min-w-0 items-center gap-3">
+                <span className="bg-rewear-soft text-rewear-muted flex size-8 shrink-0 items-center justify-center rounded-md">
+                  <Wallet size={15} strokeWidth={1.75} aria-hidden="true" />
+                </span>
+                <div className="min-w-0">
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-rewear-text text-sm font-medium">
+                      Refund Wallet
+                    </span>
+                    <button
+                      type="button"
+                      aria-expanded={walletDetailOpen}
+                      aria-label="Refund Wallet details"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        setWalletDetailOpen((prev) => !prev);
+                      }}
+                      className="text-rewear-muted hover:text-rewear-text inline-flex size-5 cursor-pointer items-center justify-center rounded transition-colors"
+                    >
+                      <ChevronDown
+                        size={14}
+                        className={`transition-transform ${walletDetailOpen ? 'rotate-180' : ''}`}
+                        aria-hidden="true"
+                      />
+                    </button>
+                  </div>
+                  <p className="text-rewear-muted text-xs tabular-nums">
+                    {formatPrice(availableWalletBalance)}
+                  </p>
+                </div>
+              </div>
+              <input
+                type="checkbox"
+                aria-label="Pay with Refund Wallet"
+                checked={useWallet}
+                disabled={
+                  paymentSelectionLocked || (!canCoverWithWallet && !useWallet)
+                }
+                onChange={(e) => onToggleWallet(e.target.checked)}
+                className="accent-rewear-text size-4 shrink-0 cursor-pointer disabled:cursor-not-allowed"
+              />
+            </label>
+            {walletDetailOpen && (
+              <p className="text-rewear-muted mt-1.5 pl-11 text-xs">
                 {walletHint}
-              </span>
-            </div>
-            <input
-              type="checkbox"
-              aria-label="Pay with Refund Wallet"
-              checked={useWallet}
-              disabled={
-                paymentSelectionLocked || (!canCoverWithWallet && !useWallet)
-              }
-              onChange={(e) => onToggleWallet(e.target.checked)}
-              className="accent-rewear-text mt-1 size-4 shrink-0 cursor-pointer disabled:cursor-not-allowed"
-            />
-          </label>
+              </p>
+            )}
+          </div>
         </div>
       )}
 
-      <div className="flex items-center justify-between text-base">
-        <span className="text-rewear-muted">Items</span>
-        <span className="text-sm font-semibold">
-          {formatPrice(data.subtotal)}
-        </span>
-      </div>
+      <div className="border-rewear-border/70 space-y-3 border-t pt-4">
+        <div className="flex items-center justify-between text-base">
+          <span className="text-rewear-muted">Items</span>
+          <span className="text-sm font-semibold tabular-nums">
+            {formatPrice(data.subtotal)}
+          </span>
+        </div>
 
-      <ShippingEstimateSummary
-        key={`${data.id}:${quoteRevision}`}
-        checkout={data}
-        state={shippingState}
-        quote={quote}
-        onQuote={onQuote}
-        selectedPaymentMethod={paymentMethod}
-        onChangePaymentMethod={onOpenPaymentModal}
-        coinDiscount={coinDiscount}
-        useWallet={useWallet}
-        payableTotal={payableTotal}
-        addressPending={addressPending}
-      />
+        <ShippingEstimateSummary
+          key={`${data.id}:${quoteRevision}`}
+          checkout={data}
+          state={shippingState}
+          quote={quote}
+          onQuote={onQuote}
+          selectedPaymentMethod={paymentMethod}
+          onSelectPaymentMethod={onSelectPaymentMethod}
+          coinDiscount={coinDiscount}
+          useWallet={useWallet}
+          payableTotal={payableTotal}
+          addressPending={addressPending}
+        />
+      </div>
 
       {paymentError && (
         <p
@@ -207,11 +272,6 @@ export function CheckoutOrderSummary({
       >
         {placeOrderLabel}
       </button>
-
-      <p className="text-rewear-muted text-xs leading-5">
-        Earn 0.5% back in Reward Coins after delivery settles. Funds stay
-        escrow-protected for 72h after delivery.
-      </p>
 
       <div className="flex flex-col gap-2 pt-1">
         {data.status === 'HELD' && (

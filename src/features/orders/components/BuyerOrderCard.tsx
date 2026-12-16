@@ -23,60 +23,60 @@ export function BuyerOrderCard({
   const price = item && typeof item.price === 'number' ? item.price : undefined;
   const status = getBuyerOrderStatus(order);
   return (
-    <article className="border-rewear-border space-y-5 rounded-lg border p-4 sm:p-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="font-semibold">{order.shopName}</p>
-        <div className="text-sm">
-          <span>{status.label}</span>
-          {status.awaitingReview && (
-            <p className="text-rewear-muted text-xs">Awaiting admin review</p>
-          )}
-        </div>
-      </div>
-      {item && (
-        <div className="flex items-start gap-4 sm:gap-6">
-          <div className="bg-rewear-soft relative h-[120px] w-24 shrink-0 overflow-hidden">
-            <ProductPhoto
-              url={image ?? null}
-              title={title ?? 'Order item'}
-              sizes="96px"
-            />
-          </div>
-          <div className="space-y-2">
-            <h2 className="text-lg font-semibold">{title ?? 'Item'}</h2>
-            {(size || condition) && (
-              <p className="text-rewear-muted text-sm">
-                {[size ? `Size ${size}` : null, condition]
-                  .filter(Boolean)
-                  .join(' · ')}
-              </p>
-            )}
-            {price !== undefined && (
-              <p className="font-semibold">{formatPrice(price)}</p>
-            )}
-            {order.items.length > 1 && (
-              <p className="text-rewear-muted text-sm">
-                + {order.items.length - 1} other{' '}
-                {order.items.length === 2 ? 'item' : 'items'}
-              </p>
+    <article>
+      <Link
+        href={`/orders/${encodeURIComponent(order.id)}`}
+        aria-label={`Order ${order.orderCode} from ${order.shopName}`}
+        className="border-rewear-border hover:border-rewear-text/40 hover:bg-rewear-soft/30 block space-y-5 rounded-lg border p-4 transition-colors sm:p-6"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <p className="font-semibold">{order.shopName}</p>
+          <div className="text-sm">
+            <span>{status.label}</span>
+            {status.awaitingReview && (
+              <p className="text-rewear-muted text-xs">Awaiting admin review</p>
             )}
           </div>
         </div>
-      )}
-      <div className="flex flex-wrap items-center justify-between gap-4 text-sm">
-        <span className="text-rewear-muted break-all">
-          Order {order.orderCode}
-        </span>
-        <span>
-          Total · <strong>{formatPrice(order.total)}</strong>
-        </span>
-        <Link
-          href={`/orders/${encodeURIComponent(order.id)}`}
-          className="font-semibold underline-offset-4 hover:underline"
-        >
-          View order →
-        </Link>
-      </div>
+        {item && (
+          <div className="flex items-start gap-4 sm:gap-6">
+            <div className="bg-rewear-soft relative h-[120px] w-24 shrink-0 overflow-hidden">
+              <ProductPhoto
+                url={image ?? null}
+                title={title ?? 'Order item'}
+                sizes="96px"
+              />
+            </div>
+            <div className="space-y-2">
+              <h2 className="text-lg font-semibold">{title ?? 'Item'}</h2>
+              {(size || condition) && (
+                <p className="text-rewear-muted text-sm">
+                  {[size ? `Size ${size}` : null, condition]
+                    .filter(Boolean)
+                    .join(' · ')}
+                </p>
+              )}
+              {price !== undefined && (
+                <p className="font-semibold">{formatPrice(price)}</p>
+              )}
+              {order.items.length > 1 && (
+                <p className="text-rewear-muted text-sm">
+                  + {order.items.length - 1} other{' '}
+                  {order.items.length === 2 ? 'item' : 'items'}
+                </p>
+              )}
+            </div>
+          </div>
+        )}
+        <div className="flex flex-wrap items-center justify-between gap-4 text-sm">
+          <span className="text-rewear-muted break-all">
+            Order {order.orderCode}
+          </span>
+          <span>
+            Total · <strong>{formatPrice(order.total)}</strong>
+          </span>
+        </div>
+      </Link>
     </article>
   );
 }

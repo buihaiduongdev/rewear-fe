@@ -6,6 +6,8 @@ import {
   DialogDescription,
   DialogTitle,
 } from '@/shared/components/ui/dialog';
+import { Select } from '@/shared/components/ui/select';
+import { Gavel, ShieldAlert } from 'lucide-react';
 
 import {
   type DisputeRulingTarget,
@@ -46,28 +48,30 @@ export function DisputeDecisionDialog({
         <form className="space-y-4" onSubmit={handleSubmit} noValidate>
           <label className="grid gap-1.5 text-sm font-semibold">
             Outcome
-            <select
+            <Select
+              icon={<Gavel size={14} aria-hidden="true" />}
               {...register('outcome')}
-              className="border-rewear-border min-h-11 rounded-lg border bg-white px-3 font-normal"
+              className="rounded-lg bg-white font-normal"
             >
               <option value="UPHOLD_CLAIM">Approve refund (no return)</option>
               <option value="REQUIRE_RETURN">
                 Require return before refund
               </option>
               <option value="REJECT_CLAIM">Reject claim</option>
-            </select>
+            </Select>
           </label>
           <label className="grid gap-1.5 text-sm font-semibold">
             Fault / responsibility
-            <select
+            <Select
+              icon={<ShieldAlert size={14} aria-hidden="true" />}
               {...register('responsibility')}
-              className="border-rewear-border min-h-11 rounded-lg border bg-white px-3 font-normal"
+              className="rounded-lg bg-white font-normal"
             >
               <option value="SELLER">Seller</option>
               <option value="BUYER">Buyer</option>
               <option value="CARRIER">Carrier</option>
               <option value="UNDETERMINED">Undetermined</option>
-            </select>
+            </Select>
           </label>
           {outcome !== 'REJECT_CLAIM' && (
             <label className="grid gap-1.5 text-sm font-semibold">

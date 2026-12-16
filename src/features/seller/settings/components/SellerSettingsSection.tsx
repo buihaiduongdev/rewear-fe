@@ -43,15 +43,9 @@ export function SellerSettingsSection({
     <div className="max-w-[960px] space-y-8">
       {/* Header (Figma 48:1079) */}
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-[28px] leading-[34px] font-semibold tracking-[-0.02em] md:text-[32px] md:leading-[38px]">
-            Shop settings
-          </h1>
-          <p className="text-rewear-muted mt-1 text-sm">
-            Manage your storefront profile, shipping configuration, payouts, and
-            team access.
-          </p>
-        </div>
+        <h1 className="text-[28px] leading-[34px] font-semibold tracking-[-0.02em] md:text-[32px] md:leading-[38px]">
+          Shop settings
+        </h1>
         <Link
           href={`/shops/${encodeURIComponent(shopId)}`}
           className="border-rewear-border hover:bg-rewear-soft inline-flex min-h-11 items-center gap-2 border px-4 text-sm font-semibold transition"

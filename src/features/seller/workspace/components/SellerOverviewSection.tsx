@@ -15,14 +15,13 @@ import type { SellerNavKey, SellerProductItem } from '../types';
 
 export function SellerOverviewSection({
   shopId,
-  shopName,
   enabled,
   products,
   totalListings,
   onNavigate,
 }: {
   shopId: string;
-  shopName: string;
+  shopName?: string;
   enabled: boolean;
   products: SellerProductItem[];
   totalListings?: number;
@@ -39,7 +38,6 @@ export function SellerOverviewSection({
   const inFulfillmentCount = orders.filter(
     (o) => o.status === 'preparing' || o.status === 'shipping',
   ).length;
-  const preparingCount = orders.filter((o) => o.status === 'preparing').length;
   const deliveredOrDoneCount = orders.filter(
     (o) => o.status === 'delivered' || o.status === 'completed',
   ).length;
@@ -50,27 +48,20 @@ export function SellerOverviewSection({
 
   return (
     <div className="space-y-8">
-      {/* Header + Primary CTA (Figma 28:5) */}
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div className="space-y-1">
-          <h1 className="text-[28px] leading-[34px] font-semibold tracking-[-0.02em] sm:text-[36px] sm:leading-[42px]">
-            Overview
-          </h1>
-          <p className="text-rewear-muted text-sm">
-            {shopName} · Shop activity
-          </p>
-        </div>
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <h1 className="text-[28px] leading-[34px] font-semibold tracking-[-0.02em] sm:text-[36px] sm:leading-[42px]">
+          Overview
+        </h1>
         <Link
           href="/selling/new"
-          className="bg-rewear-accent text-rewear-text inline-flex min-h-12 items-center justify-center px-6 text-sm font-semibold transition-opacity hover:opacity-90"
+          className="bg-rewear-accent text-rewear-text inline-flex min-h-11 items-center justify-center px-6 text-sm font-semibold transition-opacity hover:opacity-90"
         >
           New listing
         </Link>
       </div>
 
-      {/* Shop Activity KPI Strip */}
       <section aria-label="Shop activity">
-        <div className="border-rewear-border grid grid-cols-2 border bg-white md:grid-cols-4 md:divide-x">
+        <div className="border-rewear-border bg-rewear-surface grid grid-cols-2 border md:grid-cols-4 md:divide-x">
           <button
             type="button"
             onClick={() => onNavigate('orders', 'pending')}
@@ -81,9 +72,6 @@ export function SellerOverviewSection({
             </span>
             <span className="text-[28px] leading-[34px] font-semibold tabular-nums">
               {ordersQuery.isPending ? '—' : pendingCount}
-            </span>
-            <span className="text-rewear-muted text-xs">
-              Confirm within 24h
             </span>
           </button>
 
@@ -98,9 +86,6 @@ export function SellerOverviewSection({
             <span className="text-[28px] leading-[34px] font-semibold tabular-nums">
               {ordersQuery.isPending ? '—' : inFulfillmentCount}
             </span>
-            <span className="text-rewear-muted text-xs">
-              {preparingCount} ready for GHN
-            </span>
           </button>
 
           <button
@@ -113,9 +98,9 @@ export function SellerOverviewSection({
             </span>
             <span className="text-[28px] leading-[34px] font-semibold tabular-nums">
               {activeListingsCount}
-            </span>
-            <span className="text-rewear-muted text-xs">
-              {totalListings ?? products.length} total listings
+              <span className="text-rewear-muted ml-1.5 text-sm font-normal">
+                / {totalListings ?? products.length}
+              </span>
             </span>
           </button>
 
@@ -130,70 +115,7 @@ export function SellerOverviewSection({
             <span className="text-[28px] leading-[34px] font-semibold tabular-nums">
               {ordersQuery.isPending ? '—' : deliveredOrDoneCount}
             </span>
-            <span className="text-rewear-muted text-xs">
-              72h escrow settlement
-            </span>
           </button>
-        </div>
-      </section>
-
-      {/* Tasks & Shop Action Queue */}
-      <section className="space-y-3">
-        <h2 className="text-lg font-semibold">Tasks &amp; shop</h2>
-        <div className="border-rewear-border divide-rewear-border divide-y border bg-white">
-          <div className="flex flex-wrap items-center justify-between gap-4 px-5 py-4">
-            <div>
-              <p className="text-sm font-semibold">
-                Confirm pending orders ({pendingCount})
-              </p>
-              <p className="text-rewear-muted text-xs">
-                Unconfirmed orders expire automatically after 24 hours.
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={() => onNavigate('orders', 'pending')}
-              className="text-rewear-text min-h-10 cursor-pointer text-sm font-semibold underline"
-            >
-              Review pending →
-            </button>
-          </div>
-
-          <div className="flex flex-wrap items-center justify-between gap-4 px-5 py-4">
-            <div>
-              <p className="text-sm font-semibold">
-                Book GHN shipments &amp; print A5 labels ({preparingCount})
-              </p>
-              <p className="text-rewear-muted text-xs">
-                Generate tracking codes and hand over parcels within 48 hours.
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={() => onNavigate('orders', 'preparing')}
-              className="text-rewear-text min-h-10 cursor-pointer text-sm font-semibold underline"
-            >
-              Manage fulfillment →
-            </button>
-          </div>
-
-          <div className="flex flex-wrap items-center justify-between gap-4 px-5 py-4">
-            <div>
-              <p className="text-sm font-semibold">
-                Pickup address &amp; GHN connection
-              </p>
-              <p className="text-rewear-muted text-xs">
-                Keep your shop dispatch address up to date for accurate shipping
-                quotes.
-              </p>
-            </div>
-            <Link
-              href={`/selling/pickup?shopId=${encodeURIComponent(shopId)}`}
-              className="text-rewear-text inline-flex min-h-10 items-center text-sm font-semibold underline"
-            >
-              Manage pickup →
-            </Link>
-          </div>
         </div>
       </section>
 
@@ -260,7 +182,12 @@ export function SellerOverviewSection({
                     </span>
                     <button
                       type="button"
-                      onClick={() => onNavigate('orders', order.status)}
+                      onClick={() =>
+                        onNavigate(
+                          'orders',
+                          order.status === 'waiting' ? 'all' : order.status,
+                        )
+                      }
                       className="text-rewear-text cursor-pointer text-xs font-semibold underline"
                     >
                       Open

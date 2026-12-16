@@ -102,8 +102,8 @@ describe('Shop region (provinceId) filter', () => {
       />,
     );
 
-    const regionSelect = screen.getByLabelText('Shop region');
-    fireEvent.change(regionSelect, { target: { value: '202' } });
+    fireEvent.click(screen.getByLabelText('Shop region'));
+    fireEvent.click(screen.getByRole('option', { name: 'Hồ Chí Minh' }));
     fireEvent.click(screen.getByRole('button', { name: 'Show items' }));
 
     expect(onApply).toHaveBeenCalledWith(

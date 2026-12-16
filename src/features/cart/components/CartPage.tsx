@@ -9,9 +9,9 @@ import { CartSkeleton } from '@/modules/cart/skeletons/CartSkeleton';
 import { getApiErrorMessage } from '@/shared/api/api-error';
 import { MarketplaceHeader } from '@/shared/components/marketplace/MarketplaceHeader';
 import { MobileNavigation } from '@/shared/components/marketplace/MobileNavigation';
-import { ProductPhoto } from '@/shared/components/marketplace/ProductPhoto';
+import { OrderItemRow } from '@/shared/components/marketplace/OrderItemRow';
 import { clearActiveCheckout } from '@/shared/utils/checkout-session';
-import { formatCondition, formatPrice } from '@/shared/utils/product';
+import { formatPrice } from '@/shared/utils/product';
 
 import { useCartPage } from '../hooks/use-cart-page';
 
@@ -118,99 +118,89 @@ export function CartPage() {
                     className="space-y-4 md:space-y-[18px]"
                   >
                     <h2 className="text-lg leading-6 font-semibold md:text-[28px] md:leading-[34px] md:tracking-[-0.02em]">
-                      {group.shop?.name ?? 'Unavailable items'}
+                      {group.shop?.id ? (
+                        <Link
+                          href={`/shops/${encodeURIComponent(group.shop.id)}`}
+                          className="hover:underline"
+                        >
+                          {group.shop.name}
+                        </Link>
+                      ) : (
+                        'Unavailable items'
+                      )}
                     </h2>
 
                     <div className="space-y-6">
                       {group.items.map((item) => (
-                        <article
+                        <OrderItemRow
                           key={item.productId}
-                          className="grid grid-cols-[80px_minmax(0,1fr)] gap-x-4 gap-y-2.5 md:grid-cols-[148px_minmax(0,1fr)] md:items-start md:gap-x-6 md:gap-y-3"
-                        >
-                          <div className="bg-rewear-soft relative aspect-[4/5] w-20 shrink-0 self-start md:w-[148px]">
-                            <ProductPhoto
-                              url={item.product?.coverUrl ?? null}
-                              title={item.product?.title ?? null}
-                              sizes="(min-width: 768px) 148px, 80px"
-                            />
-                          </div>
-
-                          <div className="flex min-w-0 flex-1 flex-col items-start gap-1.5 md:gap-2.5">
-                            <h3 className="text-base leading-6 md:text-[28px] md:leading-[34px] md:font-semibold md:tracking-[-0.02em]">
-                              {item.product?.title ?? 'Unavailable item'}
-                            </h3>
-                            {item.product && (
-                              <p className="text-rewear-muted text-sm font-normal md:text-base">
-                                {[
-                                  item.product.size,
-                                  item.product.color,
-                                  formatCondition(item.product.condition),
-                                ]
-                                  .filter(Boolean)
-                                  .join(' · ')}
-                              </p>
-                            )}
-                            {item.product && (
-                              <p className="text-base leading-6 font-semibold md:text-[28px] md:leading-[34px] md:tracking-[-0.02em]">
-                                {formatPrice(item.product.price)}
-                              </p>
-                            )}
-                            {item.availability !== 'AVAILABLE' && (
+                          productId={item.productId}
+                          title={item.product?.title ?? null}
+                          coverUrl={item.product?.coverUrl ?? null}
+                          size={item.product?.size}
+                          color={item.product?.color}
+                          condition={item.product?.condition}
+                          price={item.product?.price ?? null}
+                          linkToProduct={Boolean(item.product)}
+                          extra={
+                            item.availability !== 'AVAILABLE' ? (
                               <p className="text-sm font-medium" role="status">
                                 {availabilityLabels[item.availability]}
                               </p>
-                            )}
-                          </div>
-
-                          <div className="col-span-2 flex items-center gap-6 pt-1 md:col-span-2 md:col-start-1">
-                            {item.availability === 'AVAILABLE' &&
-                              item.product &&
-                              !activeCheckoutId && (
-                                <label className="inline-flex min-h-10 cursor-pointer items-center gap-2 text-sm font-semibold">
-                                  <input
-                                    type="checkbox"
-                                    aria-label={`Select ${item.product.title}`}
-                                    checked={selectedIds.has(item.productId)}
-                                    disabled={create.isPending}
-                                    onChange={(event) =>
-                                      toggleSelection(
-                                        item.productId,
-                                        event.target.checked,
-                                      )
-                                    }
-                                  />
-                                  Select
-                                </label>
-                              )}
-                            <button
-                              type="button"
-                              disabled={
-                                addToWishlist.isPending || remove.isPending
-                              }
-                              className="text-rewear-muted hover:text-rewear-text cursor-pointer text-sm font-semibold transition-colors hover:underline disabled:opacity-50"
-                              onClick={() => handleSaveForLater(item.productId)}
-                            >
-                              {addToWishlist.isPending &&
-                              addToWishlist.variables?.productId ===
-                                item.productId
-                                ? 'Saving…'
-                                : 'Save for later'}
-                            </button>
-                            <button
-                              type="button"
-                              disabled={remove.isPending}
-                              onClick={() =>
-                                remove.mutate({ productId: item.productId })
-                              }
-                              className="hover:text-rewear-text text-rewear-muted cursor-pointer text-sm font-semibold transition-colors hover:underline disabled:opacity-50"
-                            >
-                              {remove.isPending &&
-                              remove.variables?.productId === item.productId
-                                ? 'Removing…'
-                                : 'Remove'}
-                            </button>
-                          </div>
-                        </article>
+                            ) : undefined
+                          }
+                          actions={
+                            <div className="col-span-2 flex items-center gap-6 pt-1 md:col-span-2 md:col-start-1">
+                              {item.availability === 'AVAILABLE' &&
+                                item.product &&
+                                !activeCheckoutId && (
+                                  <label className="inline-flex min-h-10 cursor-pointer items-center gap-2 text-sm font-semibold">
+                                    <input
+                                      type="checkbox"
+                                      aria-label={`Select ${item.product.title}`}
+                                      checked={selectedIds.has(item.productId)}
+                                      disabled={create.isPending}
+                                      className="accent-rewear-text size-4 cursor-pointer"
+                                      onChange={(event) =>
+                                        toggleSelection(
+                                          item.productId,
+                                          event.target.checked,
+                                        )
+                                      }
+                                    />
+                                    Select
+                                  </label>
+                                )}
+                              <button
+                                type="button"
+                                disabled={
+                                  addToWishlist.isPending || remove.isPending
+                                }
+                                className="text-rewear-muted hover:text-rewear-text cursor-pointer text-sm font-semibold transition-colors hover:underline disabled:opacity-50"
+                                onClick={() => handleSaveForLater(item.productId)}
+                              >
+                                {addToWishlist.isPending &&
+                                addToWishlist.variables?.productId ===
+                                  item.productId
+                                  ? 'Saving…'
+                                  : 'Save for later'}
+                              </button>
+                              <button
+                                type="button"
+                                disabled={remove.isPending}
+                                onClick={() =>
+                                  remove.mutate({ productId: item.productId })
+                                }
+                                className="hover:text-rewear-text text-rewear-muted cursor-pointer text-sm font-semibold transition-colors hover:underline disabled:opacity-50"
+                              >
+                                {remove.isPending &&
+                                remove.variables?.productId === item.productId
+                                  ? 'Removing…'
+                                  : 'Remove'}
+                              </button>
+                            </div>
+                          }
+                        />
                       ))}
                     </div>
                   </section>

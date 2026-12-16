@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { type FormEvent, useState } from 'react';
 
 import { useRouter } from 'next/navigation';
 
@@ -12,7 +12,11 @@ import {
   useShopControllerAccept,
   useShopControllerFindMyInvitations,
 } from '@/shared/api/query-generated/shops/shops';
-import { useUserControllerGetMe } from '@/shared/api/query-generated/users/users';
+import {
+  getUserControllerGetMeQueryKey,
+  useUserControllerGetMe,
+  useUserControllerUpdateMe,
+} from '@/shared/api/query-generated/users/users';
 import { useToastStore } from '@/shared/stores/toast.store';
 import { useQueryClient } from '@tanstack/react-query';
 import { useSession } from 'next-auth/react';
@@ -20,11 +24,12 @@ import { useSession } from 'next-auth/react';
 export function useAccountPage() {
   const router = useRouter();
   const queryClient = useQueryClient();
-  const { data: session, status } = useSession();
+  const { data: session, status, update: updateSession } = useSession();
   const addToast = useToastStore((s) => s.addToast);
 
   const enabled = status === 'authenticated' && !session?.error;
-  const [editProfileOpen, setEditProfileOpen] = useState(false);
+  const [draftFullName, setDraftFullName] = useState<string | null>(null);
+  const [validationError, setValidationError] = useState('');
 
   const profileQuery = useUserControllerGetMe({
     query: { enabled },
@@ -38,7 +43,14 @@ export function useAccountPage() {
     mutation: { meta: { skipSuccessToast: true, skipErrorToast: true } },
   });
 
+  const updateProfile = useUserControllerUpdateMe({
+    mutation: { meta: { skipSuccessToast: true, skipErrorToast: true } },
+  });
+
   const profile = profileQuery.data?.data;
+  const fullName = draftFullName ?? profile?.fullName ?? '';
+  const isProfileDirty =
+    Boolean(profile) && fullName.trim() !== (profile?.fullName ?? '');
   const invitations = invitationsQuery.data?.data ?? [];
   const now = useInvitationClock(invitations.length > 0);
 
@@ -72,6 +84,40 @@ export function useAccountPage() {
     );
   };
 
+  const handleFullNameChange = (value: string) => {
+    setDraftFullName(value);
+    if (validationError) setValidationError('');
+  };
+
+  const handleSaveProfile = (event: FormEvent) => {
+    event.preventDefault();
+    const trimmed = fullName.trim();
+    if (!trimmed) {
+      setValidationError('Display name is required.');
+      return;
+    }
+    setValidationError('');
+
+    updateProfile.mutate(
+      { data: { fullName: trimmed } },
+      {
+        onSuccess: async () => {
+          await queryClient.invalidateQueries({
+            queryKey: getUserControllerGetMeQueryKey(),
+          });
+          await updateSession({ fullName: trimmed });
+          setDraftFullName(null);
+          addToast({
+            type: 'success',
+            title: 'Profile updated',
+            description: 'Your display name has been saved.',
+            durationMs: 3000,
+          });
+        },
+      },
+    );
+  };
+
   const handleSearch = (value: string) => {
     router.push(`/products?search=${encodeURIComponent(value)}`);
   };
@@ -80,9 +126,16 @@ export function useAccountPage() {
     status,
     enabled,
     userId: session?.user.id,
-    editProfileOpen,
-    setEditProfileOpen,
     profile,
+    fullName,
+    isProfileDirty,
+    validationError,
+    isSavingProfile: updateProfile.isPending,
+    saveProfileError: updateProfile.error
+      ? getApiErrorMessage(updateProfile.error)
+      : '',
+    handleFullNameChange,
+    handleSaveProfile,
     isProfilePending: profileQuery.isPending,
     isProfileError: profileQuery.isError,
     refetchProfile: () => void profileQuery.refetch(),
