@@ -767,6 +767,8 @@ export const shipmentControllerWebhookBodyClientOrderCodeRegExp = new RegExp(
 );
 export const shipmentControllerWebhookBodyStatusMax = 64;
 
+export const shipmentControllerWebhookBodyEvidenceMax = 2000;
+
 export const ShipmentControllerWebhookBody = zod.strictObject({
   OrderCode: zod.string().min(1).max(shipmentControllerWebhookBodyOrderCodeMax),
   ClientOrderCode: zod
@@ -774,6 +776,11 @@ export const ShipmentControllerWebhookBody = zod.strictObject({
     .regex(shipmentControllerWebhookBodyClientOrderCodeRegExp)
     .optional(),
   Status: zod.string().min(1).max(shipmentControllerWebhookBodyStatusMax),
+  Evidence: zod
+    .string()
+    .min(1)
+    .max(shipmentControllerWebhookBodyEvidenceMax)
+    .optional(),
 });
 
 export const ShipmentControllerWebhookResponse = zod.unknown();

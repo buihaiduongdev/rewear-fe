@@ -338,6 +338,7 @@ export const ShippingControllerUpdatePackageResponse = zod.object({
         .string()
         .nullable()
         .default(shippingControllerUpdatePackageResponseDataShopLogoUrlDefault),
+      ownerVerified: zod.boolean().optional(),
     }),
   }),
 });

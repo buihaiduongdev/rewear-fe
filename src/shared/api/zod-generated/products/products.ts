@@ -411,6 +411,7 @@ export const ProductControllerFindAllResponse = zod.object({
             .default(
               productControllerFindAllResponseDataDataItemShopLogoUrlDefault,
             ),
+          ownerVerified: zod.boolean().optional(),
         }),
       }),
     ),
@@ -869,6 +870,7 @@ export const ProductControllerCreateResponse = zod.object({
         .string()
         .nullable()
         .default(productControllerCreateResponseDataShopLogoUrlDefault),
+      ownerVerified: zod.boolean().optional(),
     }),
   }),
 });
@@ -1442,6 +1444,7 @@ export const ProductControllerFindMineResponse = zod.object({
             .default(
               productControllerFindMineResponseDataDataItemShopLogoUrlDefault,
             ),
+          ownerVerified: zod.boolean().optional(),
         }),
       }),
     ),
@@ -1769,6 +1772,7 @@ export const ProductControllerFindManagedResponse = zod.object({
         .string()
         .nullable()
         .default(productControllerFindManagedResponseDataShopLogoUrlDefault),
+      ownerVerified: zod.boolean().optional(),
     }),
   }),
 });
@@ -2027,6 +2031,7 @@ export const ProductControllerFindOneResponse = zod.object({
         .string()
         .nullable()
         .default(productControllerFindOneResponseDataShopLogoUrlDefault),
+      ownerVerified: zod.boolean().optional(),
     }),
   }),
 });
@@ -2456,6 +2461,7 @@ export const ProductControllerUpdateResponse = zod.object({
         .string()
         .nullable()
         .default(productControllerUpdateResponseDataShopLogoUrlDefault),
+      ownerVerified: zod.boolean().optional(),
     }),
   }),
 });

@@ -1,6 +1,7 @@
 'use client';
 
 import type { CodControllerListReceipts200DataItemsItem as CodReceiptSummary } from '@/shared/api/models';
+import { Badge } from '@/shared/components/ui/badge';
 import { Button } from '@/shared/components/ui/button';
 import { formatPrice } from '@/shared/utils/product';
 
@@ -22,15 +23,9 @@ export function ReceiptQueueItem({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2">
           <h2 className="font-semibold">{item.orderCode}</h2>
-          <span
-            className={`rounded-full px-2.5 py-1 text-xs font-semibold ${
-              partiallyReconciled
-                ? 'bg-amber-100 text-amber-950'
-                : 'bg-rewear-soft text-rewear-text'
-            }`}
-          >
+          <Badge variant={partiallyReconciled ? 'warning' : 'secondary'}>
             {partiallyReconciled ? 'Partial receipt' : 'Awaiting first receipt'}
-          </span>
+          </Badge>
         </div>
         <Button
           variant="outline"

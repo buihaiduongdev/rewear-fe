@@ -135,6 +135,8 @@ export const CodControllerPlaceResponse = zod.object({
       orderCode: zod
         .string()
         .regex(codControllerPlaceResponseDataItemOrderCodeRegExp),
+      trackingCode: zod.string().nullish(),
+      deliveryEvidence: zod.string().nullish(),
       paymentId: zod
         .uuid()
         .regex(codControllerPlaceResponseDataItemPaymentIdRegExp)
@@ -187,7 +189,6 @@ export const CodControllerPlaceResponse = zod.object({
       shopId: zod.uuid().regex(codControllerPlaceResponseDataItemShopIdRegExp),
       shopName: zod.string(),
       status: zod.enum([
-        'waiting',
         'pending',
         'preparing',
         'shipping',
@@ -658,6 +659,8 @@ export const CodControllerCancelResponse = zod.object({
     orderCode: zod
       .string()
       .regex(codControllerCancelResponseDataOrderCodeRegExp),
+    trackingCode: zod.string().nullish(),
+    deliveryEvidence: zod.string().nullish(),
     paymentId: zod
       .uuid()
       .regex(codControllerCancelResponseDataPaymentIdRegExp)
@@ -710,7 +713,6 @@ export const CodControllerCancelResponse = zod.object({
     shopId: zod.uuid().regex(codControllerCancelResponseDataShopIdRegExp),
     shopName: zod.string(),
     status: zod.enum([
-      'waiting',
       'pending',
       'preparing',
       'shipping',
@@ -952,6 +954,8 @@ export const CodControllerResolveReturnedResponse = zod.object({
     orderCode: zod
       .string()
       .regex(codControllerResolveReturnedResponseDataOrderCodeRegExp),
+    trackingCode: zod.string().nullish(),
+    deliveryEvidence: zod.string().nullish(),
     paymentId: zod
       .uuid()
       .regex(codControllerResolveReturnedResponseDataPaymentIdRegExp)
@@ -1006,7 +1010,6 @@ export const CodControllerResolveReturnedResponse = zod.object({
       .regex(codControllerResolveReturnedResponseDataShopIdRegExp),
     shopName: zod.string(),
     status: zod.enum([
-      'waiting',
       'pending',
       'preparing',
       'shipping',

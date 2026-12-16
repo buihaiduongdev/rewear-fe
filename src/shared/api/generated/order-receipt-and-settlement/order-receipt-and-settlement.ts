@@ -8,8 +8,6 @@
 import type {
   OrderSettlementControllerConfirmReceipt200,
   OrderSettlementControllerConfirmReceiptBody,
-  OrderSettlementControllerVerifyDelivery200,
-  OrderSettlementControllerVerifyDeliveryBody,
 } from '../../models/index';
 import { orvalRequest } from '../../orval-request';
 
@@ -32,26 +30,6 @@ export const orderSettlementControllerConfirmReceipt = (
     options,
   );
 };
-export const orderSettlementControllerVerifyDelivery = (
-  id: string,
-  orderSettlementControllerVerifyDeliveryBody: OrderSettlementControllerVerifyDeliveryBody,
-  options?: SecondParameter<
-    typeof orvalRequest<OrderSettlementControllerVerifyDelivery200>
-  >,
-) => {
-  return orvalRequest<OrderSettlementControllerVerifyDelivery200>(
-    {
-      url: `/api/admin/orders/${id}/delivery-verification`,
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      data: orderSettlementControllerVerifyDeliveryBody,
-    },
-    options,
-  );
-};
 export type OrderSettlementControllerConfirmReceiptResult = NonNullable<
   Awaited<ReturnType<typeof orderSettlementControllerConfirmReceipt>>
->;
-export type OrderSettlementControllerVerifyDeliveryResult = NonNullable<
-  Awaited<ReturnType<typeof orderSettlementControllerVerifyDelivery>>
 >;

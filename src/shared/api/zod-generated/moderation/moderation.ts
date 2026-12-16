@@ -460,6 +460,7 @@ export const ModerationControllerFindAllResponse = zod.object({
             .default(
               moderationControllerFindAllResponseDataDataItemShopLogoUrlDefault,
             ),
+          ownerVerified: zod.boolean().optional(),
         }),
       }),
     ),
@@ -785,6 +786,7 @@ export const ModerationControllerFindOneResponse = zod.object({
         .string()
         .nullable()
         .default(moderationControllerFindOneResponseDataShopLogoUrlDefault),
+      ownerVerified: zod.boolean().optional(),
     }),
     moderation: zod.object({
       version: zod

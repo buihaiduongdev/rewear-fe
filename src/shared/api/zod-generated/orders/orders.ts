@@ -15,7 +15,6 @@ export const orderControllerBuyerListQueryOffsetMax = 100000;
 export const OrderControllerBuyerListQueryParams = zod.object({
   status: zod
     .enum([
-      'waiting',
       'pending',
       'preparing',
       'shipping',
@@ -152,6 +151,8 @@ export const OrderControllerBuyerListResponse = zod.object({
       orderCode: zod
         .string()
         .regex(orderControllerBuyerListResponseDataItemOrderCodeRegExp),
+      trackingCode: zod.string().nullish(),
+      deliveryEvidence: zod.string().nullish(),
       paymentId: zod
         .uuid()
         .regex(orderControllerBuyerListResponseDataItemPaymentIdRegExp)
@@ -206,7 +207,6 @@ export const OrderControllerBuyerListResponse = zod.object({
         .regex(orderControllerBuyerListResponseDataItemShopIdRegExp),
       shopName: zod.string(),
       status: zod.enum([
-        'waiting',
         'pending',
         'preparing',
         'shipping',
@@ -451,6 +451,8 @@ export const OrderControllerBuyerDetailResponse = zod.object({
     orderCode: zod
       .string()
       .regex(orderControllerBuyerDetailResponseDataOrderCodeRegExp),
+    trackingCode: zod.string().nullish(),
+    deliveryEvidence: zod.string().nullish(),
     paymentId: zod
       .uuid()
       .regex(orderControllerBuyerDetailResponseDataPaymentIdRegExp)
@@ -505,7 +507,6 @@ export const OrderControllerBuyerDetailResponse = zod.object({
       .regex(orderControllerBuyerDetailResponseDataShopIdRegExp),
     shopName: zod.string(),
     status: zod.enum([
-      'waiting',
       'pending',
       'preparing',
       'shipping',
@@ -749,6 +750,8 @@ export const OrderControllerCancelWalletOrderResponse = zod.object({
     orderCode: zod
       .string()
       .regex(orderControllerCancelWalletOrderResponseDataOrderCodeRegExp),
+    trackingCode: zod.string().nullish(),
+    deliveryEvidence: zod.string().nullish(),
     paymentId: zod
       .uuid()
       .regex(orderControllerCancelWalletOrderResponseDataPaymentIdRegExp)
@@ -815,7 +818,6 @@ export const OrderControllerCancelWalletOrderResponse = zod.object({
       .regex(orderControllerCancelWalletOrderResponseDataShopIdRegExp),
     shopName: zod.string(),
     status: zod.enum([
-      'waiting',
       'pending',
       'preparing',
       'shipping',
@@ -1065,6 +1067,8 @@ export const OrderControllerCancelPayosOrderResponse = zod.object({
     orderCode: zod
       .string()
       .regex(orderControllerCancelPayosOrderResponseDataOrderCodeRegExp),
+    trackingCode: zod.string().nullish(),
+    deliveryEvidence: zod.string().nullish(),
     paymentId: zod
       .uuid()
       .regex(orderControllerCancelPayosOrderResponseDataPaymentIdRegExp)
@@ -1125,7 +1129,6 @@ export const OrderControllerCancelPayosOrderResponse = zod.object({
       .regex(orderControllerCancelPayosOrderResponseDataShopIdRegExp),
     shopName: zod.string(),
     status: zod.enum([
-      'waiting',
       'pending',
       'preparing',
       'shipping',
@@ -1263,7 +1266,6 @@ export const orderControllerShopListQueryOffsetMax = 100000;
 export const OrderControllerShopListQueryParams = zod.object({
   status: zod
     .enum([
-      'waiting',
       'pending',
       'preparing',
       'shipping',
@@ -1404,6 +1406,8 @@ export const OrderControllerShopListResponse = zod.object({
       orderCode: zod
         .string()
         .regex(orderControllerShopListResponseDataItemOrderCodeRegExp),
+      trackingCode: zod.string().nullish(),
+      deliveryEvidence: zod.string().nullish(),
       paymentId: zod
         .uuid()
         .regex(orderControllerShopListResponseDataItemPaymentIdRegExp)
@@ -1458,7 +1462,6 @@ export const OrderControllerShopListResponse = zod.object({
         .regex(orderControllerShopListResponseDataItemShopIdRegExp),
       shopName: zod.string(),
       status: zod.enum([
-        'waiting',
         'pending',
         'preparing',
         'shipping',
@@ -1704,6 +1707,8 @@ export const OrderControllerShopDetailResponse = zod.object({
     orderCode: zod
       .string()
       .regex(orderControllerShopDetailResponseDataOrderCodeRegExp),
+    trackingCode: zod.string().nullish(),
+    deliveryEvidence: zod.string().nullish(),
     paymentId: zod
       .uuid()
       .regex(orderControllerShopDetailResponseDataPaymentIdRegExp)
@@ -1756,7 +1761,6 @@ export const OrderControllerShopDetailResponse = zod.object({
     shopId: zod.uuid().regex(orderControllerShopDetailResponseDataShopIdRegExp),
     shopName: zod.string(),
     status: zod.enum([
-      'waiting',
       'pending',
       'preparing',
       'shipping',
@@ -1996,6 +2000,8 @@ export const OrderControllerAcceptResponse = zod.object({
     orderCode: zod
       .string()
       .regex(orderControllerAcceptResponseDataOrderCodeRegExp),
+    trackingCode: zod.string().nullish(),
+    deliveryEvidence: zod.string().nullish(),
     paymentId: zod
       .uuid()
       .regex(orderControllerAcceptResponseDataPaymentIdRegExp)
@@ -2048,7 +2054,6 @@ export const OrderControllerAcceptResponse = zod.object({
     shopId: zod.uuid().regex(orderControllerAcceptResponseDataShopIdRegExp),
     shopName: zod.string(),
     status: zod.enum([
-      'waiting',
       'pending',
       'preparing',
       'shipping',
@@ -2286,6 +2291,8 @@ export const OrderControllerRejectResponse = zod.object({
     orderCode: zod
       .string()
       .regex(orderControllerRejectResponseDataOrderCodeRegExp),
+    trackingCode: zod.string().nullish(),
+    deliveryEvidence: zod.string().nullish(),
     paymentId: zod
       .uuid()
       .regex(orderControllerRejectResponseDataPaymentIdRegExp)
@@ -2338,7 +2345,6 @@ export const OrderControllerRejectResponse = zod.object({
     shopId: zod.uuid().regex(orderControllerRejectResponseDataShopIdRegExp),
     shopName: zod.string(),
     status: zod.enum([
-      'waiting',
       'pending',
       'preparing',
       'shipping',

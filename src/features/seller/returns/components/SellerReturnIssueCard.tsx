@@ -4,10 +4,12 @@ import {
   DISPUTE_ISSUE_STATUS_LABELS,
   DISPUTE_KIND_LABELS,
   formatIctDateTime,
+  getDisputeIssueStatusVariant,
   RETURN_STATE_LABELS,
 } from '@/modules/disputes/api';
 import { DisputeMessageList } from '@/modules/disputes/components/DisputeMessageList';
 import type { disputeControllerCaseDetail } from '@/shared/api/generated/disputes/disputes';
+import { Badge } from '@/shared/components/ui/badge';
 import { FileText, PackageCheck } from 'lucide-react';
 
 import { SellerReturnRulingCard } from './SellerReturnRulingCard';
@@ -75,9 +77,9 @@ export function SellerReturnIssueCard({
           )}
           <p className="mt-1 text-sm leading-6">{issue.description}</p>
         </div>
-        <span className="bg-rewear-soft rounded-lg px-2.5 py-1 text-xs font-semibold">
+        <Badge variant={getDisputeIssueStatusVariant(issue.status)}>
           {DISPUTE_ISSUE_STATUS_LABELS[issue.status]}
-        </span>
+        </Badge>
       </div>
 
       {/* SLA Bar */}

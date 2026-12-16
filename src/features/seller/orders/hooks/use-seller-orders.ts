@@ -17,6 +17,11 @@ import {
 } from '@/shared/api/query-generated/shipments/shipments';
 import { useQueryClient } from '@tanstack/react-query';
 
+import {
+  filterAndSortOrders,
+  type OrderPaymentFilter,
+  type OrderSort,
+} from '@/shared/utils/order-filter';
 import { searchUrlUpdateOptions } from '@/shared/utils/search-params.util';
 
 import { type SellerOrderFilter } from '../utils/seller-order-display';
@@ -39,6 +44,9 @@ export function useSellerOrders(
     setQueryState,
   ] = useQueryStates(searchParams);
   const [expandedId, setExpandedId] = useState<string>('');
+  const [limit, setLimitState] = useState(SELLER_ORDERS_PAGE_SIZE);
+  const [paymentFilter, setPaymentFilter] = useState<OrderPaymentFilter>('all');
+  const [sortBy, setSortBy] = useState<OrderSort>('newest');
   const [busyId, setBusyId] = useState('');
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
@@ -51,36 +59,39 @@ export function useSellerOrders(
     return () => clearInterval(timer);
   }, []);
 
+  const hasClientFilter =
+    Boolean(search.trim()) ||
+    paymentFilter !== 'all' ||
+    sortBy !== 'newest';
+
   const ordersQuery = useOrderControllerShopList(
     shopId,
     {
       ...(statusFilter !== 'all' ? { status: statusFilter } : {}),
-      limit: SELLER_ORDERS_PAGE_SIZE,
-      offset,
+      limit: hasClientFilter ? 100 : limit + 1,
+      offset: hasClientFilter ? 0 : offset,
     },
     { query: { enabled: enabled && Boolean(shopId) } },
   );
 
-  const rawItems = ordersQuery.data?.data ?? [];
-  const normalizedSearch = search.trim().toLowerCase();
-  const items = normalizedSearch
-    ? rawItems.filter((order) => {
-        const code = (order as { orderCode?: string }).orderCode ?? '';
-        const recipient =
-          typeof order.address?.recipientName === 'string'
-            ? order.address.recipientName
-            : '';
-        const itemTitles = order.items
-          .map((item) => (typeof item.title === 'string' ? item.title : ''))
-          .join(' ');
-        return (
-          order.id.toLowerCase().includes(normalizedSearch) ||
-          code.toLowerCase().includes(normalizedSearch) ||
-          recipient.toLowerCase().includes(normalizedSearch) ||
-          itemTitles.toLowerCase().includes(normalizedSearch)
-        );
-      })
-    : rawItems;
+  const items = useMemo(
+    () =>
+      filterAndSortOrders(ordersQuery.data?.data ?? [], {
+        search,
+        paymentFilter,
+        sortBy,
+      }),
+    [ordersQuery.data?.data, search, paymentFilter, sortBy],
+  );
+
+  const rawCount = (ordersQuery.data?.data ?? []).length;
+  const hasNext = !hasClientFilter && rawCount > limit;
+  const visibleItems = hasClientFilter ? items : items.slice(0, limit);
+
+  const setLimit = (nextLimit: number) => {
+    setLimitState(nextLimit);
+    void setQueryState({ orderOffset: 0 });
+  };
 
   const setSearch = (value: string) =>
     setQueryState(
@@ -106,7 +117,7 @@ export function useSellerOrders(
     setNotice('');
     try {
       await orderControllerAccept(shopId, orderId, {});
-      setNotice('Order confirmed. You can now book a GHN shipment.');
+      setNotice('Order confirmed. You can now book a carrier shipment.');
       await ordersQuery.refetch();
     } catch (cause) {
       setError(getApiErrorMessage(cause));
@@ -141,8 +152,8 @@ export function useSellerOrders(
       setExpandedId(orderId);
       setNotice(
         response.data.orderCode
-          ? `GHN shipment booked (${response.data.orderCode}).`
-          : 'GHN shipment booking submitted.',
+          ? `Carrier shipment booked (${response.data.orderCode}).`
+          : 'Carrier shipment booking submitted.',
       );
       await queryClient.invalidateQueries({
         queryKey: getShipmentControllerShopViewQueryKey(shopId, orderId),
@@ -168,7 +179,7 @@ export function useSellerOrders(
       if (typeof window !== 'undefined') {
         window.open(url, '_blank', 'noopener,noreferrer');
       }
-      setNotice('GHN A5 shipping label opened in a new tab.');
+      setNotice('Carrier A5 shipping label opened in a new tab.');
       return url;
     } catch (cause) {
       setError(getApiErrorMessage(cause));
@@ -183,8 +194,17 @@ export function useSellerOrders(
     handleFilterChange,
     search,
     setSearch,
+    paymentFilter,
+    setPaymentFilter,
+    sortBy,
+    setSortBy,
     offset,
     setOffset,
+    limit,
+    setLimit,
+    hasNext,
+    hasClientFilter,
+    isTruncated: hasClientFilter && rawCount === 100,
     expandedId,
     setExpandedId,
     busyId,
@@ -193,7 +213,7 @@ export function useSellerOrders(
     labelLinks,
     nowMs,
     ordersQuery,
-    items,
+    items: visibleItems,
     acceptOrder,
     rejectOrder,
     createShipment,

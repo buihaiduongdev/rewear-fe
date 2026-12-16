@@ -6,6 +6,7 @@ import { CartLink } from '@/modules/cart/components/CartLink';
 import { MarketplaceFooter } from '@/shared/components/marketplace/MarketplaceFooter';
 import { MarketplaceHeader } from '@/shared/components/marketplace/MarketplaceHeader';
 import { MobileNavigation } from '@/shared/components/marketplace/MobileNavigation';
+import { Badge } from '@/shared/components/ui/badge';
 import { formatVietnamDateTime } from '@/shared/utils/date';
 import { formatPrice } from '@/shared/utils/product';
 import { Coins, Info, Wallet } from 'lucide-react';
@@ -15,11 +16,11 @@ import { type CoinLedgerRow, formatCoins } from '../utils/wallet-ledger.util';
 
 const COIN_KIND_BADGE: Record<
   CoinLedgerRow['kind'],
-  { label: string; className: string }
+  { label: string; variant: 'success' | 'destructive' | 'secondary' }
 > = {
-  EARN: { label: 'Earned', className: 'bg-emerald-50 text-emerald-800' },
-  CLAWBACK: { label: 'Clawback', className: 'bg-red-50 text-red-700' },
-  SPEND: { label: 'Spent', className: 'bg-rewear-soft text-rewear-text' },
+  EARN: { label: 'Earned', variant: 'success' },
+  CLAWBACK: { label: 'Clawback', variant: 'destructive' },
+  SPEND: { label: 'Spent', variant: 'secondary' },
 };
 
 export function WalletPage() {
@@ -299,11 +300,9 @@ export function WalletPage() {
                             {row.detail}
                           </td>
                           <td className="px-4 py-3.5">
-                            <span
-                              className={`inline-block px-2 py-0.5 text-xs font-semibold ${COIN_KIND_BADGE[row.kind].className}`}
-                            >
+                            <Badge variant={COIN_KIND_BADGE[row.kind].variant}>
                               {COIN_KIND_BADGE[row.kind].label}
-                            </span>
+                            </Badge>
                           </td>
                           <td className="px-4 py-3.5 text-xs">
                             <Link

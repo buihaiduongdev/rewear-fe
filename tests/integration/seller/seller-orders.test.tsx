@@ -16,11 +16,21 @@ import { renderWithQuery } from '../../_helpers/test-utils';
 
 const useShopOrders = vi.hoisted(() => vi.fn());
 const useShipmentView = vi.hoisted(() => vi.fn());
+const useShopFinance = vi.hoisted(() => vi.fn());
+const shopDisputes = vi.hoisted(() => vi.fn());
 
 vi.mock('@/shared/api/query-generated/orders/orders', () => ({
   useOrderControllerShopList: useShopOrders,
   orderControllerAccept: vi.fn(),
   orderControllerReject: vi.fn(),
+}));
+
+vi.mock('@/shared/api/query-generated/shop-finance/shop-finance', () => ({
+  useShopFinanceControllerViewFinance: useShopFinance,
+}));
+
+vi.mock('@/shared/api/generated/disputes/disputes', () => ({
+  disputeControllerShop: shopDisputes,
 }));
 
 vi.mock('@/shared/api/query-generated/shipments/shipments', () => ({
@@ -106,27 +116,21 @@ describe('SellerOverviewSection', () => {
       isError: false,
       data: { data: sampleOrders },
     });
+    useShopFinance.mockReturnValue({
+      isPending: false,
+      isError: false,
+      data: { data: { available: 450000 } },
+    });
+    shopDisputes.mockResolvedValue({ data: [] });
   });
 
-  it('displays shop activity KPIs, recent orders, and New listing CTA', () => {
+  it('displays shop activity KPIs and recent orders', () => {
     const onNavigate = vi.fn();
     wrap(
       <SellerOverviewSection
         shopId="shop-1"
         shopName="Hanoi Archive"
         enabled
-        products={[
-          {
-            id: 'p1',
-            title: 'Coat',
-            size: 'M',
-            condition: 'Good',
-            price: '320.000₫',
-            status: 'Active',
-            image: null,
-          },
-        ]}
-        totalListings={3}
         onNavigate={onNavigate}
       />,
     );
@@ -134,10 +138,6 @@ describe('SellerOverviewSection', () => {
     expect(
       screen.getByRole('heading', { level: 1, name: 'Overview' }),
     ).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'New listing' })).toHaveAttribute(
-      'href',
-      '/selling/new',
-    );
     expect(screen.getByText('RW-AAA1111111')).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: /Pending orders/i }));
@@ -175,8 +175,10 @@ describe('SellerOrdersSection', () => {
       refetch,
     });
     wrap(<SellerOrdersSection shopId="shop-1" enabled />);
-    fireEvent.click(screen.getByRole('button', { name: 'Details' }));
-    expect(screen.getByText(/No GHN shipment booked yet/)).toBeInTheDocument();
+    fireEvent.click(screen.getByText('RW-BBB2222222'));
+    expect(
+      screen.getByText(/No carrier shipment booked yet/),
+    ).toBeInTheDocument();
     expect(useShipmentView).toHaveBeenLastCalledWith(
       'shop-1',
       'ord-prep-2',
@@ -190,10 +192,10 @@ describe('SellerOrdersSection', () => {
       error: { isAxiosError: true, response: { status: 503 } },
       refetch,
     });
-    fireEvent.click(screen.getByRole('button', { name: 'Hide' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Details' }));
+    fireEvent.click(screen.getByRole('button', { name: /close/i }));
+    fireEvent.click(screen.getAllByText('RW-BBB2222222')[0]);
     expect(
-      screen.getByText('Could not load GHN shipment details.'),
+      screen.getByText('Could not load carrier shipment details.'),
     ).toBeInTheDocument();
     fireEvent.click(
       screen.getByRole('button', { name: 'Retry shipment status' }),
@@ -242,11 +244,12 @@ describe('SellerOrdersSection', () => {
       ),
     );
 
-    // Switch status filter tab to Preparing
-    fireEvent.click(screen.getByRole('tab', { name: 'Preparing' }));
+    // Switch status filter to Preparing
+    fireEvent.click(screen.getByRole('button', { name: 'Before delivery' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Preparing' }));
     expect(useShopOrders).toHaveBeenLastCalledWith(
       'shop-1',
-      { status: 'preparing', limit: 20, offset: 0 },
+      { status: 'preparing', limit: 21, offset: 0 },
       { query: { enabled: true } },
     );
   });
@@ -275,7 +278,7 @@ describe('SellerOrdersSection', () => {
     wrap(<SellerOrdersSection shopId="shop-1" enabled />);
 
     // Book GHN shipment
-    fireEvent.click(screen.getByRole('button', { name: 'Book GHN' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Book carrier' }));
     await waitFor(() =>
       expect(shipmentControllerCreate).toHaveBeenCalledWith(
         'shop-1',
@@ -301,9 +304,9 @@ describe('SellerOrdersSection', () => {
         },
       },
     });
-    fireEvent.click(screen.getByRole('button', { name: /hide/i }));
-    fireEvent.click(screen.getByRole('button', { name: 'Details' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Print GHN A5 label' }));
+    fireEvent.click(screen.getByRole('button', { name: /close/i }));
+    fireEvent.click(screen.getAllByText('RW-BBB2222222')[0]);
+    fireEvent.click(screen.getByRole('button', { name: 'Print A5 label' }));
     await waitFor(() =>
       expect(shipmentControllerLabel).toHaveBeenCalledWith(
         'shop-1',

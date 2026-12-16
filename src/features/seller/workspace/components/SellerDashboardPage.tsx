@@ -135,18 +135,29 @@ export function SellerDashboardPage() {
     >
       {activeTab === 'overview' ? (
         <>
-          <Link
-            href="/selling/kyc"
-            className="mb-4 inline-flex min-h-11 items-center underline"
-          >
-            Identity verification (KYC)
-          </Link>
+          {activeShop && activeShop.shop.status !== 'ACTIVE' && (
+            <div className="border-rewear-border bg-rewear-soft/60 mb-6 flex flex-wrap items-center justify-between gap-4 border px-5 py-4">
+              <div className="space-y-1">
+                <p className="text-sm font-semibold">
+                  Identity verification (KYC) required
+                </p>
+                <p className="text-rewear-muted text-sm">
+                  Complete verification to activate your shop, publish listings,
+                  and withdraw funds.
+                </p>
+              </div>
+              <Link
+                href="/selling/kyc"
+                className="bg-rewear-accent text-rewear-text inline-flex min-h-10 items-center px-4 text-sm font-semibold transition-opacity hover:opacity-90"
+              >
+                Complete KYC →
+              </Link>
+            </div>
+          )}
           <SellerOverviewSection
             shopId={shopId}
             shopName={shopName}
             enabled={enabled}
-            products={sellerProducts}
-            totalListings={myProductsQuery.data?.data.meta.totalItems}
             onNavigate={(tab, nextFilter) => {
               if (nextFilter) setOrderFilter(nextFilter);
               setActiveTab(tab);

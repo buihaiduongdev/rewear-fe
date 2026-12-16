@@ -22,7 +22,6 @@ const SELLER_ORDER_STATUS_LABELS: Record<
   OrderControllerShopListStatus,
   string
 > = {
-  waiting: 'Awaiting payment',
   pending: 'Awaiting confirmation',
   preparing: 'Preparing',
   shipping: 'Shipping',
@@ -66,48 +65,33 @@ export function getSellerAddressLines(
   ].filter(Boolean);
 }
 
-export const SELLER_ORDER_FILTER_TABS: {
-  key: SellerOrderFilter;
-  label: string;
-}[] = [
-  { key: 'all', label: 'All' },
-  { key: 'pending', label: 'Pending' },
-  { key: 'preparing', label: 'Preparing' },
-  { key: 'shipping', label: 'Shipping' },
-  { key: 'delivered', label: 'Delivered' },
-  { key: 'completed', label: 'Completed' },
-  { key: 'dispute', label: 'Disputed' },
-  { key: 'cancelled', label: 'Cancelled' },
-];
+export const SELLER_ORDER_FILTER_GROUPS = [
+  {
+    key: 'before',
+    label: 'Before delivery',
+    items: [
+      ['pending', 'Pending'],
+      ['preparing', 'Preparing'],
+      ['shipping', 'Shipping'],
+    ],
+  },
+  {
+    key: 'after',
+    label: 'After delivery',
+    items: [
+      ['delivered', 'Delivered'],
+      ['completed', 'Completed'],
+      ['dispute', 'Disputed'],
+      ['returns', 'Returns'],
+      ['cancelled', 'Cancelled'],
+    ],
+  },
+] as const;
 
 export function getSellerOrderStatusLabel(
   status: OrderControllerShopListStatus,
 ): string {
   return SELLER_ORDER_STATUS_LABELS[status] ?? status;
-}
-
-export function getSellerOrderStatusClass(
-  status: OrderControllerShopListStatus,
-): string {
-  switch (status) {
-    case 'pending':
-      return 'border-amber-300 bg-amber-50 text-amber-900';
-    case 'preparing':
-      return 'border-sky-300 bg-sky-50 text-sky-900';
-    case 'shipping':
-      return 'border-indigo-300 bg-indigo-50 text-indigo-900';
-    case 'delivered':
-      return 'border-emerald-300 bg-emerald-50 text-emerald-900';
-    case 'completed':
-      return 'border-rewear-text bg-rewear-text text-rewear-surface';
-    case 'dispute':
-    case 'returns':
-      return 'border-[#BA1A1A]/40 bg-red-50 text-[#BA1A1A]';
-    case 'cancelled':
-      return 'border-rewear-border bg-rewear-soft text-rewear-muted';
-    default:
-      return 'border-rewear-border bg-rewear-soft text-rewear-text';
-  }
 }
 
 export function getOrderDisplayCode(

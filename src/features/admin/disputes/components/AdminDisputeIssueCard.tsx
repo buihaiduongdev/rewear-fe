@@ -5,9 +5,11 @@ import {
   DISPUTE_KIND_LABELS,
   type DisputeIssueView,
   formatIctDateTime,
+  getDisputeIssueStatusVariant,
   type ReturnView,
 } from '@/modules/disputes/api';
 import type { disputeControllerAdminDetail } from '@/shared/api/generated/disputes/disputes';
+import { Badge } from '@/shared/components/ui/badge';
 import { FileText } from 'lucide-react';
 
 import type { DisputeRulingTarget } from '../hooks/use-dispute-decision-dialog';
@@ -72,15 +74,14 @@ export function AdminDisputeIssueCard({
           )}
           <p className="mt-1 text-sm leading-6">{issue.description}</p>
         </div>
-        <span
-          className={`rounded-lg px-2.5 py-1 text-xs font-semibold ${
-            issue.reviewOverdue
-              ? 'bg-[#BA1A1A] text-white'
-              : 'bg-rewear-soft text-rewear-text'
-          }`}
+        <Badge
+          variant={getDisputeIssueStatusVariant(
+            issue.status,
+            issue.reviewOverdue,
+          )}
         >
           {DISPUTE_ISSUE_STATUS_LABELS[issue.status]}
-        </span>
+        </Badge>
       </div>
 
       {/* SLA Info + Extend SLA */}

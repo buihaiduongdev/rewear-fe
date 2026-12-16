@@ -3,8 +3,10 @@ import {
   DISPUTE_KIND_LABELS,
   type DisputeIssueView,
   formatIctDateTime,
+  getDisputeIssueStatusVariant,
   shortId,
 } from '@/modules/disputes/api';
+import { Badge } from '@/shared/components/ui/badge';
 
 interface BuyerDisputeIssueSummaryProps {
   issue: DisputeIssueView;
@@ -31,15 +33,14 @@ export function BuyerDisputeIssueSummary({
           )}
           <p className="text-sm leading-6">{issue.description}</p>
         </div>
-        <span
-          className={`rounded-lg px-3 py-1.5 text-xs font-semibold ${
-            issue.reviewOverdue
-              ? 'bg-[#BA1A1A]/10 text-[#BA1A1A]'
-              : 'bg-rewear-soft text-rewear-text'
-          }`}
+        <Badge
+          variant={getDisputeIssueStatusVariant(
+            issue.status,
+            issue.reviewOverdue,
+          )}
         >
           {DISPUTE_ISSUE_STATUS_LABELS[issue.status] ?? issue.status}
-        </span>
+        </Badge>
       </div>
 
       {/* SLA Deadlines */}

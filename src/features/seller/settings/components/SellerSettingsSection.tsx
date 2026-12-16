@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { getApiErrorMessage } from '@/shared/api/api-error';
 import { IMAGE_UPLOAD_MIME_TYPES } from '@/shared/api/media-upload';
 import { ShopAvatar } from '@/shared/components/marketplace/ShopAvatar';
-import { ExternalLink, MapPin, Package } from 'lucide-react';
+import { ExternalLink, MapPin, Package, ShieldCheck } from 'lucide-react';
 
 import { SellerBankAccountsSection } from '../../funds/components/SellerBankAccountsSection';
 import { useSellerSettings } from '../hooks/use-seller-settings';
@@ -191,6 +191,25 @@ export function SellerSettingsSection({
             className="text-rewear-text inline-flex min-h-11 items-center text-sm font-semibold underline underline-offset-4"
           >
             Manage packaging presets →
+          </Link>
+        </div>
+
+        <div className="border-rewear-border flex flex-col justify-between gap-4 border bg-white p-6 md:col-span-2">
+          <div className="space-y-1.5">
+            <div className="flex items-center gap-2 font-semibold">
+              <ShieldCheck size={16} aria-hidden="true" />
+              <h3>Identity verification (KYC)</h3>
+            </div>
+            <p className="text-rewear-muted text-sm leading-5">
+              Submit or review shop owner identity documents required for
+              publishing listings and payouts.
+            </p>
+          </div>
+          <Link
+            href="/selling/kyc"
+            className="text-rewear-text inline-flex min-h-11 items-center text-sm font-semibold underline underline-offset-4"
+          >
+            View KYC status →
           </Link>
         </div>
       </section>

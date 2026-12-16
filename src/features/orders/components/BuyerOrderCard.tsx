@@ -2,6 +2,8 @@ import Link from 'next/link';
 
 import type { OrderControllerBuyerList200DataItem } from '@/shared/api/models';
 import { ProductPhoto } from '@/shared/components/marketplace/ProductPhoto';
+import { Badge } from '@/shared/components/ui/badge';
+import { getOrderStatusVariant } from '@/shared/utils/order-status';
 import { formatPrice } from '@/shared/utils/product';
 
 import {
@@ -31,8 +33,10 @@ export function BuyerOrderCard({
       >
         <div className="flex flex-wrap items-center justify-between gap-3">
           <p className="font-semibold">{order.shopName}</p>
-          <div className="text-sm">
-            <span>{status.label}</span>
+          <div className="flex flex-col items-end gap-1 text-sm">
+            <Badge variant={getOrderStatusVariant(order.status)}>
+              {status.label}
+            </Badge>
             {status.awaitingReview && (
               <p className="text-rewear-muted text-xs">Awaiting admin review</p>
             )}
