@@ -473,7 +473,7 @@ export const productControllerCreateBodyColorMax = 50;
 export const productControllerCreateBodyBrandMax = 100;
 
 export const productControllerCreateBodyPriceMin = 0;
-export const productControllerCreateBodyPriceMax = 2147483647;
+export const productControllerCreateBodyPriceMax = 9007199254740991;
 
 export const productControllerCreateBodyMeasurementsChestExclusiveMin = 0;
 export const productControllerCreateBodyMeasurementsChestMax = 500;
@@ -2062,7 +2062,7 @@ export const productControllerUpdateBodyColorMax = 50;
 export const productControllerUpdateBodyBrandMax = 100;
 
 export const productControllerUpdateBodyPriceMin = 0;
-export const productControllerUpdateBodyPriceMax = 2147483647;
+export const productControllerUpdateBodyPriceMax = 9007199254740991;
 
 export const productControllerUpdateBodyMeasurementsChestExclusiveMin = 0;
 export const productControllerUpdateBodyMeasurementsChestMax = 500;

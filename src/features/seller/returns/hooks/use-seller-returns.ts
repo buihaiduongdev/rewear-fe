@@ -7,7 +7,7 @@ import { parseAsStringLiteral, useQueryState } from 'nuqs';
 import {
   attachDisputeEvidence,
   type DisputeCaseView,
-  openDisputeEvidenceDownload,
+  getDisputeEvidenceUrl,
 } from '@/modules/disputes/api';
 import { getApiErrorMessage } from '@/shared/api/api-error';
 import {
@@ -17,6 +17,7 @@ import {
   disputeControllerShop,
   disputeControllerSubmitAppeal,
 } from '@/shared/api/generated/disputes/disputes';
+import { usePrivateImageLightbox } from '@/shared/hooks/use-private-image-lightbox';
 import { useMutation, useQuery } from '@tanstack/react-query';
 
 const RETURN_FILTER_TABS = ['ALL', 'OPEN', 'CLOSED'] as const;
@@ -118,11 +119,14 @@ export function useSellerReturns({
     },
   });
 
+  const evidencePreview = usePrivateImageLightbox(
+    (evidenceId) => getDisputeEvidenceUrl(evidenceId, false),
+    (err) => setActionError(getApiErrorMessage(err)),
+  );
+
   const handleDownload = (evidenceId: string) => {
     setActionError('');
-    void openDisputeEvidenceDownload(evidenceId, false).catch((err) => {
-      setActionError(getApiErrorMessage(err));
-    });
+    evidencePreview.mutate(evidenceId);
   };
 
   const selectCase = (item: DisputeCaseView | null) => {
@@ -177,6 +181,8 @@ export function useSellerReturns({
       confirmReceiptMutation.mutate(returnId),
     actionError,
     renderedAt,
+    evidencePreviewUrl: evidencePreview.data,
+    closeEvidencePreview: () => evidencePreview.reset(),
     handleDownload,
   };
 }

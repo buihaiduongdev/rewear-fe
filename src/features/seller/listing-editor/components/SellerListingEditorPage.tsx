@@ -65,6 +65,7 @@ export function SellerListingEditorPage({ shopId }: { shopId: string }) {
     upload,
     updatePhoto,
     register,
+    applyPackagePreset,
     currentStatus,
     isPublished,
     isPendingReview,
@@ -325,6 +326,7 @@ export function SellerListingEditorPage({ shopId }: { shopId: string }) {
             register={register}
             isLocked={isLocked}
             fieldClassName={FIELD_CLASS_NAME}
+            onApplyPackagePreset={applyPackagePreset}
           />
         </div>
 

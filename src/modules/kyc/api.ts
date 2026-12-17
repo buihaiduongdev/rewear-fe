@@ -4,7 +4,6 @@ import {
   shopKycControllerDownload,
   shopKycControllerSubmit,
 } from '@/shared/api/generated/shop-kyc/shop-kyc';
-import { getImageExtension } from '@/shared/api/media-upload';
 import type {
   ShopKycControllerDetail200,
   ShopKycControllerQueue200,
@@ -57,38 +56,14 @@ export async function submitShopKyc(
   return response;
 }
 
-async function downloadDocument(ticket: {
-  url: string;
-  headers: Record<string, string>;
-}) {
-  const response = await fetch(ticket.url, {
-    headers: ticket.headers,
-    credentials: 'omit',
-    referrerPolicy: 'no-referrer',
-    cache: 'no-store',
-  });
-  if (!response.ok) throw new Error('Could not download this document.');
-
-  const file = await response.blob();
-  const extension = getImageExtension(file.type);
-  const url = URL.createObjectURL(file);
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = extension
-    ? 'identity-document.' + extension
-    : 'identity-document';
-  link.click();
-  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
-
-export async function downloadMyKycDocument(shopId: string, id: string) {
+export async function getMyKycDocumentUrl(shopId: string, id: string) {
   const { data } = await shopKycControllerDownload(shopId, id, {
     headers: { 'X-Shop-Id': shopId },
   });
-  await downloadDocument(data);
+  return data.url;
 }
 
-export async function downloadAdminKycDocument(id: string) {
+export async function getAdminKycDocumentUrl(id: string) {
   const { data } = await shopKycControllerAdminDownload(id);
-  await downloadDocument(data);
+  return data.url;
 }

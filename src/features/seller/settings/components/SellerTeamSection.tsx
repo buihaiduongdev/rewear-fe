@@ -9,11 +9,9 @@ import { InviteMemberDialog, MemberRolesDialog } from './SellerTeamModals';
 
 export function SellerTeamSection({
   shopId,
-  shopName,
   isOwner,
 }: {
   shopId: string;
-  shopName: string;
   isOwner: boolean;
 }) {
   const {
@@ -39,16 +37,7 @@ export function SellerTeamSection({
     handleRevokeInvitation,
   } = useSellerTeam({ shopId, isOwner });
 
-  if (!isOwner) {
-    return (
-      <section className="border-rewear-border space-y-2 border bg-white p-6">
-        <h3 className="text-lg font-semibold">Team &amp; permissions</h3>
-        <p className="text-rewear-muted text-sm">
-          Only the shop owner can manage team access.
-        </p>
-      </section>
-    );
-  }
+  if (!isOwner) return null;
 
   return (
     <div className="space-y-6">
@@ -57,15 +46,9 @@ export function SellerTeamSection({
         className="border-rewear-border space-y-5 border bg-white p-6"
       >
         <div className="flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <h3 id="team-members-heading" className="text-lg font-semibold">
-              Team members
-            </h3>
-            <p className="text-rewear-muted mt-1 text-sm">
-              {members.length} active{' '}
-              {members.length === 1 ? 'member' : 'members'} · {shopName}
-            </p>
-          </div>
+          <h3 id="team-members-heading" className="text-lg font-semibold">
+            Team members ({members.length})
+          </h3>
           <button
             type="button"
             onClick={() => setInviteOpen(true)}
@@ -112,9 +95,7 @@ export function SellerTeamSection({
                       <span className="font-semibold">
                         {member.user.fullName}
                       </span>
-                      <Badge variant={isOwnerMember ? 'default' : 'secondary'}>
-                        {isOwnerMember ? 'Owner' : 'Staff'}
-                      </Badge>
+                      {isOwnerMember && <Badge>Owner</Badge>}
                     </div>
                     <p className="text-rewear-muted text-sm">
                       {member.user.email}

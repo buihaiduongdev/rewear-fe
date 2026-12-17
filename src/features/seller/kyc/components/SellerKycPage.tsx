@@ -1,7 +1,5 @@
 'use client';
 
-import Link from 'next/link';
-
 import { useShopMemberships } from '@/modules/shop/hooks/use-shop-memberships';
 import { useSession } from 'next-auth/react';
 
@@ -22,12 +20,6 @@ export function SellerKycPage() {
       shopName={shop?.name ?? 'Seller workspace'}
     >
       <div className="mx-auto max-w-[960px] space-y-6">
-        <Link
-          href="/selling"
-          className="text-rewear-muted text-sm font-semibold hover:underline"
-        >
-          Back to seller workspace
-        </Link>
         <h1 className="text-[28px] leading-[36px] font-semibold">
           Identity verification (KYC)
         </h1>

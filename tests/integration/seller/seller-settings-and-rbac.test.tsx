@@ -259,31 +259,10 @@ describe('SellerSettingsSection & bank account validation', () => {
       screen.getByRole('heading', { level: 1, name: 'Shop settings' }),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole('link', { name: /Manage pickup address/i }),
-    ).toHaveAttribute('href', '/selling/pickup?shopId=shop-1');
-    expect(
-      screen.getByRole('link', { name: /Manage packaging presets/i }),
-    ).toHaveAttribute('href', '/selling/packages');
-    expect(
       screen.getByRole('link', { name: /View storefront/i }),
     ).toHaveAttribute('href', '/shops/shop-1');
 
     expect(screen.queryByLabelText('Shop visibility')).not.toBeInTheDocument();
-
-    // Payout bank account loads
-    expect(await screen.findByText('0123456789')).toBeInTheDocument();
-
-    // Team members & RBAC roles render
-    expect(screen.getByText('Le Hoang Yen')).toBeInTheDocument();
-    expect(screen.getAllByText('Catalog manager').length).toBeGreaterThan(0);
-    expect(await screen.findByText('Expired')).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Remove invitation' }));
-    await waitFor(() =>
-      expect(revokeInvitation).toHaveBeenCalledWith({
-        shopId: 'shop-1',
-        invitationId: 'expired-invite',
-      }),
-    );
 
     // Save shop profile
     fireEvent.change(screen.getByLabelText('Shop name'), {
@@ -299,6 +278,28 @@ describe('SellerSettingsSection & bank account validation', () => {
         },
       });
     });
+
+    // Logistics links under Shipping & KYC tab
+    fireEvent.click(screen.getByRole('tab', { name: 'Shipping & KYC' }));
+    expect(
+      screen.getByRole('link', { name: /Manage pickup address/i }),
+    ).toHaveAttribute('href', '/selling/pickup?shopId=shop-1');
+    expect(
+      screen.getByRole('link', { name: /View KYC status/i }),
+    ).toHaveAttribute('href', '/selling/kyc');
+
+    // Team members & RBAC roles render under Team & roles tab
+    fireEvent.click(screen.getByRole('tab', { name: 'Team & roles' }));
+    expect(screen.getByText('Le Hoang Yen')).toBeInTheDocument();
+    expect(screen.getAllByText('Catalog manager').length).toBeGreaterThan(0);
+    expect(await screen.findByText('Expired')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Remove invitation' }));
+    await waitFor(() =>
+      expect(revokeInvitation).toHaveBeenCalledWith({
+        shopId: 'shop-1',
+        invitationId: 'expired-invite',
+      }),
+    );
 
     // Open invite member modal and invite staff
     fireEvent.click(screen.getByRole('button', { name: /Invite member/i }));

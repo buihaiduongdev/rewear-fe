@@ -62,6 +62,7 @@ export function useShopBankAccountForm({
     unknown,
     z.output<typeof shopBankAccountSchema>
   >({
+    mode: 'onChange',
     resolver: zodResolver(shopBankAccountSchema),
     defaultValues: {
       bankCode: editing?.bankCode ?? '',

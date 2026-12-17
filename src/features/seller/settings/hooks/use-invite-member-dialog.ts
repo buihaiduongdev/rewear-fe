@@ -49,6 +49,7 @@ export function useInviteMemberDialog({
     unknown,
     z.output<typeof inviteMemberSchema>
   >({
+    mode: 'onChange',
     resolver: zodResolver(inviteMemberSchema),
     defaultValues: {
       email: '',

@@ -3,7 +3,7 @@
 import { getApiErrorMessage } from '@/shared/api/api-error';
 import type { CodControllerRecordReceiptBody as CodReceiptInput } from '@/shared/api/models';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 
 import {
   type CodReceiptFormValues,
@@ -23,6 +23,7 @@ export function useReceiptForm({
 }) {
   const {
     register,
+    control,
     setValue,
     handleSubmit,
     formState: { errors },
@@ -31,6 +32,7 @@ export function useReceiptForm({
     unknown,
     { input: CodReceiptInput; image?: File }
   >({
+    mode: 'onChange',
     resolver: zodResolver(createCodReceiptFormSchema(remaining)),
     defaultValues: {
       cashAmount: '',
@@ -40,6 +42,8 @@ export function useReceiptForm({
       evidenceImage: undefined,
     },
   });
+
+  const evidenceImage = useWatch({ control, name: 'evidenceImage' });
 
   const setEvidenceImage = (file?: File) => {
     setValue('evidenceImage', file);
@@ -62,6 +66,7 @@ export function useReceiptForm({
 
   return {
     register,
+    evidenceImage,
     setEvidenceImage,
     error,
     handleSubmit: onSubmit,

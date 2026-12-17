@@ -57,11 +57,8 @@ export function useSellerKycForm({
     clearErrors,
     handleSubmit,
     formState: { errors },
-  } = useForm<
-    SellerKycFormValues,
-    unknown,
-    z.output<typeof sellerKycSchema>
-  >({
+  } = useForm<SellerKycFormValues, unknown, z.output<typeof sellerKycSchema>>({
+    mode: 'onChange',
     resolver: zodResolver(sellerKycSchema),
     defaultValues: {
       documentNumber: defaultDocumentNumber,
@@ -122,15 +119,21 @@ export function useSellerKycForm({
     )(event);
   };
 
-  const error =
-    errors.front?.message ??
-    errors.back?.message ??
-    errors.documentNumber?.message ??
-    (submitMutation.error ? getApiErrorMessage(submitMutation.error) : '');
+  const submitError = submitMutation.error
+    ? getApiErrorMessage(submitMutation.error)
+    : '';
+  const fieldErrors = {
+    documentNumber: errors.documentNumber?.message,
+    front: errors.front?.message,
+    back: errors.back?.message,
+  };
 
   return {
     register,
-    error,
+    front,
+    back,
+    fieldErrors,
+    error: submitError,
     submitting: submitMutation.isPending,
     ready,
     selectFile,

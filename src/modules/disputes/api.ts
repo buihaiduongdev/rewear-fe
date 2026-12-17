@@ -234,12 +234,12 @@ export function canRequestDisputeAppeal(
   );
 }
 
-export async function openDisputeEvidenceDownload(
+export async function getDisputeEvidenceUrl(
   evidenceId: string,
   isAdmin = false,
 ) {
   const res = isAdmin
     ? await disputeControllerAdminDownload(evidenceId)
     : await disputeControllerDownload(evidenceId);
-  window.open(res.data.url, '_blank', 'noopener,noreferrer');
+  return res.data.url;
 }

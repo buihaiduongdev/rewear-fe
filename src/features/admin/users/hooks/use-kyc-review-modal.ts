@@ -2,10 +2,7 @@
 
 import { useState } from 'react';
 
-import {
-  downloadAdminKycDocument,
-  isKycAwaitingReview,
-} from '@/modules/kyc/api';
+import { isKycAwaitingReview } from '@/modules/kyc/api';
 import { getApiErrorMessage } from '@/shared/api/api-error';
 import {
   shopKycControllerAdminDetail,
@@ -37,8 +34,8 @@ export function useKycReviewModal({
   applicationId: string;
   onDecided: () => Promise<void>;
 }) {
-  const [downloadError, setDownloadError] = useState('');
-  const [stale, setStale] = useState(false);
+  const staleInit = false;
+  const [stale, setStale] = useState(staleInit);
 
   const {
     register,
@@ -84,16 +81,8 @@ export function useKycReviewModal({
     (isAxiosError(detailQuery.error) &&
       detailQuery.error.response?.status === 404);
 
-  const handleDownload = (documentId: string) => {
-    setDownloadError('');
-    void downloadAdminKycDocument(documentId).catch((cause) =>
-      setDownloadError(getApiErrorMessage(cause)),
-    );
-  };
-
   const onSubmit = handleSubmit((values) => {
     if (decideMutation.isPending) return;
-    setDownloadError('');
     decideMutation.mutate({
       outcome: values.outcome,
       reason: values.reason,
@@ -109,7 +98,7 @@ export function useKycReviewModal({
       ? getApiErrorMessage(decideMutation.error)
       : '';
 
-  const error = errors.reason?.message ?? (downloadError || mutationError);
+  const error = errors.reason?.message ?? mutationError;
 
   return {
     register,
@@ -122,7 +111,6 @@ export function useKycReviewModal({
     isError: detailQuery.isError,
     refetchDetail: () => void detailQuery.refetch(),
     isDeciding: decideMutation.isPending,
-    handleDownload,
     handleSubmit: onSubmit,
   };
 }

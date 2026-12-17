@@ -307,17 +307,25 @@ export function useReportControllerMine<
 
 export const reportControllerDownload = (
   id: string,
+  mediaId: string,
   options?: SecondParameter<typeof orvalRequest>,
   signal?: AbortSignal,
 ) => {
   return orvalRequest<ReportControllerDownload200>(
-    { url: `/api/reports/evidence/${id}/download`, method: 'GET', signal },
+    {
+      url: `/api/reports/${id}/evidence/${mediaId}/download`,
+      method: 'GET',
+      signal,
+    },
     options,
   );
 };
 
-export const getReportControllerDownloadQueryKey = (id: string) => {
-  return [`/api/reports/evidence/${id}/download`] as const;
+export const getReportControllerDownloadQueryKey = (
+  id: string,
+  mediaId: string,
+) => {
+  return [`/api/reports/${id}/evidence/${mediaId}/download`] as const;
 };
 
 export const getReportControllerDownloadQueryOptions = <
@@ -325,6 +333,7 @@ export const getReportControllerDownloadQueryOptions = <
   TError = unknown,
 >(
   id: string,
+  mediaId: string,
   options?: {
     query?: Partial<
       UseQueryOptions<
@@ -339,16 +348,21 @@ export const getReportControllerDownloadQueryOptions = <
   const { query: queryOptions, request: requestOptions } = options ?? {};
 
   const queryKey =
-    queryOptions?.queryKey ?? getReportControllerDownloadQueryKey(id);
+    queryOptions?.queryKey ?? getReportControllerDownloadQueryKey(id, mediaId);
 
   const queryFn: QueryFunction<
     Awaited<ReturnType<typeof reportControllerDownload>>
-  > = ({ signal }) => reportControllerDownload(id, requestOptions, signal);
+  > = ({ signal }) =>
+    reportControllerDownload(id, mediaId, requestOptions, signal);
 
   return {
     queryKey,
     queryFn,
-    enabled: id !== null && id !== undefined,
+    enabled:
+      id !== null &&
+      id !== undefined &&
+      mediaId !== null &&
+      mediaId !== undefined,
     ...queryOptions,
   } as UseQueryOptions<
     Awaited<ReturnType<typeof reportControllerDownload>>,
@@ -367,6 +381,7 @@ export function useReportControllerDownload<
   TError = unknown,
 >(
   id: string,
+  mediaId: string,
   options: {
     query: Partial<
       UseQueryOptions<
@@ -394,6 +409,7 @@ export function useReportControllerDownload<
   TError = unknown,
 >(
   id: string,
+  mediaId: string,
   options?: {
     query?: Partial<
       UseQueryOptions<
@@ -421,6 +437,7 @@ export function useReportControllerDownload<
   TError = unknown,
 >(
   id: string,
+  mediaId: string,
   options?: {
     query?: Partial<
       UseQueryOptions<
@@ -441,6 +458,7 @@ export function useReportControllerDownload<
   TError = unknown,
 >(
   id: string,
+  mediaId: string,
   options?: {
     query?: Partial<
       UseQueryOptions<
@@ -455,7 +473,11 @@ export function useReportControllerDownload<
 ): UseQueryResult<TData, TError> & {
   queryKey: DataTag<QueryKey, TData, TError>;
 } {
-  const queryOptions = getReportControllerDownloadQueryOptions(id, options);
+  const queryOptions = getReportControllerDownloadQueryOptions(
+    id,
+    mediaId,
+    options,
+  );
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<
     TData,

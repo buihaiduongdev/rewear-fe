@@ -9,10 +9,3 @@ export const packageFormSchema = z
     heightCm: z.union([z.string(), z.number()]).transform(Number),
   })
   .pipe(ShippingControllerUpdatePackageBody);
-
-export type PackageFormValues = {
-  weightGrams: string | number;
-  lengthCm: string | number;
-  widthCm: string | number;
-  heightCm: string | number;
-};

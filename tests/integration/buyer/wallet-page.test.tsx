@@ -67,9 +67,6 @@ describe('WalletPage', () => {
     api.getCoinBalance.mockResolvedValue({
       data: {
         balance: 2500,
-        heldBalance: 0,
-        simulationBalance: 0,
-        simulationHeldBalance: 0,
       },
     });
     api.getCoinHistory.mockResolvedValue({
@@ -78,11 +75,7 @@ describe('WalletPage', () => {
           {
             id: 'rew-1',
             orderId: '22222222-2222-2222-2222-222222222222',
-            mode: 'EVIDENCE',
-            grantedAmount: 3000,
-            entitlement: 2500,
-            recoveredAmount: 500,
-            evaluatedAt: '2026-11-25T12:00:00.000Z',
+            amount: 3000,
             createdAt: '2026-11-25T12:00:00.000Z',
           },
         ],
@@ -90,9 +83,16 @@ describe('WalletPage', () => {
           {
             id: 'deb-1',
             orderId: '33333333-3333-3333-3333-333333333333',
-            mode: 'EVIDENCE',
             amount: 1000,
             createdAt: '2026-11-25T13:00:00.000Z',
+          },
+        ],
+        refunds: [
+          {
+            id: 'ref-1',
+            orderId: null,
+            amount: 500,
+            createdAt: '2026-11-25T14:00:00.000Z',
           },
         ],
       },
@@ -147,9 +147,7 @@ describe('WalletPage', () => {
     expect(
       await screen.findByText('0.5% completed order reward'),
     ).toBeInTheDocument();
-    expect(
-      screen.getByText('Reward clawback after order refund'),
-    ).toBeInTheDocument();
+    expect(screen.getByText('Refunded spent coins')).toBeInTheDocument();
     expect(screen.getByText('Applied at checkout')).toBeInTheDocument();
   });
 

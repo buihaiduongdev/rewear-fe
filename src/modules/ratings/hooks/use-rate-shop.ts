@@ -15,7 +15,11 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useForm, useWatch } from 'react-hook-form';
 import { z } from 'zod';
 
-import { isReviewFile, MAX_REVIEW_FILES } from '../rating-attachments';
+import {
+  getReviewAttachments,
+  isReviewFile,
+  MAX_REVIEW_FILES,
+} from '../rating-attachments';
 
 const rateShopSchema = z.object({
   stars: z.number().int().min(1).max(5),
@@ -64,6 +68,7 @@ export function useRateShop({
     handleSubmit,
     formState: { errors },
   } = useForm<RateShopFormValues, unknown, z.output<typeof rateShopSchema>>({
+    mode: 'onChange',
     resolver: zodResolver(rateShopSchema),
     defaultValues: {
       stars: 5,
@@ -163,7 +168,11 @@ export function useRateShop({
     error,
     existing,
     files,
-    retainedIds,
+    retainedAttachments: existing
+      ? getReviewAttachments(existing).filter((item) =>
+          retainedIds.includes(item.id),
+        )
+      : [],
     addFiles,
     removeFile: (index: number) => {
       setFileError('');

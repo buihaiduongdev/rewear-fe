@@ -17,7 +17,7 @@ export function DisputeCaseList({
   dueField = 'sellerRespondBy',
   duePrefix = 'Due',
   emptyTitle = 'No returns or disputes found',
-  emptyDescription = 'Cases will appear here once opened.',
+  emptyDescription,
   onSelect,
 }: {
   cases: DisputeCaseView[];
@@ -32,7 +32,9 @@ export function DisputeCaseList({
     return (
       <div className="border-rewear-border bg-rewear-surface border p-8 text-center">
         <p className="font-semibold">{emptyTitle}</p>
-        <p className="text-rewear-muted mt-1 text-sm">{emptyDescription}</p>
+        {emptyDescription && (
+          <p className="text-rewear-muted mt-1 text-sm">{emptyDescription}</p>
+        )}
       </div>
     );
   }

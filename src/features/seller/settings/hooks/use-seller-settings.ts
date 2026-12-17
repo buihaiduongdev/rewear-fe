@@ -48,6 +48,7 @@ export function useSellerSettings({
     unknown,
     z.output<typeof shopProfileSchema>
   >({
+    mode: 'onChange',
     resolver: zodResolver(shopProfileSchema),
     defaultValues: {
       name: initialName,

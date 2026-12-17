@@ -5,7 +5,7 @@ import { useState } from 'react';
 import {
   attachDisputeEvidence,
   type DisputeDecisionView,
-  openDisputeEvidenceDownload,
+  getDisputeEvidenceUrl,
   type ReturnView,
 } from '@/modules/disputes/api';
 import { getApiErrorMessage } from '@/shared/api/api-error';
@@ -14,6 +14,7 @@ import {
   disputeControllerHandoverReturn,
   disputeControllerReply,
 } from '@/shared/api/generated/disputes/disputes';
+import { usePrivateImageLightbox } from '@/shared/hooks/use-private-image-lightbox';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { isAxiosError } from 'axios';
 
@@ -87,11 +88,14 @@ export function useBuyerDisputePanel({
     onSuccess: () => refreshDispute(),
   });
 
+  const evidencePreview = usePrivateImageLightbox(
+    (evidenceId) => getDisputeEvidenceUrl(evidenceId, false),
+    (err) => setDownloadError(getApiErrorMessage(err)),
+  );
+
   const handleDownload = (evidenceId: string) => {
     setDownloadError('');
-    void openDisputeEvidenceDownload(evidenceId, false).catch((err) => {
-      setDownloadError(getApiErrorMessage(err));
-    });
+    evidencePreview.mutate(evidenceId);
   };
 
   const submitReply = (issueId: string) => {
@@ -130,6 +134,8 @@ export function useBuyerDisputePanel({
     handoverReturn: (returnId: string) => handoverMutation.mutate(returnId),
     downloadError,
     renderedAt,
+    evidencePreviewUrl: evidencePreview.data,
+    closeEvidencePreview: () => evidencePreview.reset(),
     handleDownload,
     submitReply,
   };

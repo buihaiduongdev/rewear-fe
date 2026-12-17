@@ -53,6 +53,7 @@ export function useShopRoleDialog({
     unknown,
     z.output<typeof shopRoleSchema>
   >({
+    mode: 'onChange',
     resolver: zodResolver(shopRoleSchema),
     defaultValues: {
       name: editingRole?.name ?? '',

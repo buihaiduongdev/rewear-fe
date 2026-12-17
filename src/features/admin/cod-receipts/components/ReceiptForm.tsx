@@ -1,8 +1,10 @@
 'use client';
 
+import { IMAGE_UPLOAD_MIME_TYPES } from '@/shared/api/media-upload';
 import type { CodControllerRecordReceiptBody as CodReceiptInput } from '@/shared/api/models';
 import { Button } from '@/shared/components/ui/button';
 import { Input } from '@/shared/components/ui/input';
+import { MediaPickerField } from '@/shared/components/ui/media-picker-field';
 import { Textarea } from '@/shared/components/ui/textarea';
 
 import { useReceiptForm } from '../hooks/use-receipt-form';
@@ -20,12 +22,13 @@ export function ReceiptForm({
   onCancel: () => void;
   onSave: (input: CodReceiptInput, image?: File) => void;
 }) {
-  const { register, setEvidenceImage, error, handleSubmit } = useReceiptForm({
-    remaining,
-    isPending,
-    serverError,
-    onSave,
-  });
+  const { register, evidenceImage, setEvidenceImage, error, handleSubmit } =
+    useReceiptForm({
+      remaining,
+      isPending,
+      serverError,
+      onSave,
+    });
 
   return (
     <form onSubmit={handleSubmit} noValidate className="space-y-4">
@@ -60,17 +63,19 @@ export function ReceiptForm({
           Evidence
           <Textarea maxLength={2000} {...register('evidence')} />
         </label>
-        <label className="grid gap-1.5 text-sm font-medium">
-          Evidence image (optional)
-          <Input
-            type="file"
-            accept="image/jpeg,image/png,image/webp,image/avif"
-            onChange={(e) => {
-              const file = e.target.files?.[0];
-              setEvidenceImage(file?.name ? file : undefined);
-            }}
-          />
-        </label>
+        <MediaPickerField
+          id="cod-receipt-evidence-image"
+          label="Evidence image (optional)"
+          accept={IMAGE_UPLOAD_MIME_TYPES.join(',')}
+          multiple={false}
+          files={evidenceImage ? [evidenceImage] : []}
+          buttonLabel="Choose evidence image"
+          onFilesChange={(next) => {
+            const file = next[0];
+            setEvidenceImage(file?.name ? file : undefined);
+          }}
+          onRemoveFile={() => setEvidenceImage(undefined)}
+        />
       </fieldset>
       {error && (
         <p role="alert" className="text-destructive text-sm">

@@ -1034,3 +1034,15 @@ Ghi một mục cho mỗi task có dùng AI. Cập nhật liên kết PR/commit 
 - **Mục tiêu:** Cải thiện trải nghiệm người dùng theo phản hồi thiết kế thực tế trên các luồng Checkout, Orders, Account, Shop Storefront, Product Detail và Seller Workspace, đồng thời thay thế toàn bộ native select bằng custom dropdown đồng bộ giao diện.
 - **AI đã hỗ trợ:** Tái cấu trúc tóm tắt thanh toán, đồng bộ item card giữa giỏ hàng và thanh toán, nhóm bộ lọc đơn hàng Before/After delivery, chuyển trang tài khoản sang chỉnh sửa inline, gom đánh giá cửa hàng vào drawer bên trái kèm tab About và dấu tích xác thực xanh lá, chia tab cho form tạo sản phẩm và xây dựng component Select dùng chung theo theme sáng.
 - **Sinh viên đã rà soát & đối chiếu:** Kiểm tra trực tiếp từng màn hình trên trình duyệt để bỏ các subtitle thừa, cân chỉnh ngữ nghĩa icon và xác nhận toàn bộ kiểm thử lint/type/integration đạt 100%.
+
+### 2026-12-17 — Tinh gọn không gian người bán, gỡ trang gói vận chuyển thừa và đồng bộ API xu mới
+
+- **Người thực hiện:** Bùi Hải Dương
+- **Công cụ:** Antigravity
+- **Mục đích và phạm vi:** Đồng bộ client API và màn hình ví/xu với cấu trúc sổ cái xu mới từ backend, tinh gọn các màn hình tài chính, cài đặt, KYC, đánh giá, khiếu nại và soạn tin đăng, đồng bộ xem ảnh riêng tư dạng lightbox và gỡ bỏ màn hình gói vận chuyển rời không còn dùng.
+- **Prompt chính:** Gỡ trang quản lý gói vận chuyển rời ở khu vực người bán, gom tab gọn cho phần tài chính và cài đặt cửa hàng, chuẩn hoá phần tải tệp/chứng từ, định danh KYC, hộp xem ảnh riêng tư và ngăn kéo đánh giá shop; đồng bộ lại client API qua Orval cho cấu trúc lịch sử xu mới và route tải bằng chứng báo cáo, chạy kiểm thử và mở PR.
+- **Đầu ra AI được sử dụng:** Gỡ màn hình và kiểm thử E2E của gói vận chuyển rời; tách thành phần tab gạch chân dùng chung, khối gửi hồ sơ KYC, hộp xem ảnh riêng tư dùng chung cho KYC/khiếu nại/hoàn hàng và ngăn kéo đánh giá thống nhất; đồng bộ lại client API qua Orval cho lịch sử xu mới và route tải chứng từ báo cáo; cập nhật màn hình ví/xu và các bộ kiểm thử liên quan.
+- **Phần tự làm hoặc đã chỉnh sửa:** Rà soát diff trên toàn nhánh, yêu cầu xử lý dứt điểm các cảnh báo chất lượng mã nguồn, thống nhất trải nghiệm xem ảnh riêng tư và đánh giá giữa các màn hình rồi nghiệm thu kết quả kiểm thử.
+- **Cách kiểm chứng:** `pnpm check` pass 100% (TypeScript và ESLint, 0 lỗi); `pnpm test` pass 45/45 test files (270/270 tests).
+- **Lỗi hoặc đề xuất sai của AI đã phát hiện:** Phát hiện còn sót tệp cũ không dùng, 21 dòng lặp thanh tab giữa hai màn hình và cảnh báo độ phức tạp ở khung KYC; đã tách thành phần dùng chung và xoá tệp thừa trước khi mở PR.
+- **Minh chứng:** PR #91, branch `feat/seller-ux-cleanup-and-coin-sync`, commit `e7ab34c`.

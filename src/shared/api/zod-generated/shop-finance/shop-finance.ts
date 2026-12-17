@@ -66,13 +66,13 @@ export const shopFinanceControllerViewFinanceResponseDataPendingCodItemOrderIdRe
     '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
   );
 export const shopFinanceControllerViewFinanceResponseDataPendingCodItemExpectedCodMin = 0;
-export const shopFinanceControllerViewFinanceResponseDataPendingCodItemExpectedCodMax = 2147483647;
+export const shopFinanceControllerViewFinanceResponseDataPendingCodItemExpectedCodMax = 9007199254740991;
 
 export const shopFinanceControllerViewFinanceResponseDataPendingCodItemCashReceivedMin = 0;
-export const shopFinanceControllerViewFinanceResponseDataPendingCodItemCashReceivedMax = 2147483647;
+export const shopFinanceControllerViewFinanceResponseDataPendingCodItemCashReceivedMax = 9007199254740991;
 
 export const shopFinanceControllerViewFinanceResponseDataPendingCodItemFeeDeductedMin = 0;
-export const shopFinanceControllerViewFinanceResponseDataPendingCodItemFeeDeductedMax = 2147483647;
+export const shopFinanceControllerViewFinanceResponseDataPendingCodItemFeeDeductedMax = 9007199254740991;
 
 export const shopFinanceControllerViewFinanceResponseDataPendingCodItemDisputeDeadlineAtRegExp =
   new RegExp(
@@ -91,16 +91,16 @@ export const shopFinanceControllerViewFinanceResponseDataRefundsItemOrderIdRegEx
     '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
   );
 export const shopFinanceControllerViewFinanceResponseDataRefundsItemAmountMin = 0;
-export const shopFinanceControllerViewFinanceResponseDataRefundsItemAmountMax = 2147483647;
+export const shopFinanceControllerViewFinanceResponseDataRefundsItemAmountMax = 9007199254740991;
 
 export const shopFinanceControllerViewFinanceResponseDataRefundsItemCoinAmountMin = 0;
-export const shopFinanceControllerViewFinanceResponseDataRefundsItemCoinAmountMax = 2147483647;
+export const shopFinanceControllerViewFinanceResponseDataRefundsItemCoinAmountMax = 9007199254740991;
 
 export const shopFinanceControllerViewFinanceResponseDataRefundsItemCommissionReversedMin = 0;
-export const shopFinanceControllerViewFinanceResponseDataRefundsItemCommissionReversedMax = 2147483647;
+export const shopFinanceControllerViewFinanceResponseDataRefundsItemCommissionReversedMax = 9007199254740991;
 
 export const shopFinanceControllerViewFinanceResponseDataRefundsItemSellerDebitMin = 0;
-export const shopFinanceControllerViewFinanceResponseDataRefundsItemSellerDebitMax = 2147483647;
+export const shopFinanceControllerViewFinanceResponseDataRefundsItemSellerDebitMax = 9007199254740991;
 
 export const shopFinanceControllerViewFinanceResponseDataRefundsItemCreatedAtRegExp =
   new RegExp(
@@ -115,7 +115,7 @@ export const shopFinanceControllerViewFinanceResponseDataSettlementsItemOrderIdR
     '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
   );
 export const shopFinanceControllerViewFinanceResponseDataSettlementsItemAmountMin = 0;
-export const shopFinanceControllerViewFinanceResponseDataSettlementsItemAmountMax = 2147483647;
+export const shopFinanceControllerViewFinanceResponseDataSettlementsItemAmountMax = 9007199254740991;
 
 export const shopFinanceControllerViewFinanceResponseDataSettlementsItemCreatedAtRegExp =
   new RegExp(
@@ -130,7 +130,7 @@ export const shopFinanceControllerViewFinanceResponseDataEntriesItemOrderIdRegEx
     '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
   );
 export const shopFinanceControllerViewFinanceResponseDataEntriesItemAmountMin = 0;
-export const shopFinanceControllerViewFinanceResponseDataEntriesItemAmountMax = 2147483647;
+export const shopFinanceControllerViewFinanceResponseDataEntriesItemAmountMax = 9007199254740991;
 
 export const shopFinanceControllerViewFinanceResponseDataEntriesItemCreatedAtRegExp =
   new RegExp(
@@ -408,7 +408,7 @@ export const shopFinanceControllerViewPayoutsResponseDataPayoutsItemOwnerIdRegEx
     '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
   );
 export const shopFinanceControllerViewPayoutsResponseDataPayoutsItemAmountMin = 0;
-export const shopFinanceControllerViewPayoutsResponseDataPayoutsItemAmountMax = 2147483647;
+export const shopFinanceControllerViewPayoutsResponseDataPayoutsItemAmountMax = 9007199254740991;
 
 export const shopFinanceControllerViewPayoutsResponseDataPayoutsItemBankAccountIdRegExp =
   new RegExp(
@@ -660,7 +660,7 @@ export const ShopFinanceControllerRequestPayoutHeader = zod.object({
 export const shopFinanceControllerRequestPayoutBodyRequestIdMax = 100;
 
 export const shopFinanceControllerRequestPayoutBodyAmountExclusiveMin = 0;
-export const shopFinanceControllerRequestPayoutBodyAmountMax = 2147483647;
+export const shopFinanceControllerRequestPayoutBodyAmountMax = 9007199254740991;
 
 export const shopFinanceControllerRequestPayoutBodyBankAccountIdRegExp =
   new RegExp(
@@ -694,7 +694,7 @@ export const shopFinanceControllerRequestPayoutResponseDataOwnerIdRegExp =
     '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
   );
 export const shopFinanceControllerRequestPayoutResponseDataAmountMin = 0;
-export const shopFinanceControllerRequestPayoutResponseDataAmountMax = 2147483647;
+export const shopFinanceControllerRequestPayoutResponseDataAmountMax = 9007199254740991;
 
 export const shopFinanceControllerRequestPayoutResponseDataBankAccountIdRegExp =
   new RegExp(
@@ -1160,7 +1160,7 @@ export const shopFinanceControllerCancelPayoutResponseDataOwnerIdRegExp =
     '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
   );
 export const shopFinanceControllerCancelPayoutResponseDataAmountMin = 0;
-export const shopFinanceControllerCancelPayoutResponseDataAmountMax = 2147483647;
+export const shopFinanceControllerCancelPayoutResponseDataAmountMax = 9007199254740991;
 
 export const shopFinanceControllerCancelPayoutResponseDataBankAccountIdRegExp =
   new RegExp(
@@ -1311,7 +1311,7 @@ export const shopFinanceControllerAdminViewPayoutsResponseDataPayoutsItemOwnerId
     '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
   );
 export const shopFinanceControllerAdminViewPayoutsResponseDataPayoutsItemAmountMin = 0;
-export const shopFinanceControllerAdminViewPayoutsResponseDataPayoutsItemAmountMax = 2147483647;
+export const shopFinanceControllerAdminViewPayoutsResponseDataPayoutsItemAmountMax = 9007199254740991;
 
 export const shopFinanceControllerAdminViewPayoutsResponseDataPayoutsItemBankAccountIdRegExp =
   new RegExp(
@@ -1540,7 +1540,7 @@ export const shopFinanceControllerStartPayoutResponseDataOwnerIdRegExp =
     '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
   );
 export const shopFinanceControllerStartPayoutResponseDataAmountMin = 0;
-export const shopFinanceControllerStartPayoutResponseDataAmountMax = 2147483647;
+export const shopFinanceControllerStartPayoutResponseDataAmountMax = 9007199254740991;
 
 export const shopFinanceControllerStartPayoutResponseDataBankAccountIdRegExp =
   new RegExp(
@@ -1707,7 +1707,7 @@ export const shopFinanceControllerRejectPayoutResponseDataOwnerIdRegExp =
     '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
   );
 export const shopFinanceControllerRejectPayoutResponseDataAmountMin = 0;
-export const shopFinanceControllerRejectPayoutResponseDataAmountMax = 2147483647;
+export const shopFinanceControllerRejectPayoutResponseDataAmountMax = 9007199254740991;
 
 export const shopFinanceControllerRejectPayoutResponseDataBankAccountIdRegExp =
   new RegExp(
@@ -1877,7 +1877,7 @@ export const shopFinanceControllerFailPayoutResponseDataOwnerIdRegExp =
     '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
   );
 export const shopFinanceControllerFailPayoutResponseDataAmountMin = 0;
-export const shopFinanceControllerFailPayoutResponseDataAmountMax = 2147483647;
+export const shopFinanceControllerFailPayoutResponseDataAmountMax = 9007199254740991;
 
 export const shopFinanceControllerFailPayoutResponseDataBankAccountIdRegExp =
   new RegExp(
@@ -2106,7 +2106,7 @@ export const shopFinanceControllerSucceedPayoutBodyAccountNameMin = 2;
 export const shopFinanceControllerSucceedPayoutBodyAccountNameMax = 150;
 
 export const shopFinanceControllerSucceedPayoutBodyAmountExclusiveMin = 0;
-export const shopFinanceControllerSucceedPayoutBodyAmountMax = 2147483647;
+export const shopFinanceControllerSucceedPayoutBodyAmountMax = 9007199254740991;
 
 export const shopFinanceControllerSucceedPayoutBodyBankReferenceMax = 200;
 
@@ -2166,7 +2166,7 @@ export const shopFinanceControllerSucceedPayoutResponseDataOwnerIdRegExp =
     '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
   );
 export const shopFinanceControllerSucceedPayoutResponseDataAmountMin = 0;
-export const shopFinanceControllerSucceedPayoutResponseDataAmountMax = 2147483647;
+export const shopFinanceControllerSucceedPayoutResponseDataAmountMax = 9007199254740991;
 
 export const shopFinanceControllerSucceedPayoutResponseDataBankAccountIdRegExp =
   new RegExp(

@@ -285,35 +285,26 @@ describe('wallet ledger builders', () => {
   });
 
   it('buildCoinRows emits signed rows per kind and sorts newest first', () => {
-    const reward = fc.record({
+    const entry = fc.record({
       id: fc.uuid(),
-      orderId: fc.uuid(),
-      grantedAmount: fc.nat({ max: 5000 }),
-      recoveredAmount: fc.nat({ max: 5000 }),
-      evaluatedAt: fc.option(isoDate, { nil: undefined }),
-      createdAt: isoDate,
-    });
-    const debit = fc.record({
-      id: fc.uuid(),
-      orderId: fc.uuid(),
+      orderId: fc.option(fc.uuid(), { nil: null }),
       amount: fc.integer({ min: 1, max: 5000 }),
       createdAt: isoDate,
     });
     fc.assert(
       fc.property(
-        fc.array(reward, { maxLength: 15 }),
-        fc.array(debit, { maxLength: 15 }),
-        (rewards, debits) => {
-          const rows = buildCoinRows({ rewards, debits } as never);
-          const expected =
-            rewards.filter((r) => r.grantedAmount > 0).length +
-            rewards.filter((r) => r.recoveredAmount > 0).length +
-            debits.length;
-          expect(rows).toHaveLength(expected);
+        fc.array(entry, { maxLength: 15 }),
+        fc.array(entry, { maxLength: 15 }),
+        fc.array(entry, { maxLength: 15 }),
+        (rewards, debits, refunds) => {
+          const rows = buildCoinRows({ rewards, debits, refunds });
+          expect(rows).toHaveLength(
+            rewards.length + debits.length + refunds.length,
+          );
           expect(isSortedDesc(rows)).toBe(true);
           for (const row of rows) {
-            if (row.kind === 'EARN') expect(row.amount).toBeGreaterThan(0);
-            else expect(row.amount).toBeLessThan(0);
+            if (row.kind === 'SPEND') expect(row.amount).toBeLessThan(0);
+            else expect(row.amount).toBeGreaterThan(0);
           }
         },
       ),

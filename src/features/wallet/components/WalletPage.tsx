@@ -19,7 +19,7 @@ const COIN_KIND_BADGE: Record<
   { label: string; variant: 'success' | 'destructive' | 'secondary' }
 > = {
   EARN: { label: 'Earned', variant: 'success' },
-  CLAWBACK: { label: 'Clawback', variant: 'destructive' },
+  REFUND: { label: 'Refunded', variant: 'success' },
   SPEND: { label: 'Spent', variant: 'secondary' },
 };
 
@@ -31,7 +31,6 @@ export function WalletPage() {
     walletBalance,
     walletHeldBalance,
     coinAvailableBalance,
-    coinHeldBalance,
     walletRows,
     coinRows,
     isLoading,
@@ -134,12 +133,6 @@ export function WalletPage() {
                     <h2 className="text-base font-semibold">Reward coins</h2>
                     <p className="text-3xl font-semibold tracking-tight tabular-nums">
                       {formatCoins(coinAvailableBalance)}
-                    </p>
-                    <p className="text-rewear-muted text-xs">
-                      Reserved at checkout:{' '}
-                      <span className="tabular-nums">
-                        {formatCoins(coinHeldBalance)}
-                      </span>
                     </p>
                   </div>
                   <div className="bg-rewear-accent flex size-11 shrink-0 items-center justify-center">
@@ -305,12 +298,16 @@ export function WalletPage() {
                             </Badge>
                           </td>
                           <td className="px-4 py-3.5 text-xs">
-                            <Link
-                              href={`/orders/${row.orderId}`}
-                              className="underline underline-offset-4"
-                            >
-                              {row.orderId.slice(0, 8)}
-                            </Link>
+                            {row.orderId ? (
+                              <Link
+                                href={`/orders/${row.orderId}`}
+                                className="underline underline-offset-4"
+                              >
+                                {row.orderId.slice(0, 8)}
+                              </Link>
+                            ) : (
+                              <span className="text-rewear-muted">—</span>
+                            )}
                           </td>
                           <td className="text-rewear-muted px-4 py-3.5 text-xs">
                             {formatVietnamDateTime(row.createdAt)}

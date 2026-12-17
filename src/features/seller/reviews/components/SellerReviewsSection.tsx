@@ -1,5 +1,7 @@
 'use client';
 
+import { useState } from 'react';
+
 import { ReviewEntryBody } from '@/modules/ratings/components/ReviewEntryBody';
 import { ShopReviewRank } from '@/modules/ratings/components/ShopReviewRank';
 import { getReviewAttachments } from '@/modules/ratings/rating-attachments';
@@ -29,6 +31,8 @@ export function SellerReviewsSection({
     startReply,
     submitReply,
   } = useSellerReviews(shopId, enabled);
+
+  const [filter, setFilter] = useState<'all' | 'unreplied' | 'replied'>('all');
 
   if (!shopId) {
     return (
@@ -63,6 +67,14 @@ export function SellerReviewsSection({
 
   const { summary, ratings } = query.data.data;
   const totalPages = Math.max(1, Math.ceil(summary.count / pageSize));
+  const unrepliedCount = ratings.filter((item) => !item.reply).length;
+  const repliedCount = ratings.length - unrepliedCount;
+  const filteredRatings =
+    filter === 'unreplied'
+      ? ratings.filter((item) => !item.reply)
+      : filter === 'replied'
+        ? ratings.filter((item) => Boolean(item.reply))
+        : ratings;
 
   return (
     <div className="space-y-6">
@@ -89,13 +101,46 @@ export function SellerReviewsSection({
         </div>
       </div>
 
-      {ratings.length === 0 ? (
+      <div
+        className="border-rewear-border flex gap-1 overflow-x-auto border-b"
+        role="tablist"
+        aria-label="Filter reviews"
+      >
+        {(
+          [
+            { key: 'all', label: `All (${ratings.length})` },
+            { key: 'unreplied', label: `Needs reply (${unrepliedCount})` },
+            { key: 'replied', label: `Replied (${repliedCount})` },
+          ] as const
+        ).map((tab) => (
+          <button
+            key={tab.key}
+            type="button"
+            role="tab"
+            aria-selected={filter === tab.key}
+            onClick={() => setFilter(tab.key)}
+            className={`min-h-11 shrink-0 cursor-pointer border-b-2 px-4 text-sm font-semibold transition-colors ${
+              filter === tab.key
+                ? 'border-rewear-text text-rewear-text'
+                : 'text-rewear-muted hover:text-rewear-text border-transparent'
+            }`}
+          >
+            {tab.label}
+          </button>
+        ))}
+      </div>
+
+      {filteredRatings.length === 0 ? (
         <p className="text-rewear-muted border-rewear-border border p-6 text-sm">
-          No buyer reviews yet.
+          {filter === 'unreplied'
+            ? 'No reviews waiting for a reply on this page.'
+            : filter === 'replied'
+              ? 'No replied reviews on this page.'
+              : 'No buyer reviews yet.'}
         </p>
       ) : (
         <ul className="divide-rewear-border border-rewear-border divide-y border">
-          {ratings.map((item) => {
+          {filteredRatings.map((item) => {
             const isEditing = editingId === item.id;
             const draft = drafts[item.id] ?? '';
             return (

@@ -37,6 +37,7 @@ export function useRequestWithdrawal({
     unknown,
     { amount: number; bankAccountId: string }
   >({
+    mode: 'onChange',
     resolver: zodResolver(createWithdrawalSchema(available)),
     defaultValues: {
       amountText: available > 0 ? String(available) : '',

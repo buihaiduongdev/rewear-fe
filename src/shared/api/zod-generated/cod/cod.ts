@@ -16,7 +16,7 @@ export const CodControllerPlaceParams = zod.object({
 });
 
 export const codControllerPlaceBodyExpectedTotalMin = 0;
-export const codControllerPlaceBodyExpectedTotalMax = 2147483647;
+export const codControllerPlaceBodyExpectedTotalMax = 9007199254740991;
 
 export const CodControllerPlaceBody = zod.strictObject({
   expectedTotal: zod
@@ -320,13 +320,13 @@ export const codControllerListReceiptsResponseDataItemsItemOrderIdRegExp =
     '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
   );
 export const codControllerListReceiptsResponseDataItemsItemExpectedAmountMin = 0;
-export const codControllerListReceiptsResponseDataItemsItemExpectedAmountMax = 2147483647;
+export const codControllerListReceiptsResponseDataItemsItemExpectedAmountMax = 9007199254740991;
 
 export const codControllerListReceiptsResponseDataItemsItemCashReceivedMin = 0;
-export const codControllerListReceiptsResponseDataItemsItemCashReceivedMax = 2147483647;
+export const codControllerListReceiptsResponseDataItemsItemCashReceivedMax = 9007199254740991;
 
 export const codControllerListReceiptsResponseDataItemsItemFeeDeductedMin = 0;
-export const codControllerListReceiptsResponseDataItemsItemFeeDeductedMax = 2147483647;
+export const codControllerListReceiptsResponseDataItemsItemFeeDeductedMax = 9007199254740991;
 
 export const codControllerListReceiptsResponseDataNextOffsetMin = 0;
 export const codControllerListReceiptsResponseDataNextOffsetMax = 9007199254740991;
@@ -383,10 +383,10 @@ export const codControllerListReceiptHistoryResponseDataItemsItemOrderIdRegExp =
   new RegExp(
     '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
   );
-export const codControllerListReceiptHistoryResponseDataItemsItemCashAmountMax = 2147483647;
+export const codControllerListReceiptHistoryResponseDataItemsItemCashAmountMax = 9007199254740991;
 
 export const codControllerListReceiptHistoryResponseDataItemsItemFeeDeductedMin = 0;
-export const codControllerListReceiptHistoryResponseDataItemsItemFeeDeductedMax = 2147483647;
+export const codControllerListReceiptHistoryResponseDataItemsItemFeeDeductedMax = 9007199254740991;
 
 export const codControllerListReceiptHistoryResponseDataItemsItemRecordedAtRegExp =
   new RegExp(
@@ -476,10 +476,10 @@ export const CodControllerRecordReceiptParams = zod.object({
   id: zod.uuid().regex(codControllerRecordReceiptPathIdRegExp),
 });
 
-export const codControllerRecordReceiptBodyCashAmountMax = 2147483647;
+export const codControllerRecordReceiptBodyCashAmountMax = 9007199254740991;
 
 export const codControllerRecordReceiptBodyFeeDeductedMin = 0;
-export const codControllerRecordReceiptBodyFeeDeductedMax = 2147483647;
+export const codControllerRecordReceiptBodyFeeDeductedMax = 9007199254740991;
 
 export const codControllerRecordReceiptBodyBankReferenceMax = 200;
 
@@ -510,13 +510,13 @@ export const codControllerRecordReceiptResponseDataOrderIdRegExp = new RegExp(
   '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
 );
 export const codControllerRecordReceiptResponseDataExpectedAmountMin = 0;
-export const codControllerRecordReceiptResponseDataExpectedAmountMax = 2147483647;
+export const codControllerRecordReceiptResponseDataExpectedAmountMax = 9007199254740991;
 
 export const codControllerRecordReceiptResponseDataCashReceivedMin = 0;
-export const codControllerRecordReceiptResponseDataCashReceivedMax = 2147483647;
+export const codControllerRecordReceiptResponseDataCashReceivedMax = 9007199254740991;
 
 export const codControllerRecordReceiptResponseDataFeeDeductedMin = 0;
-export const codControllerRecordReceiptResponseDataFeeDeductedMax = 2147483647;
+export const codControllerRecordReceiptResponseDataFeeDeductedMax = 9007199254740991;
 
 export const CodControllerRecordReceiptResponse = zod.object({
   statusCode: zod.literal(200),
