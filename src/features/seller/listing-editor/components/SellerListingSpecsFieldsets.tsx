@@ -1,5 +1,6 @@
 'use client';
 
+import { Package, Ruler } from 'lucide-react';
 import type { UseFormRegister } from 'react-hook-form';
 
 import {
@@ -9,30 +10,65 @@ import {
 
 const SHIPPING_PACKAGE_FIELDS = [
   { name: 'weightGrams', label: 'Weight (g)' },
-  { name: 'lengthCm', label: 'length (cm)' },
-  { name: 'widthCm', label: 'width (cm)' },
-  { name: 'heightCm', label: 'height (cm)' },
+  { name: 'lengthCm', label: 'Length (cm)' },
+  { name: 'widthCm', label: 'Width (cm)' },
+  { name: 'heightCm', label: 'Height (cm)' },
+] as const;
+
+const SHIPPING_PACKAGE_PRESETS = [
+  {
+    label: 'Top / Tee (300g)',
+    weightGrams: '300',
+    lengthCm: '28',
+    widthCm: '22',
+    heightCm: '4',
+  },
+  {
+    label: 'Shirt / Knit (500g)',
+    weightGrams: '500',
+    lengthCm: '32',
+    widthCm: '25',
+    heightCm: '6',
+  },
+  {
+    label: 'Jeans / Pants (650g)',
+    weightGrams: '650',
+    lengthCm: '35',
+    widthCm: '26',
+    heightCm: '7',
+  },
+  {
+    label: 'Jacket / Coat (950g)',
+    weightGrams: '950',
+    lengthCm: '40',
+    widthCm: '30',
+    heightCm: '10',
+  },
 ] as const;
 
 export function SellerListingSpecsFieldsets({
   register,
   isLocked,
   fieldClassName,
+  onApplyPackagePreset,
 }: {
   register: UseFormRegister<ListingFormValues>;
   isLocked: boolean;
   fieldClassName: string;
+  onApplyPackagePreset?: (preset: {
+    weightGrams: string;
+    lengthCm: string;
+    widthCm: string;
+    heightCm: string;
+  }) => void;
 }) {
   return (
     <>
       <fieldset className="border-rewear-border bg-rewear-surface space-y-4 rounded-[8px] border p-6">
-        <legend className="text-rewear-text px-1 text-lg font-semibold">
+        <legend className="text-rewear-text flex items-center gap-2 px-1 text-lg font-semibold">
+          <Ruler size={18} className="text-rewear-muted" aria-hidden="true" />
           Measurements (cm)
         </legend>
-        <p className="text-rewear-muted text-xs">
-          Lay the garment flat to measure accurately. Required measurements
-          depend on the selected category.
-        </p>
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
           {listingMeasurementFields.map((name) => (
             <label
@@ -55,18 +91,30 @@ export function SellerListingSpecsFieldsets({
       </fieldset>
 
       <fieldset className="border-rewear-border bg-rewear-surface space-y-4 rounded-[8px] border p-6">
-        <legend className="text-rewear-text px-1 text-lg font-semibold">
+        <legend className="text-rewear-text flex items-center gap-2 px-1 text-lg font-semibold">
+          <Package size={18} className="text-rewear-muted" aria-hidden="true" />
           Shipping package
         </legend>
-        <p className="text-rewear-muted text-xs">
-          Provide weight and parcel dimensions for accurate GHN shipping quotes
-          at checkout.
-        </p>
+        {onApplyPackagePreset && (
+          <div className="flex flex-wrap gap-2">
+            {SHIPPING_PACKAGE_PRESETS.map((preset) => (
+              <button
+                key={preset.label}
+                type="button"
+                disabled={isLocked}
+                onClick={() => onApplyPackagePreset(preset)}
+                className="border-rewear-border hover:bg-rewear-soft min-h-9 cursor-pointer rounded-[8px] border px-3 text-xs font-semibold transition disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                {preset.label}
+              </button>
+            ))}
+          </div>
+        )}
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
           {SHIPPING_PACKAGE_FIELDS.map(({ name, label }) => (
             <label
               key={name}
-              className="text-rewear-text block text-sm font-semibold capitalize"
+              className="text-rewear-text block text-sm font-semibold"
             >
               {label}
               <input

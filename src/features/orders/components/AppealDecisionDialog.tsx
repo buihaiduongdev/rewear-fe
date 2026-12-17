@@ -10,6 +10,7 @@ import {
   DialogDescription,
   DialogTitle,
 } from '@/shared/components/ui/dialog';
+import { MediaPickerField } from '@/shared/components/ui/media-picker-field';
 import { AlertTriangle } from 'lucide-react';
 
 import { useAppealDecision } from '../hooks/use-appeal-decision';
@@ -25,8 +26,15 @@ export function AppealDecisionDialog({
   onClose: () => void;
   onSubmitted: () => Promise<void>;
 }) {
-  const { register, setFiles, isSubmitDisabled, error, isPending, handleSubmit } =
-    useAppealDecision({ orderId, decision, onSubmitted });
+  const {
+    register,
+    files,
+    setFiles,
+    isSubmitDisabled,
+    error,
+    isPending,
+    handleSubmit,
+  } = useAppealDecision({ orderId, decision, onSubmitted });
 
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
@@ -48,16 +56,16 @@ export function AppealDecisionDialog({
               className="border-rewear-border rounded-lg border p-3 font-normal"
             />
           </label>
-          <label className="grid gap-1.5 text-sm font-semibold">
-            Additional evidence (optional)
-            <input
-              type="file"
-              multiple
-              accept="image/jpeg,image/png,image/webp,video/mp4,video/webm"
-              onChange={(e) => setFiles(Array.from(e.target.files ?? []))}
-              className="text-xs font-normal"
-            />
-          </label>
+          <MediaPickerField
+            id="appeal-evidence-files"
+            label="Additional evidence (optional)"
+            labelClassName="text-sm font-semibold"
+            files={files}
+            onFilesChange={setFiles}
+            onRemoveFile={(index) =>
+              setFiles(files.filter((_, idx) => idx !== index))
+            }
+          />
           {error && (
             <div
               role="alert"

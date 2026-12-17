@@ -71,6 +71,18 @@ export function useSellerListingEditorView(shopId: string) {
     void editor.save(toListingBody(values), true);
   });
 
+  const applyPackagePreset = (preset: {
+    weightGrams: string;
+    lengthCm: string;
+    widthCm: string;
+    heightCm: string;
+  }) => {
+    setValue('weightGrams', preset.weightGrams, { shouldDirty: true });
+    setValue('lengthCm', preset.lengthCm, { shouldDirty: true });
+    setValue('widthCm', preset.widthCm, { shouldDirty: true });
+    setValue('heightCm', preset.heightCm, { shouldDirty: true });
+  };
+
   const validationError =
     errors.categoryId?.message ?? errors.weightGrams?.message ?? '';
 
@@ -78,6 +90,7 @@ export function useSellerListingEditorView(shopId: string) {
     ...editor,
     error: editor.error || validationError,
     register,
+    applyPackagePreset,
     current,
     currentStatus,
     isPublished,

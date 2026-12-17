@@ -37,16 +37,16 @@ export const walletControllerMineResponseDataDisputeRefundsItemOrderIdRegExp =
     '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
   );
 export const walletControllerMineResponseDataDisputeRefundsItemAmountMin = 0;
-export const walletControllerMineResponseDataDisputeRefundsItemAmountMax = 2147483647;
+export const walletControllerMineResponseDataDisputeRefundsItemAmountMax = 9007199254740991;
 
 export const walletControllerMineResponseDataDisputeRefundsItemCoinAmountMin = 0;
-export const walletControllerMineResponseDataDisputeRefundsItemCoinAmountMax = 2147483647;
+export const walletControllerMineResponseDataDisputeRefundsItemCoinAmountMax = 9007199254740991;
 
 export const walletControllerMineResponseDataDisputeRefundsItemCommissionReversedMin = 0;
-export const walletControllerMineResponseDataDisputeRefundsItemCommissionReversedMax = 2147483647;
+export const walletControllerMineResponseDataDisputeRefundsItemCommissionReversedMax = 9007199254740991;
 
 export const walletControllerMineResponseDataDisputeRefundsItemSellerDebitMin = 0;
-export const walletControllerMineResponseDataDisputeRefundsItemSellerDebitMax = 2147483647;
+export const walletControllerMineResponseDataDisputeRefundsItemSellerDebitMax = 9007199254740991;
 
 export const walletControllerMineResponseDataDisputeRefundsItemCreatedAtRegExp =
   new RegExp(
@@ -64,10 +64,10 @@ export const walletControllerMineResponseDataCreditsItemPaymentIdRegExp =
     '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
   );
 export const walletControllerMineResponseDataCreditsItemAmountExclusiveMin = 0;
-export const walletControllerMineResponseDataCreditsItemAmountMax = 2147483647;
+export const walletControllerMineResponseDataCreditsItemAmountMax = 9007199254740991;
 
 export const walletControllerMineResponseDataCreditsItemCoinAmountMin = 0;
-export const walletControllerMineResponseDataCreditsItemCoinAmountMax = 2147483647;
+export const walletControllerMineResponseDataCreditsItemCoinAmountMax = 9007199254740991;
 
 export const walletControllerMineResponseDataCreditsItemCreatedAtRegExp =
   new RegExp(
@@ -166,7 +166,7 @@ export const WalletControllerPayParams = zod.object({
 });
 
 export const walletControllerPayBodyExpectedTotalExclusiveMin = 0;
-export const walletControllerPayBodyExpectedTotalMax = 2147483647;
+export const walletControllerPayBodyExpectedTotalMax = 9007199254740991;
 
 export const WalletControllerPayBody = zod.strictObject({
   expectedTotal: zod

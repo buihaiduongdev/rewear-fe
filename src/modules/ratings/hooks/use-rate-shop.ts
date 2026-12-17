@@ -64,6 +64,7 @@ export function useRateShop({
     handleSubmit,
     formState: { errors },
   } = useForm<RateShopFormValues, unknown, z.output<typeof rateShopSchema>>({
+    mode: 'onChange',
     resolver: zodResolver(rateShopSchema),
     defaultValues: {
       stars: 5,

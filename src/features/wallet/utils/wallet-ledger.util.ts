@@ -16,8 +16,8 @@ export type WalletLedgerRow = {
 
 export type CoinLedgerRow = {
   id: string;
-  orderId: string;
-  kind: 'EARN' | 'SPEND' | 'CLAWBACK';
+  orderId: string | null;
+  kind: 'EARN' | 'SPEND' | 'REFUND';
   amount: number;
   detail: string;
   createdAt: string;
@@ -75,26 +75,14 @@ export function buildCoinRows(
   const rows: CoinLedgerRow[] = [];
 
   for (const reward of coinHistory.rewards) {
-    if (reward.grantedAmount > 0) {
-      rows.push({
-        id: `reward-${reward.id}`,
-        orderId: reward.orderId,
-        kind: 'EARN',
-        amount: reward.grantedAmount,
-        detail: '0.5% completed order reward',
-        createdAt: reward.evaluatedAt || reward.createdAt,
-      });
-    }
-    if (reward.recoveredAmount > 0) {
-      rows.push({
-        id: `clawback-${reward.id}`,
-        orderId: reward.orderId,
-        kind: 'CLAWBACK',
-        amount: -reward.recoveredAmount,
-        detail: 'Reward clawback after order refund',
-        createdAt: reward.evaluatedAt || reward.createdAt,
-      });
-    }
+    rows.push({
+      id: `reward-${reward.id}`,
+      orderId: reward.orderId,
+      kind: 'EARN',
+      amount: reward.amount,
+      detail: '0.5% completed order reward',
+      createdAt: reward.createdAt,
+    });
   }
 
   for (const debit of coinHistory.debits) {
@@ -105,6 +93,17 @@ export function buildCoinRows(
       amount: -debit.amount,
       detail: 'Applied at checkout',
       createdAt: debit.createdAt,
+    });
+  }
+
+  for (const refund of coinHistory.refunds) {
+    rows.push({
+      id: `refund-${refund.id}`,
+      orderId: refund.orderId,
+      kind: 'REFUND',
+      amount: refund.amount,
+      detail: 'Refunded spent coins',
+      createdAt: refund.createdAt,
     });
   }
 

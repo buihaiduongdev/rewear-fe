@@ -4,8 +4,6 @@ import { useMemo } from 'react';
 
 import { useRouter } from 'next/navigation';
 
-import { parseAsStringLiteral, useQueryState } from 'nuqs';
-
 import {
   coinControllerBalance,
   coinControllerHistory,
@@ -13,6 +11,7 @@ import {
 import { walletControllerMine } from '@/shared/api/generated/wallet/wallet';
 import { useQuery } from '@tanstack/react-query';
 import { useSession } from 'next-auth/react';
+import { parseAsStringLiteral, useQueryState } from 'nuqs';
 
 import {
   type ActiveLedgerTab,
@@ -20,7 +19,10 @@ import {
   buildWalletRows,
 } from '../utils/wallet-ledger.util';
 
-const WALLET_TABS = ['wallet', 'coins'] as const satisfies readonly ActiveLedgerTab[];
+const WALLET_TABS = [
+  'wallet',
+  'coins',
+] as const satisfies readonly ActiveLedgerTab[];
 
 export function useWalletPage() {
   const router = useRouter();
@@ -83,7 +85,6 @@ export function useWalletPage() {
     walletHeldBalance:
       (wallet as { heldBalance?: number } | undefined)?.heldBalance ?? 0,
     coinAvailableBalance: coinBalance?.balance ?? 0,
-    coinHeldBalance: coinBalance?.heldBalance ?? 0,
     walletRows,
     coinRows,
     isLoading,

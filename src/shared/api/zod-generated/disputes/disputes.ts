@@ -391,10 +391,10 @@ export const disputeControllerDetailResponseDataDecisionsItemActorIdRegExp =
     '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
   );
 export const disputeControllerDetailResponseDataDecisionsItemItemPriceMin = 0;
-export const disputeControllerDetailResponseDataDecisionsItemItemPriceMax = 2147483647;
+export const disputeControllerDetailResponseDataDecisionsItemItemPriceMax = 9007199254740991;
 
 export const disputeControllerDetailResponseDataDecisionsItemRefundAmountMin = 0;
-export const disputeControllerDetailResponseDataDecisionsItemRefundAmountMax = 2147483647;
+export const disputeControllerDetailResponseDataDecisionsItemRefundAmountMax = 9007199254740991;
 
 export const disputeControllerDetailResponseDataDecisionsItemDecidedAtRegExp =
   new RegExp(
@@ -409,7 +409,7 @@ export const disputeControllerDetailResponseDataDecisionsItemFinalizedAtRegExp =
     '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
   );
 export const disputeControllerDetailResponseDataDecisionsItemFinalRefundAmountMin = 0;
-export const disputeControllerDetailResponseDataDecisionsItemFinalRefundAmountMax = 2147483647;
+export const disputeControllerDetailResponseDataDecisionsItemFinalRefundAmountMax = 9007199254740991;
 
 export const disputeControllerDetailResponseDataDecisionsItemFinalActorIdRegExp =
   new RegExp(
@@ -1002,10 +1002,10 @@ export const disputeControllerCaseDetailResponseDataDecisionsItemActorIdRegExp =
     '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
   );
 export const disputeControllerCaseDetailResponseDataDecisionsItemItemPriceMin = 0;
-export const disputeControllerCaseDetailResponseDataDecisionsItemItemPriceMax = 2147483647;
+export const disputeControllerCaseDetailResponseDataDecisionsItemItemPriceMax = 9007199254740991;
 
 export const disputeControllerCaseDetailResponseDataDecisionsItemRefundAmountMin = 0;
-export const disputeControllerCaseDetailResponseDataDecisionsItemRefundAmountMax = 2147483647;
+export const disputeControllerCaseDetailResponseDataDecisionsItemRefundAmountMax = 9007199254740991;
 
 export const disputeControllerCaseDetailResponseDataDecisionsItemDecidedAtRegExp =
   new RegExp(
@@ -1020,7 +1020,7 @@ export const disputeControllerCaseDetailResponseDataDecisionsItemFinalizedAtRegE
     '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
   );
 export const disputeControllerCaseDetailResponseDataDecisionsItemFinalRefundAmountMin = 0;
-export const disputeControllerCaseDetailResponseDataDecisionsItemFinalRefundAmountMax = 2147483647;
+export const disputeControllerCaseDetailResponseDataDecisionsItemFinalRefundAmountMax = 9007199254740991;
 
 export const disputeControllerCaseDetailResponseDataDecisionsItemFinalActorIdRegExp =
   new RegExp(
@@ -1822,10 +1822,10 @@ export const disputeControllerAdminDetailResponseDataDecisionsItemActorIdRegExp 
     '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
   );
 export const disputeControllerAdminDetailResponseDataDecisionsItemItemPriceMin = 0;
-export const disputeControllerAdminDetailResponseDataDecisionsItemItemPriceMax = 2147483647;
+export const disputeControllerAdminDetailResponseDataDecisionsItemItemPriceMax = 9007199254740991;
 
 export const disputeControllerAdminDetailResponseDataDecisionsItemRefundAmountMin = 0;
-export const disputeControllerAdminDetailResponseDataDecisionsItemRefundAmountMax = 2147483647;
+export const disputeControllerAdminDetailResponseDataDecisionsItemRefundAmountMax = 9007199254740991;
 
 export const disputeControllerAdminDetailResponseDataDecisionsItemDecidedAtRegExp =
   new RegExp(
@@ -1840,7 +1840,7 @@ export const disputeControllerAdminDetailResponseDataDecisionsItemFinalizedAtReg
     '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
   );
 export const disputeControllerAdminDetailResponseDataDecisionsItemFinalRefundAmountMin = 0;
-export const disputeControllerAdminDetailResponseDataDecisionsItemFinalRefundAmountMax = 2147483647;
+export const disputeControllerAdminDetailResponseDataDecisionsItemFinalRefundAmountMax = 9007199254740991;
 
 export const disputeControllerAdminDetailResponseDataDecisionsItemFinalActorIdRegExp =
   new RegExp(
@@ -2344,10 +2344,10 @@ export const disputeControllerDecideResponseDataActorIdRegExp = new RegExp(
   '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
 );
 export const disputeControllerDecideResponseDataItemPriceMin = 0;
-export const disputeControllerDecideResponseDataItemPriceMax = 2147483647;
+export const disputeControllerDecideResponseDataItemPriceMax = 9007199254740991;
 
 export const disputeControllerDecideResponseDataRefundAmountMin = 0;
-export const disputeControllerDecideResponseDataRefundAmountMax = 2147483647;
+export const disputeControllerDecideResponseDataRefundAmountMax = 9007199254740991;
 
 export const disputeControllerDecideResponseDataDecidedAtRegExp = new RegExp(
   '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
@@ -2359,7 +2359,7 @@ export const disputeControllerDecideResponseDataFinalizedAtRegExp = new RegExp(
   '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
 );
 export const disputeControllerDecideResponseDataFinalRefundAmountMin = 0;
-export const disputeControllerDecideResponseDataFinalRefundAmountMax = 2147483647;
+export const disputeControllerDecideResponseDataFinalRefundAmountMax = 9007199254740991;
 
 export const disputeControllerDecideResponseDataFinalActorIdRegExp = new RegExp(
   '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
@@ -2530,10 +2530,10 @@ export const disputeControllerConcludeAppealResponseDataActorIdRegExp =
     '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
   );
 export const disputeControllerConcludeAppealResponseDataItemPriceMin = 0;
-export const disputeControllerConcludeAppealResponseDataItemPriceMax = 2147483647;
+export const disputeControllerConcludeAppealResponseDataItemPriceMax = 9007199254740991;
 
 export const disputeControllerConcludeAppealResponseDataRefundAmountMin = 0;
-export const disputeControllerConcludeAppealResponseDataRefundAmountMax = 2147483647;
+export const disputeControllerConcludeAppealResponseDataRefundAmountMax = 9007199254740991;
 
 export const disputeControllerConcludeAppealResponseDataDecidedAtRegExp =
   new RegExp(
@@ -2548,7 +2548,7 @@ export const disputeControllerConcludeAppealResponseDataFinalizedAtRegExp =
     '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
   );
 export const disputeControllerConcludeAppealResponseDataFinalRefundAmountMin = 0;
-export const disputeControllerConcludeAppealResponseDataFinalRefundAmountMax = 2147483647;
+export const disputeControllerConcludeAppealResponseDataFinalRefundAmountMax = 9007199254740991;
 
 export const disputeControllerConcludeAppealResponseDataFinalActorIdRegExp =
   new RegExp(
@@ -2622,10 +2622,10 @@ export const disputeControllerRefundViewResponseDataDecisionIdRegExp =
     '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
   );
 export const disputeControllerRefundViewResponseDataFinalRefundAmountMin = 0;
-export const disputeControllerRefundViewResponseDataFinalRefundAmountMax = 2147483647;
+export const disputeControllerRefundViewResponseDataFinalRefundAmountMax = 9007199254740991;
 
 export const disputeControllerRefundViewResponseDataApprovedSellerDebitMin = 0;
-export const disputeControllerRefundViewResponseDataApprovedSellerDebitMax = 2147483647;
+export const disputeControllerRefundViewResponseDataApprovedSellerDebitMax = 9007199254740991;
 
 export const disputeControllerRefundViewResponseDataReturnCaseIdRegExp =
   new RegExp(
@@ -2671,16 +2671,16 @@ export const disputeControllerRefundViewResponseDataCreditOrderIdRegExp =
     '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
   );
 export const disputeControllerRefundViewResponseDataCreditAmountMin = 0;
-export const disputeControllerRefundViewResponseDataCreditAmountMax = 2147483647;
+export const disputeControllerRefundViewResponseDataCreditAmountMax = 9007199254740991;
 
 export const disputeControllerRefundViewResponseDataCreditCoinAmountMin = 0;
-export const disputeControllerRefundViewResponseDataCreditCoinAmountMax = 2147483647;
+export const disputeControllerRefundViewResponseDataCreditCoinAmountMax = 9007199254740991;
 
 export const disputeControllerRefundViewResponseDataCreditCommissionReversedMin = 0;
-export const disputeControllerRefundViewResponseDataCreditCommissionReversedMax = 2147483647;
+export const disputeControllerRefundViewResponseDataCreditCommissionReversedMax = 9007199254740991;
 
 export const disputeControllerRefundViewResponseDataCreditSellerDebitMin = 0;
-export const disputeControllerRefundViewResponseDataCreditSellerDebitMax = 2147483647;
+export const disputeControllerRefundViewResponseDataCreditSellerDebitMax = 9007199254740991;
 
 export const disputeControllerRefundViewResponseDataCreditCreatedAtRegExp =
   new RegExp(
@@ -2817,16 +2817,16 @@ export const disputeControllerExecuteRefundResponseDataOrderIdRegExp =
     '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
   );
 export const disputeControllerExecuteRefundResponseDataAmountMin = 0;
-export const disputeControllerExecuteRefundResponseDataAmountMax = 2147483647;
+export const disputeControllerExecuteRefundResponseDataAmountMax = 9007199254740991;
 
 export const disputeControllerExecuteRefundResponseDataCoinAmountMin = 0;
-export const disputeControllerExecuteRefundResponseDataCoinAmountMax = 2147483647;
+export const disputeControllerExecuteRefundResponseDataCoinAmountMax = 9007199254740991;
 
 export const disputeControllerExecuteRefundResponseDataCommissionReversedMin = 0;
-export const disputeControllerExecuteRefundResponseDataCommissionReversedMax = 2147483647;
+export const disputeControllerExecuteRefundResponseDataCommissionReversedMax = 9007199254740991;
 
 export const disputeControllerExecuteRefundResponseDataSellerDebitMin = 0;
-export const disputeControllerExecuteRefundResponseDataSellerDebitMax = 2147483647;
+export const disputeControllerExecuteRefundResponseDataSellerDebitMax = 9007199254740991;
 
 export const disputeControllerExecuteRefundResponseDataCreatedAtRegExp =
   new RegExp(

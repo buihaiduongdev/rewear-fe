@@ -222,7 +222,6 @@ describe('CheckoutPage payments', () => {
       message: 'ok',
       data: {
         balance: 50000,
-        heldBalance: 0,
       },
     });
     mockApi.selectCheckoutCoins.mockResolvedValue({
@@ -466,9 +465,7 @@ describe('CheckoutPage payments', () => {
       },
     });
     renderCheckout();
-    fireEvent.click(
-      await screen.findByRole('button', { name: /Pay now ·/i }),
-    );
+    fireEvent.click(await screen.findByRole('button', { name: /Pay now ·/i }));
     await waitFor(() => expect(mockApi.createPayosPayment).toHaveBeenCalled());
     expect(mockApi.redirectToExternalUrl).not.toHaveBeenCalled();
     expect(await screen.findByRole('alert')).toHaveTextContent(
@@ -489,9 +486,7 @@ describe('CheckoutPage payments', () => {
       },
     });
     renderCheckout();
-    fireEvent.click(
-      await screen.findByRole('button', { name: /Pay now ·/i }),
-    );
+    fireEvent.click(await screen.findByRole('button', { name: /Pay now ·/i }));
     await waitFor(() => expect(mockApi.createPayosPayment).toHaveBeenCalled());
     expect(mockApi.redirectToExternalUrl).not.toHaveBeenCalled();
     expect(

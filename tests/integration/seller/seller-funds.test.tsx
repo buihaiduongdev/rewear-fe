@@ -131,18 +131,6 @@ describe('SellerFundsSection', () => {
     ).toBeInTheDocument();
     expect(screen.getByText(/2\.400\.000/)).toBeInTheDocument();
     expect(screen.getByText(/1\.800\.000/)).toBeInTheDocument();
-    expect(screen.getByText('WD-0261')).toBeInTheDocument();
-    const settlements = screen.getByRole('table', {
-      name: 'Order settlements & deductions',
-    });
-    const settledOrder = within(settlements).getByRole('row', {
-      name: /RW-1234567890/,
-    });
-    expect(within(settledOrder).getByText(/77\.600/)).toBeVisible();
-    expect(within(settledOrder).getByText(/-38\.800/)).toBeVisible();
-    expect(
-      within(settlements).getByRole('row', { name: /RW-1234567891.*-41\.800/ }),
-    ).toBeVisible();
 
     fireEvent.click(screen.getByRole('button', { name: 'Request withdrawal' }));
     const amountInput = await screen.findByLabelText(/Amount \(VND\)/i);
@@ -163,6 +151,22 @@ describe('SellerFundsSection', () => {
         }),
       ),
     );
+
+    fireEvent.click(screen.getByRole('tab', { name: /Withdrawals/i }));
+    expect(screen.getByText('WD-0261')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('tab', { name: 'Order funds' }));
+    const settlements = screen.getByRole('table', {
+      name: 'Order settlements & deductions',
+    });
+    const settledOrder = within(settlements).getByRole('row', {
+      name: /RW-1234567890/,
+    });
+    expect(within(settledOrder).getByText(/77\.600/)).toBeVisible();
+    expect(within(settledOrder).getByText(/-38\.800/)).toBeVisible();
+    expect(
+      within(settlements).getByRole('row', { name: /RW-1234567891.*-41\.800/ }),
+    ).toBeVisible();
   });
 
   it('allows cancelling a pending withdrawal', async () => {
@@ -178,13 +182,15 @@ describe('SellerFundsSection', () => {
     });
     renderFunds();
 
-    const cancelButton = await screen.findByRole('button', { name: 'Cancel' });
     expect(
-      screen.getByRole('button', { name: 'Request withdrawal' }),
+      await screen.findByRole('button', { name: 'Request withdrawal' }),
     ).toBeDisabled();
     expect(
       screen.getByRole('button', { name: 'Request withdrawal' }),
     ).toHaveAttribute('title', 'A withdrawal is already pending or processing.');
+
+    fireEvent.click(screen.getByRole('tab', { name: /Withdrawals/i }));
+    const cancelButton = await screen.findByRole('button', { name: 'Cancel' });
     fireEvent.click(cancelButton);
 
     await waitFor(() =>

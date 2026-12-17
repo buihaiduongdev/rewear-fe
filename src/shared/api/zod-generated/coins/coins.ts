@@ -10,9 +10,6 @@ import * as zod from 'zod';
 export const coinControllerBalanceResponseDataBalanceMin = 0;
 export const coinControllerBalanceResponseDataBalanceMax = 9007199254740991;
 
-export const coinControllerBalanceResponseDataHeldBalanceMin = 0;
-export const coinControllerBalanceResponseDataHeldBalanceMax = 9007199254740991;
-
 export const CoinControllerBalanceResponse = zod.object({
   statusCode: zod.literal(200),
   message: zod.string(),
@@ -21,10 +18,6 @@ export const CoinControllerBalanceResponse = zod.object({
       .int()
       .min(coinControllerBalanceResponseDataBalanceMin)
       .max(coinControllerBalanceResponseDataBalanceMax),
-    heldBalance: zod
-      .int()
-      .min(coinControllerBalanceResponseDataHeldBalanceMin)
-      .max(coinControllerBalanceResponseDataHeldBalanceMax),
   }),
 });
 
@@ -55,19 +48,9 @@ export const coinControllerHistoryResponseDataRewardsItemOrderIdRegExp =
   new RegExp(
     '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
   );
-export const coinControllerHistoryResponseDataRewardsItemGrantedAmountMin = 0;
-export const coinControllerHistoryResponseDataRewardsItemGrantedAmountMax = 9007199254740991;
+export const coinControllerHistoryResponseDataRewardsItemAmountExclusiveMin = 0;
+export const coinControllerHistoryResponseDataRewardsItemAmountMax = 9007199254740991;
 
-export const coinControllerHistoryResponseDataRewardsItemEntitlementMin = 0;
-export const coinControllerHistoryResponseDataRewardsItemEntitlementMax = 9007199254740991;
-
-export const coinControllerHistoryResponseDataRewardsItemRecoveredAmountMin = 0;
-export const coinControllerHistoryResponseDataRewardsItemRecoveredAmountMax = 9007199254740991;
-
-export const coinControllerHistoryResponseDataRewardsItemEvaluatedAtRegExp =
-  new RegExp(
-    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
-  );
 export const coinControllerHistoryResponseDataRewardsItemCreatedAtRegExp =
   new RegExp(
     '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
@@ -86,6 +69,20 @@ export const coinControllerHistoryResponseDataDebitsItemCreatedAtRegExp =
   new RegExp(
     '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
   );
+export const coinControllerHistoryResponseDataRefundsItemIdRegExp = new RegExp(
+  '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+);
+export const coinControllerHistoryResponseDataRefundsItemOrderIdRegExp =
+  new RegExp(
+    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+  );
+export const coinControllerHistoryResponseDataRefundsItemAmountExclusiveMin = 0;
+export const coinControllerHistoryResponseDataRefundsItemAmountMax = 9007199254740991;
+
+export const coinControllerHistoryResponseDataRefundsItemCreatedAtRegExp =
+  new RegExp(
+    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+  );
 
 export const CoinControllerHistoryResponse = zod.object({
   statusCode: zod.literal(200),
@@ -98,22 +95,12 @@ export const CoinControllerHistoryResponse = zod.object({
           .regex(coinControllerHistoryResponseDataRewardsItemIdRegExp),
         orderId: zod
           .uuid()
-          .regex(coinControllerHistoryResponseDataRewardsItemOrderIdRegExp),
-        grantedAmount: zod
+          .regex(coinControllerHistoryResponseDataRewardsItemOrderIdRegExp)
+          .nullable(),
+        amount: zod
           .int()
-          .min(coinControllerHistoryResponseDataRewardsItemGrantedAmountMin)
-          .max(coinControllerHistoryResponseDataRewardsItemGrantedAmountMax),
-        entitlement: zod
-          .int()
-          .min(coinControllerHistoryResponseDataRewardsItemEntitlementMin)
-          .max(coinControllerHistoryResponseDataRewardsItemEntitlementMax),
-        recoveredAmount: zod
-          .int()
-          .min(coinControllerHistoryResponseDataRewardsItemRecoveredAmountMin)
-          .max(coinControllerHistoryResponseDataRewardsItemRecoveredAmountMax),
-        evaluatedAt: zod.iso
-          .datetime({ offset: true })
-          .regex(coinControllerHistoryResponseDataRewardsItemEvaluatedAtRegExp),
+          .gt(coinControllerHistoryResponseDataRewardsItemAmountExclusiveMin)
+          .max(coinControllerHistoryResponseDataRewardsItemAmountMax),
         createdAt: zod.iso
           .datetime({ offset: true })
           .regex(coinControllerHistoryResponseDataRewardsItemCreatedAtRegExp),
@@ -126,7 +113,8 @@ export const CoinControllerHistoryResponse = zod.object({
           .regex(coinControllerHistoryResponseDataDebitsItemIdRegExp),
         orderId: zod
           .uuid()
-          .regex(coinControllerHistoryResponseDataDebitsItemOrderIdRegExp),
+          .regex(coinControllerHistoryResponseDataDebitsItemOrderIdRegExp)
+          .nullable(),
         amount: zod
           .int()
           .gt(coinControllerHistoryResponseDataDebitsItemAmountExclusiveMin)
@@ -134,6 +122,24 @@ export const CoinControllerHistoryResponse = zod.object({
         createdAt: zod.iso
           .datetime({ offset: true })
           .regex(coinControllerHistoryResponseDataDebitsItemCreatedAtRegExp),
+      }),
+    ),
+    refunds: zod.array(
+      zod.object({
+        id: zod
+          .uuid()
+          .regex(coinControllerHistoryResponseDataRefundsItemIdRegExp),
+        orderId: zod
+          .uuid()
+          .regex(coinControllerHistoryResponseDataRefundsItemOrderIdRegExp)
+          .nullable(),
+        amount: zod
+          .int()
+          .gt(coinControllerHistoryResponseDataRefundsItemAmountExclusiveMin)
+          .max(coinControllerHistoryResponseDataRefundsItemAmountMax),
+        createdAt: zod.iso
+          .datetime({ offset: true })
+          .regex(coinControllerHistoryResponseDataRefundsItemCreatedAtRegExp),
       }),
     ),
   }),

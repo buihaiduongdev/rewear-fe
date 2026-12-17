@@ -2077,7 +2077,7 @@ export type ProductControllerCreateBody = {
   brand?: string | null;
   /**
    * @minimum 0
-   * @maximum 2147483647
+   * @maximum 9007199254740991
    * @nullable
    */
   price?: number | null;
@@ -3416,7 +3416,7 @@ export type ProductControllerUpdateBody = {
   brand?: string | null;
   /**
    * @minimum 0
-   * @maximum 2147483647
+   * @maximum 9007199254740991
    * @nullable
    */
   price?: number | null;
@@ -5276,22 +5276,22 @@ export type WalletControllerMine200DataDisputeRefundsItem = {
   orderId: string;
   /**
    * @minimum 0
-   * @maximum 2147483647
+   * @maximum 9007199254740991
    */
   amount: number;
   /**
    * @minimum 0
-   * @maximum 2147483647
+   * @maximum 9007199254740991
    */
   coinAmount: number;
   /**
    * @minimum 0
-   * @maximum 2147483647
+   * @maximum 9007199254740991
    */
   commissionReversed: number;
   /**
    * @minimum 0
-   * @maximum 2147483647
+   * @maximum 9007199254740991
    */
   sellerDebit: number;
   /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
@@ -5327,13 +5327,13 @@ export type WalletControllerMine200DataCreditsItem = {
    */
   paymentId?: string | null;
   /**
-   * @maximum 2147483647
+   * @maximum 9007199254740991
    * @exclusiveMinimum 0
    */
   amount: number;
   /**
    * @minimum 0
-   * @maximum 2147483647
+   * @maximum 9007199254740991
    */
   coinAmount: number;
   reason: WalletControllerMine200DataCreditsItemReason;
@@ -5360,7 +5360,7 @@ export type WalletControllerMine200 = {
 
 export type WalletControllerPayBody = {
   /**
-   * @maximum 2147483647
+   * @maximum 9007199254740991
    * @exclusiveMinimum 0
    */
   expectedTotal: number;
@@ -7996,12 +7996,12 @@ export type DisputeControllerDetail200DataDecisionsItem = {
   reason: string;
   /**
    * @minimum 0
-   * @maximum 2147483647
+   * @maximum 9007199254740991
    */
   itemPrice: number;
   /**
    * @minimum 0
-   * @maximum 2147483647
+   * @maximum 9007199254740991
    * @nullable
    */
   refundAmount: number | null;
@@ -8018,7 +8018,7 @@ export type DisputeControllerDetail200DataDecisionsItem = {
   finalOutcome: DisputeControllerDetail200DataDecisionsItemFinalOutcome;
   /**
    * @minimum 0
-   * @maximum 2147483647
+   * @maximum 9007199254740991
    * @nullable
    */
   finalRefundAmount: number | null;
@@ -8382,12 +8382,12 @@ export type DisputeControllerCaseDetail200DataDecisionsItem = {
   reason: string;
   /**
    * @minimum 0
-   * @maximum 2147483647
+   * @maximum 9007199254740991
    */
   itemPrice: number;
   /**
    * @minimum 0
-   * @maximum 2147483647
+   * @maximum 9007199254740991
    * @nullable
    */
   refundAmount: number | null;
@@ -8404,7 +8404,7 @@ export type DisputeControllerCaseDetail200DataDecisionsItem = {
   finalOutcome: DisputeControllerCaseDetail200DataDecisionsItemFinalOutcome;
   /**
    * @minimum 0
-   * @maximum 2147483647
+   * @maximum 9007199254740991
    * @nullable
    */
   finalRefundAmount: number | null;
@@ -8865,12 +8865,12 @@ export type DisputeControllerAdminDetail200DataDecisionsItem = {
   reason: string;
   /**
    * @minimum 0
-   * @maximum 2147483647
+   * @maximum 9007199254740991
    */
   itemPrice: number;
   /**
    * @minimum 0
-   * @maximum 2147483647
+   * @maximum 9007199254740991
    * @nullable
    */
   refundAmount: number | null;
@@ -8887,7 +8887,7 @@ export type DisputeControllerAdminDetail200DataDecisionsItem = {
   finalOutcome: DisputeControllerAdminDetail200DataDecisionsItemFinalOutcome;
   /**
    * @minimum 0
-   * @maximum 2147483647
+   * @maximum 9007199254740991
    * @nullable
    */
   finalRefundAmount: number | null;
@@ -9159,12 +9159,12 @@ export type DisputeControllerDecide200Data = {
   reason: string;
   /**
    * @minimum 0
-   * @maximum 2147483647
+   * @maximum 9007199254740991
    */
   itemPrice: number;
   /**
    * @minimum 0
-   * @maximum 2147483647
+   * @maximum 9007199254740991
    * @nullable
    */
   refundAmount: number | null;
@@ -9181,7 +9181,7 @@ export type DisputeControllerDecide200Data = {
   finalOutcome: DisputeControllerDecide200DataFinalOutcome;
   /**
    * @minimum 0
-   * @maximum 2147483647
+   * @maximum 9007199254740991
    * @nullable
    */
   finalRefundAmount: number | null;
@@ -9338,12 +9338,12 @@ export type DisputeControllerConcludeAppeal200Data = {
   reason: string;
   /**
    * @minimum 0
-   * @maximum 2147483647
+   * @maximum 9007199254740991
    */
   itemPrice: number;
   /**
    * @minimum 0
-   * @maximum 2147483647
+   * @maximum 9007199254740991
    * @nullable
    */
   refundAmount: number | null;
@@ -9360,7 +9360,7 @@ export type DisputeControllerConcludeAppeal200Data = {
   finalOutcome: DisputeControllerConcludeAppeal200DataFinalOutcome;
   /**
    * @minimum 0
-   * @maximum 2147483647
+   * @maximum 9007199254740991
    * @nullable
    */
   finalRefundAmount: number | null;
@@ -9448,22 +9448,22 @@ export type DisputeControllerRefundView200DataCredit = {
   orderId: string;
   /**
    * @minimum 0
-   * @maximum 2147483647
+   * @maximum 9007199254740991
    */
   amount: number;
   /**
    * @minimum 0
-   * @maximum 2147483647
+   * @maximum 9007199254740991
    */
   coinAmount: number;
   /**
    * @minimum 0
-   * @maximum 2147483647
+   * @maximum 9007199254740991
    */
   commissionReversed: number;
   /**
    * @minimum 0
-   * @maximum 2147483647
+   * @maximum 9007199254740991
    */
   sellerDebit: number;
   /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
@@ -9476,13 +9476,13 @@ export type DisputeControllerRefundView200Data = {
   issueStatus: string;
   /**
    * @minimum 0
-   * @maximum 2147483647
+   * @maximum 9007199254740991
    * @nullable
    */
   finalRefundAmount: number | null;
   /**
    * @minimum 0
-   * @maximum 2147483647
+   * @maximum 9007199254740991
    * @nullable
    */
   approvedSellerDebit: number | null;
@@ -9517,22 +9517,22 @@ export type DisputeControllerExecuteRefund200Data = {
   orderId: string;
   /**
    * @minimum 0
-   * @maximum 2147483647
+   * @maximum 9007199254740991
    */
   amount: number;
   /**
    * @minimum 0
-   * @maximum 2147483647
+   * @maximum 9007199254740991
    */
   coinAmount: number;
   /**
    * @minimum 0
-   * @maximum 2147483647
+   * @maximum 9007199254740991
    */
   commissionReversed: number;
   /**
    * @minimum 0
-   * @maximum 2147483647
+   * @maximum 9007199254740991
    */
   sellerDebit: number;
   /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
@@ -9900,7 +9900,7 @@ export type DisputeControllerConfirmReturnReceipt200 = {
 export type CodControllerPlaceBody = {
   /**
    * @minimum 0
-   * @maximum 2147483647
+   * @maximum 9007199254740991
    */
   expectedTotal: number;
 };
@@ -10160,17 +10160,17 @@ export type CodControllerListReceipts200DataItemsItem = {
   orderCode: string;
   /**
    * @minimum 0
-   * @maximum 2147483647
+   * @maximum 9007199254740991
    */
   expectedAmount: number;
   /**
    * @minimum 0
-   * @maximum 2147483647
+   * @maximum 9007199254740991
    */
   cashReceived: number;
   /**
    * @minimum 0
-   * @maximum 2147483647
+   * @maximum 9007199254740991
    */
   feeDeducted: number;
 };
@@ -10214,12 +10214,12 @@ export type CodControllerListReceiptHistory200DataItemsItem = {
   orderCode: string;
   /**
    * @minimum 1
-   * @maximum 2147483647
+   * @maximum 9007199254740991
    */
   cashAmount: number;
   /**
    * @minimum 0
-   * @maximum 2147483647
+   * @maximum 9007199254740991
    */
   feeDeducted: number;
   bankReference: string;
@@ -10269,12 +10269,12 @@ export type CodControllerDownloadReceiptEvidence200 = {
 export type CodControllerRecordReceiptBody = {
   /**
    * @minimum 1
-   * @maximum 2147483647
+   * @maximum 9007199254740991
    */
   cashAmount: number;
   /**
    * @minimum 0
-   * @maximum 2147483647
+   * @maximum 9007199254740991
    */
   feeDeducted: number;
   /**
@@ -10304,17 +10304,17 @@ export type CodControllerRecordReceipt200Data = {
   orderCode: string;
   /**
    * @minimum 0
-   * @maximum 2147483647
+   * @maximum 9007199254740991
    */
   expectedAmount: number;
   /**
    * @minimum 0
-   * @maximum 2147483647
+   * @maximum 9007199254740991
    */
   cashReceived: number;
   /**
    * @minimum 0
-   * @maximum 2147483647
+   * @maximum 9007199254740991
    */
   feeDeducted: number;
 };
@@ -10859,17 +10859,17 @@ export type ShopFinanceControllerViewFinance200DataPendingCodItem = {
   reason: ShopFinanceControllerViewFinance200DataPendingCodItemReason;
   /**
    * @minimum 0
-   * @maximum 2147483647
+   * @maximum 9007199254740991
    */
   expectedCod: number;
   /**
    * @minimum 0
-   * @maximum 2147483647
+   * @maximum 9007199254740991
    */
   cashReceived: number;
   /**
    * @minimum 0
-   * @maximum 2147483647
+   * @maximum 9007199254740991
    */
   feeDeducted: number;
   /**
@@ -10888,22 +10888,22 @@ export type ShopFinanceControllerViewFinance200DataRefundsItem = {
   orderId: string;
   /**
    * @minimum 0
-   * @maximum 2147483647
+   * @maximum 9007199254740991
    */
   amount: number;
   /**
    * @minimum 0
-   * @maximum 2147483647
+   * @maximum 9007199254740991
    */
   coinAmount: number;
   /**
    * @minimum 0
-   * @maximum 2147483647
+   * @maximum 9007199254740991
    */
   commissionReversed: number;
   /**
    * @minimum 0
-   * @maximum 2147483647
+   * @maximum 9007199254740991
    */
   sellerDebit: number;
   /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
@@ -10921,7 +10921,7 @@ export type ShopFinanceControllerViewFinance200DataSettlementsItem = {
   orderCode: string | null;
   /**
    * @minimum 0
-   * @maximum 2147483647
+   * @maximum 9007199254740991
    */
   amount: number;
   /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
@@ -10948,7 +10948,7 @@ export type ShopFinanceControllerViewFinance200DataEntriesItem = {
   type: ShopFinanceControllerViewFinance200DataEntriesItemType;
   /**
    * @minimum 0
-   * @maximum 2147483647
+   * @maximum 9007199254740991
    */
   amount: number;
   /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
@@ -11089,7 +11089,7 @@ export type ShopFinanceControllerViewPayouts200DataPayoutsItem = {
   status: ShopFinanceControllerViewPayouts200DataPayoutsItemStatus;
   /**
    * @minimum 0
-   * @maximum 2147483647
+   * @maximum 9007199254740991
    */
   amount: number;
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
@@ -11144,7 +11144,7 @@ export type ShopFinanceControllerRequestPayoutBody = {
    */
   requestId: string;
   /**
-   * @maximum 2147483647
+   * @maximum 9007199254740991
    * @exclusiveMinimum 0
    */
   amount: number;
@@ -11194,7 +11194,7 @@ export type ShopFinanceControllerRequestPayout200Data = {
   status: ShopFinanceControllerRequestPayout200DataStatus;
   /**
    * @minimum 0
-   * @maximum 2147483647
+   * @maximum 9007199254740991
    */
   amount: number;
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
@@ -11416,7 +11416,7 @@ export type ShopFinanceControllerCancelPayout200Data = {
   status: ShopFinanceControllerCancelPayout200DataStatus;
   /**
    * @minimum 0
-   * @maximum 2147483647
+   * @maximum 9007199254740991
    */
   amount: number;
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
@@ -11501,7 +11501,7 @@ export type ShopFinanceControllerAdminViewPayouts200DataPayoutsItem = {
   status: ShopFinanceControllerAdminViewPayouts200DataPayoutsItemStatus;
   /**
    * @minimum 0
-   * @maximum 2147483647
+   * @maximum 9007199254740991
    */
   amount: number;
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
@@ -11600,7 +11600,7 @@ export type ShopFinanceControllerStartPayout200Data = {
   status: ShopFinanceControllerStartPayout200DataStatus;
   /**
    * @minimum 0
-   * @maximum 2147483647
+   * @maximum 9007199254740991
    */
   amount: number;
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
@@ -11692,7 +11692,7 @@ export type ShopFinanceControllerRejectPayout200Data = {
   status: ShopFinanceControllerRejectPayout200DataStatus;
   /**
    * @minimum 0
-   * @maximum 2147483647
+   * @maximum 9007199254740991
    */
   amount: number;
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
@@ -11789,7 +11789,7 @@ export type ShopFinanceControllerFailPayout200Data = {
   status: ShopFinanceControllerFailPayout200DataStatus;
   /**
    * @minimum 0
-   * @maximum 2147483647
+   * @maximum 9007199254740991
    */
   amount: number;
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
@@ -11917,7 +11917,7 @@ export type ShopFinanceControllerSucceedPayoutBody = {
    */
   accountName: string;
   /**
-   * @maximum 2147483647
+   * @maximum 9007199254740991
    * @exclusiveMinimum 0
    */
   amount: number;
@@ -11979,7 +11979,7 @@ export type ShopFinanceControllerSucceedPayout200Data = {
   status: ShopFinanceControllerSucceedPayout200DataStatus;
   /**
    * @minimum 0
-   * @maximum 2147483647
+   * @maximum 9007199254740991
    */
   amount: number;
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
@@ -12043,11 +12043,6 @@ export type CoinControllerBalance200Data = {
    * @maximum 9007199254740991
    */
   balance: number;
-  /**
-   * @minimum 0
-   * @maximum 9007199254740991
-   */
-  heldBalance: number;
 };
 
 export type CoinControllerBalance200 = {
@@ -12079,25 +12074,16 @@ export const CoinControllerHistory200StatusCode = {
 export type CoinControllerHistory200DataRewardsItem = {
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
   id: string;
-  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
-  orderId: string;
   /**
-   * @minimum 0
-   * @maximum 9007199254740991
+   * @nullable
+   * @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
    */
-  grantedAmount: number;
+  orderId: string | null;
   /**
-   * @minimum 0
    * @maximum 9007199254740991
+   * @exclusiveMinimum 0
    */
-  entitlement: number;
-  /**
-   * @minimum 0
-   * @maximum 9007199254740991
-   */
-  recoveredAmount: number;
-  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
-  evaluatedAt: string;
+  amount: number;
   /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
   createdAt: string;
 };
@@ -12105,8 +12091,28 @@ export type CoinControllerHistory200DataRewardsItem = {
 export type CoinControllerHistory200DataDebitsItem = {
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
   id: string;
+  /**
+   * @nullable
+   * @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
+   */
+  orderId: string | null;
+  /**
+   * @maximum 9007199254740991
+   * @exclusiveMinimum 0
+   */
+  amount: number;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
+  createdAt: string;
+};
+
+export type CoinControllerHistory200DataRefundsItem = {
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
-  orderId: string;
+  id: string;
+  /**
+   * @nullable
+   * @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
+   */
+  orderId: string | null;
   /**
    * @maximum 9007199254740991
    * @exclusiveMinimum 0
@@ -12119,6 +12125,7 @@ export type CoinControllerHistory200DataDebitsItem = {
 export type CoinControllerHistory200Data = {
   rewards: CoinControllerHistory200DataRewardsItem[];
   debits: CoinControllerHistory200DataDebitsItem[];
+  refunds: CoinControllerHistory200DataRefundsItem[];
 };
 
 export type CoinControllerHistory200 = {

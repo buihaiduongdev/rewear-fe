@@ -105,7 +105,6 @@ export function SellerReturnsSection({
           dueField="sellerRespondBy"
           duePrefix="Due"
           emptyTitle="No returns or disputes found"
-          emptyDescription="Buyer issue reports and return requests for your shop will appear here."
           onSelect={selectCase}
         />
       )}

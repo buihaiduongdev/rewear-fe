@@ -66,6 +66,7 @@ export function useOpenShop() {
     unknown,
     z.output<typeof openShopSchema>
   >({
+    mode: 'onChange',
     resolver: zodResolver(openShopSchema),
     defaultValues: {
       name: '',

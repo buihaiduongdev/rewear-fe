@@ -1,9 +1,10 @@
 'use client';
 
+import { IMAGE_UPLOAD_MIME_TYPES } from '@/shared/api/media-upload';
 import type { ShopFinanceControllerAdminViewPayouts200DataPayoutsItem as AdminShopPayout } from '@/shared/api/models';
 import { Dialog, DialogContent } from '@/shared/components/ui/dialog';
+import { MediaPickerField } from '@/shared/components/ui/media-picker-field';
 import { formatPrice } from '@/shared/utils/product';
-import { Upload } from 'lucide-react';
 
 import { useRecordTransferModal } from '../hooks/use-payout-modals';
 
@@ -99,27 +100,18 @@ export function RecordTransferModal({
               />
             </div>
 
-            <div className="border-rewear-border space-y-2 border border-dashed p-4">
-              <label
-                htmlFor="payout-receipt-file"
-                className="flex cursor-pointer items-center gap-2 text-sm font-semibold"
-              >
-                <Upload size={16} aria-hidden="true" />
-                <span>Upload UNC bank receipt image</span>
-              </label>
-              <input
+            <div className="border-rewear-border border border-dashed p-4">
+              <MediaPickerField
                 id="payout-receipt-file"
-                type="file"
-                accept="image/jpeg,image/png,image/webp,image/avif"
-                onChange={(e) => handleFileChange(e.target.files?.[0] ?? null)}
-                className="text-rewear-muted block w-full text-xs"
+                label="Upload UNC bank receipt image"
+                labelClassName="text-sm font-semibold"
+                accept={IMAGE_UPLOAD_MIME_TYPES.join(',')}
+                multiple={false}
+                files={receiptFile ? [receiptFile] : []}
+                buttonLabel="Choose UNC receipt image"
+                onFilesChange={(next) => handleFileChange(next[0] ?? null)}
+                onRemoveFile={() => handleFileChange(null)}
               />
-              {receiptFile && (
-                <p className="text-rewear-text text-xs font-medium">
-                  Selected: {receiptFile.name} (
-                  {Math.max(1, Math.round(receiptFile.size / 1024))} KB)
-                </p>
-              )}
             </div>
           </div>
 

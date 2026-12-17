@@ -56,6 +56,7 @@ export function useReportViolation({
     unknown,
     z.output<typeof reportViolationSchema>
   >({
+    mode: 'onChange',
     resolver: zodResolver(reportViolationSchema),
     defaultValues: {
       targetType: productId ? 'PRODUCT' : 'SHOP',

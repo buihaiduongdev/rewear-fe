@@ -5,7 +5,7 @@ import { useState } from 'react';
 import type { ShopRoleControllerList200DataItem } from '@/shared/api/models';
 import { useShopRoleControllerPermissions } from '@/shared/api/query-generated/shop-roles/shop-roles';
 import { Badge } from '@/shared/components/ui/badge';
-import { Plus, Shield } from 'lucide-react';
+import { Plus } from 'lucide-react';
 
 import {
   FALLBACK_PERMISSIONS,
@@ -43,15 +43,9 @@ export function SellerRolesSection({
       className="border-rewear-border space-y-5 border bg-white p-6"
     >
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h3 id="shop-roles-heading" className="text-lg font-semibold">
-            Roles &amp; permissions
-          </h3>
-          <p className="text-rewear-muted mt-1 text-sm">
-            Define what staff roles can view or update inside your seller
-            workspace.
-          </p>
-        </div>
+        <h3 id="shop-roles-heading" className="text-lg font-semibold">
+          Roles &amp; permissions
+        </h3>
         <button
           type="button"
           onClick={() => {
@@ -86,10 +80,7 @@ export function SellerRolesSection({
             >
               <div className="space-y-2">
                 <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2">
-                    <Shield size={15} aria-hidden="true" />
-                    <h4 className="font-semibold">{role.name}</h4>
-                  </div>
+                  <h4 className="font-semibold">{role.name}</h4>
                   {role.isDefault && <Badge variant="secondary">Default</Badge>}
                 </div>
                 <div className="flex flex-wrap gap-1.5">

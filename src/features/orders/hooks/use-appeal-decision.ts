@@ -46,6 +46,7 @@ export function useAppealDecision({
     unknown,
     z.output<typeof appealDecisionSchema>
   >({
+    mode: 'onChange',
     resolver: zodResolver(appealDecisionSchema),
     defaultValues: {
       reason: '',
@@ -54,6 +55,7 @@ export function useAppealDecision({
   });
 
   const reasonValue = useWatch({ control, name: 'reason' }) ?? '';
+  const files = useWatch({ control, name: 'files' }) ?? [];
 
   const appealMutation = useMutation({
     mutationFn: async (values: z.output<typeof appealDecisionSchema>) => {
@@ -84,6 +86,7 @@ export function useAppealDecision({
 
   return {
     register,
+    files,
     setFiles,
     isSubmitDisabled: appealMutation.isPending || !reasonValue.trim(),
     error,
