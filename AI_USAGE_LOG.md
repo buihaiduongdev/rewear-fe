@@ -1045,4 +1045,4 @@ Ghi một mục cho mỗi task có dùng AI. Cập nhật liên kết PR/commit 
 - **Phần tự làm hoặc đã chỉnh sửa:** Rà soát diff trên toàn nhánh, yêu cầu xử lý dứt điểm các cảnh báo chất lượng mã nguồn, thống nhất trải nghiệm xem ảnh riêng tư và đánh giá giữa các màn hình rồi nghiệm thu kết quả kiểm thử.
 - **Cách kiểm chứng:** `pnpm check` pass 100% (TypeScript và ESLint, 0 lỗi); `pnpm test` pass 45/45 test files (270/270 tests).
 - **Lỗi hoặc đề xuất sai của AI đã phát hiện:** Phát hiện còn sót tệp cũ không dùng, 21 dòng lặp thanh tab giữa hai màn hình và cảnh báo độ phức tạp ở khung KYC; đã tách thành phần dùng chung và xoá tệp thừa trước khi mở PR.
-- **Minh chứng:** Branch `feat/seller-ux-cleanup-and-coin-sync`, commit `e7ab34c`.
+- **Minh chứng:** PR #91, branch `feat/seller-ux-cleanup-and-coin-sync`, commit `e7ab34c`.
