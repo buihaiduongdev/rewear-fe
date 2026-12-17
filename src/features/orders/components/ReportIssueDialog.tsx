@@ -13,16 +13,6 @@ import { AlertCircle, Package } from 'lucide-react';
 import type { OrderIssueInput } from '../api/order-issue.api';
 import { useReportIssueDialog } from '../hooks/use-report-issue-dialog';
 
-const EVIDENCE_TAG_OPTIONS = [
-  ['ISSUE', 'The item or issue'],
-  ['PARCEL', 'The parcel'],
-  ['LABEL', 'Shipping label'],
-  ['RECEIVED_ITEMS', 'All received items'],
-  ['DAMAGE', 'Damage'],
-  ['PACKING', 'Packaging'],
-  ['UNBOX', 'Unboxing'],
-] as const;
-
 export function ReportIssueDialog({
   items,
   report,
@@ -40,9 +30,7 @@ export function ReportIssueDialog({
     openDialog,
     register,
     files,
-    tags,
     setFiles,
-    toggleTag,
     displayError,
     isSubmitDisabled,
     handleSubmit,
@@ -104,27 +92,6 @@ export function ReportIssueDialog({
             files={files}
             onFilesChange={setFiles}
           />
-          {files.length > 0 && (
-            <fieldset className="space-y-2">
-              <legend>What do these files show?</legend>
-              <p className="text-rewear-muted text-sm">
-                Select all that apply to the files you attach.
-              </p>
-              {EVIDENCE_TAG_OPTIONS.map(([value, label]) => (
-                <label
-                  key={value}
-                  className="mr-4 inline-flex items-center gap-2"
-                >
-                  <input
-                    type="checkbox"
-                    checked={tags.includes(value)}
-                    onChange={(event) => toggleTag(value, event.target.checked)}
-                  />
-                  {label}
-                </label>
-              ))}
-            </fieldset>
-          )}
           <p className="text-rewear-muted text-sm">
             Missing-item reports require parcel, label and received-items
             evidence; transit damage requires parcel, label and damage. Other

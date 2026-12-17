@@ -1,11 +1,12 @@
 'use client';
 
-import { Dialog, DialogContent } from '@/shared/components/ui/dialog';
 import { MediaPickerField } from '@/shared/components/ui/media-picker-field';
 import { Star } from 'lucide-react';
 
 import { useRateShop } from '../hooks/use-rate-shop';
 import { REVIEW_MIME_TYPES } from '../rating-attachments';
+import { ShopReviewsDrawer } from './ShopRatingSummary';
+import { StarRow } from './StarRow';
 
 export function RateShopDialog({
   orderId,
@@ -29,7 +30,7 @@ export function RateShopDialog({
     error,
     existing,
     files,
-    retainedIds,
+    retainedAttachments,
     addFiles,
     removeFile,
     removeAttachment,
@@ -40,12 +41,7 @@ export function RateShopDialog({
   if (!eligible) return null;
 
   return (
-    <Dialog
-      open={open}
-      onOpenChange={(next) => {
-        if (!isPending) setOpen(next);
-      }}
-    >
+    <>
       <button
         type="button"
         onClick={handleOpen}
@@ -55,58 +51,20 @@ export function RateShopDialog({
         {existing ? `Edit rating (${existing.stars} / 5)` : 'Rate shop'}
       </button>
 
-      <DialogContent
-        showCloseButton={false}
-        className="bg-rewear-surface text-rewear-text border-rewear-border max-h-[90dvh] max-w-[480px] overflow-y-auto rounded-none border p-8 shadow-xl outline-none"
+      <ShopReviewsDrawer
+        open={open}
+        onOpenChange={(next) => {
+          if (!isPending) setOpen(next);
+        }}
+        shopId={shopId}
+        shopName={shopName}
+        closeDisabled={isPending}
       >
-        <form onSubmit={handleSubmit} noValidate className="space-y-6">
-          <button
-            type="button"
-            onClick={() => setOpen(false)}
-            disabled={isPending}
-            className="text-rewear-text hover:text-rewear-muted text-sm font-semibold"
-          >
-            Close ×
-          </button>
-
-          <div className="space-y-1">
-            <h2 className="text-[28px] leading-[34px] font-semibold tracking-[-0.02em]">
-              Rate {shopName}
-            </h2>
-            <p className="text-rewear-muted text-sm">
-              Share your experience with item condition and packing.
-            </p>
-          </div>
+        <form onSubmit={handleSubmit} noValidate className="space-y-5">
 
           <fieldset className="space-y-2">
-            <legend className="text-rewear-muted text-xs font-semibold">
-              Rating (1 to 5 stars)
-            </legend>
-            <div className="flex items-center gap-2">
-              {[1, 2, 3, 4, 5].map((value) => {
-                const active = value <= stars;
-                return (
-                  <button
-                    key={value}
-                    type="button"
-                    aria-label={`${value} ${value === 1 ? 'star' : 'stars'}`}
-                    aria-pressed={stars === value}
-                    onClick={() => setStars(value)}
-                    className={`flex size-11 items-center justify-center border transition ${
-                      active
-                        ? 'border-rewear-text bg-rewear-accent text-rewear-text'
-                        : 'border-rewear-border bg-rewear-soft text-rewear-muted'
-                    }`}
-                  >
-                    <Star
-                      size={18}
-                      fill={active ? 'currentColor' : 'none'}
-                      aria-hidden="true"
-                    />
-                  </button>
-                );
-              })}
-            </div>
+            <legend className="sr-only">Rating (1 to 5 stars)</legend>
+            <StarRow count={stars} size={24} onSelect={setStars} />
           </fieldset>
 
           <div className="bg-rewear-soft space-y-1 p-3.5">
@@ -136,30 +94,10 @@ export function RateShopDialog({
               onFilesChange={addFiles}
               append
               onRemoveFile={removeFile}
+              savedAttachments={retainedAttachments}
+              onRemoveSaved={removeAttachment}
               hint="Up to 6 public attachments. Images up to 10 MB, videos up to 50 MB."
             />
-            {retainedIds.length > 0 && (
-              <ul className="space-y-1 text-sm">
-                {retainedIds.map((id, index) => (
-                  <li
-                    key={id}
-                    className="flex items-center justify-between gap-3"
-                  >
-                    <span>Saved attachment {index + 1}</span>
-                    <button
-                      type="button"
-                      onClick={() => removeAttachment(id)}
-                      className="underline"
-                    >
-                      Remove{' '}
-                      <span className="sr-only">
-                        saved attachment {index + 1}
-                      </span>
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            )}
           </fieldset>
 
           {error && (
@@ -180,7 +118,7 @@ export function RateShopDialog({
                 : 'Submit rating'}
           </button>
         </form>
-      </DialogContent>
-    </Dialog>
+      </ShopReviewsDrawer>
+    </>
   );
 }

@@ -1,6 +1,8 @@
 'use client';
 
 import { formatIctDateTime } from '@/modules/disputes/api';
+import { getMyKycDocumentUrl } from '@/modules/kyc/api';
+import { PrivateReceiptPreview } from '@/shared/components/ui/private-receipt-preview';
 
 import { useShopKycPanel } from '../hooks/use-shop-kyc-panel';
 import { ShopKycSubmissionBlock } from './ShopKycSubmissionBlock';
@@ -20,7 +22,6 @@ export function ShopKycPanel({
     awaitingReview,
     editing,
     setEditing,
-    downloadError,
     isDetailPending,
     isDetailError,
     refetchDetail,
@@ -29,7 +30,6 @@ export function ShopKycPanel({
     refetchPickup,
     pickupConnected,
     handleSubmitted,
-    handleDownload,
   } = useShopKycPanel({ shopId, userId, active });
 
   if (isDetailError) {
@@ -83,21 +83,16 @@ export function ShopKycPanel({
       {documents.length > 0 && (
         <div className="flex flex-wrap gap-2">
           {documents.map(({ id, slot }) => (
-            <button
-              key={id}
-              type="button"
-              className="border-rewear-border hover:bg-rewear-soft min-h-11 rounded-lg border px-3 text-sm font-semibold"
-              onClick={() => handleDownload(id)}
-            >
-              Download {slot === 'FRONT' ? 'front' : 'back'} of CCCD
-            </button>
+            <div key={id} className="space-y-1">
+              <PrivateReceiptPreview
+                label={`View ${slot === 'FRONT' ? 'front' : 'back'} of CCCD`}
+                description="Private KYC document"
+                className="border-rewear-border hover:bg-rewear-soft min-h-11 rounded-lg border px-3 text-sm font-semibold"
+                getUrl={() => getMyKycDocumentUrl(shopId, id)}
+              />
+            </div>
           ))}
         </div>
-      )}
-      {downloadError && (
-        <p role="alert" className="text-destructive text-sm">
-          {downloadError}
-        </p>
       )}
       {!active && (
         <ShopKycSubmissionBlock

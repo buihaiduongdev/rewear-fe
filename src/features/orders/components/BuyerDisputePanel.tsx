@@ -1,5 +1,7 @@
 'use client';
 
+import { PrivateImageLightboxDialog } from '@/shared/components/ui/private-receipt-preview';
+
 import {
   canRequestDisputeAppeal,
   type DisputeIssueView,
@@ -54,6 +56,8 @@ export function BuyerDisputePanel({
     handoverReturn,
     downloadError,
     renderedAt,
+    evidencePreviewUrl,
+    closeEvidencePreview,
     handleDownload,
     submitReply,
   } = useBuyerDisputePanel({ orderId, enabled, active, onUpdated });
@@ -179,6 +183,13 @@ export function BuyerDisputePanel({
         labelTarget={labelTarget}
         shopName={shopName}
         onClose={() => setLabelTarget(null)}
+      />
+
+      <PrivateImageLightboxDialog
+        url={evidencePreviewUrl}
+        title="Dispute evidence"
+        description="Private dispute evidence image"
+        onClose={closeEvidencePreview}
       />
     </BuyerDisputeFrame>
   );

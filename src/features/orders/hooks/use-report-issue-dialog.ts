@@ -25,18 +25,13 @@ const DISPUTE_KINDS = [
   'TRANSIT_DAMAGE',
 ] as const;
 
-const DISPUTE_EVIDENCE_TAGS = [
-  'ISSUE',
-  'PARCEL',
-  'LABEL',
-  'RECEIVED_ITEMS',
-  'DAMAGE',
-  'PACKING',
-  'UNBOX',
-  'RETURN_ITEM',
-  'RETURN_PARCEL',
-  'RETURN_LABEL',
-] as const;
+type DisputeKind = (typeof DISPUTE_KINDS)[number];
+
+function requiredEvidenceTags(kind: DisputeKind): DisputeEvidenceTag[] {
+  if (kind === 'MISSING_ITEM') return ['PARCEL', 'LABEL', 'RECEIVED_ITEMS'];
+  if (kind === 'TRANSIT_DAMAGE') return ['PARCEL', 'LABEL', 'DAMAGE'];
+  return ['ISSUE'];
+}
 
 const reportIssueSchema = z
   .object({
@@ -49,10 +44,10 @@ const reportIssueSchema = z
         message: 'Please describe the issue.',
       }),
     files: z.array(z.custom<File>()),
-    tags: z.array(z.enum(DISPUTE_EVIDENCE_TAGS)),
   })
   .superRefine((data, ctx) => {
     const hasInvalidFile =
+      data.files.length === 0 ||
       data.files.length > 10 ||
       data.files.some(
         (f) =>
@@ -65,26 +60,7 @@ const reportIssueSchema = z
         code: z.ZodIssueCode.custom,
         path: ['files'],
         message:
-          'Choose up to 10 JPG, PNG, WebP, MP4 or WebM files (images up to 10 MB, videos up to 100 MB).',
-      });
-      return;
-    }
-
-    const required: DisputeEvidenceTag[] =
-      data.kind === 'MISSING_ITEM'
-        ? ['PARCEL', 'LABEL', 'RECEIVED_ITEMS']
-        : data.kind === 'TRANSIT_DAMAGE'
-          ? ['PARCEL', 'LABEL', 'DAMAGE']
-          : ['ISSUE'];
-    if (
-      !data.files.length ||
-      !required.every((tag) => data.tags.includes(tag))
-    ) {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        path: ['tags'],
-        message:
-          'Attach evidence and select all required categories for this issue.',
+          'Attach 1 to 10 JPG, PNG, WebP, MP4 or WebM files (images up to 10 MB, videos up to 100 MB).',
       });
     }
   });
@@ -119,22 +95,15 @@ export function useReportIssueDialog({
       kind: 'NOT_AS_DESCRIBED',
       description: '',
       files: [],
-      tags: [],
     },
   });
 
   const productId = useWatch({ control, name: 'productId' }) ?? '';
   const description = useWatch({ control, name: 'description' }) ?? '';
   const files = useWatch({ control, name: 'files' }) ?? [];
-  const tags = useWatch({ control, name: 'tags' }) ?? [];
 
   const setFiles = (nextFiles: File[]) => {
-    setValue('files', nextFiles, { shouldValidate: false });
-  };
-
-  const toggleTag = (tag: DisputeEvidenceTag, checked: boolean) => {
-    const next = checked ? [...tags, tag] : tags.filter((t) => t !== tag);
-    setValue('tags', next, { shouldValidate: false });
+    setValue('files', nextFiles, { shouldValidate: true });
   };
 
   const openDialog = () => {
@@ -143,7 +112,6 @@ export function useReportIssueDialog({
       kind: 'NOT_AS_DESCRIBED',
       description: '',
       files: [],
-      tags: [],
     });
     setOpen(true);
   };
@@ -155,7 +123,7 @@ export function useReportIssueDialog({
         kind: values.kind,
         description: values.description,
         files: values.files,
-        tags: values.tags,
+        tags: requiredEvidenceTags(values.kind),
       },
       () => setOpen(false),
     );
@@ -163,7 +131,6 @@ export function useReportIssueDialog({
 
   const validationError =
     errors.files?.message ??
-    errors.tags?.message ??
     errors.productId?.message ??
     errors.description?.message;
 
@@ -176,9 +143,7 @@ export function useReportIssueDialog({
     openDialog,
     register,
     files,
-    tags,
     setFiles,
-    toggleTag,
     displayError,
     isSubmitDisabled: pending || !productId || !description.trim(),
     handleSubmit: onSubmit,

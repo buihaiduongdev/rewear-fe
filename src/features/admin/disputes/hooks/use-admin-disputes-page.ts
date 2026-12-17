@@ -7,7 +7,7 @@ import { parseAsStringLiteral, useQueryState } from 'nuqs';
 import {
   type DisputeCaseView,
   type DisputeIssueView,
-  openDisputeEvidenceDownload,
+  getDisputeEvidenceUrl,
   type ReturnView,
 } from '@/modules/disputes/api';
 import { getApiErrorMessage } from '@/shared/api/api-error';
@@ -17,6 +17,7 @@ import {
   disputeControllerExecuteRefund,
   disputeControllerUpdateReturnStatus,
 } from '@/shared/api/generated/disputes/disputes';
+import { usePrivateImageLightbox } from '@/shared/hooks/use-private-image-lightbox';
 import { useMutation, useQuery } from '@tanstack/react-query';
 
 import type { DisputeRulingTarget } from './use-dispute-decision-dialog';
@@ -124,11 +125,14 @@ export function useAdminDisputesPage() {
     setFeedbackSuccess('');
   }
 
+  const evidencePreview = usePrivateImageLightbox(
+    (evidenceId) => getDisputeEvidenceUrl(evidenceId, true),
+    (err) => setFeedbackError(getApiErrorMessage(err)),
+  );
+
   function handleDownload(evidenceId: string) {
     setFeedbackError('');
-    void openDisputeEvidenceDownload(evidenceId, true).catch((err) => {
-      setFeedbackError(getApiErrorMessage(err));
-    });
+    evidencePreview.mutate(evidenceId);
   }
 
   async function handleRulingDone() {
@@ -171,6 +175,8 @@ export function useAdminDisputesPage() {
     detail,
     handleFilterChange,
     handleSelectCase,
+    evidencePreviewUrl: evidencePreview.data,
+    closeEvidencePreview: () => evidencePreview.reset(),
     handleDownload,
     handleRulingDone,
     handleExtendDone,

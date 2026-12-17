@@ -1,5 +1,7 @@
 'use client';
 
+import { PrivateImageLightboxDialog } from '@/shared/components/ui/private-receipt-preview';
+
 import { formatIctDateTime, shortId } from '@/modules/disputes/api';
 import { DisputeCaseDrawer } from '@/modules/disputes/components/DisputeCaseDrawer';
 import { DisputeCaseList } from '@/modules/disputes/components/DisputeCaseList';
@@ -44,6 +46,8 @@ export function SellerReturnsSection({
     confirmReceipt,
     actionError,
     renderedAt,
+    evidencePreviewUrl,
+    closeEvidencePreview,
     handleDownload,
   } = useSellerReturns({ shopId, enabled });
 
@@ -169,6 +173,13 @@ export function SellerReturnsSection({
           </div>
         )}
       </DisputeCaseDrawer>
+
+      <PrivateImageLightboxDialog
+        url={evidencePreviewUrl}
+        title="Dispute evidence"
+        description="Private dispute evidence image"
+        onClose={closeEvidencePreview}
+      />
     </section>
   );
 }

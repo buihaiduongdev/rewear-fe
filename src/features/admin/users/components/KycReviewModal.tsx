@@ -1,12 +1,14 @@
 'use client';
 
 import { shortId } from '@/modules/disputes/api';
+import { getAdminKycDocumentUrl } from '@/modules/kyc/api';
 import {
   Dialog,
   DialogContent,
   DialogDescription,
   DialogTitle,
 } from '@/shared/components/ui/dialog';
+import { PrivateReceiptPreview } from '@/shared/components/ui/private-receipt-preview';
 import { Select } from '@/shared/components/ui/select';
 import { FileText, ShieldCheck } from 'lucide-react';
 
@@ -34,7 +36,6 @@ export function KycReviewModal({
     isError,
     refetchDetail,
     isDeciding,
-    handleDownload,
     handleSubmit,
   } = useKycReviewModal({ applicationId, onDecided });
 
@@ -90,15 +91,15 @@ export function KycReviewModal({
             {detail.documents.length > 0 && (
               <div className="flex flex-wrap gap-2">
                 {detail.documents.map(({ id, slot }) => (
-                  <button
-                    key={id}
-                    type="button"
-                    onClick={() => handleDownload(id)}
-                    className="border-rewear-border hover:bg-rewear-soft inline-flex min-h-11 items-center gap-2 rounded-lg border px-3 text-xs font-semibold"
-                  >
-                    <FileText size={14} aria-hidden="true" />
-                    Download {slot === 'FRONT' ? 'front' : 'back'} of CCCD
-                  </button>
+                  <div key={id} className="space-y-1">
+                    <PrivateReceiptPreview
+                      label={`View ${slot === 'FRONT' ? 'front' : 'back'} of CCCD`}
+                      description="Private KYC document"
+                      className="border-rewear-border hover:bg-rewear-soft inline-flex min-h-11 items-center gap-2 rounded-lg border px-3 text-xs font-semibold"
+                      icon={<FileText size={14} aria-hidden="true" />}
+                      getUrl={() => getAdminKycDocumentUrl(id)}
+                    />
+                  </div>
                 ))}
               </div>
             )}

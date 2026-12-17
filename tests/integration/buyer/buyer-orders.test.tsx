@@ -312,7 +312,6 @@ describe('buyer orders', () => {
         files: [new File(['image'], 'evidence.jpg', { type: 'image/jpeg' })],
       },
     });
-    fireEvent.click(dialog.getByLabelText('The item or issue'));
     fireEvent.click(dialog.getByRole('button', { name: 'Send report' }));
     expect(await dialog.findByRole('alert')).toHaveTextContent(
       'Could not upload file to storage',

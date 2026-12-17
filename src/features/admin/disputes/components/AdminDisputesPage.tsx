@@ -1,5 +1,7 @@
 'use client';
 
+import { PrivateImageLightboxDialog } from '@/shared/components/ui/private-receipt-preview';
+
 import { AdminWorkspaceLayout } from '@/features/admin/AdminWorkspaceLayout';
 import { formatIctDateTime, shortId } from '@/modules/disputes/api';
 import { DisputeCaseDrawer } from '@/modules/disputes/components/DisputeCaseDrawer';
@@ -43,6 +45,8 @@ export function AdminDisputesPage() {
     detail,
     handleFilterChange,
     handleSelectCase,
+    evidencePreviewUrl,
+    closeEvidencePreview,
     handleDownload,
     handleRulingDone,
     handleExtendDone,
@@ -206,6 +210,13 @@ export function AdminDisputesPage() {
           onDone={handleLabelDone}
         />
       )}
+
+      <PrivateImageLightboxDialog
+        url={evidencePreviewUrl}
+        title="Dispute evidence"
+        description="Private dispute evidence image"
+        onClose={closeEvidencePreview}
+      />
     </AdminWorkspaceLayout>
   );
 }

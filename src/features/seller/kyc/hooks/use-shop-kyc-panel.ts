@@ -3,12 +3,10 @@
 import { useState } from 'react';
 
 import {
-  downloadMyKycDocument,
   getMyApplicationDetail,
   isKycAwaitingReview,
   type ShopKycDetail,
 } from '@/modules/kyc/api';
-import { getApiErrorMessage } from '@/shared/api/api-error';
 import { usePickupLocationControllerFindShop } from '@/shared/api/query-generated/pickup-locations/pickup-locations';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 
@@ -23,7 +21,6 @@ export function useShopKycPanel({
 }) {
   const client = useQueryClient();
   const [editing, setEditing] = useState(false);
-  const [downloadError, setDownloadError] = useState('');
   const detailKey = ['seller-kyc-detail', userId, shopId] as const;
 
   const detailQuery = useQuery({
@@ -55,13 +52,6 @@ export function useShopKycPanel({
     client.setQueryData(detailKey, application);
   };
 
-  const handleDownload = (documentId: string) => {
-    setDownloadError('');
-    void downloadMyKycDocument(shopId, documentId).catch((error) =>
-      setDownloadError(getApiErrorMessage(error)),
-    );
-  };
-
   const heading = active
     ? 'Shop verified'
     : awaitingReview
@@ -74,7 +64,6 @@ export function useShopKycPanel({
     awaitingReview,
     editing,
     setEditing,
-    downloadError,
     isDetailPending: detailQuery.isPending,
     isDetailError: detailQuery.isError,
     refetchDetail: () => void detailQuery.refetch(),
@@ -83,6 +72,5 @@ export function useShopKycPanel({
     refetchPickup: () => void pickup.refetch(),
     pickupConnected,
     handleSubmitted,
-    handleDownload,
   };
 }

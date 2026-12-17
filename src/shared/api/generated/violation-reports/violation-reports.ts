@@ -50,10 +50,11 @@ export const reportControllerMine = (
 };
 export const reportControllerDownload = (
   id: string,
+  mediaId: string,
   options?: SecondParameter<typeof orvalRequest<ReportControllerDownload200>>,
 ) => {
   return orvalRequest<ReportControllerDownload200>(
-    { url: `/api/reports/evidence/${id}/download`, method: 'GET' },
+    { url: `/api/reports/${id}/evidence/${mediaId}/download`, method: 'GET' },
     options,
   );
 };
