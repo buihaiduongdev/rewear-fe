@@ -18,29 +18,9 @@ export function BuyerDisputeFrame({
       aria-label="Returns and disputes"
       className="border-rewear-border bg-rewear-surface space-y-6 border p-6"
     >
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 className="text-2xl font-semibold tracking-[-0.02em]">
-            Returns &amp; disputes
-          </h2>
-          {state && (
-            <p className="text-rewear-muted mt-1 text-xs">
-              {state === 'OPEN' ? 'Cases under review' : 'Previous cases'}
-            </p>
-          )}
-        </div>
-        {state && (
-          <span
-            className={`inline-flex items-center rounded-lg px-3 py-1 text-xs font-semibold ${
-              state === 'OPEN'
-                ? 'bg-rewear-accent text-rewear-text'
-                : 'bg-rewear-soft text-rewear-muted'
-            }`}
-          >
-            {state === 'OPEN' ? 'Open case' : 'Closed case'}
-          </span>
-        )}
-      </div>
+      <h2 className="text-2xl font-semibold tracking-[-0.02em]">
+        Returns &amp; disputes
+      </h2>
 
       {downloadError && (
         <p role="alert" className="text-sm text-[#BA1A1A]">

@@ -3,6 +3,7 @@
 import { ReviewEntryBody } from '@/modules/ratings/components/ReviewEntryBody';
 import { ShopReviewRank } from '@/modules/ratings/components/ShopReviewRank';
 import { getReviewAttachments } from '@/modules/ratings/rating-attachments';
+import { ListPagination } from '@/shared/components/marketplace/ListPagination';
 import { Star } from 'lucide-react';
 
 import { useSellerReviews } from '../hooks/use-seller-reviews';
@@ -16,6 +17,9 @@ export function SellerReviewsSection({
 }) {
   const {
     query,
+    page,
+    setPage,
+    pageSize,
     editingId,
     setEditingId,
     drafts,
@@ -58,6 +62,7 @@ export function SellerReviewsSection({
   }
 
   const { summary, ratings } = query.data.data;
+  const totalPages = Math.max(1, Math.ceil(summary.count / pageSize));
 
   return (
     <div className="space-y-6">
@@ -164,6 +169,14 @@ export function SellerReviewsSection({
             );
           })}
         </ul>
+      )}
+      {summary.count > 0 && (
+        <ListPagination
+          page={page}
+          totalPages={totalPages}
+          isFetching={query.isFetching}
+          onPageChange={setPage}
+        />
       )}
     </div>
   );

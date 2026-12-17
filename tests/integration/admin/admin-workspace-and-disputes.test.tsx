@@ -320,7 +320,9 @@ describe('Admin workspace, disputes, KYC & COD reconciliation', () => {
     expect(
       await screen.findByRole('button', { name: /CASE #11111111/ }),
     ).toBeInTheDocument();
-    expect(await screen.findByText('Appeal under review')).toBeInTheDocument();
+    expect(
+      (await screen.findAllByText('Appeal under review')).length,
+    ).toBeGreaterThan(0);
   });
 
   it('waits for a returned item and only confirms a recorded refund', async () => {
@@ -437,8 +439,9 @@ describe('Admin workspace, disputes, KYC & COD reconciliation', () => {
 
     renderWithQuery(<AdminDisputesPage />);
 
-    expect(await screen.findByText('Overdue SLA')).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: /CASE #1111/i }));
+    const caseBtn = await screen.findByRole('button', { name: /CASE #1111/i });
+    expect(screen.getAllByText('Overdue').length).toBeGreaterThan(1);
+    fireEvent.click(caseBtn);
 
     const ruleBtn = await screen.findByRole('button', {
       name: 'Record ruling',

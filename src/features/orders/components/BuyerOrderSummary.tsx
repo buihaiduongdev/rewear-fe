@@ -1,9 +1,11 @@
 import Link from 'next/link';
 
 import { RateShopDialog } from '@/modules/ratings/components/RateShopDialog';
+import { disputeControllerDetail } from '@/shared/api/generated/disputes/disputes';
 import type { OrderControllerBuyerDetail200Data } from '@/shared/api/models';
 import { formatVietnamDateTime } from '@/shared/utils/date';
 import { formatPrice } from '@/shared/utils/product';
+import { useQuery } from '@tanstack/react-query';
 
 import type { useBuyerOrderDetail } from '../hooks/use-buyer-order-detail';
 import { useDisputeWindow } from '../hooks/use-dispute-window';
@@ -33,7 +35,23 @@ export function BuyerOrderSummary({
     getOrderSummaryActions(order);
   const disputeOpen = useDisputeWindow(order.disputeDeadlineAt);
   const { receipt, confirmReceipt, enabled } = detail;
-  const canReport = disputeOpen && reportItems.length > 0;
+  const disputeQuery = useQuery({
+    queryKey: ['buyer-order-dispute', order.id],
+    queryFn: () => disputeControllerDetail(order.id),
+    enabled:
+      enabled &&
+      ['dispute', 'returns', 'delivered', 'completed'].includes(order.status),
+    retry: false,
+    meta: { skipErrorToast: true },
+  });
+  const reportedProductIds = new Set(
+    disputeQuery.data?.data?.issues.map((issue) => issue.productId) ?? [],
+  );
+  const availableReportItems =
+    order.status === 'dispute' && disputeQuery.isPending
+      ? []
+      : reportItems.filter((item) => !reportedProductIds.has(item.id));
+  const canReport = disputeOpen && availableReportItems.length > 0;
   return (
     <aside className="bg-rewear-soft h-fit space-y-6 p-6">
       <h2 className="text-2xl font-semibold">{status?.label}</h2>
@@ -70,7 +88,7 @@ export function BuyerOrderSummary({
           Cancellation requested. Waiting for confirmation from GHN.
         </p>
       )}
-      {order.disputeDeadlineAt && (
+      {order.disputeDeadlineAt && availableReportItems.length > 0 && (
         <p className="text-sm">
           Report an issue by{' '}
           {formatVietnamDateTime(order.disputeDeadlineAt, { suffix: 'ICT' })}
@@ -85,7 +103,7 @@ export function BuyerOrderSummary({
       )}
       {canReport && (
         <ReportIssueDialog
-          items={reportItems}
+          items={availableReportItems}
           report={(input, onSuccess) =>
             actions.reportIssue.mutate(input, { onSuccess })
           }

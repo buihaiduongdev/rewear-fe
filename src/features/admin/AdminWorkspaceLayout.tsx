@@ -4,14 +4,20 @@ import * as React from 'react';
 
 import Link from 'next/link';
 
+import { WorkspaceShell } from '@/shared/components/marketplace/WorkspaceShell';
 import {
-  PolicyModals,
-  type PolicyModalType,
-} from '@/shared/components/marketplace/PolicyModals';
-import { Menu, ShieldAlert, X } from 'lucide-react';
+  Receipt,
+  RotateCcw,
+  Scale,
+  Settings,
+  ShieldAlert,
+  ShieldCheck,
+  Tags,
+  Users,
+  Wallet,
+  type LucideIcon,
+} from 'lucide-react';
 import { signOut, useSession } from 'next-auth/react';
-
-import './AdminWorkspaceLayout.css';
 
 type AdminNavKey =
   | 'products'
@@ -23,15 +29,60 @@ type AdminNavKey =
   | 'refunds'
   | 'settings';
 
-const ADMIN_NAV_ITEMS: { key: AdminNavKey; label: string; href: string }[] = [
-  { key: 'products', label: 'Moderation', href: '/admin/products' },
-  { key: 'categories', label: 'Categories', href: '/admin/categories' },
-  { key: 'disputes', label: 'Disputes', href: '/admin/disputes' },
-  { key: 'users', label: 'Users & Shops', href: '/admin/users' },
-  { key: 'cod-receipts', label: 'COD Receipts', href: '/admin/cod-receipts' },
-  { key: 'payouts', label: 'Withdrawals', href: '/admin/payouts' },
-  { key: 'refunds', label: 'Refunds', href: '/admin/refunds' },
-  { key: 'settings', label: 'COD & Settings', href: '/admin/settings' },
+const ADMIN_NAV_ITEMS: {
+  key: AdminNavKey;
+  label: string;
+  href: string;
+  icon: LucideIcon;
+}[] = [
+  {
+    key: 'products',
+    label: 'Moderation',
+    href: '/admin/products',
+    icon: ShieldCheck,
+  },
+  {
+    key: 'categories',
+    label: 'Categories',
+    href: '/admin/categories',
+    icon: Tags,
+  },
+  {
+    key: 'disputes',
+    label: 'Disputes',
+    href: '/admin/disputes',
+    icon: Scale,
+  },
+  {
+    key: 'users',
+    label: 'Users & Shops',
+    href: '/admin/users',
+    icon: Users,
+  },
+  {
+    key: 'cod-receipts',
+    label: 'COD Receipts',
+    href: '/admin/cod-receipts',
+    icon: Receipt,
+  },
+  {
+    key: 'payouts',
+    label: 'Withdrawals',
+    href: '/admin/payouts',
+    icon: Wallet,
+  },
+  {
+    key: 'refunds',
+    label: 'Refunds',
+    href: '/admin/refunds',
+    icon: RotateCcw,
+  },
+  {
+    key: 'settings',
+    label: 'COD & Settings',
+    href: '/admin/settings',
+    icon: Settings,
+  },
 ];
 
 interface AdminWorkspaceLayoutProps {
@@ -46,8 +97,6 @@ export function AdminWorkspaceLayout({
   children,
 }: AdminWorkspaceLayoutProps) {
   const { data: session, status } = useSession();
-  const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false);
-  const [policyModal, setPolicyModal] = React.useState<PolicyModalType>(null);
 
   if (status === 'loading') {
     return (
@@ -86,7 +135,7 @@ export function AdminWorkspaceLayout({
           role="alert"
           className="border-rewear-border w-full max-w-md space-y-4 border bg-white p-8"
         >
-          <div className="bg-rewear-soft text-rewear-text inline-flex size-11 items-center justify-center rounded-lg">
+          <div className="bg-rewear-soft text-rewear-text inline-flex size-11 items-center justify-center">
             <ShieldAlert size={20} />
           </div>
           <h1 className="text-2xl font-semibold">Access denied</h1>
@@ -116,119 +165,49 @@ export function AdminWorkspaceLayout({
   const adminName = session.user.fullName || session.user.email || 'Admin';
 
   return (
-    <div className="rewear-admin-layout text-rewear-text flex min-h-dvh flex-col bg-[#F9F9FB]">
-      <aside
-        id="admin-navigation"
-        className={`rewear-admin-sidebar border-rewear-border bg-rewear-surface fixed inset-y-0 left-0 z-40 flex w-64 shrink-0 flex-col gap-6 overflow-y-auto border-r p-6 transition-transform duration-200 ${
-          mobileMenuOpen ? 'translate-x-0' : '-translate-x-full'
-        }`}
-      >
-        <div className="space-y-8">
-          <div className="space-y-1.5">
-            <Link
-              href="/admin/disputes"
-              className="text-rewear-text block font-sans text-[22px] font-semibold tracking-tight"
-            >
-              RE.WEAR
-            </Link>
-            <p className="text-rewear-muted text-sm">Admin workspace</p>
+    <WorkspaceShell
+      navId="admin-navigation"
+      navLabel="Admin workspace"
+      navItems={ADMIN_NAV_ITEMS}
+      activeNav={activeNav}
+      brandHref="/admin/disputes"
+      mobileSubtitle="Admin"
+      mobileMenuAriaLabel="Toggle admin navigation"
+      sidebarIdentity={
+        <div className="border-rewear-border flex items-center gap-3 border-b px-1.5 pt-1 pb-5">
+          <div className="bg-rewear-text text-rewear-accent flex size-9 shrink-0 items-center justify-center text-xs font-bold">
+            {adminName.slice(0, 2).toUpperCase()}
           </div>
-
-          <nav className="space-y-1.5" aria-label="Admin workspace">
-            {ADMIN_NAV_ITEMS.map((item) => {
-              const isActive = activeNav === item.key;
-              return (
-                <Link
-                  key={item.key}
-                  href={item.href}
-                  onClick={() => setMobileMenuOpen(false)}
-                  aria-current={isActive ? 'page' : undefined}
-                  className={`flex min-h-11 w-full items-center rounded-lg px-3 text-sm font-semibold transition-colors ${
-                    isActive
-                      ? 'bg-rewear-accent text-rewear-text'
-                      : 'text-rewear-text hover:bg-rewear-soft'
-                  }`}
-                >
-                  {item.label}
-                </Link>
-              );
-            })}
-          </nav>
+          <div className="min-w-0">
+            <p className="text-rewear-text truncate text-sm font-semibold">
+              Admin workspace
+            </p>
+            <p className="text-rewear-muted truncate text-xs">{adminName}</p>
+          </div>
         </div>
-
-        <div className="border-rewear-border mt-auto shrink-0 border-t pt-6">
-          <Link
-            href="/"
-            className="text-rewear-text hover:text-rewear-muted inline-flex min-h-11 items-center text-sm font-semibold transition-colors"
-          >
-            View marketplace ↗
-          </Link>
-        </div>
-      </aside>
-
-      {mobileMenuOpen && (
-        <button
-          type="button"
-          aria-label="Close navigation menu"
-          className="rewear-admin-menu-control fixed inset-0 z-30 bg-black/30"
-          onClick={() => setMobileMenuOpen(false)}
-        />
-      )}
-
-      {/* Right Column */}
-      <div className="flex min-w-0 flex-1 flex-col">
-        <header className="border-rewear-border bg-rewear-surface sticky top-0 z-20 flex h-16 items-center justify-between gap-3 border-b px-4 sm:h-20 sm:px-6 lg:px-8">
-          <div className="flex min-w-0 items-center gap-2 text-sm">
-            <button
-              type="button"
-              onClick={() => setMobileMenuOpen((open) => !open)}
-              className="rewear-admin-menu-control border-rewear-border inline-flex size-11 shrink-0 items-center justify-center rounded-lg border"
-              aria-label="Toggle admin navigation"
-              aria-controls="admin-navigation"
-              aria-expanded={mobileMenuOpen}
-            >
-              {mobileMenuOpen ? <X size={18} /> : <Menu size={18} />}
-            </button>
-            <span className="text-rewear-muted hidden sm:inline">Admin /</span>
-            <span className="font-semibold">{title}</span>
-          </div>
-          <div className="flex shrink-0 items-center gap-3 sm:gap-4">
-            <span className="text-rewear-text hidden text-sm font-semibold sm:inline">
-              {adminName}
-            </span>
-            <div className="bg-rewear-text text-rewear-accent flex size-8 items-center justify-center rounded-full text-xs font-bold">
-              {adminName.slice(0, 2).toUpperCase()}
-            </div>
-            <button
-              type="button"
-              onClick={() => void signOut({ redirectTo: '/' })}
-              className="text-rewear-muted hover:text-rewear-text min-h-11 text-sm font-semibold underline-offset-4 hover:underline"
-            >
-              Sign out
-            </button>
-          </div>
-        </header>
-
-        <main className="mx-auto w-full max-w-[1024px] min-w-0 flex-1 px-4 py-8 sm:px-8">
-          {children}
-        </main>
-
-        <footer className="border-rewear-border bg-rewear-surface text-rewear-muted flex h-20 items-center justify-between border-t px-6 text-sm lg:px-8">
-          <span>© 2026 RE.WEAR</span>
+      }
+      headerLeft={
+        <>
+          <span className="text-rewear-muted hidden sm:inline">Admin /</span>
+          <span className="font-semibold">{title}</span>
+        </>
+      }
+      headerRight={
+        <>
+          <span className="text-rewear-muted hidden text-sm font-medium sm:inline">
+            {adminName}
+          </span>
           <button
             type="button"
-            onClick={() => setPolicyModal('help')}
-            className="hover:text-rewear-text min-h-11 cursor-pointer underline-offset-4 hover:underline"
+            onClick={() => void signOut({ redirectTo: '/' })}
+            className="text-rewear-muted hover:text-rewear-text min-h-11 cursor-pointer text-sm font-semibold underline-offset-4 hover:underline"
           >
-            Help &amp; returns
+            Sign out
           </button>
-        </footer>
-      </div>
-
-      <PolicyModals
-        openType={policyModal}
-        onClose={() => setPolicyModal(null)}
-      />
-    </div>
+        </>
+      }
+    >
+      {children}
+    </WorkspaceShell>
   );
 }

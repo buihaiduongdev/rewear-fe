@@ -1,12 +1,9 @@
 import {
-  DISPUTE_ISSUE_STATUS_LABELS,
-  DISPUTE_KIND_LABELS,
   type DisputeIssueView,
   formatIctDateTime,
-  getDisputeIssueStatusVariant,
   shortId,
 } from '@/modules/disputes/api';
-import { Badge } from '@/shared/components/ui/badge';
+import { DisputeIssueHeader } from '@/modules/disputes/components/DisputeIssueHeader';
 
 interface BuyerDisputeIssueSummaryProps {
   issue: DisputeIssueView;
@@ -19,32 +16,14 @@ export function BuyerDisputeIssueSummary({
 }: BuyerDisputeIssueSummaryProps) {
   return (
     <>
-      {/* Issue Summary & SLA Banner */}
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div className="space-y-1">
-          <p className="text-rewear-muted text-xs">
-            CASE #{shortId(issue.caseId ?? caseId)}
-          </p>
-          <h3 className="text-lg font-semibold">
-            {DISPUTE_KIND_LABELS[issue.kind] ?? issue.kind}
-          </h3>
-          {issue.productTitle && (
-            <p className="text-sm font-medium">{issue.productTitle}</p>
-          )}
-          <p className="text-sm leading-6">{issue.description}</p>
-        </div>
-        <Badge
-          variant={getDisputeIssueStatusVariant(
-            issue.status,
-            issue.reviewOverdue,
-          )}
-        >
-          {DISPUTE_ISSUE_STATUS_LABELS[issue.status] ?? issue.status}
-        </Badge>
-      </div>
+      <DisputeIssueHeader
+        issue={issue}
+        caseLabel={`CASE #${shortId(issue.caseId ?? caseId)}`}
+        titleClassName="text-lg font-semibold"
+      />
 
-      {/* SLA Deadlines */}
-      <div className="bg-rewear-soft grid gap-3 rounded-lg p-4 text-sm sm:grid-cols-2">
+      {/* Deadlines */}
+      <div className="border-rewear-border bg-rewear-soft grid gap-3 border p-4 text-sm sm:grid-cols-2">
         <div>
           <p className="text-rewear-muted text-xs font-semibold">
             Seller response due
@@ -55,7 +34,7 @@ export function BuyerDisputeIssueSummary({
         </div>
         <div>
           <p className="text-rewear-muted text-xs font-semibold">
-            Admin review SLA
+            Admin review due
           </p>
           <p
             className={`mt-0.5 text-xs ${
@@ -69,7 +48,7 @@ export function BuyerDisputeIssueSummary({
         {issue.extendedAt && issue.extensionReason && (
           <div className="sm:col-span-2">
             <p className="text-rewear-muted text-xs font-semibold">
-              SLA extension note
+              Review extension note
             </p>
             <p className="mt-0.5 text-xs">{issue.extensionReason}</p>
           </div>

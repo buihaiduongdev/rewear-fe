@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useMemo, useState, useSyncExternalStore } from 'react';
 
 import { useSearchParams } from 'next/navigation';
 
@@ -9,7 +9,11 @@ import { shipmentControllerWebhook } from '@/shared/api/generated/shipments/ship
 import { useMutation } from '@tanstack/react-query';
 
 export const SAMPLE_POD_PHOTO_URL =
-  'https://images.unsplash.com/photo-1566576912321-d58ddd7a6088?w=800&fit=crop&q=80&fm=jpg';
+  'https://pub-ec1e548287564fbcb0ba1e73616ca130.r2.dev/seed/shipper/delivery-proof-v2.jpg';
+
+const LOG_STORAGE_KEY = 'rewear-demo-shipper-logs';
+const LOG_CHANGE_EVENT = 'rewear-demo-shipper-logs-change';
+const EMPTY_LOGS: ShipperLogEntry[] = [];
 
 export const SHIPPER_STATUS_ACTIONS = [
   {
@@ -43,13 +47,69 @@ export interface ShipperLogEntry {
   at: string;
 }
 
+let cachedRawLogs: string | null = null;
+let cachedParsedLogs: ShipperLogEntry[] = EMPTY_LOGS;
+
+function readLogsSnapshot(): ShipperLogEntry[] {
+  if (typeof window === 'undefined') return EMPTY_LOGS;
+  try {
+    const raw = window.localStorage.getItem(LOG_STORAGE_KEY);
+    if (raw === cachedRawLogs) return cachedParsedLogs;
+    cachedRawLogs = raw;
+    cachedParsedLogs = raw ? (JSON.parse(raw) as ShipperLogEntry[]) : EMPTY_LOGS;
+    return cachedParsedLogs;
+  } catch {
+    return EMPTY_LOGS;
+  }
+}
+
+function writeLogs(next: ShipperLogEntry[]) {
+  if (typeof window === 'undefined') return;
+  try {
+    const raw = JSON.stringify(next.slice(0, 50));
+    cachedRawLogs = raw;
+    cachedParsedLogs = next.slice(0, 50);
+    window.localStorage.setItem(LOG_STORAGE_KEY, raw);
+    window.dispatchEvent(new Event(LOG_CHANGE_EVENT));
+  } catch {
+    // ignore storage quota errors in demo mode
+  }
+}
+
+function subscribeLogs(callback: () => void) {
+  if (typeof window === 'undefined') return () => {};
+  window.addEventListener('storage', callback);
+  window.addEventListener(LOG_CHANGE_EVENT, callback);
+  return () => {
+    window.removeEventListener('storage', callback);
+    window.removeEventListener(LOG_CHANGE_EVENT, callback);
+  };
+}
+
 export function useDemoShipper() {
   const searchParams = useSearchParams();
   const [orderCode, setOrderCode] = useState(
     () => searchParams.get('code') ?? '',
   );
   const [evidenceUrl, setEvidenceUrl] = useState('');
-  const [logs, setLogs] = useState<ShipperLogEntry[]>([]);
+  const [logQuery, setLogQuery] = useState('');
+  const [appliedLogQuery, setAppliedLogQuery] = useState('');
+
+  const allLogs = useSyncExternalStore(
+    subscribeLogs,
+    readLogsSnapshot,
+    () => EMPTY_LOGS,
+  );
+
+  const logs = useMemo(() => {
+    const term = appliedLogQuery.trim().toLowerCase();
+    if (!term) return allLogs;
+    return allLogs.filter(
+      (entry) =>
+        entry.orderCode.toLowerCase().includes(term) ||
+        entry.status.toLowerCase().includes(term),
+    );
+  }, [allLogs, appliedLogQuery]);
 
   const mutation = useMutation({
     mutationFn: ({
@@ -73,16 +133,14 @@ export function useDemoShipper() {
           (res as unknown as { synced?: boolean } | undefined)?.synced ??
           true,
       );
-      setLogs((prev) => [
-        {
-          id: `${Date.now()}-${vars.status}`,
-          orderCode: vars.code.trim(),
-          status: vars.status,
-          synced,
-          at: new Date().toLocaleTimeString('en-GB'),
-        },
-        ...prev,
-      ]);
+      const nextEntry: ShipperLogEntry = {
+        id: `${Date.now()}-${vars.status}`,
+        orderCode: vars.code.trim(),
+        status: vars.status,
+        synced,
+        at: new Date().toLocaleTimeString('en-GB'),
+      };
+      writeLogs([nextEntry, ...readLogsSnapshot()]);
     },
   });
 
@@ -95,12 +153,24 @@ export function useDemoShipper() {
     mutation.mutate({ code: orderCode, status, evidence });
   };
 
+  const applyLogSearch = () => setAppliedLogQuery(logQuery);
+  const clearLogSearch = () => {
+    setLogQuery('');
+    setAppliedLogQuery('');
+  };
+
   return {
     orderCode,
     setOrderCode,
     evidenceUrl,
     setEvidenceUrl,
+    logQuery,
+    setLogQuery,
+    appliedLogQuery,
+    applyLogSearch,
+    clearLogSearch,
     logs,
+    totalLogCount: allLogs.length,
     triggerStatus,
     isPending: mutation.isPending,
     pendingStatus: mutation.variables?.status ?? null,
