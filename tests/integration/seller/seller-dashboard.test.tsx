@@ -1,7 +1,8 @@
 import { useSellerDashboard } from '@/features/seller/workspace/hooks/use-seller-dashboard';
 import { renderHook } from '@testing-library/react';
-import { withNuqsTestingAdapter } from 'nuqs/adapters/testing';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { createQueryWrapper } from '../../_helpers/test-utils';
 
 const { useSessionMock, findMineMock, shopId } = vi.hoisted(() => ({
   useSessionMock: vi.fn(),
@@ -47,7 +48,7 @@ describe('useSellerDashboard', () => {
 
   it('queries seller listings with the selected shop UUID in the request header', () => {
     renderHook(() => useSellerDashboard(), {
-      wrapper: withNuqsTestingAdapter({ hasMemory: true }),
+      wrapper: createQueryWrapper(),
     });
     expect(findMineMock).toHaveBeenCalledWith(
       { page: 1, limit: 20 },
@@ -59,35 +60,26 @@ describe('useSellerDashboard', () => {
 
   it('defaults to the overview tab when no ?tab= query parameter is present', () => {
     const { result } = renderHook(() => useSellerDashboard(), {
-      wrapper: withNuqsTestingAdapter({ hasMemory: true }),
+      wrapper: createQueryWrapper(),
     });
     expect(result.current.activeTab).toBe('overview');
   });
 
   it('respects explicit ?tab= query parameters such as products and orders', () => {
     const productsHook = renderHook(() => useSellerDashboard(), {
-      wrapper: withNuqsTestingAdapter({
-        hasMemory: true,
-        searchParams: '?tab=products',
-      }),
+      wrapper: createQueryWrapper(undefined, '?tab=products'),
     });
     expect(productsHook.result.current.activeTab).toBe('products');
 
     const ordersHook = renderHook(() => useSellerDashboard(), {
-      wrapper: withNuqsTestingAdapter({
-        hasMemory: true,
-        searchParams: '?tab=orders',
-      }),
+      wrapper: createQueryWrapper(undefined, '?tab=orders'),
     });
     expect(ordersHook.result.current.activeTab).toBe('orders');
   });
 
   it('falls back to overview when ?tab= is unrecognized', () => {
     const { result } = renderHook(() => useSellerDashboard(), {
-      wrapper: withNuqsTestingAdapter({
-        hasMemory: true,
-        searchParams: '?tab=unknown',
-      }),
+      wrapper: createQueryWrapper(undefined, '?tab=unknown'),
     });
     expect(result.current.activeTab).toBe('overview');
   });

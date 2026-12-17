@@ -94,7 +94,7 @@ describe('SellerProductsPage', () => {
     expect(screen.getByText('Product')).toBeInTheDocument();
     expect(screen.getByText('Price')).toBeInTheDocument();
     expect(screen.getByText('Status')).toBeInTheDocument();
-    expect(screen.getByText('Action')).toBeInTheDocument();
+    expect(screen.getByText('Actions')).toBeInTheDocument();
 
     // The supplied products are displayed
     expect(screen.getByText('Lemaire wool coat')).toBeInTheDocument();
