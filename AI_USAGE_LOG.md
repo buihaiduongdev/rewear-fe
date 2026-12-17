@@ -1039,10 +1039,10 @@ Ghi một mục cho mỗi task có dùng AI. Cập nhật liên kết PR/commit 
 
 - **Người thực hiện:** Bùi Hải Dương
 - **Công cụ:** Antigravity
-- **Mục đích và phạm vi:** Đồng bộ client API và màn hình ví/xu với cấu trúc sổ cái xu mới từ backend, tinh gọn các màn hình tài chính, cài đặt, KYC, đánh giá và soạn tin đăng của người bán, đồng thời gỡ bỏ màn hình gói vận chuyển rời không còn dùng.
-- **Prompt chính:** Gỡ trang quản lý gói vận chuyển rời ở khu vực người bán, gom tab gọn cho phần tài chính và cài đặt cửa hàng, chuẩn hoá phần tải tệp/chứng từ và định danh KYC, đồng bộ lại client API qua Orval cho cấu trúc lịch sử xu mới (`rewards.amount`, `refunds`, bỏ `heldBalance`), dọn các lỗi kiểm tra chất lượng mã nguồn và mở PR.
-- **Đầu ra AI được sử dụng:** Gỡ màn hình và kiểm thử E2E của gói vận chuyển rời; tách thành phần tab gạch chân dùng chung cho mục tài chính và cài đặt shop cùng khối gửi hồ sơ KYC riêng để giảm độ phức tạp; xoá tệp tài khoản ngân hàng dư không còn dùng; chạy Orval sinh lại client API và cập nhật màn hình ví/xu hiển thị đủ thưởng xu, tiêu xu và hoàn xu; cập nhật các bộ kiểm thử liên quan.
-- **Phần tự làm hoặc đã chỉnh sửa:** Rà soát diff trên toàn nhánh, phát hiện và yêu cầu xử lý dứt điểm 4 lỗi `slop-lint` phát sinh trước khi đẩy mã nguồn và nghiệm thu kết quả kiểm thử.
-- **Cách kiểm chứng:** `pnpm check` pass 100% (TypeScript và ESLint, 0 lỗi, 0 cảnh báo); 5 bộ kiểm thử liên quan (ví/xu, thanh toán, tài chính shop, cài đặt/RBAC và property tests) pass 38/38 tests; toàn bộ bộ kiểm thử tiếp tục chạy trên GitHub CI.
+- **Mục đích và phạm vi:** Đồng bộ client API và màn hình ví/xu với cấu trúc sổ cái xu mới từ backend, tinh gọn các màn hình tài chính, cài đặt, KYC, đánh giá, khiếu nại và soạn tin đăng, đồng bộ xem ảnh riêng tư dạng lightbox và gỡ bỏ màn hình gói vận chuyển rời không còn dùng.
+- **Prompt chính:** Gỡ trang quản lý gói vận chuyển rời ở khu vực người bán, gom tab gọn cho phần tài chính và cài đặt cửa hàng, chuẩn hoá phần tải tệp/chứng từ, định danh KYC, hộp xem ảnh riêng tư và ngăn kéo đánh giá shop; đồng bộ lại client API qua Orval cho cấu trúc lịch sử xu mới và route tải bằng chứng báo cáo, chạy kiểm thử và mở PR.
+- **Đầu ra AI được sử dụng:** Gỡ màn hình và kiểm thử E2E của gói vận chuyển rời; tách thành phần tab gạch chân dùng chung, khối gửi hồ sơ KYC, hộp xem ảnh riêng tư dùng chung cho KYC/khiếu nại/hoàn hàng và ngăn kéo đánh giá thống nhất; đồng bộ lại client API qua Orval cho lịch sử xu mới và route tải chứng từ báo cáo; cập nhật màn hình ví/xu và các bộ kiểm thử liên quan.
+- **Phần tự làm hoặc đã chỉnh sửa:** Rà soát diff trên toàn nhánh, yêu cầu xử lý dứt điểm các cảnh báo chất lượng mã nguồn, thống nhất trải nghiệm xem ảnh riêng tư và đánh giá giữa các màn hình rồi nghiệm thu kết quả kiểm thử.
+- **Cách kiểm chứng:** `pnpm check` pass 100% (TypeScript và ESLint, 0 lỗi); `pnpm test` pass 45/45 test files (270/270 tests).
 - **Lỗi hoặc đề xuất sai của AI đã phát hiện:** Phát hiện còn sót tệp cũ không dùng, 21 dòng lặp thanh tab giữa hai màn hình và cảnh báo độ phức tạp ở khung KYC; đã tách thành phần dùng chung và xoá tệp thừa trước khi mở PR.
-- **Minh chứng:** Branch `feat/seller-ux-cleanup-and-coin-sync`.
+- **Minh chứng:** Branch `feat/seller-ux-cleanup-and-coin-sync`, commit `e7ab34c`.
