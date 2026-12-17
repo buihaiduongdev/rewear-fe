@@ -183,8 +183,8 @@ describe('SellerFundsSection', () => {
       screen.getByRole('button', { name: 'Request withdrawal' }),
     ).toBeDisabled();
     expect(
-      screen.getByText('A withdrawal is already pending or processing.'),
-    ).toBeVisible();
+      screen.getByRole('button', { name: 'Request withdrawal' }),
+    ).toHaveAttribute('title', 'A withdrawal is already pending or processing.');
     fireEvent.click(cancelButton);
 
     await waitFor(() =>

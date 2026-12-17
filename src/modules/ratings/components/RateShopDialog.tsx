@@ -1,6 +1,7 @@
 'use client';
 
 import { Dialog, DialogContent } from '@/shared/components/ui/dialog';
+import { MediaPickerField } from '@/shared/components/ui/media-picker-field';
 import { Star } from 'lucide-react';
 
 import { useRateShop } from '../hooks/use-rate-shop';
@@ -126,28 +127,18 @@ export function RateShopDialog({
           </div>
 
           <fieldset disabled={isPending} className="space-y-2">
-            <label
-              htmlFor={`review-media-${orderId}`}
-              className="block text-sm font-semibold"
-            >
-              Photos and videos (optional)
-            </label>
-            <input
+            <MediaPickerField
               id={`review-media-${orderId}`}
-              type="file"
+              label="Photos and videos (optional)"
+              labelClassName="block text-sm font-semibold"
               accept={REVIEW_MIME_TYPES.join(',')}
-              multiple
-              className="block w-full text-sm"
-              onChange={(event) => {
-                addFiles(Array.from(event.currentTarget.files ?? []));
-                event.currentTarget.value = '';
-              }}
+              files={files}
+              onFilesChange={addFiles}
+              append
+              onRemoveFile={removeFile}
+              hint="Up to 6 public attachments. Images up to 10 MB, videos up to 50 MB."
             />
-            <p className="text-rewear-muted text-xs">
-              Up to 6 public attachments. Images up to 10 MB, videos up to 50
-              MB.
-            </p>
-            {retainedIds.length + files.length > 0 && (
+            {retainedIds.length > 0 && (
               <ul className="space-y-1 text-sm">
                 {retainedIds.map((id, index) => (
                   <li
@@ -164,21 +155,6 @@ export function RateShopDialog({
                       <span className="sr-only">
                         saved attachment {index + 1}
                       </span>
-                    </button>
-                  </li>
-                ))}
-                {files.map((file, index) => (
-                  <li
-                    key={`${file.name}-${index}`}
-                    className="flex items-center justify-between gap-3"
-                  >
-                    <span className="min-w-0 truncate">{file.name}</span>
-                    <button
-                      type="button"
-                      onClick={() => removeFile(index)}
-                      className="underline"
-                    >
-                      Remove <span className="sr-only">{file.name}</span>
                     </button>
                   </li>
                 ))}

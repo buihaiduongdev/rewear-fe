@@ -4,7 +4,7 @@ import {
   canRequestDisputeAppeal,
   type DisputeIssueView,
 } from '@/modules/disputes/api';
-import { FileText } from 'lucide-react';
+import { DisputeEvidenceList } from '@/modules/disputes/components/DisputeEvidenceList';
 
 import { useBuyerDisputePanel } from '../hooks/use-buyer-dispute-panel';
 import { AppealDecisionDialog } from './AppealDecisionDialog';
@@ -45,6 +45,7 @@ export function BuyerDisputePanel({
     setReplyIssueId,
     replyText,
     setReplyText,
+    replyFiles,
     setReplyFiles,
     replyError,
     replyPending,
@@ -115,24 +116,10 @@ export function BuyerDisputePanel({
               >
                 <BuyerDisputeIssueSummary issue={issue} caseId={detail.id} />
 
-                {issueEvidence.length > 0 && (
-                  <div className="space-y-2">
-                    <p className="text-sm font-semibold">Submitted evidence</p>
-                    <div className="flex flex-wrap gap-2">
-                      {issueEvidence.map((ev) => (
-                        <button
-                          key={ev.id}
-                          type="button"
-                          onClick={() => void handleDownload(ev.id)}
-                          className="border-rewear-border hover:bg-rewear-soft inline-flex min-h-11 items-center gap-2 rounded-lg border px-3 text-xs font-semibold"
-                        >
-                          <FileText size={14} />
-                          <span>{ev.tags.join(', ') || 'Attachment'}</span>
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                )}
+                <DisputeEvidenceList
+                  evidence={issueEvidence}
+                  onDownload={(evidenceId) => void handleDownload(evidenceId)}
+                />
 
                 {decision && (
                   <BuyerDisputeRuling
@@ -155,9 +142,11 @@ export function BuyerDisputePanel({
 
                 <BuyerDisputeConversation
                   issueMessages={issueMessages}
+                  evidence={detail.evidence}
                   canReply={issue.status === 'ACTIVE'}
                   replyOpen={replyIssueId === issue.id}
                   replyText={replyText}
+                  replyFiles={replyFiles}
                   replyError={replyError}
                   replyPending={replyPending}
                   onToggleReply={() =>

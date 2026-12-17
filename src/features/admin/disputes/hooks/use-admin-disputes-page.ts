@@ -118,7 +118,7 @@ export function useAdminDisputesPage() {
     void refreshAll();
   }
 
-  function handleSelectCase(caseId: string) {
+  function handleSelectCase(caseId: string | null) {
     setSelectedCaseId(caseId);
     setFeedbackError('');
     setFeedbackSuccess('');

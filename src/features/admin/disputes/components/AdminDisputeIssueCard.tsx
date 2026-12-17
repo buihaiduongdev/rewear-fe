@@ -1,16 +1,14 @@
 'use client';
 
 import {
-  DISPUTE_ISSUE_STATUS_LABELS,
-  DISPUTE_KIND_LABELS,
   type DisputeIssueView,
   formatIctDateTime,
-  getDisputeIssueStatusVariant,
   type ReturnView,
 } from '@/modules/disputes/api';
+import { DisputeEvidenceList } from '@/modules/disputes/components/DisputeEvidenceList';
+import { DisputeIssueHeader } from '@/modules/disputes/components/DisputeIssueHeader';
+import { DisputeMessageList } from '@/modules/disputes/components/DisputeMessageList';
 import type { disputeControllerAdminDetail } from '@/shared/api/generated/disputes/disputes';
-import { Badge } from '@/shared/components/ui/badge';
-import { FileText } from 'lucide-react';
 
 import type { DisputeRulingTarget } from '../hooks/use-dispute-decision-dialog';
 import { AdminDisputeDecisionCard } from './AdminDisputeDecisionCard';
@@ -48,12 +46,8 @@ export function AdminDisputeIssueCard({
   const buyerEvidence = detail.evidence.filter((e) =>
     issue.evidenceIds.includes(e.id),
   );
-  const buyerMessages = detail.messages.filter(
-    (m) => m.issueId === issue.id && m.party === 'BUYER',
-  );
-  const sellerMessages = detail.messages.filter(
-    (m) => m.issueId === issue.id && m.party === 'SELLER',
-  );
+  const issueMessages = detail.messages.filter((m) => m.issueId === issue.id);
+  const hasSellerReply = issueMessages.some((m) => m.party === 'SELLER');
   const decision = detail.decisions.find((d) => d.issueId === issue.id);
   const appeals = decision
     ? detail.appeals.filter((a) => a.decisionId === decision.id)
@@ -64,35 +58,17 @@ export function AdminDisputeIssueCard({
 
   return (
     <article className="space-y-5">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h3 className="text-base font-semibold">
-            {DISPUTE_KIND_LABELS[issue.kind]}
-          </h3>
-          {issue.productTitle && (
-            <p className="text-sm font-medium">{issue.productTitle}</p>
-          )}
-          <p className="mt-1 text-sm leading-6">{issue.description}</p>
-        </div>
-        <Badge
-          variant={getDisputeIssueStatusVariant(
-            issue.status,
-            issue.reviewOverdue,
-          )}
-        >
-          {DISPUTE_ISSUE_STATUS_LABELS[issue.status]}
-        </Badge>
-      </div>
+      <DisputeIssueHeader issue={issue} />
 
-      {/* SLA Info + Extend SLA */}
-      <div className="bg-rewear-soft flex flex-wrap items-center justify-between gap-3 rounded-lg p-4 text-xs">
+      {/* Deadlines + Extend */}
+      <div className="border-rewear-border bg-rewear-soft flex flex-wrap items-center justify-between gap-3 border p-4 text-xs">
         <div className="space-y-1">
-          <p className="">
+          <p>
             Review due: {formatIctDateTime(issue.reviewDueAt)}
             {issue.reviewOverdue ? ' (OVERDUE)' : ''}
           </p>
           <p className="text-rewear-muted">
-            Max SLA: {formatIctDateTime(issue.maxReviewDueAt)}
+            Max review due: {formatIctDateTime(issue.maxReviewDueAt)}
           </p>
           {issue.extensionReason && (
             <p className="text-rewear-text">
@@ -104,87 +80,48 @@ export function AdminDisputeIssueCard({
           <button
             type="button"
             onClick={() => onExtendSla(issue)}
-            className="border-rewear-text min-h-11 rounded-lg border bg-white px-3.5 text-xs font-semibold"
+            className="border-rewear-text min-h-11 cursor-pointer border bg-white px-3.5 text-xs font-semibold"
           >
-            Extend SLA
+            Extend review due
           </button>
         )}
       </div>
 
-      {/* Two-Sided Evidence Viewer */}
-      <div className="grid gap-4 md:grid-cols-2">
-        <div className="border-rewear-border space-y-3 rounded-lg border p-4">
-          <h4 className="text-sm font-semibold">Buyer claim &amp; evidence</h4>
-          <p className="text-sm">{issue.description}</p>
-          <div className="flex flex-wrap gap-2">
-            {buyerEvidence.map((ev) => (
-              <button
-                key={ev.id}
-                type="button"
-                onClick={() => onDownload(ev.id)}
-                className="border-rewear-border hover:bg-rewear-soft inline-flex min-h-11 items-center gap-1.5 rounded-lg border px-3 text-xs font-semibold"
-              >
-                <FileText size={13} />
-                {ev.tags.join(', ') || 'File'}
-              </button>
-            ))}
-          </div>
-          {buyerMessages.map((msg) => (
-            <div
-              key={msg.id}
-              className="bg-rewear-soft space-y-1 rounded-lg p-3 text-xs"
-            >
-              <p className="text-rewear-muted">
-                {formatIctDateTime(msg.createdAt)}
-              </p>
-              <p className="text-sm">{msg.text}</p>
-              {msg.evidenceIds.map((id, i) => (
-                <button
-                  key={id}
-                  type="button"
-                  onClick={() => onDownload(id)}
-                  className="mr-2 font-semibold underline"
-                >
-                  File {i + 1}
-                </button>
-              ))}
-            </div>
-          ))}
+      {/* Buyer Submitted Evidence */}
+      {buyerEvidence.length === 0 ? (
+        <div className="space-y-1">
+          <h4 className="text-sm font-semibold">Buyer evidence (0)</h4>
+          <p className="text-rewear-muted text-xs">No files attached.</p>
         </div>
+      ) : (
+        <DisputeEvidenceList
+          evidence={buyerEvidence}
+          title={`Buyer evidence (${buyerEvidence.length})`}
+          isAdmin
+          onDownload={onDownload}
+        />
+      )}
 
-        <div className="border-rewear-border space-y-3 rounded-lg border p-4">
-          <h4 className="text-sm font-semibold">
-            Seller response &amp; counter-evidence
-          </h4>
-          {sellerMessages.length === 0 ? (
-            <p className="text-rewear-muted text-xs">
-              No seller reply recorded yet. Response SLA:{' '}
-              {formatIctDateTime(issue.sellerRespondBy)}.
-            </p>
-          ) : (
-            sellerMessages.map((msg) => (
-              <div
-                key={msg.id}
-                className="bg-rewear-soft space-y-1 rounded-lg p-3 text-xs"
-              >
-                <p className="text-rewear-muted">
-                  {formatIctDateTime(msg.createdAt)}
-                </p>
-                <p className="text-sm">{msg.text}</p>
-                {msg.evidenceIds.map((id, i) => (
-                  <button
-                    key={id}
-                    type="button"
-                    onClick={() => onDownload(id)}
-                    className="mr-2 font-semibold underline"
-                  >
-                    Counter-evidence {i + 1}
-                  </button>
-                ))}
-              </div>
-            ))
-          )}
-        </div>
+      {/* Conversation & Counter-evidence */}
+      <div className="space-y-2.5">
+        <h4 className="text-sm font-semibold">
+          Conversation ({issueMessages.length})
+        </h4>
+        {!hasSellerReply && (
+          <p className="text-rewear-muted text-xs">
+            No seller reply recorded yet. Seller response due:{' '}
+            {formatIctDateTime(issue.sellerRespondBy)}.
+          </p>
+        )}
+        {issueMessages.length > 0 && (
+          <DisputeMessageList
+            messages={issueMessages}
+            evidence={detail.evidence}
+            isAdmin
+            attachmentPrefix="Attachment"
+            onDownload={onDownload}
+          />
+        )}
       </div>
 
       {issue.status === 'ACTIVE' && (
@@ -192,7 +129,7 @@ export function AdminDisputeIssueCard({
           <button
             type="button"
             onClick={() => onOpenRuling({ issue, mode: 'INITIAL' })}
-            className="bg-rewear-accent text-rewear-text min-h-11 rounded-lg px-5 text-sm font-semibold"
+            className="bg-rewear-accent text-rewear-text hover:bg-rewear-accent/90 min-h-11 cursor-pointer px-5 text-sm font-semibold transition"
           >
             Record ruling
           </button>

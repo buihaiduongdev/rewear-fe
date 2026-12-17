@@ -3,7 +3,7 @@
 import Link from 'next/link';
 
 import { Badge } from '@/shared/components/ui/badge';
-import { ArrowLeft, Truck } from 'lucide-react';
+import { ArrowLeft, Search, Truck } from 'lucide-react';
 
 import {
   SAMPLE_POD_PHOTO_URL,
@@ -17,7 +17,13 @@ export function DemoShipperPage() {
     setOrderCode,
     evidenceUrl,
     setEvidenceUrl,
+    logQuery,
+    setLogQuery,
+    appliedLogQuery,
+    applyLogSearch,
+    clearLogSearch,
     logs,
+    totalLogCount,
     triggerStatus,
     isPending,
     pendingStatus,
@@ -139,32 +145,80 @@ export function DemoShipperPage() {
           )}
         </section>
 
-        {logs.length > 0 && (
+        {totalLogCount > 0 && (
           <section className="space-y-3">
-            <h2 className="text-sm font-semibold">Webhook log</h2>
-            <ul className="divide-rewear-border border-rewear-border divide-y border bg-white">
-              {logs.map((entry) => (
-                <li
-                  key={entry.id}
-                  className="flex items-center justify-between gap-4 px-4 py-3 text-xs"
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <h2 className="text-sm font-semibold">
+                Webhook log ({logs.length})
+              </h2>
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  applyLogSearch();
+                }}
+                className="flex items-center gap-2"
+              >
+                <input
+                  type="search"
+                  aria-label="Search webhook logs"
+                  value={logQuery}
+                  onChange={(e) => setLogQuery(e.target.value)}
+                  placeholder="Tracking code or status"
+                  className="border-rewear-border bg-white px-3 py-1.5 text-xs outline-none focus:border-rewear-text border"
+                />
+                <button
+                  type="submit"
+                  className="bg-rewear-text text-rewear-surface inline-flex cursor-pointer items-center gap-1.5 px-3 py-1.5 text-xs font-semibold"
                 >
-                  <div className="flex items-center gap-2.5">
-                    <span className="font-semibold">{entry.orderCode}</span>
-                    <Badge variant={entry.synced ? 'success' : 'warning'}>
-                      {entry.status}
-                    </Badge>
-                    {!entry.synced && (
-                      <span className="text-rewear-muted">
-                        Shipment not found
-                      </span>
-                    )}
-                  </div>
-                  <span className="text-rewear-muted tabular-nums">
-                    {entry.at}
-                  </span>
-                </li>
-              ))}
-            </ul>
+                  <Search size={12} aria-hidden="true" />
+                  Search
+                </button>
+                {appliedLogQuery && (
+                  <button
+                    type="button"
+                    onClick={clearLogSearch}
+                    className="text-rewear-muted hover:text-rewear-text cursor-pointer text-xs underline"
+                  >
+                    Clear
+                  </button>
+                )}
+              </form>
+            </div>
+            {logs.length === 0 ? (
+              <p className="border-rewear-border text-rewear-muted border bg-white px-4 py-4 text-xs">
+                No log entries match &ldquo;{appliedLogQuery}&rdquo;.
+              </p>
+            ) : (
+              <ul className="divide-rewear-border border-rewear-border divide-y border bg-white">
+                {logs.map((entry) => (
+                  <li
+                    key={entry.id}
+                    className="flex items-center justify-between gap-4 px-4 py-3 text-xs"
+                  >
+                    <div className="flex items-center gap-2.5">
+                      <button
+                        type="button"
+                        onClick={() => setOrderCode(entry.orderCode)}
+                        className="cursor-pointer font-semibold underline-offset-4 hover:underline"
+                      >
+                        {entry.orderCode}
+                      </button>
+                      <Badge variant={entry.synced ? 'success' : 'warning'}>
+                        {entry.status}
+                      </Badge>
+                      {!entry.synced && (
+                        <span className="text-rewear-muted">
+                          Shipment not found
+                        </span>
+                      )}
+                    </div>
+                    <span className="text-rewear-muted tabular-nums">
+                      {entry.at}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
           </section>
         )}
       </main>

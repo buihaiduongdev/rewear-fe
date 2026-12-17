@@ -1,16 +1,15 @@
 'use client';
 
 import {
-  DISPUTE_ISSUE_STATUS_LABELS,
-  DISPUTE_KIND_LABELS,
   formatIctDateTime,
-  getDisputeIssueStatusVariant,
   RETURN_STATE_LABELS,
 } from '@/modules/disputes/api';
+import { DisputeEvidenceList } from '@/modules/disputes/components/DisputeEvidenceList';
+import { DisputeIssueHeader } from '@/modules/disputes/components/DisputeIssueHeader';
 import { DisputeMessageList } from '@/modules/disputes/components/DisputeMessageList';
+import { DisputeReplyForm } from '@/modules/disputes/components/DisputeReplyForm';
 import type { disputeControllerCaseDetail } from '@/shared/api/generated/disputes/disputes';
-import { Badge } from '@/shared/components/ui/badge';
-import { FileText, PackageCheck } from 'lucide-react';
+import { PackageCheck } from 'lucide-react';
 
 import { SellerReturnRulingCard } from './SellerReturnRulingCard';
 
@@ -25,6 +24,7 @@ export function SellerReturnIssueCard({
   renderedAt,
   replyText,
   setReplyText,
+  replyFiles,
   setReplyFiles,
   isReplying,
   onSubmitReply,
@@ -41,6 +41,7 @@ export function SellerReturnIssueCard({
   renderedAt: number;
   replyText: string;
   setReplyText: (value: string) => void;
+  replyFiles: File[];
   setReplyFiles: (files: File[]) => void;
   isReplying: boolean;
   onSubmitReply: (orderId: string, issueId: string) => void;
@@ -69,24 +70,13 @@ export function SellerReturnIssueCard({
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h3 className="font-semibold">{DISPUTE_KIND_LABELS[issue.kind]}</h3>
-          {issue.productTitle && (
-            <p className="text-sm font-medium">{issue.productTitle}</p>
-          )}
-          <p className="mt-1 text-sm leading-6">{issue.description}</p>
-        </div>
-        <Badge variant={getDisputeIssueStatusVariant(issue.status)}>
-          {DISPUTE_ISSUE_STATUS_LABELS[issue.status]}
-        </Badge>
-      </div>
+      <DisputeIssueHeader issue={issue} />
 
-      {/* SLA Bar */}
-      <div className="bg-rewear-soft grid gap-3 rounded-lg p-4 text-xs sm:grid-cols-2">
+      {/* Deadlines */}
+      <div className="border-rewear-border bg-rewear-soft grid gap-3 border p-4 text-xs sm:grid-cols-2">
         <div>
           <span className="text-rewear-muted block font-semibold">
-            Seller response SLA
+            Seller response due
           </span>
           <span className="mt-0.5 block">
             {formatIctDateTime(issue.sellerRespondBy)}
@@ -107,28 +97,18 @@ export function SellerReturnIssueCard({
       </div>
 
       {/* Buyer Evidence */}
-      <div className="space-y-2">
-        <h4 className="text-sm font-semibold">
-          Buyer evidence ({issueEvidence.length})
-        </h4>
-        {issueEvidence.length === 0 ? (
+      {issueEvidence.length === 0 ? (
+        <div className="space-y-2">
+          <h4 className="text-sm font-semibold">Buyer evidence (0)</h4>
           <p className="text-rewear-muted text-xs">No files attached.</p>
-        ) : (
-          <div className="flex flex-wrap gap-2">
-            {issueEvidence.map((ev) => (
-              <button
-                key={ev.id}
-                type="button"
-                onClick={() => onDownload(ev.id)}
-                className="border-rewear-border hover:bg-rewear-soft inline-flex min-h-11 items-center gap-2 rounded-lg border px-3 text-xs font-semibold"
-              >
-                <FileText size={14} />
-                {ev.tags.join(', ') || 'Evidence'}
-              </button>
-            ))}
-          </div>
-        )}
-      </div>
+        </div>
+      ) : (
+        <DisputeEvidenceList
+          evidence={issueEvidence}
+          title={`Buyer evidence (${issueEvidence.length})`}
+          onDownload={onDownload}
+        />
+      )}
 
       {/* Conversation Thread */}
       {messages.length > 0 && (
@@ -136,6 +116,7 @@ export function SellerReturnIssueCard({
           <h4 className="text-sm font-semibold">Replies ({messages.length})</h4>
           <DisputeMessageList
             messages={messages}
+            evidence={detail.evidence}
             attachmentPrefix="Counter-evidence"
             onDownload={onDownload}
           />
@@ -144,43 +125,21 @@ export function SellerReturnIssueCard({
 
       {/* Seller Response Form */}
       {issue.status === 'ACTIVE' && (
-        <form
-          className="border-rewear-border space-y-3 rounded-lg border p-4"
-          onSubmit={(e) => {
-            e.preventDefault();
-            onSubmitReply(detail.orderId, issue.id);
-          }}
-        >
-          <h4 className="text-sm font-semibold">
-            Submit seller response &amp; counter-evidence
-          </h4>
-          <textarea
-            rows={3}
-            required
-            maxLength={2000}
-            value={replyText}
-            onChange={(e) => setReplyText(e.target.value)}
-            placeholder="Explain your packing record, disclosed flaws, or shipping details…"
-            className="border-rewear-border w-full rounded-lg border p-2.5 text-sm"
-          />
-          <label className="grid gap-1 text-xs font-semibold">
-            Counter-evidence photos/video (optional)
-            <input
-              type="file"
-              multiple
-              accept="image/jpeg,image/png,image/webp,video/mp4,video/webm"
-              onChange={(e) => setReplyFiles(Array.from(e.target.files ?? []))}
-              className="font-normal"
-            />
-          </label>
-          <button
-            type="submit"
-            disabled={isReplying || !replyText.trim()}
-            className="bg-rewear-accent text-rewear-text min-h-11 rounded-lg px-5 text-sm font-semibold disabled:opacity-50"
-          >
-            {isReplying ? 'Submitting…' : 'Send seller response'}
-          </button>
-        </form>
+        <DisputeReplyForm
+          idPrefix={`seller-dispute-reply-${issue.id}`}
+          title="Submit seller response & counter-evidence"
+          placeholder="Explain your packing record, disclosed flaws, or shipping details…"
+          fileLabel="Counter-evidence photos/video (optional)"
+          value={replyText}
+          files={replyFiles}
+          pending={isReplying}
+          submitLabel="Send seller response"
+          pendingLabel="Submitting…"
+          submitClassName="bg-rewear-accent text-rewear-text"
+          onChangeText={setReplyText}
+          onChangeFiles={setReplyFiles}
+          onSubmit={() => onSubmitReply(detail.orderId, issue.id)}
+        />
       )}
 
       {/* Ruling & Return Receipt Confirmation */}

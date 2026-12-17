@@ -121,6 +121,7 @@ export function useBuyerDisputePanel({
     setReplyIssueId,
     replyText,
     setReplyText,
+    replyFiles,
     setReplyFiles,
     replyError,
     replyPending: replyMutation.isPending,

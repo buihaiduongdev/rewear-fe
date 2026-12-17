@@ -39,7 +39,6 @@ export function useSellerReturns({
   const [replyFiles, setReplyFiles] = useState<File[]>([]);
   const [appealReason, setAppealReason] = useState('');
   const [actionError, setActionError] = useState('');
-  const [actionSuccess, setActionSuccess] = useState('');
   const [renderedAt] = useState(() => Date.now());
 
   const listQuery = useQuery({
@@ -84,11 +83,9 @@ export function useSellerReturns({
       setReplyText('');
       setReplyFiles([]);
       setActionError('');
-      setActionSuccess('Your response has been submitted.');
       await Promise.all([listQuery.refetch(), detailQuery.refetch()]);
     },
     onError: (err) => {
-      setActionSuccess('');
       setActionError(getApiErrorMessage(err));
     },
   });
@@ -98,11 +95,9 @@ export function useSellerReturns({
       disputeControllerConfirmReturnReceipt(returnId),
     onSuccess: async () => {
       setActionError('');
-      setActionSuccess('Return receipt confirmed.');
       await Promise.all([listQuery.refetch(), detailQuery.refetch()]);
     },
     onError: (err) => {
-      setActionSuccess('');
       setActionError(getApiErrorMessage(err));
     },
   });
@@ -116,11 +111,9 @@ export function useSellerReturns({
     onSuccess: async () => {
       setAppealReason('');
       setActionError('');
-      setActionSuccess('Reconsideration appeal submitted.');
       await Promise.all([listQuery.refetch(), detailQuery.refetch()]);
     },
     onError: (err) => {
-      setActionSuccess('');
       setActionError(getApiErrorMessage(err));
     },
   });
@@ -132,10 +125,9 @@ export function useSellerReturns({
     });
   };
 
-  const selectCase = (item: DisputeCaseView) => {
+  const selectCase = (item: DisputeCaseView | null) => {
     setSelectedCase(item);
     setActionError('');
-    setActionSuccess('');
   };
 
   const submitReply = (orderId: string, issueId: string) => {
@@ -172,6 +164,7 @@ export function useSellerReturns({
     refetchDetail: () => void detailQuery.refetch(),
     replyText,
     setReplyText,
+    replyFiles,
     setReplyFiles,
     isReplying: replyMutation.isPending,
     submitReply,
@@ -183,7 +176,6 @@ export function useSellerReturns({
     confirmReceipt: (returnId: string) =>
       confirmReceiptMutation.mutate(returnId),
     actionError,
-    actionSuccess,
     renderedAt,
     handleDownload,
   };

@@ -6,6 +6,7 @@ import {
   DialogDescription,
   DialogTitle,
 } from '@/shared/components/ui/dialog';
+import { MediaPickerField } from '@/shared/components/ui/media-picker-field';
 import { Select } from '@/shared/components/ui/select';
 import { AlertCircle, Package } from 'lucide-react';
 
@@ -97,15 +98,12 @@ export function ReportIssueDialog({
               {...register('description')}
             />
           </label>
-          <label className="grid gap-1">
-            Evidence
-            <input
-              type="file"
-              multiple
-              accept="image/jpeg,image/png,image/webp,video/mp4,video/webm"
-              onChange={(e) => setFiles(Array.from(e.target.files ?? []))}
-            />
-          </label>
+          <MediaPickerField
+            id="report-issue-evidence"
+            label="Evidence"
+            files={files}
+            onFilesChange={setFiles}
+          />
           {files.length > 0 && (
             <fieldset className="space-y-2">
               <legend>What do these files show?</legend>

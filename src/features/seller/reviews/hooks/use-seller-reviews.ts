@@ -9,15 +9,19 @@ import {
 } from '@/shared/api/generated/shop-ratings/shop-ratings';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
+const REVIEWS_PAGE_SIZE = 50;
+
 export function useSellerReviews(shopId: string | undefined, enabled: boolean) {
   const queryClient = useQueryClient();
+  const [page, setPage] = useState(1);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [drafts, setDrafts] = useState<Record<string, string>>({});
   const [error, setError] = useState<string | null>(null);
+  const offset = (page - 1) * REVIEWS_PAGE_SIZE;
 
   const query = useQuery({
-    queryKey: ['ratings', 'shop', shopId],
-    queryFn: () => ratingsControllerShop(shopId!, { offset: 0 }),
+    queryKey: ['ratings', 'shop', shopId, offset],
+    queryFn: () => ratingsControllerShop(shopId!, { offset }),
     enabled: Boolean(enabled && shopId),
     meta: { skipErrorToast: true },
   });
@@ -62,6 +66,9 @@ export function useSellerReviews(shopId: string | undefined, enabled: boolean) {
 
   return {
     query,
+    page,
+    setPage,
+    pageSize: REVIEWS_PAGE_SIZE,
     editingId,
     setEditingId,
     drafts,

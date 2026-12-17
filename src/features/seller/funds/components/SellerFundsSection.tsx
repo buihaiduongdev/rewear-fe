@@ -99,21 +99,11 @@ export function SellerFundsSection({
               type="button"
               onClick={() => setWithdrawOpen(true)}
               disabled={Boolean(withdrawalBlockedReason)}
-              aria-describedby={
-                withdrawalBlockedReason ? 'withdrawal-unavailable' : undefined
-              }
+              title={withdrawalBlockedReason ?? undefined}
               className="bg-rewear-accent text-rewear-text hover:bg-rewear-accent/90 min-h-12 w-full px-6 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto sm:min-w-[240px]"
             >
               Request withdrawal
             </button>
-            {withdrawalBlockedReason && (
-              <p
-                id="withdrawal-unavailable"
-                className="text-rewear-muted text-xs"
-              >
-                {withdrawalBlockedReason}
-              </p>
-            )}
           </div>
         </div>
 
@@ -162,9 +152,6 @@ export function SellerFundsSection({
             ) : (
               <div className="text-sm">
                 <p className="font-semibold">No bank account added</p>
-                <p className="text-rewear-muted text-xs">
-                  Choose the account where you want to receive payouts.
-                </p>
               </div>
             )}
           </div>
