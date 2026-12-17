@@ -8,7 +8,7 @@ import { ListPagination } from '@/shared/components/marketplace/ListPagination';
 import { ProductPhoto } from '@/shared/components/marketplace/ProductPhoto';
 import { Badge } from '@/shared/components/ui/badge';
 import { Select } from '@/shared/components/ui/select';
-import { Search, SlidersHorizontal } from 'lucide-react';
+import { MoreHorizontal, Search, SlidersHorizontal } from 'lucide-react';
 
 import type { SellerProductItem } from '../../workspace/types';
 
@@ -40,6 +40,11 @@ interface SellerProductsPageProps {
   onSearchTermChange?: (value: string) => void;
   statusFilter?: 'All' | SellerProductItem['status'];
   onStatusFilterChange?: (value: 'All' | SellerProductItem['status']) => void;
+  pendingProductId?: string;
+  onProductAction?: (
+    productId: string,
+    action: 'hide' | 'submit' | 'cancel',
+  ) => void;
 }
 
 export function SellerProductsPage({
@@ -55,11 +60,36 @@ export function SellerProductsPage({
   onSearchTermChange,
   statusFilter: controlledStatusFilter,
   onStatusFilterChange,
+  pendingProductId,
+  onProductAction,
 }: SellerProductsPageProps) {
   const [localSearchTerm, setLocalSearchTerm] = React.useState('');
   const [localStatusFilter, setLocalStatusFilter] = React.useState<
     'All' | SellerProductItem['status']
   >('All');
+  const [openMenuId, setOpenMenuId] = React.useState<string | null>(null);
+  const menuContainerRef = React.useRef<HTMLDivElement | null>(null);
+
+  React.useEffect(() => {
+    if (!openMenuId) return;
+    const handlePointerDown = (event: MouseEvent) => {
+      if (
+        menuContainerRef.current &&
+        !menuContainerRef.current.contains(event.target as Node)
+      ) {
+        setOpenMenuId(null);
+      }
+    };
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setOpenMenuId(null);
+    };
+    document.addEventListener('mousedown', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [openMenuId]);
   const searchTerm =
     onSearchTermChange !== undefined
       ? (controlledSearchTerm ?? '')
@@ -157,8 +187,8 @@ export function SellerProductsPage({
                 <th className="px-4 py-3 font-semibold">Product</th>
                 <th className="w-36 px-4 py-3 font-semibold">Price</th>
                 <th className="w-44 px-4 py-3 font-semibold">Status</th>
-                <th className="w-28 px-4 py-3 text-right font-semibold">
-                  Action
+                <th className="w-20 px-4 py-3 text-right font-semibold">
+                  Actions
                 </th>
               </tr>
             </thead>
@@ -224,12 +254,83 @@ export function SellerProductsPage({
                         Locked
                       </span>
                     ) : (
-                      <Link
-                        href={`/selling/new?id=${encodeURIComponent(item.id)}`}
-                        className="text-rewear-text text-sm font-semibold hover:underline"
+                      <div
+                        ref={
+                          openMenuId === item.id ? menuContainerRef : undefined
+                        }
+                        className="relative inline-block text-left"
                       >
-                        Edit
-                      </Link>
+                        <button
+                          type="button"
+                          aria-label={`Actions for ${item.title}`}
+                          aria-expanded={openMenuId === item.id}
+                          aria-haspopup="menu"
+                          disabled={pendingProductId === item.id}
+                          onClick={() =>
+                            setOpenMenuId((prev) =>
+                              prev === item.id ? null : item.id,
+                            )
+                          }
+                          className="text-rewear-muted hover:bg-rewear-soft hover:text-rewear-text inline-flex size-9 cursor-pointer items-center justify-center transition disabled:opacity-50"
+                        >
+                          <MoreHorizontal size={16} aria-hidden="true" />
+                        </button>
+
+                        {openMenuId === item.id && (
+                          <div
+                            role="menu"
+                            className="border-rewear-border bg-rewear-surface absolute right-0 z-30 mt-1 w-44 border p-1 shadow-lg"
+                          >
+                            <Link
+                              role="menuitem"
+                              href={`/selling/new?id=${encodeURIComponent(item.id)}`}
+                              onClick={() => setOpenMenuId(null)}
+                              className="text-rewear-text hover:bg-rewear-soft block w-full px-3 py-2 text-left text-sm font-medium"
+                            >
+                              Edit
+                            </Link>
+                            {onProductAction && item.status === 'Active' && (
+                              <button
+                                type="button"
+                                role="menuitem"
+                                onClick={() => {
+                                  setOpenMenuId(null);
+                                  onProductAction(item.id, 'hide');
+                                }}
+                                className="text-rewear-text hover:bg-rewear-soft block w-full cursor-pointer px-3 py-2 text-left text-sm font-medium"
+                              >
+                                Hide
+                              </button>
+                            )}
+                            {onProductAction && item.status === 'Draft' && (
+                              <button
+                                type="button"
+                                role="menuitem"
+                                onClick={() => {
+                                  setOpenMenuId(null);
+                                  onProductAction(item.id, 'submit');
+                                }}
+                                className="text-rewear-text hover:bg-rewear-soft block w-full cursor-pointer px-3 py-2 text-left text-sm font-medium"
+                              >
+                                Submit for review
+                              </button>
+                            )}
+                            {onProductAction && item.status === 'In review' && (
+                              <button
+                                type="button"
+                                role="menuitem"
+                                onClick={() => {
+                                  setOpenMenuId(null);
+                                  onProductAction(item.id, 'cancel');
+                                }}
+                                className="text-rewear-text hover:bg-rewear-soft block w-full cursor-pointer px-3 py-2 text-left text-sm font-medium"
+                              >
+                                Cancel submission
+                              </button>
+                            )}
+                          </div>
+                        )}
+                      </div>
                     )}
                   </td>
                 </tr>

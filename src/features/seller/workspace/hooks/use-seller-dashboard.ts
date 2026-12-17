@@ -3,9 +3,19 @@
 import { useMemo, useState } from 'react';
 
 import { useShopMemberships } from '@/modules/shop/hooks/use-shop-memberships';
-import { useProductControllerFindMine } from '@/shared/api/query-generated/products/products';
+import { getApiErrorMessage } from '@/shared/api/api-error';
+import {
+  moderationControllerCancelSubmission,
+  moderationControllerSubmit,
+} from '@/shared/api/query-generated/moderation/moderation';
+import {
+  productControllerUpdate,
+  useProductControllerFindMine,
+} from '@/shared/api/query-generated/products/products';
+import { useToastStore } from '@/shared/stores/toast.store';
 import { formatCondition, formatPrice } from '@/shared/utils/product';
 import { searchUrlUpdateOptions } from '@/shared/utils/search-params.util';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useSession } from 'next-auth/react';
 import { useQueryStates } from 'nuqs';
 
@@ -15,6 +25,8 @@ import { sellerDashboardSearchParams } from '../utils/seller-dashboard-search-pa
 import { SELLER_PRODUCT_STATUS_FILTERS } from '../utils/seller-tab.util';
 
 export function useSellerDashboard() {
+  const queryClient = useQueryClient();
+  const addToast = useToastStore((s) => s.addToast);
   const { data: session, status } = useSession();
   const [
     {
@@ -95,6 +107,48 @@ export function useSellerDashboard() {
     }));
   }, [myProductsQuery.data?.data]);
 
+  const productActionMutation = useMutation({
+    mutationFn: async ({
+      productId,
+      action,
+    }: {
+      productId: string;
+      action: 'hide' | 'submit' | 'cancel';
+    }) => {
+      const request = { headers: { 'X-Shop-Id': shopId } };
+      if (action === 'hide') {
+        return productControllerUpdate(productId, {}, request);
+      }
+      if (action === 'submit') {
+        return moderationControllerSubmit(productId, request);
+      }
+      return moderationControllerCancelSubmission(productId, request);
+    },
+    onSuccess: async (_data, vars) => {
+      await queryClient.invalidateQueries({
+        queryKey: ['seller-my-products', shopId],
+      });
+      const titles = {
+        hide: 'Listing moved to draft',
+        submit: 'Submitted for review',
+        cancel: 'Submission cancelled',
+      };
+      addToast({
+        type: 'success',
+        title: titles[vars.action],
+        durationMs: 3000,
+      });
+    },
+    onError: (error) => {
+      addToast({
+        type: 'error',
+        title: 'Action failed',
+        description: getApiErrorMessage(error),
+        durationMs: 4000,
+      });
+    },
+  });
+
   return {
     enabled,
     memberships,
@@ -118,5 +172,12 @@ export function useSellerDashboard() {
     setProductSearch,
     productStatus,
     setProductStatus,
+    pendingProductId: productActionMutation.isPending
+      ? productActionMutation.variables?.productId
+      : undefined,
+    onProductAction: (
+      productId: string,
+      action: 'hide' | 'submit' | 'cancel',
+    ) => productActionMutation.mutate({ productId, action }),
   };
 }
