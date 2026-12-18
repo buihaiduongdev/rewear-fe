@@ -23,13 +23,9 @@ export function AdminPaymentRefundsPage() {
   return (
     <AdminWorkspaceLayout activeNav="refunds" title="Payment refunds">
       <div className="space-y-6">
-        <header className="space-y-2">
-          <h1 className="text-[28px] font-semibold">Late-payment refunds</h1>
-          <p className="text-rewear-muted text-sm">
-            Track payments that could not become orders. Completed refunds were
-            credited to the buyer&apos;s Rewear wallet.
-          </p>
-        </header>
+        <h1 className="text-[28px] leading-[34px] font-semibold tracking-[-0.02em] sm:text-[36px] sm:leading-[42px]">
+          Late-payment refunds
+        </h1>
         <div className="flex flex-wrap items-end justify-between gap-4">
           <label className="grid gap-2 text-sm">
             <span className="font-semibold">Refund status</span>
@@ -78,30 +74,30 @@ export function AdminPaymentRefundsPage() {
               <caption className="text-rewear-muted px-4 py-3 text-left">
                 Latest 100 payments matching this status
               </caption>
-              <thead className="bg-rewear-soft">
+              <thead className="border-rewear-border text-rewear-muted border-b bg-transparent text-sm font-semibold">
                 <tr>
-                  <th scope="col" className="p-4">
+                  <th scope="col" className="px-4 py-3 font-semibold">
                     Payment / bank reference
                   </th>
-                  <th scope="col" className="p-4">
+                  <th scope="col" className="px-4 py-3 font-semibold">
                     Provider
                   </th>
-                  <th scope="col" className="p-4">
+                  <th scope="col" className="px-4 py-3 font-semibold">
                     Amount
                   </th>
-                  <th scope="col" className="p-4">
+                  <th scope="col" className="px-4 py-3 font-semibold">
                     Status
                   </th>
-                  <th scope="col" className="p-4">
+                  <th scope="col" className="px-4 py-3 font-semibold">
                     Recorded
                   </th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody className="divide-rewear-border divide-y">
                 {refunds.map((refund) => (
                   <tr
                     key={refund.paymentId}
-                    className="border-rewear-border border-t"
+                    className="hover:bg-rewear-soft/30 transition"
                   >
                     <td className="p-4 text-xs">
                       <p title={refund.paymentId}>

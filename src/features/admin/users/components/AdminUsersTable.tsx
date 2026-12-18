@@ -3,6 +3,7 @@
 import { formatIctDateTime } from '@/modules/disputes/api';
 import type { UserControllerFindAll200DataDataItem } from '@/shared/api/models';
 import { ListPagination } from '@/shared/components/marketplace/ListPagination';
+import { Button } from '@/shared/components/ui/button';
 
 export function AdminUsersTable({
   users,
@@ -26,7 +27,7 @@ export function AdminUsersTable({
   onPageChange: (nextPage: number) => void;
 }) {
   return (
-    <section className="border-rewear-border overflow-hidden rounded-lg border bg-white">
+    <section className="border-rewear-border overflow-hidden border bg-white">
       {isPending ? (
         <p role="status" className="text-rewear-muted p-6 text-sm">
           Loading users…
@@ -50,13 +51,13 @@ export function AdminUsersTable({
         <>
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead className="border-rewear-border bg-rewear-soft text-rewear-muted border-b text-xs font-semibold">
+              <thead className="border-rewear-border text-rewear-muted border-b bg-transparent text-sm font-semibold">
                 <tr>
-                  <th className="px-4 py-3">Account</th>
-                  <th className="px-4 py-3">Role</th>
-                  <th className="px-4 py-3">Status</th>
-                  <th className="px-4 py-3">Joined</th>
-                  <th className="px-4 py-3 text-right">Action</th>
+                  <th className="px-4 py-3 font-semibold">Account</th>
+                  <th className="px-4 py-3 font-semibold">Role</th>
+                  <th className="px-4 py-3 font-semibold">Status</th>
+                  <th className="px-4 py-3 font-semibold">Joined</th>
+                  <th className="px-4 py-3 text-right font-semibold">Action</th>
                 </tr>
               </thead>
               <tbody className="divide-rewear-border divide-y">
@@ -82,13 +83,13 @@ export function AdminUsersTable({
                       {formatIctDateTime(user.createdAt)}
                     </td>
                     <td className="px-4 py-3.5 text-right">
-                      <button
-                        type="button"
+                      <Button
+                        variant="outline"
+                        size="sm"
                         onClick={() => onSelectUser(user)}
-                        className="min-h-11 text-xs font-semibold underline"
                       >
                         Manage
-                      </button>
+                      </Button>
                     </td>
                   </tr>
                 ))}

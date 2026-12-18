@@ -2,13 +2,14 @@
 
 import { AdminWorkspaceLayout } from '@/features/admin/AdminWorkspaceLayout';
 import { formatIctDateTime } from '@/modules/disputes/api';
+import { UnderlineTabs } from '@/shared/components/marketplace/UnderlineTabs';
 import {
   Dialog,
   DialogContent,
   DialogDescription,
   DialogTitle,
 } from '@/shared/components/ui/dialog';
-import { Search } from 'lucide-react';
+import { SearchInput } from '@/shared/components/ui/search-input';
 
 import {
   type DirectoryTab,
@@ -20,10 +21,10 @@ import { AdminUsersTable } from './AdminUsersTable';
 import { KycReviewModal } from './KycReviewModal';
 import { UserAccountModal } from './UserAccountModal';
 
-const DIRECTORY_TABS: readonly (readonly [DirectoryTab, string])[] = [
-  ['users', 'Users'],
-  ['shops', 'Shops'],
-  ['kyc', 'Owner KYC'],
+const DIRECTORY_TABS: readonly { key: DirectoryTab; label: string }[] = [
+  { key: 'users', label: 'Users' },
+  { key: 'shops', label: 'Shops' },
+  { key: 'kyc', label: 'Owner KYC' },
 ];
 
 export function AdminUsersShopsPage() {
@@ -67,35 +68,16 @@ export function AdminUsersShopsPage() {
   return (
     <AdminWorkspaceLayout activeNav="users" title="Users & Shops">
       <div className="space-y-6">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <h1 className="text-[28px] leading-[36px] font-semibold tracking-[-0.02em]">
-              Users, shops &amp; KYC
-            </h1>
-            <p className="text-rewear-muted mt-1 text-sm">
-              Manage marketplace accounts, active shops, and owner identity
-              verification applications.
-            </p>
-          </div>
-          <div className="flex gap-2" role="tablist">
-            {DIRECTORY_TABS.map(([key, label]) => (
-              <button
-                key={key}
-                type="button"
-                role="tab"
-                aria-selected={tab === key}
-                onClick={() => handleTabChange(key)}
-                className={`min-h-11 rounded-lg px-4 text-sm font-semibold transition-colors ${
-                  tab === key
-                    ? 'bg-rewear-text text-white'
-                    : 'bg-rewear-soft text-rewear-text hover:bg-rewear-border/60'
-                }`}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-        </div>
+        <h1 className="text-[28px] leading-[34px] font-semibold tracking-[-0.02em] sm:text-[36px] sm:leading-[42px]">
+          Users, shops &amp; KYC
+        </h1>
+
+        <UnderlineTabs
+          ariaLabel="Directory sections"
+          tabs={DIRECTORY_TABS}
+          activeTab={tab}
+          onChange={handleTabChange}
+        />
 
         {feedbackSuccess && (
           <p
@@ -108,21 +90,17 @@ export function AdminUsersShopsPage() {
 
         <div className="flex flex-wrap items-center gap-3">
           {tab !== 'kyc' && (
-            <div className="border-rewear-border flex min-h-11 flex-1 items-center gap-2 rounded-lg border bg-white px-3 sm:max-w-sm">
-              <Search size={16} className="text-rewear-muted shrink-0" />
-              <input
-                type="search"
-                value={search}
-                onChange={(e) => handleSearchChange(e.target.value)}
-                placeholder={
-                  tab === 'users'
-                    ? 'Search name or email…'
-                    : 'Search shop name…'
-                }
-                aria-label="Search accounts"
-                className="w-full bg-transparent text-sm outline-none"
-              />
-            </div>
+            <SearchInput
+              wrapperClassName="flex-1 sm:max-w-sm"
+              value={search}
+              onChange={(e) => handleSearchChange(e.target.value)}
+              placeholder={
+                tab === 'users'
+                  ? 'Search name or email…'
+                  : 'Search shop name…'
+              }
+              aria-label="Search accounts"
+            />
           )}
         </div>
 

@@ -1,6 +1,7 @@
 'use client';
 
 import { getApiErrorMessage } from '@/shared/api/api-error';
+import { UnderlineTabs } from '@/shared/components/marketplace/UnderlineTabs';
 import { Button } from '@/shared/components/ui/button';
 import {
   Dialog,
@@ -9,14 +10,17 @@ import {
   DialogTitle,
 } from '@/shared/components/ui/dialog';
 import { formatPrice } from '@/shared/utils/product';
-import { Tabs } from '@base-ui/react/tabs';
 
 import { useCodReceiptWorkspace } from '../hooks/use-cod-receipt-workspace';
 import { remainingBalance } from '../utils/cod-receipt.util';
 import { ReceiptForm } from './ReceiptForm';
 import { ReceiptHistory } from './ReceiptHistory';
 import { ReceiptQueueItem } from './ReceiptQueueItem';
-import { ReceiptTab } from './ReceiptTab';
+
+const COD_RECEIPT_TAB_OPTIONS = [
+  { key: 'queue', label: 'Awaiting reconciliation' },
+  { key: 'history', label: 'History' },
+] as const;
 
 export function CodReceiptWorkspace({ userId }: { userId: string }) {
   const {
@@ -42,37 +46,20 @@ export function CodReceiptWorkspace({ userId }: { userId: string }) {
   } = useCodReceiptWorkspace(userId);
 
   return (
-    <section className="space-y-4" aria-labelledby="cod-receipts-heading">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="space-y-1">
-          <h1 id="cod-receipts-heading" className="text-xl font-semibold">
-            COD receipt reconciliation
-          </h1>
-          <p className="text-rewear-muted max-w-xl text-sm">
-            Record confirmed transfers using your bank statement and carrier fee
-            evidence. Incomplete reconciliation keeps the seller payout on hold.
-          </p>
-        </div>
-        <Button
-          variant="outline"
-          disabled={isBusy}
-          onClick={() => void activeQuery.refetch()}
-        >
-          Refresh
-        </Button>
-      </div>
-      <Tabs.Root
-        value={tab}
-        onValueChange={handleTabChange}
-        className="space-y-4"
+    <section className="space-y-6" aria-labelledby="cod-receipts-heading">
+      <h1
+        id="cod-receipts-heading"
+        className="text-[28px] leading-[34px] font-semibold tracking-[-0.02em] sm:text-[36px] sm:leading-[42px]"
       >
-        <Tabs.List
-          aria-label="COD receipt views"
-          className="border-rewear-border flex gap-4 border-b"
-        >
-          <ReceiptTab value="queue">Awaiting reconciliation</ReceiptTab>
-          <ReceiptTab value="history">History</ReceiptTab>
-        </Tabs.List>
+        COD receipt reconciliation
+      </h1>
+      <div className="space-y-4">
+        <UnderlineTabs
+          ariaLabel="COD receipt views"
+          tabs={COD_RECEIPT_TAB_OPTIONS}
+          activeTab={tab}
+          onChange={handleTabChange}
+        />
         {activeQuery.isPending && (
           <p role="status">
             {tab === 'queue'
@@ -83,39 +70,67 @@ export function CodReceiptWorkspace({ userId }: { userId: string }) {
         {activeQuery.isError && (
           <p role="alert">{getApiErrorMessage(activeQuery.error)}</p>
         )}
-        <Tabs.Panel value="queue" className="space-y-4">
-          {notice && (
-            <p role="status" className="text-sm">
-              {notice}
-            </p>
-          )}
-          {queue.isSuccess && items.length === 0 && (
-            <p className="text-rewear-muted text-sm">
-              No COD receipts awaiting reconciliation.
-            </p>
-          )}
-          {items.length > 0 && (
-            <ul className="space-y-3">
-              {items.map((item) => (
-                <ReceiptQueueItem
-                  key={item.orderId}
-                  item={item}
-                  isBusy={isBusy}
-                  onRecord={() => handleSelectReceipt(item)}
-                />
-              ))}
-            </ul>
-          )}
-        </Tabs.Panel>
-        <Tabs.Panel value="history">
-          {history.isSuccess && historyItems.length === 0 && (
-            <p className="text-rewear-muted text-sm">
-              No recorded COD receipts.
-            </p>
-          )}
-          {historyItems.length > 0 && <ReceiptHistory items={historyItems} />}
-        </Tabs.Panel>
-      </Tabs.Root>
+        {tab === 'queue' && (
+          <div className="space-y-4">
+            {notice && (
+              <p role="status" className="text-sm">
+                {notice}
+              </p>
+            )}
+            {queue.isSuccess && items.length === 0 && (
+              <p className="text-rewear-muted text-sm">
+                No COD receipts awaiting reconciliation.
+              </p>
+            )}
+            {items.length > 0 && (
+              <div className="border-rewear-border overflow-hidden border bg-white">
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left text-sm">
+                    <thead className="border-rewear-border text-rewear-muted border-b bg-transparent text-sm font-semibold">
+                      <tr>
+                        <th className="px-4 py-3 font-semibold">Order</th>
+                        <th className="px-4 py-3 font-semibold">
+                          Still to reconcile
+                        </th>
+                        <th className="px-4 py-3 font-semibold">
+                          Expected COD
+                        </th>
+                        <th className="px-4 py-3 font-semibold">
+                          Cash received
+                        </th>
+                        <th className="px-4 py-3 font-semibold">Carrier fee</th>
+                        <th className="px-4 py-3 text-right font-semibold">
+                          Actions
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-rewear-border divide-y">
+                      {items.map((item) => (
+                        <ReceiptQueueItem
+                          key={item.orderId}
+                          item={item}
+                          isBusy={isBusy}
+                          onRecord={() => handleSelectReceipt(item)}
+                        />
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+        {tab === 'history' && (
+          <div>
+            {history.isSuccess && historyItems.length === 0 && (
+              <p className="text-rewear-muted text-sm">
+                No recorded COD receipts.
+              </p>
+            )}
+            {historyItems.length > 0 && <ReceiptHistory items={historyItems} />}
+          </div>
+        )}
+      </div>
       {(offsets.length > 1 || nextOffset != null) && (
         <div className="flex gap-2">
           <Button

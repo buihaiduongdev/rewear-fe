@@ -7,8 +7,9 @@ import Link from 'next/link';
 import { ListPagination } from '@/shared/components/marketplace/ListPagination';
 import { ProductPhoto } from '@/shared/components/marketplace/ProductPhoto';
 import { Badge } from '@/shared/components/ui/badge';
+import { SearchInput } from '@/shared/components/ui/search-input';
 import { Select } from '@/shared/components/ui/select';
-import { MoreHorizontal, Search, SlidersHorizontal } from 'lucide-react';
+import { MoreHorizontal, SlidersHorizontal } from 'lucide-react';
 
 import type { SellerProductItem } from '../../workspace/types';
 
@@ -123,16 +124,12 @@ export function SellerProductsPage({
       <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <div className="flex flex-1 flex-col gap-3 sm:flex-row sm:items-center">
           {/* Search Input: Figma 71:423 */}
-          <div className="bg-rewear-soft relative flex h-11 w-full max-w-md items-center px-4">
-            <Search size={16} className="text-rewear-muted mr-2 shrink-0" />
-            <input
-              type="text"
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              placeholder="Search products by title or code"
-              className="text-rewear-text placeholder:text-rewear-muted w-full bg-transparent text-sm outline-none"
-            />
-          </div>
+          <SearchInput
+            type="text"
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            placeholder="Search products by title or code"
+          />
 
           {/* Status Dropdown: Figma 53:1158 */}
           <Select

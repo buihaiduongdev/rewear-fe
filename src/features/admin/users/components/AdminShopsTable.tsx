@@ -2,6 +2,7 @@
 
 import { formatIctDateTime } from '@/modules/disputes/api';
 import type { ShopControllerFindAll200DataDataItem } from '@/shared/api/models';
+import { Button } from '@/shared/components/ui/button';
 
 export function AdminShopsTable({
   shops,
@@ -17,7 +18,7 @@ export function AdminShopsTable({
   onSelectShop: (shop: ShopControllerFindAll200DataDataItem) => void;
 }) {
   return (
-    <section className="border-rewear-border overflow-hidden rounded-lg border bg-white">
+    <section className="border-rewear-border overflow-hidden border bg-white">
       {isPending ? (
         <p role="status" className="text-rewear-muted p-6 text-sm">
           Loading shops…
@@ -40,12 +41,12 @@ export function AdminShopsTable({
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
-            <thead className="border-rewear-border bg-rewear-soft text-rewear-muted border-b text-xs font-semibold">
+            <thead className="border-rewear-border text-rewear-muted border-b bg-transparent text-sm font-semibold">
               <tr>
-                <th className="px-4 py-3">Shop</th>
-                <th className="px-4 py-3">Status</th>
-                <th className="px-4 py-3">Created</th>
-                <th className="px-4 py-3 text-right">Action</th>
+                <th className="px-4 py-3 font-semibold">Shop</th>
+                <th className="px-4 py-3 font-semibold">Status</th>
+                <th className="px-4 py-3 font-semibold">Created</th>
+                <th className="px-4 py-3 text-right font-semibold">Action</th>
               </tr>
             </thead>
             <tbody className="divide-rewear-border divide-y">
@@ -72,13 +73,13 @@ export function AdminShopsTable({
                     {formatIctDateTime(shop.createdAt)}
                   </td>
                   <td className="px-4 py-3.5 text-right">
-                    <button
-                      type="button"
+                    <Button
+                      variant="outline"
+                      size="sm"
                       onClick={() => onSelectShop(shop)}
-                      className="min-h-11 text-xs font-semibold underline"
                     >
                       Inspect
-                    </button>
+                    </Button>
                   </td>
                 </tr>
               ))}

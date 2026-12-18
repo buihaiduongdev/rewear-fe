@@ -8,64 +8,62 @@ import { formatPrice } from '@/shared/utils/product';
 
 export function ReceiptHistory({ items }: { items: CodReceiptHistoryEntry[] }) {
   return (
-    <ul className="border-rewear-border divide-rewear-border divide-y rounded-lg border bg-white">
-      {items.map((item) => (
-        <li key={item.id} className="space-y-3 p-4">
-          <h2 className="font-semibold">{item.orderCode}</h2>
-          <dl className="grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
-            <div className="col-span-2">
-              <dt className="text-rewear-muted">Bank reference</dt>
-              <dd className="font-medium wrap-anywhere">
-                {item.bankReference}
-              </dd>
-            </div>
-            <div>
-              <dt className="text-rewear-muted">Cash received</dt>
-              <dd className="font-medium tabular-nums">
-                {formatPrice(item.cashAmount)}
-              </dd>
-            </div>
-            <div>
-              <dt className="text-rewear-muted">Carrier fee deducted</dt>
-              <dd className="font-medium tabular-nums">
-                {formatPrice(item.feeDeducted)}
-              </dd>
-            </div>
-            <div className="col-span-2">
-              <dt className="text-rewear-muted">Recorded at (ICT)</dt>
-              <dd>
-                <time dateTime={item.recordedAt}>
-                  {formatVietnamDateTime(item.recordedAt)}
-                </time>
-              </dd>
-            </div>
-            <div className="col-span-2">
-              <dt className="text-rewear-muted">Recorded by</dt>
-              <dd className="wrap-anywhere">
-                {item.actorName || item.actorId}
-              </dd>
-            </div>
-            <div className="col-span-2 sm:col-span-4">
-              <dt className="text-rewear-muted">Evidence</dt>
-              <dd className="wrap-anywhere whitespace-pre-wrap">
-                {item.evidence}
-                {item.hasEvidenceImage && (
-                  <div>
-                    <PrivateReceiptPreview
-                      label="View COD evidence image"
-                      getUrl={() =>
-                        codControllerDownloadReceiptEvidence(item.id).then(
-                          (response) => response.data.url,
-                        )
-                      }
-                    />
+    <div className="border-rewear-border overflow-hidden border bg-white">
+      <div className="overflow-x-auto">
+        <table className="w-full text-left text-sm">
+          <thead className="border-rewear-border text-rewear-muted border-b bg-transparent text-sm font-semibold">
+            <tr>
+              <th className="px-4 py-3 font-semibold">Order</th>
+              <th className="px-4 py-3 font-semibold">Bank reference</th>
+              <th className="px-4 py-3 font-semibold">Cash received</th>
+              <th className="px-4 py-3 font-semibold">Carrier fee</th>
+              <th className="px-4 py-3 font-semibold">Recorded</th>
+              <th className="px-4 py-3 font-semibold">Evidence</th>
+            </tr>
+          </thead>
+          <tbody className="divide-rewear-border divide-y">
+            {items.map((item) => (
+              <tr key={item.id} className="hover:bg-rewear-soft/30 transition">
+                <td className="px-4 py-3 font-semibold">{item.orderCode}</td>
+                <td className="px-4 py-3 font-medium wrap-anywhere">
+                  {item.bankReference}
+                </td>
+                <td className="px-4 py-3 font-medium tabular-nums">
+                  {formatPrice(item.cashAmount)}
+                </td>
+                <td className="px-4 py-3 font-medium tabular-nums">
+                  {formatPrice(item.feeDeducted)}
+                </td>
+                <td className="px-4 py-3 text-xs">
+                  <div className="space-y-0.5">
+                    <time dateTime={item.recordedAt}>
+                      {formatVietnamDateTime(item.recordedAt)}
+                    </time>
+                    <p className="text-rewear-muted wrap-anywhere">
+                      {item.actorName || item.actorId}
+                    </p>
                   </div>
-                )}
-              </dd>
-            </div>
-          </dl>
-        </li>
-      ))}
-    </ul>
+                </td>
+                <td className="px-4 py-3 wrap-anywhere whitespace-pre-wrap">
+                  {item.evidence}
+                  {item.hasEvidenceImage && (
+                    <div>
+                      <PrivateReceiptPreview
+                        label="View COD evidence image"
+                        getUrl={() =>
+                          codControllerDownloadReceiptEvidence(item.id).then(
+                            (response) => response.data.url,
+                          )
+                        }
+                      />
+                    </div>
+                  )}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
   );
 }

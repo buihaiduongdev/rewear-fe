@@ -2,9 +2,12 @@
 
 import { ListPagination } from '@/shared/components/marketplace/ListPagination';
 import { ProductPhoto } from '@/shared/components/marketplace/ProductPhoto';
+import { UnderlineTabs } from '@/shared/components/marketplace/UnderlineTabs';
 import { Badge } from '@/shared/components/ui/badge';
+import { Button } from '@/shared/components/ui/button';
+import { SearchInput } from '@/shared/components/ui/search-input';
 import { formatCondition, formatPrice } from '@/shared/utils/product';
-import { CheckCircle2, Search } from 'lucide-react';
+import { CheckCircle2 } from 'lucide-react';
 
 import {
   type ModerationStatusTab,
@@ -51,58 +54,24 @@ export function AdminProductModerationPage() {
 
   return (
     <div className="space-y-8">
-      <div className="space-y-2">
-        <h1 className="text-[28px] leading-[36px] font-semibold tracking-[-0.02em] sm:text-[40px] sm:leading-[46px]">
-          Product moderation
-        </h1>
-        <p className="text-rewear-muted text-sm">
-          Review submitted secondhand listings, verify condition disclosures,
-          and approve or reject items before publication.
-        </p>
-      </div>
+      <h1 className="text-[28px] leading-[34px] font-semibold tracking-[-0.02em] sm:text-[36px] sm:leading-[42px]">
+        Product moderation
+      </h1>
 
-      <div
-        role="tablist"
-        aria-label="Moderation status filter"
-        className="border-rewear-border flex flex-wrap gap-2 border-b pb-4"
-      >
-        {STATUS_TABS.map((tab) => {
-          const isSelected = statusTab === tab.key;
-          return (
-            <button
-              key={tab.key}
-              type="button"
-              role="tab"
-              aria-selected={isSelected}
-              onClick={() => handleTabChange(tab.key)}
-              className={`min-h-11 cursor-pointer rounded-[8px] border px-4 text-sm font-semibold transition ${
-                isSelected
-                  ? 'border-rewear-text bg-rewear-text text-rewear-surface'
-                  : 'border-rewear-border bg-rewear-surface text-rewear-text hover:bg-rewear-soft'
-              }`}
-            >
-              {tab.label}
-            </button>
-          );
-        })}
-      </div>
+      <UnderlineTabs
+        ariaLabel="Moderation status filter"
+        tabs={STATUS_TABS}
+        activeTab={statusTab}
+        onChange={handleTabChange}
+      />
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="bg-rewear-soft border-rewear-border focus-within:border-rewear-text flex h-11 w-full max-w-md items-center gap-2.5 rounded-[8px] border px-3.5 transition">
-          <Search
-            size={16}
-            className="text-rewear-muted shrink-0"
-            aria-hidden="true"
-          />
-          <input
-            type="search"
-            aria-label="Search listings"
-            value={searchInput}
-            onChange={(event) => handleSearchChange(event.target.value)}
-            placeholder="Search by listing title or brand"
-            className="text-rewear-text placeholder:text-rewear-muted w-full bg-transparent text-sm outline-none"
-          />
-        </div>
+        <SearchInput
+          aria-label="Search listings"
+          value={searchInput}
+          onChange={(event) => handleSearchChange(event.target.value)}
+          placeholder="Search by listing title or brand"
+        />
 
         {meta && (
           <p className="text-rewear-muted text-xs font-semibold">
@@ -122,7 +91,7 @@ export function AdminProductModerationPage() {
         </div>
       )}
 
-      <div className="border-rewear-border overflow-hidden rounded-[8px] border">
+      <div className="border-rewear-border overflow-hidden border bg-white">
         {queueQuery.isPending ? (
           <div
             role="status"
@@ -144,7 +113,7 @@ export function AdminProductModerationPage() {
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead className="border-rewear-border text-rewear-muted border-b bg-[#FAF9F6]">
+              <thead className="border-rewear-border text-rewear-muted border-b bg-transparent text-sm font-semibold">
                 <tr>
                   <th className="px-4 py-3 font-semibold">Listing</th>
                   <th className="px-4 py-3 font-semibold">Shop</th>
@@ -192,15 +161,15 @@ export function AdminProductModerationPage() {
                       </Badge>
                     </td>
                     <td className="px-4 py-3.5 text-right">
-                      <button
-                        type="button"
+                      <Button
+                        variant="outline"
+                        size="sm"
                         onClick={() => setSelectedListing(item)}
-                        className="border-rewear-border text-rewear-text hover:bg-rewear-soft inline-flex min-h-11 cursor-pointer items-center justify-center rounded-[8px] border px-3.5 text-xs font-semibold transition"
                       >
                         {item.status === 'PENDING_REVIEW'
                           ? 'Review'
                           : 'View snapshot'}
-                      </button>
+                      </Button>
                     </td>
                   </tr>
                 ))}

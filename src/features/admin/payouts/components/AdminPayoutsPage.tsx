@@ -1,6 +1,8 @@
 'use client';
 
 import { PayoutStatusBadge } from '@/modules/shop';
+import { UnderlineTabs } from '@/shared/components/marketplace/UnderlineTabs';
+import { Button } from '@/shared/components/ui/button';
 import { formatVietnamDateTime } from '@/shared/utils/date';
 import { formatPrice } from '@/shared/utils/product';
 import { FileImage } from 'lucide-react';
@@ -42,38 +44,16 @@ export function AdminPayoutsPage() {
   return (
     <>
       <div className="max-w-[960px] space-y-8">
-        <div className="space-y-2">
-          <h1 className="text-[32px] leading-tight font-semibold tracking-[-0.02em] md:text-[40px] md:leading-[46px]">
-            Withdrawals
-          </h1>
-          <p className="text-rewear-muted text-sm">
-            Review seller payout requests, upload UNC bank transfer receipts,
-            and reconcile transfer outcomes.
-          </p>
-        </div>
+        <h1 className="text-[28px] leading-[34px] font-semibold tracking-[-0.02em] sm:text-[36px] sm:leading-[42px]">
+          Withdrawals
+        </h1>
 
-        <div
-          role="tablist"
-          aria-label="Filter withdrawals by status"
-          className="border-rewear-border flex flex-wrap gap-2 border-b"
-        >
-          {PAYOUT_FILTER_TABS.map((tab) => (
-            <button
-              key={tab.key}
-              type="button"
-              role="tab"
-              aria-selected={filter === tab.key}
-              onClick={() => setFilter(tab.key)}
-              className={`min-h-11 px-4 text-sm font-semibold transition ${
-                filter === tab.key
-                  ? 'border-rewear-text text-rewear-text border-b-2'
-                  : 'text-rewear-muted hover:text-rewear-text'
-              }`}
-            >
-              {tab.label}
-            </button>
-          ))}
-        </div>
+        <UnderlineTabs
+          ariaLabel="Filter withdrawals by status"
+          tabs={PAYOUT_FILTER_TABS}
+          activeTab={filter}
+          onChange={setFilter}
+        />
 
         {isPending ? (
           <p role="status" className="text-rewear-muted text-sm">
@@ -153,53 +133,53 @@ export function AdminPayoutsPage() {
                 <div className="flex flex-wrap items-center gap-3 pt-1">
                   {payout.status === 'PENDING' && (
                     <>
-                      <button
-                        type="button"
+                      <Button
+                        size="sm"
                         disabled={isStarting}
                         onClick={() => startPayout(payout.id)}
-                        className="bg-rewear-accent text-rewear-text hover:bg-rewear-accent/90 min-h-11 px-4 text-sm font-semibold disabled:opacity-50"
                       >
                         Start processing
-                      </button>
-                      <button
-                        type="button"
+                      </Button>
+                      <Button
+                        variant="outline"
+                        size="sm"
                         onClick={() => setRejectTarget(payout)}
-                        className="border-rewear-border min-h-11 border px-4 text-sm font-semibold text-red-700 hover:bg-red-50"
+                        className="text-red-700 hover:bg-red-50"
                       >
                         Reject
-                      </button>
+                      </Button>
                     </>
                   )}
 
                   {payout.status === 'PROCESSING' && (
                     <>
-                      <button
-                        type="button"
+                      <Button
+                        size="sm"
                         onClick={() => setTransferTarget(payout)}
-                        className="bg-rewear-accent text-rewear-text hover:bg-rewear-accent/90 min-h-11 px-4 text-sm font-semibold"
                       >
                         Record completed transfer
-                      </button>
-                      <button
-                        type="button"
+                      </Button>
+                      <Button
+                        variant="outline"
+                        size="sm"
                         onClick={() => setFailTarget(payout)}
-                        className="border-rewear-border min-h-11 border px-4 text-sm font-semibold text-red-700 hover:bg-red-50"
+                        className="text-red-700 hover:bg-red-50"
                       >
                         Mark failed / reconcile
-                      </button>
+                      </Button>
                     </>
                   )}
 
                   {(payout.transferEvidenceMediaId ||
                     payout.transferEvidenceUrl) && (
-                    <button
-                      type="button"
+                    <Button
+                      variant="outline"
+                      size="sm"
                       onClick={() => openReceiptPreview(payout)}
-                      className="border-rewear-border hover:bg-rewear-soft inline-flex min-h-11 items-center gap-2 border px-4 text-sm font-semibold"
                     >
                       <FileImage size={16} aria-hidden="true" />
                       View UNC receipt
-                    </button>
+                    </Button>
                   )}
                 </div>
               </article>

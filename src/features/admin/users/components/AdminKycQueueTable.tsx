@@ -3,6 +3,7 @@
 import { formatIctDateTime, shortId } from '@/modules/disputes/api';
 import type { shopKycControllerQueue } from '@/shared/api/generated/shop-kyc/shop-kyc';
 import { ListPagination } from '@/shared/components/marketplace/ListPagination';
+import { Button } from '@/shared/components/ui/button';
 
 type KycQueueItem = Awaited<
   ReturnType<typeof shopKycControllerQueue>
@@ -30,7 +31,7 @@ export function AdminKycQueueTable({
   onPageChange: (nextPage: number) => void;
 }) {
   return (
-    <section className="border-rewear-border overflow-hidden rounded-lg border bg-white">
+    <section className="border-rewear-border overflow-hidden border bg-white">
       {isPending ? (
         <p role="status" className="text-rewear-muted p-6 text-sm">
           Loading KYC applications…
@@ -53,11 +54,11 @@ export function AdminKycQueueTable({
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
-            <thead className="border-rewear-border bg-rewear-soft text-rewear-muted border-b text-xs font-semibold">
+            <thead className="border-rewear-border text-rewear-muted border-b bg-transparent text-sm font-semibold">
               <tr>
-                <th className="px-4 py-3">Application</th>
-                <th className="px-4 py-3">Submitted</th>
-                <th className="px-4 py-3 text-right">Action</th>
+                <th className="px-4 py-3 font-semibold">Application</th>
+                <th className="px-4 py-3 font-semibold">Submitted</th>
+                <th className="px-4 py-3 text-right font-semibold">Action</th>
               </tr>
             </thead>
             <tbody className="divide-rewear-border divide-y">
@@ -73,13 +74,13 @@ export function AdminKycQueueTable({
                     {formatIctDateTime(app.submittedAt)}
                   </td>
                   <td className="px-4 py-3.5 text-right">
-                    <button
-                      type="button"
+                    <Button
+                      variant="outline"
+                      size="sm"
                       onClick={() => onSelectKyc(app.id)}
-                      className="min-h-11 text-xs font-semibold underline"
                     >
                       Review KYC
-                    </button>
+                    </Button>
                   </td>
                 </tr>
               ))}
