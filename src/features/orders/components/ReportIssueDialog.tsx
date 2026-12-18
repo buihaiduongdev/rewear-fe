@@ -93,9 +93,7 @@ export function ReportIssueDialog({
             onFilesChange={setFiles}
           />
           <p className="text-rewear-muted text-sm">
-            Missing-item reports require parcel, label and received-items
-            evidence; transit damage requires parcel, label and damage. Other
-            issues require evidence of the issue.
+            Attach at least one photo or video showing the issue.
           </p>
           {displayError && (
             <p role="alert" className="text-red-700">

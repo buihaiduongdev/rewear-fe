@@ -43,7 +43,7 @@ export function useAppealDecision({
     unknown,
     z.output<typeof appealDecisionSchema>
   >({
-    mode: 'onChange',
+    mode: 'onTouched',
     resolver: zodResolver(appealDecisionSchema),
     defaultValues: {
       reason: '',

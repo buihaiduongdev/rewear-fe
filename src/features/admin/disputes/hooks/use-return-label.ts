@@ -62,6 +62,7 @@ export function useReturnLabel(id: string, onDone: () => Promise<void>) {
     handleSubmit,
     formState: { errors },
   } = useForm<ReturnLabelFormValues>({
+    mode: 'onTouched',
     resolver: zodResolver(returnLabelSchema),
     defaultValues: {
       useExisting: false,

@@ -4,14 +4,24 @@ import { useEffect } from 'react';
 
 import { LOGIN_ERROR_MESSAGES } from '@/modules/auth/constants/auth.constant';
 import { type TLoginErrorCode } from '@/modules/auth/constants/auth.constant';
+import { shopControllerFindMine } from '@/shared/api/generated/shops/shops';
 import { AuthControllerLoginBody } from '@/shared/api/zod-generated/auth/auth';
 import { TOAST_DURATION_MS } from '@/shared/constants/toast';
 import { useToastStore } from '@/shared/stores/toast.store';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation } from '@tanstack/react-query';
-import { signIn } from 'next-auth/react';
+import { getSession, signIn } from 'next-auth/react';
 import { useForm } from 'react-hook-form';
 import type { z } from 'zod';
+
+async function resolvePostLoginUrl(callbackUrl: string, fallbackUrl?: string) {
+  if (callbackUrl !== '/') return fallbackUrl ?? callbackUrl;
+  const session = await getSession();
+  if (session?.user?.role === 'ADMIN') return '/admin';
+  const membership = await shopControllerFindMine().catch(() => null);
+  if (membership?.data?.shopId) return '/selling';
+  return fallbackUrl ?? '/';
+}
 
 export function useLogin(callbackUrl: string, authError?: string) {
   const {
@@ -50,10 +60,10 @@ export function useLogin(callbackUrl: string, authError?: string) {
       if (!result || result.error) {
         throw new Error(result?.code ?? result?.error ?? 'unavailable');
       }
-      return result;
+      return resolvePostLoginUrl(callbackUrl, result.url ?? undefined);
     },
-    onSuccess: (result) => {
-      if (result.url) window.location.assign(result.url);
+    onSuccess: (targetUrl) => {
+      window.location.assign(targetUrl);
     },
     onError: (error) => {
       const message =

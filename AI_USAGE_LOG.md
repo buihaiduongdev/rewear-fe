@@ -1059,3 +1059,16 @@ Ghi một mục cho mỗi task có dùng AI. Cập nhật liên kết PR/commit 
 - **Cách kiểm chứng:** `pnpm check` pass 100% (TypeScript và ESLint, 0 lỗi); `pnpm test` pass 45/45 test files (270/270 tests).
 - **Lỗi hoặc đề xuất sai của AI đã phát hiện:** Không phát hiện.
 - **Minh chứng:** PR #92, branch `refactor/drop-dispute-evidence`, commit `8312ef6`.
+
+
+### 2026-12-18 — Sửa chế độ validate sớm trên các form khiếu nại và tự điều hướng Admin/Seller sau đăng nhập
+
+- **Người thực hiện:** Bùi Hải Dương
+- **Công cụ:** Antigravity
+- **Mục đích và phạm vi:** Sửa lỗi các form khiếu nại chỉ báo lỗi khi bấm gửi và cải thiện trải nghiệm đăng nhập bằng cách tự chuyển Admin sang `/admin`, Seller sang `/selling` khi đăng nhập bình thường.
+- **Prompt chính:** Chuyển chế độ kiểm tra biểu mẫu của 4 form khiếu nại (tạo khiếu nại, kháng cáo, ra quyết định, tạo nhãn hoàn hàng) sang `onTouched`, rút gọn câu hướng dẫn bằng chứng không còn nhắc nhãn cũ, và bổ sung điều hướng tự động sau khi đăng nhập cho quản trị viên và người bán khi không có đường dẫn quay lại cụ thể.
+- **Đầu ra AI được sử dụng:** Đặt `mode: 'onTouched'` cho 4 hook `useForm` của phân hệ khiếu nại, rút gọn câu hướng dẫn đính kèm bằng chứng và bổ sung hàm xác định trang đích sau đăng nhập trong `use-login.ts` (kiểm tra quyền `ADMIN` hoặc thành viên shop qua `/api/shops/me`).
+- **Phần tự làm hoặc đã chỉnh sửa:** Phát hiện trực tiếp khi kiểm thử giao diện rằng form khiếu nại chưa hiện lỗi sớm và đề xuất tự chuyển thẳng vào không gian làm việc cho Admin/Seller; kiểm tra lại toàn bộ kiểm thử trước khi mở PR.
+- **Cách kiểm chứng:** `pnpm check` pass 100% (TypeScript và ESLint, 0 lỗi); `pnpm test` pass 45/45 test files (270/270 tests).
+- **Lỗi hoặc đề xuất sai của AI đã phát hiện:** Không phát hiện.
+- **Minh chứng:** Branch `fix/dispute-form-validation-mode`.
