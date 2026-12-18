@@ -3,7 +3,6 @@
 import { useState } from 'react';
 
 import {
-  attachDisputeEvidence,
   type DisputeDecisionView,
   getDisputeEvidenceUrl,
   type ReturnView,
@@ -14,6 +13,7 @@ import {
   disputeControllerHandoverReturn,
   disputeControllerReply,
 } from '@/shared/api/generated/disputes/disputes';
+import { uploadPrivateMedia } from '@/shared/api/private-media';
 import { usePrivateImageLightbox } from '@/shared/hooks/use-private-image-lightbox';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { isAxiosError } from 'axios';
@@ -63,14 +63,13 @@ export function useBuyerDisputePanel({
       text: string;
       files: File[];
     }) => {
-      const evidenceIds: string[] = [];
+      const mediaIds: string[] = [];
       for (const file of input.files) {
-        const uploaded = await attachDisputeEvidence(orderId, file, ['ISSUE']);
-        evidenceIds.push(uploaded.id);
+        mediaIds.push(await uploadPrivateMedia(file));
       }
       return disputeControllerReply(input.issueId, {
         text: input.text.trim(),
-        evidenceIds,
+        mediaIds,
       });
     },
     onSuccess: async () => {
@@ -89,7 +88,7 @@ export function useBuyerDisputePanel({
   });
 
   const evidencePreview = usePrivateImageLightbox(
-    (evidenceId) => getDisputeEvidenceUrl(evidenceId, false),
+    (mediaId) => getDisputeEvidenceUrl(orderId, mediaId, false),
     (err) => setDownloadError(getApiErrorMessage(err)),
   );
 

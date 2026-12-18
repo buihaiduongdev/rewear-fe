@@ -7,16 +7,10 @@
  */
 import type {
   RatingsControllerEligibility200,
-  RatingsControllerHistory200,
-  RatingsControllerHistoryParams,
   RatingsControllerMine200,
   RatingsControllerMineParams,
-  RatingsControllerModerate200,
-  RatingsControllerModerateBody,
   RatingsControllerReply200,
   RatingsControllerReplyBody,
-  RatingsControllerReplyHistory200,
-  RatingsControllerReplyHistoryParams,
   RatingsControllerShop200,
   RatingsControllerShopParams,
   RatingsControllerUpsert200,
@@ -70,16 +64,6 @@ export const ratingsControllerUpsert = (
     options,
   );
 };
-export const ratingsControllerHistory = (
-  id: string,
-  params?: RatingsControllerHistoryParams,
-  options?: SecondParameter<typeof orvalRequest<RatingsControllerHistory200>>,
-) => {
-  return orvalRequest<RatingsControllerHistory200>(
-    { url: `/api/ratings/${id}/history`, method: 'GET', params },
-    options,
-  );
-};
 export const ratingsControllerReply = (
   id: string,
   ratingsControllerReplyBody: RatingsControllerReplyBody,
@@ -91,33 +75,6 @@ export const ratingsControllerReply = (
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       data: ratingsControllerReplyBody,
-    },
-    options,
-  );
-};
-export const ratingsControllerReplyHistory = (
-  id: string,
-  params?: RatingsControllerReplyHistoryParams,
-  options?: SecondParameter<
-    typeof orvalRequest<RatingsControllerReplyHistory200>
-  >,
-) => {
-  return orvalRequest<RatingsControllerReplyHistory200>(
-    { url: `/api/ratings/${id}/reply/history`, method: 'GET', params },
-    options,
-  );
-};
-export const ratingsControllerModerate = (
-  id: string,
-  ratingsControllerModerateBody: RatingsControllerModerateBody,
-  options?: SecondParameter<typeof orvalRequest<RatingsControllerModerate200>>,
-) => {
-  return orvalRequest<RatingsControllerModerate200>(
-    {
-      url: `/api/ratings/${id}/moderation`,
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      data: ratingsControllerModerateBody,
     },
     options,
   );
@@ -134,15 +91,6 @@ export type RatingsControllerEligibilityResult = NonNullable<
 export type RatingsControllerUpsertResult = NonNullable<
   Awaited<ReturnType<typeof ratingsControllerUpsert>>
 >;
-export type RatingsControllerHistoryResult = NonNullable<
-  Awaited<ReturnType<typeof ratingsControllerHistory>>
->;
 export type RatingsControllerReplyResult = NonNullable<
   Awaited<ReturnType<typeof ratingsControllerReply>>
->;
-export type RatingsControllerReplyHistoryResult = NonNullable<
-  Awaited<ReturnType<typeof ratingsControllerReplyHistory>>
->;
-export type RatingsControllerModerateResult = NonNullable<
-  Awaited<ReturnType<typeof ratingsControllerModerate>>
 >;

@@ -44,7 +44,7 @@ export function AdminDisputeIssueCard({
   onExecuteRefund: (decisionId: string) => void;
 }) {
   const buyerEvidence = detail.evidence.filter((e) =>
-    issue.evidenceIds.includes(e.id),
+    issue.mediaIds.includes(e.id),
   );
   const issueMessages = detail.messages.filter((m) => m.issueId === issue.id);
   const hasSellerReply = issueMessages.some((m) => m.party === 'SELLER');
@@ -95,6 +95,7 @@ export function AdminDisputeIssueCard({
         </div>
       ) : (
         <DisputeEvidenceList
+          orderId={detail.orderId}
           evidence={buyerEvidence}
           title={`Buyer evidence (${buyerEvidence.length})`}
           isAdmin
@@ -115,6 +116,7 @@ export function AdminDisputeIssueCard({
         )}
         {issueMessages.length > 0 && (
           <DisputeMessageList
+            orderId={detail.orderId}
             messages={issueMessages}
             evidence={detail.evidence}
             isAdmin

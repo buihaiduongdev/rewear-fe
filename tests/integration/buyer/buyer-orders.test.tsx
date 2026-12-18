@@ -233,7 +233,7 @@ describe('buyer orders', () => {
                   kind: 'WRONG_ITEM',
                   description: 'Amber coat arrived instead',
                   status: 'RESOLVED_REFUND',
-                  evidenceIds: [],
+                  mediaIds: [],
                 },
               ],
               decisions: [],
@@ -273,7 +273,6 @@ describe('buyer orders', () => {
       refetch: vi.fn(),
     });
     const uploadPath = '/api/media/upload-ticket';
-    const evidencePath = `/api/orders/${order.id}/dispute-evidence`;
     const issuesPath = `/api/orders/${order.id}/dispute/issues`;
     mocks.request.mockImplementation(async ({ url }) => {
       if (url === `/api/orders/${order.id}/dispute`) {
@@ -292,7 +291,6 @@ describe('buyer orders', () => {
           },
         };
       }
-      if (url === evidencePath) return { data: { id: 'evidence-1' } };
       if (url === issuesPath) return { data: {} };
       return { data: {} };
     });
@@ -318,7 +316,7 @@ describe('buyer orders', () => {
     );
     expect(
       mocks.request.mock.calls.map(([request]) => request.url),
-    ).not.toContain(evidencePath);
+    ).not.toContain(issuesPath);
 
     fireEvent.click(dialog.getByRole('button', { name: 'Send report' }));
     await waitFor(() =>
@@ -332,19 +330,12 @@ describe('buyer orders', () => {
     );
     expect(mocks.request).toHaveBeenCalledWith(
       expect.objectContaining({
-        url: evidencePath,
-        data: { mediaId: 'media-1', tags: ['ISSUE'] },
-      }),
-      undefined,
-    );
-    expect(mocks.request).toHaveBeenCalledWith(
-      expect.objectContaining({
         url: issuesPath,
         data: {
           productId: 'product-1',
           kind: 'NOT_AS_DESCRIBED',
           description: 'Wrong colour',
-          evidenceIds: ['evidence-1'],
+          mediaIds: ['media-1'],
         },
       }),
       undefined,

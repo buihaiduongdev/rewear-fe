@@ -2,7 +2,6 @@
 
 import { useState } from 'react';
 
-import type { DisputeEvidenceTag } from '@/modules/disputes/api';
 import { getApiErrorMessage } from '@/shared/api/api-error';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm, useWatch } from 'react-hook-form';
@@ -24,14 +23,6 @@ const DISPUTE_KINDS = [
   'MISSING_ITEM',
   'TRANSIT_DAMAGE',
 ] as const;
-
-type DisputeKind = (typeof DISPUTE_KINDS)[number];
-
-function requiredEvidenceTags(kind: DisputeKind): DisputeEvidenceTag[] {
-  if (kind === 'MISSING_ITEM') return ['PARCEL', 'LABEL', 'RECEIVED_ITEMS'];
-  if (kind === 'TRANSIT_DAMAGE') return ['PARCEL', 'LABEL', 'DAMAGE'];
-  return ['ISSUE'];
-}
 
 const reportIssueSchema = z
   .object({
@@ -123,7 +114,6 @@ export function useReportIssueDialog({
         kind: values.kind,
         description: values.description,
         files: values.files,
-        tags: requiredEvidenceTags(values.kind),
       },
       () => setOpen(false),
     );

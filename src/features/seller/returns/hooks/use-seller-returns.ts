@@ -5,7 +5,6 @@ import { useState } from 'react';
 import { parseAsStringLiteral, useQueryState } from 'nuqs';
 
 import {
-  attachDisputeEvidence,
   type DisputeCaseView,
   getDisputeEvidenceUrl,
 } from '@/modules/disputes/api';
@@ -17,6 +16,7 @@ import {
   disputeControllerShop,
   disputeControllerSubmitAppeal,
 } from '@/shared/api/generated/disputes/disputes';
+import { uploadPrivateMedia } from '@/shared/api/private-media';
 import { usePrivateImageLightbox } from '@/shared/hooks/use-private-image-lightbox';
 import { useMutation, useQuery } from '@tanstack/react-query';
 
@@ -63,21 +63,17 @@ export function useSellerReturns({
 
   const replyMutation = useMutation({
     mutationFn: async (input: {
-      orderId: string;
       issueId: string;
       text: string;
       files: File[];
     }) => {
-      const evidenceIds: string[] = [];
+      const mediaIds: string[] = [];
       for (const file of input.files) {
-        const uploaded = await attachDisputeEvidence(input.orderId, file, [
-          'PACKING',
-        ]);
-        evidenceIds.push(uploaded.id);
+        mediaIds.push(await uploadPrivateMedia(file));
       }
       return disputeControllerReply(input.issueId, {
         text: input.text.trim(),
-        evidenceIds,
+        mediaIds,
       });
     },
     onSuccess: async () => {
@@ -107,7 +103,7 @@ export function useSellerReturns({
     mutationFn: (input: { decisionId: string; reason: string }) =>
       disputeControllerSubmitAppeal(input.decisionId, {
         reason: input.reason.trim(),
-        evidenceIds: [],
+        mediaIds: [],
       }),
     onSuccess: async () => {
       setAppealReason('');
@@ -120,7 +116,12 @@ export function useSellerReturns({
   });
 
   const evidencePreview = usePrivateImageLightbox(
-    (evidenceId) => getDisputeEvidenceUrl(evidenceId, false),
+    (mediaId) =>
+      getDisputeEvidenceUrl(
+        detailQuery.data?.data?.orderId ?? selectedCase?.orderId ?? '',
+        mediaId,
+        false,
+      ),
     (err) => setActionError(getApiErrorMessage(err)),
   );
 
@@ -134,10 +135,9 @@ export function useSellerReturns({
     setActionError('');
   };
 
-  const submitReply = (orderId: string, issueId: string) => {
+  const submitReply = (_orderId: string, issueId: string) => {
     if (!replyText.trim()) return;
     replyMutation.mutate({
-      orderId,
       issueId,
       text: replyText,
       files: replyFiles,

@@ -87,13 +87,13 @@ export function AdminDisputeDecisionCard({
             </span>
           </div>
           <p className="text-sm">{appeal.reason}</p>
-          {appeal.evidenceIds.length > 0 && (
+          {appeal.mediaIds.length > 0 && (
             <div className="flex flex-wrap gap-2">
-              {appeal.evidenceIds.map((evId, idx) => (
+              {appeal.mediaIds.map((mediaId, idx) => (
                 <button
-                  key={evId}
+                  key={mediaId}
                   type="button"
-                  onClick={() => onDownload(evId)}
+                  onClick={() => onDownload(mediaId)}
                   className="text-xs font-semibold underline"
                 >
                   Appeal attachment {idx + 1}

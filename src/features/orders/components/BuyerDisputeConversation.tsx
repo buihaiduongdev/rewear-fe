@@ -6,6 +6,7 @@ import { DisputeMessageList } from '@/modules/disputes/components/DisputeMessage
 import { DisputeReplyForm } from '@/modules/disputes/components/DisputeReplyForm';
 
 export function BuyerDisputeConversation({
+  orderId,
   issueMessages,
   evidence = [],
   canReply,
@@ -20,6 +21,7 @@ export function BuyerDisputeConversation({
   onReplyTextChange,
   onReplyFilesChange,
 }: {
+  orderId: string;
   issueMessages: DisputeMessageView[];
   evidence?: DisputeEvidenceView[];
   canReply: boolean;
@@ -53,6 +55,7 @@ export function BuyerDisputeConversation({
 
       {issueMessages.length > 0 && (
         <DisputeMessageList
+          orderId={orderId}
           messages={issueMessages}
           evidence={evidence}
           attachmentPrefix="Attachment"

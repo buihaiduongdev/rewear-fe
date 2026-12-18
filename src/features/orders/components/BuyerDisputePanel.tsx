@@ -110,7 +110,7 @@ export function BuyerDisputePanel({
                 renderedAt,
               );
             const issueEvidence = detail.evidence.filter((e) =>
-              issue.evidenceIds.includes(e.id),
+              issue.mediaIds.includes(e.id),
             );
 
             return (
@@ -121,8 +121,9 @@ export function BuyerDisputePanel({
                 <BuyerDisputeIssueSummary issue={issue} caseId={detail.id} />
 
                 <DisputeEvidenceList
+                  orderId={orderId}
                   evidence={issueEvidence}
-                  onDownload={(evidenceId) => void handleDownload(evidenceId)}
+                  onDownload={(mediaId) => void handleDownload(mediaId)}
                 />
 
                 {decision && (
@@ -145,6 +146,7 @@ export function BuyerDisputePanel({
                 )}
 
                 <BuyerDisputeConversation
+                  orderId={orderId}
                   issueMessages={issueMessages}
                   evidence={detail.evidence}
                   canReply={issue.status === 'ACTIVE'}

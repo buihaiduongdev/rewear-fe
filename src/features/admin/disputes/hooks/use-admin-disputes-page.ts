@@ -126,7 +126,12 @@ export function useAdminDisputesPage() {
   }
 
   const evidencePreview = usePrivateImageLightbox(
-    (evidenceId) => getDisputeEvidenceUrl(evidenceId, true),
+    (mediaId) =>
+      getDisputeEvidenceUrl(
+        detailQuery.data?.data?.orderId ?? '',
+        mediaId,
+        true,
+      ),
     (err) => setFeedbackError(getApiErrorMessage(err)),
   );
 

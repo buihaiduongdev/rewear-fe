@@ -1,9 +1,7 @@
 import {
   disputeControllerAdminDownload,
   disputeControllerDownload,
-  disputeControllerUpload,
 } from '@/shared/api/generated/disputes/disputes';
-import { uploadPrivateMedia } from '@/shared/api/private-media';
 import { formatVietnamDateTime } from '@/shared/utils/date';
 
 type DisputeCaseState = 'OPEN' | 'CLOSED';
@@ -23,23 +21,13 @@ export type DisputeResponsibility =
   'SELLER' | 'BUYER' | 'CARRIER' | 'UNDETERMINED';
 export type ReturnState =
   'WAITING_LABEL' | 'AWAITING_HANDOVER' | 'IN_TRANSIT' | 'READY' | 'EXPIRED';
-export type DisputeEvidenceTag =
-  | 'ISSUE'
-  | 'UNBOX'
-  | 'PARCEL'
-  | 'LABEL'
-  | 'RECEIVED_ITEMS'
-  | 'DAMAGE'
-  | 'PACKING'
-  | 'RETURN_ITEM'
-  | 'RETURN_PARCEL'
-  | 'RETURN_LABEL';
 
 export interface DisputeEvidenceView {
   id: string;
+  orderId?: string;
   mimeType: string;
   sizeBytes: number;
-  tags: string[];
+  createdAt?: string;
 }
 
 export interface DisputeIssueView {
@@ -49,7 +37,7 @@ export interface DisputeIssueView {
   productTitle?: string;
   kind: DisputeKind;
   description: string;
-  evidenceIds: string[];
+  mediaIds: string[];
   status: DisputeIssueState;
   sellerRespondBy: string;
   reviewDueAt: string;
@@ -66,7 +54,7 @@ export interface DisputeMessageView {
   actorId: string;
   party: DisputeParty;
   text: string;
-  evidenceIds: string[];
+  mediaIds: string[];
   createdAt: string;
 }
 
@@ -94,7 +82,7 @@ export interface DisputeAppealView {
   actorId: string;
   party: DisputeParty;
   reason: string;
-  evidenceIds: string[];
+  mediaIds: string[];
   filedAt: string;
   reviewDueAt: string;
   reviewOverdue: boolean;
@@ -207,16 +195,6 @@ export function shortId(id: string): string {
   return id.slice(0, 8).toUpperCase();
 }
 
-export async function attachDisputeEvidence(
-  orderId: string,
-  file: File,
-  tags: DisputeEvidenceTag[],
-): Promise<DisputeEvidenceView> {
-  const mediaId = await uploadPrivateMedia(file);
-  const res = await disputeControllerUpload(orderId, { mediaId, tags });
-  return res.data as unknown as DisputeEvidenceView;
-}
-
 export function canRequestDisputeAppeal(
   status: DisputeIssueState,
   decision: DisputeDecisionView,
@@ -235,11 +213,12 @@ export function canRequestDisputeAppeal(
 }
 
 export async function getDisputeEvidenceUrl(
-  evidenceId: string,
+  orderId: string,
+  mediaId: string,
   isAdmin = false,
 ) {
   const res = isAdmin
-    ? await disputeControllerAdminDownload(evidenceId)
-    : await disputeControllerDownload(evidenceId);
+    ? await disputeControllerAdminDownload(orderId, mediaId)
+    : await disputeControllerDownload(orderId, mediaId);
   return res.data.url;
 }

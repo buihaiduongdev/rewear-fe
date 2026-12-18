@@ -41,45 +41,36 @@ import type {
   DisputeControllerSubmitAppealBody,
   DisputeControllerUpdateReturnStatus200,
   DisputeControllerUpdateReturnStatusBody,
-  DisputeControllerUpload200,
-  DisputeControllerUploadBody,
 } from '../../models/index';
 import { orvalRequest } from '../../orval-request';
 
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
-export const disputeControllerUpload = (
-  id: string,
-  disputeControllerUploadBody: DisputeControllerUploadBody,
-  options?: SecondParameter<typeof orvalRequest<DisputeControllerUpload200>>,
-) => {
-  return orvalRequest<DisputeControllerUpload200>(
-    {
-      url: `/api/orders/${id}/dispute-evidence`,
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      data: disputeControllerUploadBody,
-    },
-    options,
-  );
-};
 export const disputeControllerDownload = (
   id: string,
+  mediaId: string,
   options?: SecondParameter<typeof orvalRequest<DisputeControllerDownload200>>,
 ) => {
   return orvalRequest<DisputeControllerDownload200>(
-    { url: `/api/dispute-evidence/${id}/download`, method: 'GET' },
+    {
+      url: `/api/orders/${id}/dispute-evidence/${mediaId}/download`,
+      method: 'GET',
+    },
     options,
   );
 };
 export const disputeControllerAdminDownload = (
   id: string,
+  mediaId: string,
   options?: SecondParameter<
     typeof orvalRequest<DisputeControllerAdminDownload200>
   >,
 ) => {
   return orvalRequest<DisputeControllerAdminDownload200>(
-    { url: `/api/admin/dispute-evidence/${id}/download`, method: 'GET' },
+    {
+      url: `/api/admin/orders/${id}/dispute-evidence/${mediaId}/download`,
+      method: 'GET',
+    },
     options,
   );
 };
@@ -328,9 +319,6 @@ export const disputeControllerConfirmReturnReceipt = (
     options,
   );
 };
-export type DisputeControllerUploadResult = NonNullable<
-  Awaited<ReturnType<typeof disputeControllerUpload>>
->;
 export type DisputeControllerDownloadResult = NonNullable<
   Awaited<ReturnType<typeof disputeControllerDownload>>
 >;

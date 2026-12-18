@@ -1,8 +1,5 @@
-import {
-  attachDisputeEvidence,
-  type DisputeEvidenceTag,
-  type DisputeKind,
-} from '@/modules/disputes/api';
+import { type DisputeKind } from '@/modules/disputes/api';
+import { uploadPrivateMedia } from '@/shared/api/private-media';
 import { disputeControllerOpen } from '@/shared/api/query-generated/disputes/disputes';
 
 export type OrderIssueInput = {
@@ -10,19 +7,17 @@ export type OrderIssueInput = {
   kind: DisputeKind;
   description: string;
   files: File[];
-  tags: DisputeEvidenceTag[];
 };
 
 export async function reportOrderIssue(id: string, input: OrderIssueInput) {
-  const evidenceIds: string[] = [];
+  const mediaIds: string[] = [];
   for (const file of input.files) {
-    const evidence = await attachDisputeEvidence(id, file, input.tags);
-    evidenceIds.push(evidence.id);
+    mediaIds.push(await uploadPrivateMedia(file));
   }
   await disputeControllerOpen(id, {
     productId: input.productId,
     kind: input.kind,
     description: input.description.trim(),
-    evidenceIds,
+    mediaIds,
   });
 }

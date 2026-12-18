@@ -57,10 +57,6 @@ export const ratingsControllerShopResponseDataRatingsItemAttachmentsItemIdRegExp
   );
 export const ratingsControllerShopResponseDataRatingsItemAttachmentsDefault =
   [];
-export const ratingsControllerShopResponseDataRatingsItemRevisionMin =
-  -9007199254740991;
-export const ratingsControllerShopResponseDataRatingsItemRevisionMax = 9007199254740991;
-
 export const ratingsControllerShopResponseDataRatingsItemUpdatedAtRegExp =
   new RegExp(
     '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
@@ -136,10 +132,6 @@ export const RatingsControllerShopResponse = zod.object({
             ratingsControllerShopResponseDataRatingsItemAttachmentsDefault,
           ),
         reply: zod.string().nullable(),
-        revision: zod
-          .int()
-          .min(ratingsControllerShopResponseDataRatingsItemRevisionMin)
-          .max(ratingsControllerShopResponseDataRatingsItemRevisionMax),
         updatedAt: zod.iso
           .datetime({ offset: true })
           .regex(ratingsControllerShopResponseDataRatingsItemUpdatedAtRegExp),
@@ -180,20 +172,12 @@ export const ratingsControllerMineResponseDataItemAttachmentsItemIdRegExp =
     '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
   );
 export const ratingsControllerMineResponseDataItemAttachmentsDefault = [];
-export const ratingsControllerMineResponseDataItemRevisionMin =
-  -9007199254740991;
-export const ratingsControllerMineResponseDataItemRevisionMax = 9007199254740991;
-
 export const ratingsControllerMineResponseDataItemUpdatedAtRegExp = new RegExp(
   '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
 );
 export const ratingsControllerMineResponseDataItemOrderIdRegExp = new RegExp(
   '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
 );
-export const ratingsControllerMineResponseDataItemReplyRevisionMin =
-  -9007199254740991;
-export const ratingsControllerMineResponseDataItemReplyRevisionMax = 9007199254740991;
-
 export const ratingsControllerMineResponseDataItemCreatedAtRegExp = new RegExp(
   '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
 );
@@ -241,10 +225,6 @@ export const RatingsControllerMineResponse = zod.object({
         )
         .default(ratingsControllerMineResponseDataItemAttachmentsDefault),
       reply: zod.string().nullable(),
-      revision: zod
-        .int()
-        .min(ratingsControllerMineResponseDataItemRevisionMin)
-        .max(ratingsControllerMineResponseDataItemRevisionMax),
       updatedAt: zod.iso
         .datetime({ offset: true })
         .regex(ratingsControllerMineResponseDataItemUpdatedAtRegExp),
@@ -252,13 +232,6 @@ export const RatingsControllerMineResponse = zod.object({
       orderId: zod
         .uuid()
         .regex(ratingsControllerMineResponseDataItemOrderIdRegExp),
-      replyRevision: zod
-        .int()
-        .min(ratingsControllerMineResponseDataItemReplyRevisionMin)
-        .max(ratingsControllerMineResponseDataItemReplyRevisionMax),
-      commentHidden: zod.boolean(),
-      mediaHidden: zod.boolean(),
-      replyHidden: zod.boolean(),
       invalidated: zod.boolean(),
       createdAt: zod.iso
         .datetime({ offset: true })
@@ -329,19 +302,12 @@ export const ratingsControllerUpsertResponseDataAttachmentsItemIdRegExp =
     '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
   );
 export const ratingsControllerUpsertResponseDataAttachmentsDefault = [];
-export const ratingsControllerUpsertResponseDataRevisionMin = -9007199254740991;
-export const ratingsControllerUpsertResponseDataRevisionMax = 9007199254740991;
-
 export const ratingsControllerUpsertResponseDataUpdatedAtRegExp = new RegExp(
   '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
 );
 export const ratingsControllerUpsertResponseDataOrderIdRegExp = new RegExp(
   '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
 );
-export const ratingsControllerUpsertResponseDataReplyRevisionMin =
-  -9007199254740991;
-export const ratingsControllerUpsertResponseDataReplyRevisionMax = 9007199254740991;
-
 export const ratingsControllerUpsertResponseDataCreatedAtRegExp = new RegExp(
   '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
 );
@@ -382,98 +348,16 @@ export const RatingsControllerUpsertResponse = zod.object({
       )
       .default(ratingsControllerUpsertResponseDataAttachmentsDefault),
     reply: zod.string().nullable(),
-    revision: zod
-      .int()
-      .min(ratingsControllerUpsertResponseDataRevisionMin)
-      .max(ratingsControllerUpsertResponseDataRevisionMax),
     updatedAt: zod.iso
       .datetime({ offset: true })
       .regex(ratingsControllerUpsertResponseDataUpdatedAtRegExp),
     verifiedTransaction: zod.boolean(),
     orderId: zod.uuid().regex(ratingsControllerUpsertResponseDataOrderIdRegExp),
-    replyRevision: zod
-      .int()
-      .min(ratingsControllerUpsertResponseDataReplyRevisionMin)
-      .max(ratingsControllerUpsertResponseDataReplyRevisionMax),
-    commentHidden: zod.boolean(),
-    mediaHidden: zod.boolean(),
-    replyHidden: zod.boolean(),
     invalidated: zod.boolean(),
     createdAt: zod.iso
       .datetime({ offset: true })
       .regex(ratingsControllerUpsertResponseDataCreatedAtRegExp),
   }),
-});
-
-export const ratingsControllerHistoryPathIdRegExp = new RegExp(
-  '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
-);
-
-export const RatingsControllerHistoryParams = zod.object({
-  id: zod.uuid().regex(ratingsControllerHistoryPathIdRegExp),
-});
-
-export const ratingsControllerHistoryQueryOffsetDefault = 0;
-export const ratingsControllerHistoryQueryOffsetMin = 0;
-export const ratingsControllerHistoryQueryOffsetMax = 100000;
-
-export const RatingsControllerHistoryQueryParams = zod.object({
-  offset: zod
-    .int()
-    .min(ratingsControllerHistoryQueryOffsetMin)
-    .max(ratingsControllerHistoryQueryOffsetMax)
-    .default(ratingsControllerHistoryQueryOffsetDefault),
-});
-
-export const ratingsControllerHistoryResponseDataItemIdRegExp = new RegExp(
-  '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
-);
-export const ratingsControllerHistoryResponseDataItemRatingIdRegExp =
-  new RegExp(
-    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
-  );
-export const ratingsControllerHistoryResponseDataItemActorIdRegExp = new RegExp(
-  '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
-);
-export const ratingsControllerHistoryResponseDataItemRevisionMin =
-  -9007199254740991;
-export const ratingsControllerHistoryResponseDataItemRevisionMax = 9007199254740991;
-
-export const ratingsControllerHistoryResponseDataItemCreatedAtRegExp =
-  new RegExp(
-    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
-  );
-export const ratingsControllerHistoryResponseDataItemUpdatedAtRegExp =
-  new RegExp(
-    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
-  );
-
-export const RatingsControllerHistoryResponse = zod.object({
-  statusCode: zod.literal(200),
-  message: zod.string(),
-  data: zod.array(
-    zod.object({
-      id: zod.uuid().regex(ratingsControllerHistoryResponseDataItemIdRegExp),
-      ratingId: zod
-        .uuid()
-        .regex(ratingsControllerHistoryResponseDataItemRatingIdRegExp),
-      actorId: zod
-        .uuid()
-        .regex(ratingsControllerHistoryResponseDataItemActorIdRegExp),
-      kind: zod.enum(['BUYER', 'REPLY']),
-      revision: zod
-        .int()
-        .min(ratingsControllerHistoryResponseDataItemRevisionMin)
-        .max(ratingsControllerHistoryResponseDataItemRevisionMax),
-      snapshot: zod.record(zod.string(), zod.unknown()),
-      createdAt: zod.iso
-        .datetime({ offset: true })
-        .regex(ratingsControllerHistoryResponseDataItemCreatedAtRegExp),
-      updatedAt: zod.iso
-        .datetime({ offset: true })
-        .regex(ratingsControllerHistoryResponseDataItemUpdatedAtRegExp),
-    }),
-  ),
 });
 
 export const ratingsControllerReplyPathIdRegExp = new RegExp(
@@ -512,15 +396,9 @@ export const ratingsControllerReplyResponseDataAttachmentsItemIdRegExp =
     '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
   );
 export const ratingsControllerReplyResponseDataAttachmentsDefault = [];
-export const ratingsControllerReplyResponseDataRevisionMin = -9007199254740991;
-export const ratingsControllerReplyResponseDataRevisionMax = 9007199254740991;
-
 export const ratingsControllerReplyResponseDataUpdatedAtRegExp = new RegExp(
   '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
 );
-export const ratingsControllerReplyResponseDataReplyRevisionMin =
-  -9007199254740991;
-export const ratingsControllerReplyResponseDataReplyRevisionMax = 9007199254740991;
 
 export const RatingsControllerReplyResponse = zod.object({
   statusCode: zod.literal(200),
@@ -558,229 +436,9 @@ export const RatingsControllerReplyResponse = zod.object({
       )
       .default(ratingsControllerReplyResponseDataAttachmentsDefault),
     reply: zod.string().nullable(),
-    revision: zod
-      .int()
-      .min(ratingsControllerReplyResponseDataRevisionMin)
-      .max(ratingsControllerReplyResponseDataRevisionMax),
     updatedAt: zod.iso
       .datetime({ offset: true })
       .regex(ratingsControllerReplyResponseDataUpdatedAtRegExp),
     verifiedTransaction: zod.boolean(),
-    replyHidden: zod.boolean(),
-    replyRevision: zod
-      .int()
-      .min(ratingsControllerReplyResponseDataReplyRevisionMin)
-      .max(ratingsControllerReplyResponseDataReplyRevisionMax),
-  }),
-});
-
-export const ratingsControllerReplyHistoryPathIdRegExp = new RegExp(
-  '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
-);
-
-export const RatingsControllerReplyHistoryParams = zod.object({
-  id: zod.uuid().regex(ratingsControllerReplyHistoryPathIdRegExp),
-});
-
-export const ratingsControllerReplyHistoryQueryOffsetDefault = 0;
-export const ratingsControllerReplyHistoryQueryOffsetMin = 0;
-export const ratingsControllerReplyHistoryQueryOffsetMax = 100000;
-
-export const RatingsControllerReplyHistoryQueryParams = zod.object({
-  offset: zod
-    .int()
-    .min(ratingsControllerReplyHistoryQueryOffsetMin)
-    .max(ratingsControllerReplyHistoryQueryOffsetMax)
-    .default(ratingsControllerReplyHistoryQueryOffsetDefault),
-});
-
-export const RatingsControllerReplyHistoryHeader = zod.object({
-  'X-Shop-Id': zod.uuid(),
-});
-
-export const ratingsControllerReplyHistoryResponseDataItemIdRegExp = new RegExp(
-  '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
-);
-export const ratingsControllerReplyHistoryResponseDataItemRatingIdRegExp =
-  new RegExp(
-    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
-  );
-export const ratingsControllerReplyHistoryResponseDataItemActorIdRegExp =
-  new RegExp(
-    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
-  );
-export const ratingsControllerReplyHistoryResponseDataItemRevisionMin =
-  -9007199254740991;
-export const ratingsControllerReplyHistoryResponseDataItemRevisionMax = 9007199254740991;
-
-export const ratingsControllerReplyHistoryResponseDataItemCreatedAtRegExp =
-  new RegExp(
-    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
-  );
-export const ratingsControllerReplyHistoryResponseDataItemUpdatedAtRegExp =
-  new RegExp(
-    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
-  );
-
-export const RatingsControllerReplyHistoryResponse = zod.object({
-  statusCode: zod.literal(200),
-  message: zod.string(),
-  data: zod.array(
-    zod.object({
-      id: zod
-        .uuid()
-        .regex(ratingsControllerReplyHistoryResponseDataItemIdRegExp),
-      ratingId: zod
-        .uuid()
-        .regex(ratingsControllerReplyHistoryResponseDataItemRatingIdRegExp),
-      actorId: zod
-        .uuid()
-        .regex(ratingsControllerReplyHistoryResponseDataItemActorIdRegExp),
-      kind: zod.enum(['BUYER', 'REPLY']),
-      revision: zod
-        .int()
-        .min(ratingsControllerReplyHistoryResponseDataItemRevisionMin)
-        .max(ratingsControllerReplyHistoryResponseDataItemRevisionMax),
-      snapshot: zod.record(zod.string(), zod.unknown()),
-      createdAt: zod.iso
-        .datetime({ offset: true })
-        .regex(ratingsControllerReplyHistoryResponseDataItemCreatedAtRegExp),
-      updatedAt: zod.iso
-        .datetime({ offset: true })
-        .regex(ratingsControllerReplyHistoryResponseDataItemUpdatedAtRegExp),
-    }),
-  ),
-});
-
-export const ratingsControllerModeratePathIdRegExp = new RegExp(
-  '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
-);
-
-export const RatingsControllerModerateParams = zod.object({
-  id: zod.uuid().regex(ratingsControllerModeratePathIdRegExp),
-});
-
-export const ratingsControllerModerateBodyReasonMin = 3;
-export const ratingsControllerModerateBodyReasonMax = 2000;
-
-export const ratingsControllerModerateBodyEvidenceMin = 3;
-export const ratingsControllerModerateBodyEvidenceMax = 5000;
-
-export const RatingsControllerModerateBody = zod.strictObject({
-  component: zod.enum(['comment', 'media', 'reply', 'rating']),
-  hidden: zod.boolean(),
-  basis: zod.enum([
-    'CONTENT_VIOLATION',
-    'FRAUD',
-    'INELIGIBLE',
-    'REVIEW_APPROVED',
-  ]),
-  reason: zod
-    .string()
-    .min(ratingsControllerModerateBodyReasonMin)
-    .max(ratingsControllerModerateBodyReasonMax),
-  evidence: zod
-    .string()
-    .min(ratingsControllerModerateBodyEvidenceMin)
-    .max(ratingsControllerModerateBodyEvidenceMax),
-});
-
-export const ratingsControllerModerateResponseDataIdRegExp = new RegExp(
-  '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
-);
-export const ratingsControllerModerateResponseDataShopIdRegExp = new RegExp(
-  '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
-);
-export const ratingsControllerModerateResponseDataStarsMin = -9007199254740991;
-export const ratingsControllerModerateResponseDataStarsMax = 9007199254740991;
-
-export const ratingsControllerModerateResponseDataMediaIdsItemRegExp =
-  new RegExp(
-    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
-  );
-export const ratingsControllerModerateResponseDataMediaUrlsDefault = [];
-export const ratingsControllerModerateResponseDataAttachmentsItemIdRegExp =
-  new RegExp(
-    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
-  );
-export const ratingsControllerModerateResponseDataAttachmentsDefault = [];
-export const ratingsControllerModerateResponseDataRevisionMin =
-  -9007199254740991;
-export const ratingsControllerModerateResponseDataRevisionMax = 9007199254740991;
-
-export const ratingsControllerModerateResponseDataUpdatedAtRegExp = new RegExp(
-  '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
-);
-export const ratingsControllerModerateResponseDataOrderIdRegExp = new RegExp(
-  '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
-);
-export const ratingsControllerModerateResponseDataReplyRevisionMin =
-  -9007199254740991;
-export const ratingsControllerModerateResponseDataReplyRevisionMax = 9007199254740991;
-
-export const ratingsControllerModerateResponseDataCreatedAtRegExp = new RegExp(
-  '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
-);
-
-export const RatingsControllerModerateResponse = zod.object({
-  statusCode: zod.literal(200),
-  message: zod.string(),
-  data: zod.object({
-    id: zod.uuid().regex(ratingsControllerModerateResponseDataIdRegExp),
-    shopId: zod.uuid().regex(ratingsControllerModerateResponseDataShopIdRegExp),
-    buyerName: zod.string().optional(),
-    stars: zod
-      .int()
-      .min(ratingsControllerModerateResponseDataStarsMin)
-      .max(ratingsControllerModerateResponseDataStarsMax),
-    comment: zod.string().nullable(),
-    mediaIds: zod.array(
-      zod.uuid().regex(ratingsControllerModerateResponseDataMediaIdsItemRegExp),
-    ),
-    mediaUrls: zod
-      .array(zod.string())
-      .default(ratingsControllerModerateResponseDataMediaUrlsDefault),
-    attachments: zod
-      .array(
-        zod.object({
-          id: zod
-            .uuid()
-            .regex(
-              ratingsControllerModerateResponseDataAttachmentsItemIdRegExp,
-            ),
-          url: zod.url(),
-          mimeType: zod.enum([
-            'image/jpeg',
-            'image/png',
-            'image/webp',
-            'video/mp4',
-            'video/webm',
-          ]),
-        }),
-      )
-      .default(ratingsControllerModerateResponseDataAttachmentsDefault),
-    reply: zod.string().nullable(),
-    revision: zod
-      .int()
-      .min(ratingsControllerModerateResponseDataRevisionMin)
-      .max(ratingsControllerModerateResponseDataRevisionMax),
-    updatedAt: zod.iso
-      .datetime({ offset: true })
-      .regex(ratingsControllerModerateResponseDataUpdatedAtRegExp),
-    verifiedTransaction: zod.boolean(),
-    orderId: zod
-      .uuid()
-      .regex(ratingsControllerModerateResponseDataOrderIdRegExp),
-    replyRevision: zod
-      .int()
-      .min(ratingsControllerModerateResponseDataReplyRevisionMin)
-      .max(ratingsControllerModerateResponseDataReplyRevisionMax),
-    commentHidden: zod.boolean(),
-    mediaHidden: zod.boolean(),
-    replyHidden: zod.boolean(),
-    invalidated: zod.boolean(),
-    createdAt: zod.iso
-      .datetime({ offset: true })
-      .regex(ratingsControllerModerateResponseDataCreatedAtRegExp),
   }),
 });

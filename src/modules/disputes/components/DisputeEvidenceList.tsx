@@ -11,27 +11,34 @@ import { useQuery } from '@tanstack/react-query';
 import { FileText, Film } from 'lucide-react';
 
 function DisputeEvidenceItem({
+  orderId,
   evidence,
   isAdmin = false,
   onDownload,
 }: {
+  orderId: string;
   evidence: DisputeEvidenceView;
   isAdmin?: boolean;
   onDownload: (evidenceId: string) => void;
 }) {
   const isImage = evidence.mimeType?.startsWith('image/');
   const isVideo = evidence.mimeType?.startsWith('video/');
-  const label = evidence.tags.join(', ') || 'Attachment';
+  const label = isVideo ? 'Video' : isImage ? 'Image' : 'Attachment';
 
   const urlQuery = useQuery({
-    queryKey: ['dispute-evidence-url', isAdmin ? 'admin' : 'party', evidence.id],
+    queryKey: [
+      'dispute-evidence-url',
+      isAdmin ? 'admin' : 'party',
+      orderId,
+      evidence.id,
+    ],
     queryFn: async () => {
       const res = isAdmin
-        ? await disputeControllerAdminDownload(evidence.id)
-        : await disputeControllerDownload(evidence.id);
+        ? await disputeControllerAdminDownload(orderId, evidence.id)
+        : await disputeControllerDownload(orderId, evidence.id);
       return res.data.url;
     },
-    enabled: Boolean(isImage),
+    enabled: Boolean(isImage && orderId),
     staleTime: 4 * 60 * 1000,
     retry: false,
     meta: { skipErrorToast: true },
@@ -68,11 +75,13 @@ function DisputeEvidenceItem({
 }
 
 export function DisputeEvidenceList({
+  orderId,
   evidence,
   title = 'Submitted evidence',
   isAdmin = false,
   onDownload,
 }: {
+  orderId: string;
   evidence: DisputeEvidenceView[];
   title?: string;
   isAdmin?: boolean;
@@ -87,6 +96,7 @@ export function DisputeEvidenceList({
         {evidence.map((ev) => (
           <DisputeEvidenceItem
             key={ev.id}
+            orderId={orderId}
             evidence={ev}
             isAdmin={isAdmin}
             onDownload={onDownload}
