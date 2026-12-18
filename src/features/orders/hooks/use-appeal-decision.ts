@@ -1,11 +1,9 @@
 'use client';
 
-import {
-  attachDisputeEvidence,
-  type DisputeDecisionView,
-} from '@/modules/disputes/api';
+import { type DisputeDecisionView } from '@/modules/disputes/api';
 import { getApiErrorMessage } from '@/shared/api/api-error';
 import { disputeControllerSubmitAppeal } from '@/shared/api/generated/disputes/disputes';
+import { uploadPrivateMedia } from '@/shared/api/private-media';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation } from '@tanstack/react-query';
 import { useForm, useWatch } from 'react-hook-form';
@@ -27,11 +25,10 @@ const appealDecisionSchema = z.object({
 type AppealDecisionFormValues = z.input<typeof appealDecisionSchema>;
 
 export function useAppealDecision({
-  orderId,
   decision,
   onSubmitted,
 }: {
-  orderId: string;
+  orderId?: string;
   decision: DisputeDecisionView;
   onSubmitted: () => Promise<void>;
 }) {
@@ -59,14 +56,13 @@ export function useAppealDecision({
 
   const appealMutation = useMutation({
     mutationFn: async (values: z.output<typeof appealDecisionSchema>) => {
-      const evidenceIds: string[] = [];
+      const mediaIds: string[] = [];
       for (const file of values.files) {
-        const uploaded = await attachDisputeEvidence(orderId, file, ['ISSUE']);
-        evidenceIds.push(uploaded.id);
+        mediaIds.push(await uploadPrivateMedia(file));
       }
       return disputeControllerSubmitAppeal(decision.id, {
         reason: values.reason,
-        evidenceIds,
+        mediaIds,
       });
     },
     onSuccess: () => onSubmitted(),

@@ -8,12 +8,14 @@ import {
 import { DisputeEvidenceList } from '@/modules/disputes/components/DisputeEvidenceList';
 
 export function DisputeMessageList({
+  orderId,
   messages,
   evidence = [],
   isAdmin = false,
   attachmentPrefix,
   onDownload,
 }: {
+  orderId: string;
   messages: DisputeMessageView[];
   evidence?: DisputeEvidenceView[];
   isAdmin?: boolean;
@@ -24,7 +26,7 @@ export function DisputeMessageList({
     <div className="space-y-2.5">
       {messages.map((msg) => {
         const msgEvidence = evidence.filter((e) =>
-          msg.evidenceIds.includes(e.id),
+          msg.mediaIds.includes(e.id),
         );
         const isSeller = msg.party === 'SELLER';
         return (
@@ -54,6 +56,7 @@ export function DisputeMessageList({
             {msgEvidence.length > 0 ? (
               <div className="pt-1">
                 <DisputeEvidenceList
+                  orderId={orderId}
                   evidence={msgEvidence}
                   title=""
                   isAdmin={isAdmin}
@@ -61,13 +64,13 @@ export function DisputeMessageList({
                 />
               </div>
             ) : (
-              msg.evidenceIds.length > 0 && (
+              msg.mediaIds.length > 0 && (
                 <div className="flex flex-wrap gap-2 pt-1">
-                  {msg.evidenceIds.map((evId, idx) => (
+                  {msg.mediaIds.map((mediaId, idx) => (
                     <button
-                      key={evId}
+                      key={mediaId}
                       type="button"
-                      onClick={() => void onDownload(evId)}
+                      onClick={() => void onDownload(mediaId)}
                       className="text-xs font-semibold underline"
                     >
                       {attachmentPrefix} {idx + 1}

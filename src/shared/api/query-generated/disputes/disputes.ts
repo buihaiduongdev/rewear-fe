@@ -57,8 +57,6 @@ import type {
   DisputeControllerSubmitAppealBody,
   DisputeControllerUpdateReturnStatus200,
   DisputeControllerUpdateReturnStatusBody,
-  DisputeControllerUpload200,
-  DisputeControllerUploadBody,
 } from '../../models/index';
 import { orvalRequest } from '../../orval-request';
 
@@ -82,113 +80,27 @@ const withQueryKey = <T extends object, K>(
   return result;
 };
 
-export const disputeControllerUpload = (
+export const disputeControllerDownload = (
   id: string,
-  disputeControllerUploadBody: DisputeControllerUploadBody,
+  mediaId: string,
   options?: SecondParameter<typeof orvalRequest>,
   signal?: AbortSignal,
 ) => {
-  return orvalRequest<DisputeControllerUpload200>(
+  return orvalRequest<DisputeControllerDownload200>(
     {
-      url: `/api/orders/${id}/dispute-evidence`,
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      data: disputeControllerUploadBody,
+      url: `/api/orders/${id}/dispute-evidence/${mediaId}/download`,
+      method: 'GET',
       signal,
     },
     options,
   );
 };
 
-export const getDisputeControllerUploadMutationKey = () =>
-  ['disputeControllerUpload'] as const;
-
-export const getDisputeControllerUploadMutationOptions = <
-  TError = unknown,
-  TContext = unknown,
->(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof disputeControllerUpload>>,
-    TError,
-    DisputeControllerUploadMutationVariables,
-    TContext
-  >;
-  request?: SecondParameter<typeof orvalRequest>;
-}): UseMutationOptions<
-  Awaited<ReturnType<typeof disputeControllerUpload>>,
-  TError,
-  DisputeControllerUploadMutationVariables,
-  TContext
-> => {
-  const mutationKey = getDisputeControllerUploadMutationKey();
-  const { mutation: mutationOptions, request: requestOptions } = options
-    ? options.mutation &&
-      'mutationKey' in options.mutation &&
-      options.mutation.mutationKey
-      ? options
-      : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, request: undefined };
-
-  const mutationFn: MutationFunction<
-    Awaited<ReturnType<typeof disputeControllerUpload>>,
-    DisputeControllerUploadMutationVariables
-  > = (props) => {
-    const { id, data } = props ?? {};
-
-    return disputeControllerUpload(id, data, requestOptions);
-  };
-
-  return { mutationFn, ...mutationOptions };
-};
-
-export type DisputeControllerUploadMutationResult = NonNullable<
-  Awaited<ReturnType<typeof disputeControllerUpload>>
->;
-export type DisputeControllerUploadMutationBody = DisputeControllerUploadBody;
-export type DisputeControllerUploadMutationError = unknown;
-export type DisputeControllerUploadMutationVariables = {
-  id: string;
-  data: DisputeControllerUploadBody;
-};
-
-export const useDisputeControllerUpload = <
-  TError = unknown,
-  TContext = unknown,
->(
-  options?: {
-    mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof disputeControllerUpload>>,
-      TError,
-      DisputeControllerUploadMutationVariables,
-      TContext
-    >;
-    request?: SecondParameter<typeof orvalRequest>;
-  },
-  queryClient?: QueryClient,
-): UseMutationResult<
-  Awaited<ReturnType<typeof disputeControllerUpload>>,
-  TError,
-  DisputeControllerUploadMutationVariables,
-  TContext
-> => {
-  return useMutation(
-    getDisputeControllerUploadMutationOptions(options),
-    queryClient,
-  );
-};
-export const disputeControllerDownload = (
+export const getDisputeControllerDownloadQueryKey = (
   id: string,
-  options?: SecondParameter<typeof orvalRequest>,
-  signal?: AbortSignal,
+  mediaId: string,
 ) => {
-  return orvalRequest<DisputeControllerDownload200>(
-    { url: `/api/dispute-evidence/${id}/download`, method: 'GET', signal },
-    options,
-  );
-};
-
-export const getDisputeControllerDownloadQueryKey = (id: string) => {
-  return [`/api/dispute-evidence/${id}/download`] as const;
+  return [`/api/orders/${id}/dispute-evidence/${mediaId}/download`] as const;
 };
 
 export const getDisputeControllerDownloadQueryOptions = <
@@ -196,6 +108,7 @@ export const getDisputeControllerDownloadQueryOptions = <
   TError = unknown,
 >(
   id: string,
+  mediaId: string,
   options?: {
     query?: Partial<
       UseQueryOptions<
@@ -210,16 +123,21 @@ export const getDisputeControllerDownloadQueryOptions = <
   const { query: queryOptions, request: requestOptions } = options ?? {};
 
   const queryKey =
-    queryOptions?.queryKey ?? getDisputeControllerDownloadQueryKey(id);
+    queryOptions?.queryKey ?? getDisputeControllerDownloadQueryKey(id, mediaId);
 
   const queryFn: QueryFunction<
     Awaited<ReturnType<typeof disputeControllerDownload>>
-  > = ({ signal }) => disputeControllerDownload(id, requestOptions, signal);
+  > = ({ signal }) =>
+    disputeControllerDownload(id, mediaId, requestOptions, signal);
 
   return {
     queryKey,
     queryFn,
-    enabled: id !== null && id !== undefined,
+    enabled:
+      id !== null &&
+      id !== undefined &&
+      mediaId !== null &&
+      mediaId !== undefined,
     ...queryOptions,
   } as UseQueryOptions<
     Awaited<ReturnType<typeof disputeControllerDownload>>,
@@ -238,6 +156,7 @@ export function useDisputeControllerDownload<
   TError = unknown,
 >(
   id: string,
+  mediaId: string,
   options: {
     query: Partial<
       UseQueryOptions<
@@ -265,6 +184,7 @@ export function useDisputeControllerDownload<
   TError = unknown,
 >(
   id: string,
+  mediaId: string,
   options?: {
     query?: Partial<
       UseQueryOptions<
@@ -292,6 +212,7 @@ export function useDisputeControllerDownload<
   TError = unknown,
 >(
   id: string,
+  mediaId: string,
   options?: {
     query?: Partial<
       UseQueryOptions<
@@ -312,6 +233,7 @@ export function useDisputeControllerDownload<
   TError = unknown,
 >(
   id: string,
+  mediaId: string,
   options?: {
     query?: Partial<
       UseQueryOptions<
@@ -326,7 +248,11 @@ export function useDisputeControllerDownload<
 ): UseQueryResult<TData, TError> & {
   queryKey: DataTag<QueryKey, TData, TError>;
 } {
-  const queryOptions = getDisputeControllerDownloadQueryOptions(id, options);
+  const queryOptions = getDisputeControllerDownloadQueryOptions(
+    id,
+    mediaId,
+    options,
+  );
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<
     TData,
@@ -338,12 +264,13 @@ export function useDisputeControllerDownload<
 
 export const disputeControllerAdminDownload = (
   id: string,
+  mediaId: string,
   options?: SecondParameter<typeof orvalRequest>,
   signal?: AbortSignal,
 ) => {
   return orvalRequest<DisputeControllerAdminDownload200>(
     {
-      url: `/api/admin/dispute-evidence/${id}/download`,
+      url: `/api/admin/orders/${id}/dispute-evidence/${mediaId}/download`,
       method: 'GET',
       signal,
     },
@@ -351,8 +278,13 @@ export const disputeControllerAdminDownload = (
   );
 };
 
-export const getDisputeControllerAdminDownloadQueryKey = (id: string) => {
-  return [`/api/admin/dispute-evidence/${id}/download`] as const;
+export const getDisputeControllerAdminDownloadQueryKey = (
+  id: string,
+  mediaId: string,
+) => {
+  return [
+    `/api/admin/orders/${id}/dispute-evidence/${mediaId}/download`,
+  ] as const;
 };
 
 export const getDisputeControllerAdminDownloadQueryOptions = <
@@ -360,6 +292,7 @@ export const getDisputeControllerAdminDownloadQueryOptions = <
   TError = unknown,
 >(
   id: string,
+  mediaId: string,
   options?: {
     query?: Partial<
       UseQueryOptions<
@@ -374,17 +307,22 @@ export const getDisputeControllerAdminDownloadQueryOptions = <
   const { query: queryOptions, request: requestOptions } = options ?? {};
 
   const queryKey =
-    queryOptions?.queryKey ?? getDisputeControllerAdminDownloadQueryKey(id);
+    queryOptions?.queryKey ??
+    getDisputeControllerAdminDownloadQueryKey(id, mediaId);
 
   const queryFn: QueryFunction<
     Awaited<ReturnType<typeof disputeControllerAdminDownload>>
   > = ({ signal }) =>
-    disputeControllerAdminDownload(id, requestOptions, signal);
+    disputeControllerAdminDownload(id, mediaId, requestOptions, signal);
 
   return {
     queryKey,
     queryFn,
-    enabled: id !== null && id !== undefined,
+    enabled:
+      id !== null &&
+      id !== undefined &&
+      mediaId !== null &&
+      mediaId !== undefined,
     ...queryOptions,
   } as UseQueryOptions<
     Awaited<ReturnType<typeof disputeControllerAdminDownload>>,
@@ -403,6 +341,7 @@ export function useDisputeControllerAdminDownload<
   TError = unknown,
 >(
   id: string,
+  mediaId: string,
   options: {
     query: Partial<
       UseQueryOptions<
@@ -430,6 +369,7 @@ export function useDisputeControllerAdminDownload<
   TError = unknown,
 >(
   id: string,
+  mediaId: string,
   options?: {
     query?: Partial<
       UseQueryOptions<
@@ -457,6 +397,7 @@ export function useDisputeControllerAdminDownload<
   TError = unknown,
 >(
   id: string,
+  mediaId: string,
   options?: {
     query?: Partial<
       UseQueryOptions<
@@ -477,6 +418,7 @@ export function useDisputeControllerAdminDownload<
   TError = unknown,
 >(
   id: string,
+  mediaId: string,
   options?: {
     query?: Partial<
       UseQueryOptions<
@@ -493,6 +435,7 @@ export function useDisputeControllerAdminDownload<
 } {
   const queryOptions = getDisputeControllerAdminDownloadQueryOptions(
     id,
+    mediaId,
     options,
   );
 

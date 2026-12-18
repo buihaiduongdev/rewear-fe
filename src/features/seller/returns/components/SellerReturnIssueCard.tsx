@@ -54,7 +54,7 @@ export function SellerReturnIssueCard({
   onDownload: (evidenceId: string) => void;
 }) {
   const issueEvidence = detail.evidence.filter((e) =>
-    issue.evidenceIds.includes(e.id),
+    issue.mediaIds.includes(e.id),
   );
   const messages = detail.messages.filter((m) => m.issueId === issue.id);
   const decision = detail.decisions.find((d) => d.issueId === issue.id);
@@ -104,6 +104,7 @@ export function SellerReturnIssueCard({
         </div>
       ) : (
         <DisputeEvidenceList
+          orderId={detail.orderId}
           evidence={issueEvidence}
           title={`Buyer evidence (${issueEvidence.length})`}
           onDownload={onDownload}
@@ -115,6 +116,7 @@ export function SellerReturnIssueCard({
         <div className="space-y-2">
           <h4 className="text-sm font-semibold">Replies ({messages.length})</h4>
           <DisputeMessageList
+            orderId={detail.orderId}
             messages={messages}
             evidence={detail.evidence}
             attachmentPrefix="Counter-evidence"

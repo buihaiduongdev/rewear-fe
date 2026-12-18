@@ -1046,3 +1046,16 @@ Ghi một mục cho mỗi task có dùng AI. Cập nhật liên kết PR/commit 
 - **Cách kiểm chứng:** `pnpm check` pass 100% (TypeScript và ESLint, 0 lỗi); `pnpm test` pass 45/45 test files (270/270 tests).
 - **Lỗi hoặc đề xuất sai của AI đã phát hiện:** Phát hiện còn sót tệp cũ không dùng, 21 dòng lặp thanh tab giữa hai màn hình và cảnh báo độ phức tạp ở khung KYC; đã tách thành phần dùng chung và xoá tệp thừa trước khi mở PR.
 - **Minh chứng:** PR #91, branch `feat/seller-ux-cleanup-and-coin-sync`, commit `e7ab34c`.
+
+
+### 2026-12-18 — Đồng bộ API bằng chứng khiếu nại theo mediaIds và bỏ cơ chế gắn nhãn giả
+
+- **Người thực hiện:** Bùi Hải Dương
+- **Công cụ:** Antigravity
+- **Mục đích và phạm vi:** Đồng bộ client API và toàn bộ luồng tải lên/xem bằng chứng khiếu nại ở người mua, người bán và quản trị viên sau khi backend bỏ bảng trung gian `dispute_evidence` và cơ chế nhãn `tags` (PR #134).
+- **Prompt chính:** Chạy lại Orval sinh client API từ OpenAPI mới của backend, gỡ bỏ `DisputeEvidenceTag`, `requiredEvidenceTags`, `attachDisputeEvidence` và các trường `tags`, chuyển luồng tạo khiếu nại/nhắn tin/kháng cáo sang tải tệp riêng tư trực tiếp và gửi `mediaIds`, cập nhật tải ảnh bằng chứng theo cặp `(orderId, mediaId)` rồi kiểm thử và mở PR.
+- **Đầu ra AI được sử dụng:** Sinh lại client API/React Query/Zod qua Orval; xóa logic gắn nhãn và gọi endpoint gắn bằng chứng trung gian; cập nhật các hook và thành phần hiển thị bằng chứng khiếu nại ở cả 3 vai trò (người mua, người bán, quản trị viên) sang dùng `mediaIds` và `(orderId, mediaId)`; cập nhật kiểm thử tích hợp đơn hàng và khiếu nại.
+- **Phần tự làm hoặc đã chỉnh sửa:** Đối chiếu thực tế giao diện xác nhận `tags` chỉ là kiểm tra hình thức, yêu cầu đồng bộ bằng Orval không sửa tay thư mục `src/shared/api/` và nghiệm thu toàn bộ bộ kiểm thử.
+- **Cách kiểm chứng:** `pnpm check` pass 100% (TypeScript và ESLint, 0 lỗi); `pnpm test` pass 45/45 test files (270/270 tests).
+- **Lỗi hoặc đề xuất sai của AI đã phát hiện:** Không phát hiện.
+- **Minh chứng:** Branch `refactor/drop-dispute-evidence`.

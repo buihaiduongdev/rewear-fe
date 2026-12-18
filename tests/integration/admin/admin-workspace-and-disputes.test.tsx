@@ -89,7 +89,7 @@ const sampleDisputeDetail = {
       productId: '66666666-6666-4666-8666-666666666666',
       kind: 'NOT_AS_DESCRIBED' as const,
       description: 'Undisclosed tear on sleeve cuff.',
-      evidenceIds: [],
+      mediaIds: [],
       status: 'AWAITING_APPEAL' as const,
       sellerRespondBy: '2026-11-26T10:00:00.000Z',
       reviewDueAt: '2026-11-28T10:00:00.000Z',
@@ -242,7 +242,7 @@ describe('Admin workspace, disputes, KYC & COD reconciliation', () => {
         '77777777-7777-4777-8777-777777777777',
         {
           reason: 'Shipping fee should also be refunded.',
-          evidenceIds: [],
+          mediaIds: [],
         },
       ),
     );
@@ -411,7 +411,7 @@ describe('Admin workspace, disputes, KYC & COD reconciliation', () => {
         '55555555-5555-4555-8555-555555555555',
         {
           text: 'Flaw was disclosed in listing photo 3.',
-          evidenceIds: [],
+          mediaIds: [],
         },
       ),
     );

@@ -7602,57 +7602,6 @@ export type OrderSettlementControllerConfirmReceipt200 = {
   data: OrderSettlementControllerConfirmReceipt200Data;
 };
 
-export type DisputeControllerUploadBodyTagsItem =
-  (typeof DisputeControllerUploadBodyTagsItem)[keyof typeof DisputeControllerUploadBodyTagsItem];
-
-export const DisputeControllerUploadBodyTagsItem = {
-  ISSUE: 'ISSUE',
-  UNBOX: 'UNBOX',
-  PARCEL: 'PARCEL',
-  LABEL: 'LABEL',
-  RECEIVED_ITEMS: 'RECEIVED_ITEMS',
-  DAMAGE: 'DAMAGE',
-  PACKING: 'PACKING',
-  RETURN_ITEM: 'RETURN_ITEM',
-  RETURN_PARCEL: 'RETURN_PARCEL',
-  RETURN_LABEL: 'RETURN_LABEL',
-} as const;
-
-export type DisputeControllerUploadBody = {
-  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
-  mediaId: string;
-  /**
-   * @minItems 1
-   * @maxItems 7
-   */
-  tags: DisputeControllerUploadBodyTagsItem[];
-};
-
-export type DisputeControllerUpload200StatusCode =
-  (typeof DisputeControllerUpload200StatusCode)[keyof typeof DisputeControllerUpload200StatusCode];
-
-export const DisputeControllerUpload200StatusCode = {
-  NUMBER_200: 200,
-} as const;
-
-export type DisputeControllerUpload200Data = {
-  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
-  id: string;
-  mimeType: string;
-  /**
-   * @maximum 9007199254740991
-   * @exclusiveMinimum 0
-   */
-  sizeBytes: number;
-  tags: string[];
-};
-
-export type DisputeControllerUpload200 = {
-  statusCode: DisputeControllerUpload200StatusCode;
-  message: string;
-  data: DisputeControllerUpload200Data;
-};
-
 export type DisputeControllerDownload200StatusCode =
   (typeof DisputeControllerDownload200StatusCode)[keyof typeof DisputeControllerDownload200StatusCode];
 
@@ -7723,7 +7672,7 @@ export type DisputeControllerOpenBody = {
    * @maxItems 10
    * @items.pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
    */
-  evidenceIds: string[];
+  mediaIds: string[];
 };
 
 export type DisputeControllerOpen200StatusCode =
@@ -7766,7 +7715,7 @@ export type DisputeControllerOpen200Data = {
   kind: DisputeControllerOpen200DataKind;
   description: string;
   /** @items.pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
-  evidenceIds: string[];
+  mediaIds: string[];
   status: DisputeControllerOpen200DataStatus;
   /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
   sellerRespondBy: string;
@@ -7802,7 +7751,7 @@ export type DisputeControllerReplyBody = {
    * @maxItems 10
    * @items.pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
    */
-  evidenceIds?: string[];
+  mediaIds?: string[];
 };
 
 export type DisputeControllerReply200StatusCode =
@@ -7830,7 +7779,7 @@ export type DisputeControllerReply200Data = {
   party: DisputeControllerReply200DataParty;
   text: string;
   /** @items.pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
-  evidenceIds: string[];
+  mediaIds: string[];
   /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
   createdAt: string;
 };
@@ -7897,7 +7846,7 @@ export type DisputeControllerDetail200DataIssuesItem = {
   kind: DisputeControllerDetail200DataIssuesItemKind;
   description: string;
   /** @items.pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
-  evidenceIds: string[];
+  mediaIds: string[];
   status: DisputeControllerDetail200DataIssuesItemStatus;
   /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
   sellerRespondBy: string;
@@ -7935,7 +7884,7 @@ export type DisputeControllerDetail200DataMessagesItem = {
   party: DisputeControllerDetail200DataMessagesItemParty;
   text: string;
   /** @items.pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
-  evidenceIds: string[];
+  mediaIds: string[];
   /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
   createdAt: string;
 };
@@ -7943,13 +7892,16 @@ export type DisputeControllerDetail200DataMessagesItem = {
 export type DisputeControllerDetail200DataEvidenceItem = {
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
   id: string;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  orderId: string;
   mimeType: string;
   /**
    * @maximum 9007199254740991
    * @exclusiveMinimum 0
    */
   sizeBytes: number;
-  tags: string[];
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
+  createdAt: string;
 };
 
 export type DisputeControllerDetail200DataDecisionsItemOutcome =
@@ -8049,7 +8001,7 @@ export type DisputeControllerDetail200DataAppealsItem = {
   party: DisputeControllerDetail200DataAppealsItemParty;
   reason: string;
   /** @items.pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
-  evidenceIds: string[];
+  mediaIds: string[];
   /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
   filedAt: string;
   /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
@@ -8186,7 +8138,7 @@ export type DisputeControllerMine200DataItemIssuesItem = {
   kind: DisputeControllerMine200DataItemIssuesItemKind;
   description: string;
   /** @items.pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
-  evidenceIds: string[];
+  mediaIds: string[];
   status: DisputeControllerMine200DataItemIssuesItemStatus;
   /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
   sellerRespondBy: string;
@@ -8283,7 +8235,7 @@ export type DisputeControllerCaseDetail200DataIssuesItem = {
   kind: DisputeControllerCaseDetail200DataIssuesItemKind;
   description: string;
   /** @items.pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
-  evidenceIds: string[];
+  mediaIds: string[];
   status: DisputeControllerCaseDetail200DataIssuesItemStatus;
   /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
   sellerRespondBy: string;
@@ -8321,7 +8273,7 @@ export type DisputeControllerCaseDetail200DataMessagesItem = {
   party: DisputeControllerCaseDetail200DataMessagesItemParty;
   text: string;
   /** @items.pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
-  evidenceIds: string[];
+  mediaIds: string[];
   /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
   createdAt: string;
 };
@@ -8329,13 +8281,16 @@ export type DisputeControllerCaseDetail200DataMessagesItem = {
 export type DisputeControllerCaseDetail200DataEvidenceItem = {
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
   id: string;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  orderId: string;
   mimeType: string;
   /**
    * @maximum 9007199254740991
    * @exclusiveMinimum 0
    */
   sizeBytes: number;
-  tags: string[];
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
+  createdAt: string;
 };
 
 export type DisputeControllerCaseDetail200DataDecisionsItemOutcome =
@@ -8435,7 +8390,7 @@ export type DisputeControllerCaseDetail200DataAppealsItem = {
   party: DisputeControllerCaseDetail200DataAppealsItemParty;
   reason: string;
   /** @items.pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
-  evidenceIds: string[];
+  mediaIds: string[];
   /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
   filedAt: string;
   /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
@@ -8572,7 +8527,7 @@ export type DisputeControllerShop200DataItemIssuesItem = {
   kind: DisputeControllerShop200DataItemIssuesItemKind;
   description: string;
   /** @items.pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
-  evidenceIds: string[];
+  mediaIds: string[];
   status: DisputeControllerShop200DataItemIssuesItemStatus;
   /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
   sellerRespondBy: string;
@@ -8669,7 +8624,7 @@ export type DisputeControllerAdminList200DataItemIssuesItem = {
   kind: DisputeControllerAdminList200DataItemIssuesItemKind;
   description: string;
   /** @items.pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
-  evidenceIds: string[];
+  mediaIds: string[];
   status: DisputeControllerAdminList200DataItemIssuesItemStatus;
   /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
   sellerRespondBy: string;
@@ -8766,7 +8721,7 @@ export type DisputeControllerAdminDetail200DataIssuesItem = {
   kind: DisputeControllerAdminDetail200DataIssuesItemKind;
   description: string;
   /** @items.pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
-  evidenceIds: string[];
+  mediaIds: string[];
   status: DisputeControllerAdminDetail200DataIssuesItemStatus;
   /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
   sellerRespondBy: string;
@@ -8804,7 +8759,7 @@ export type DisputeControllerAdminDetail200DataMessagesItem = {
   party: DisputeControllerAdminDetail200DataMessagesItemParty;
   text: string;
   /** @items.pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
-  evidenceIds: string[];
+  mediaIds: string[];
   /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
   createdAt: string;
 };
@@ -8812,13 +8767,16 @@ export type DisputeControllerAdminDetail200DataMessagesItem = {
 export type DisputeControllerAdminDetail200DataEvidenceItem = {
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
   id: string;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  orderId: string;
   mimeType: string;
   /**
    * @maximum 9007199254740991
    * @exclusiveMinimum 0
    */
   sizeBytes: number;
-  tags: string[];
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
+  createdAt: string;
 };
 
 export type DisputeControllerAdminDetail200DataDecisionsItemOutcome =
@@ -8918,7 +8876,7 @@ export type DisputeControllerAdminDetail200DataAppealsItem = {
   party: DisputeControllerAdminDetail200DataAppealsItemParty;
   reason: string;
   /** @items.pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
-  evidenceIds: string[];
+  mediaIds: string[];
   /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
   filedAt: string;
   /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
@@ -9047,7 +9005,7 @@ export type DisputeControllerExtend200Data = {
   kind: DisputeControllerExtend200DataKind;
   description: string;
   /** @items.pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
-  evidenceIds: string[];
+  mediaIds: string[];
   status: DisputeControllerExtend200DataStatus;
   /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
   sellerRespondBy: string;
@@ -9210,7 +9168,7 @@ export type DisputeControllerSubmitAppealBody = {
    * @maxItems 10
    * @items.pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
    */
-  evidenceIds?: string[];
+  mediaIds?: string[];
 };
 
 export type DisputeControllerSubmitAppeal200StatusCode =
@@ -9238,7 +9196,7 @@ export type DisputeControllerSubmitAppeal200Data = {
   party: DisputeControllerSubmitAppeal200DataParty;
   reason: string;
   /** @items.pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
-  evidenceIds: string[];
+  mediaIds: string[];
   /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
   filedAt: string;
   /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
@@ -12217,11 +12175,6 @@ export type RatingsControllerShop200DataRatingsItem = {
   attachments: RatingsControllerShop200DataRatingsItemAttachmentsItem[];
   /** @nullable */
   reply: string | null;
-  /**
-   * @minimum -9007199254740991
-   * @maximum 9007199254740991
-   */
-  revision: number;
   /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
   updatedAt: string;
   verifiedTransaction: boolean;
@@ -12290,24 +12243,11 @@ export type RatingsControllerMine200DataItem = {
   attachments: RatingsControllerMine200DataItemAttachmentsItem[];
   /** @nullable */
   reply: string | null;
-  /**
-   * @minimum -9007199254740991
-   * @maximum 9007199254740991
-   */
-  revision: number;
   /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
   updatedAt: string;
   verifiedTransaction: boolean;
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
   orderId: string;
-  /**
-   * @minimum -9007199254740991
-   * @maximum 9007199254740991
-   */
-  replyRevision: number;
-  commentHidden: boolean;
-  mediaHidden: boolean;
-  replyHidden: boolean;
   invalidated: boolean;
   /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
   createdAt: string;
@@ -12400,24 +12340,11 @@ export type RatingsControllerUpsert200Data = {
   attachments: RatingsControllerUpsert200DataAttachmentsItem[];
   /** @nullable */
   reply: string | null;
-  /**
-   * @minimum -9007199254740991
-   * @maximum 9007199254740991
-   */
-  revision: number;
   /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
   updatedAt: string;
   verifiedTransaction: boolean;
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
   orderId: string;
-  /**
-   * @minimum -9007199254740991
-   * @maximum 9007199254740991
-   */
-  replyRevision: number;
-  commentHidden: boolean;
-  mediaHidden: boolean;
-  replyHidden: boolean;
   invalidated: boolean;
   /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
   createdAt: string;
@@ -12427,59 +12354,6 @@ export type RatingsControllerUpsert200 = {
   statusCode: RatingsControllerUpsert200StatusCode;
   message: string;
   data: RatingsControllerUpsert200Data;
-};
-
-export type RatingsControllerHistoryParams = {
-  /**
-   * @minimum 0
-   * @maximum 100000
-   */
-  offset?: number;
-};
-
-export type RatingsControllerHistory200StatusCode =
-  (typeof RatingsControllerHistory200StatusCode)[keyof typeof RatingsControllerHistory200StatusCode];
-
-export const RatingsControllerHistory200StatusCode = {
-  NUMBER_200: 200,
-} as const;
-
-export type RatingsControllerHistory200DataItemKind =
-  (typeof RatingsControllerHistory200DataItemKind)[keyof typeof RatingsControllerHistory200DataItemKind];
-
-export const RatingsControllerHistory200DataItemKind = {
-  BUYER: 'BUYER',
-  REPLY: 'REPLY',
-} as const;
-
-export type RatingsControllerHistory200DataItemSnapshot = {
-  [key: string]: unknown;
-};
-
-export type RatingsControllerHistory200DataItem = {
-  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
-  id: string;
-  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
-  ratingId: string;
-  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
-  actorId: string;
-  kind: RatingsControllerHistory200DataItemKind;
-  /**
-   * @minimum -9007199254740991
-   * @maximum 9007199254740991
-   */
-  revision: number;
-  snapshot: RatingsControllerHistory200DataItemSnapshot;
-  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
-  createdAt: string;
-  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
-  updatedAt: string;
-};
-
-export type RatingsControllerHistory200 = {
-  statusCode: RatingsControllerHistory200StatusCode;
-  message: string;
-  data: RatingsControllerHistory200DataItem[];
 };
 
 export type RatingsControllerReplyBody = {
@@ -12534,188 +12408,15 @@ export type RatingsControllerReply200Data = {
   attachments: RatingsControllerReply200DataAttachmentsItem[];
   /** @nullable */
   reply: string | null;
-  /**
-   * @minimum -9007199254740991
-   * @maximum 9007199254740991
-   */
-  revision: number;
   /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
   updatedAt: string;
   verifiedTransaction: boolean;
-  replyHidden: boolean;
-  /**
-   * @minimum -9007199254740991
-   * @maximum 9007199254740991
-   */
-  replyRevision: number;
 };
 
 export type RatingsControllerReply200 = {
   statusCode: RatingsControllerReply200StatusCode;
   message: string;
   data: RatingsControllerReply200Data;
-};
-
-export type RatingsControllerReplyHistoryParams = {
-  /**
-   * @minimum 0
-   * @maximum 100000
-   */
-  offset?: number;
-};
-
-export type RatingsControllerReplyHistory200StatusCode =
-  (typeof RatingsControllerReplyHistory200StatusCode)[keyof typeof RatingsControllerReplyHistory200StatusCode];
-
-export const RatingsControllerReplyHistory200StatusCode = {
-  NUMBER_200: 200,
-} as const;
-
-export type RatingsControllerReplyHistory200DataItemKind =
-  (typeof RatingsControllerReplyHistory200DataItemKind)[keyof typeof RatingsControllerReplyHistory200DataItemKind];
-
-export const RatingsControllerReplyHistory200DataItemKind = {
-  BUYER: 'BUYER',
-  REPLY: 'REPLY',
-} as const;
-
-export type RatingsControllerReplyHistory200DataItemSnapshot = {
-  [key: string]: unknown;
-};
-
-export type RatingsControllerReplyHistory200DataItem = {
-  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
-  id: string;
-  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
-  ratingId: string;
-  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
-  actorId: string;
-  kind: RatingsControllerReplyHistory200DataItemKind;
-  /**
-   * @minimum -9007199254740991
-   * @maximum 9007199254740991
-   */
-  revision: number;
-  snapshot: RatingsControllerReplyHistory200DataItemSnapshot;
-  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
-  createdAt: string;
-  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
-  updatedAt: string;
-};
-
-export type RatingsControllerReplyHistory200 = {
-  statusCode: RatingsControllerReplyHistory200StatusCode;
-  message: string;
-  data: RatingsControllerReplyHistory200DataItem[];
-};
-
-export type RatingsControllerModerateBodyComponent =
-  (typeof RatingsControllerModerateBodyComponent)[keyof typeof RatingsControllerModerateBodyComponent];
-
-export const RatingsControllerModerateBodyComponent = {
-  comment: 'comment',
-  media: 'media',
-  reply: 'reply',
-  rating: 'rating',
-} as const;
-
-export type RatingsControllerModerateBodyBasis =
-  (typeof RatingsControllerModerateBodyBasis)[keyof typeof RatingsControllerModerateBodyBasis];
-
-export const RatingsControllerModerateBodyBasis = {
-  CONTENT_VIOLATION: 'CONTENT_VIOLATION',
-  FRAUD: 'FRAUD',
-  INELIGIBLE: 'INELIGIBLE',
-  REVIEW_APPROVED: 'REVIEW_APPROVED',
-} as const;
-
-export type RatingsControllerModerateBody = {
-  component: RatingsControllerModerateBodyComponent;
-  hidden: boolean;
-  basis: RatingsControllerModerateBodyBasis;
-  /**
-   * @minLength 3
-   * @maxLength 2000
-   */
-  reason: string;
-  /**
-   * @minLength 3
-   * @maxLength 5000
-   */
-  evidence: string;
-};
-
-export type RatingsControllerModerate200StatusCode =
-  (typeof RatingsControllerModerate200StatusCode)[keyof typeof RatingsControllerModerate200StatusCode];
-
-export const RatingsControllerModerate200StatusCode = {
-  NUMBER_200: 200,
-} as const;
-
-export type RatingsControllerModerate200DataAttachmentsItemMimeType =
-  (typeof RatingsControllerModerate200DataAttachmentsItemMimeType)[keyof typeof RatingsControllerModerate200DataAttachmentsItemMimeType];
-
-export const RatingsControllerModerate200DataAttachmentsItemMimeType = {
-  'image/jpeg': 'image/jpeg',
-  'image/png': 'image/png',
-  'image/webp': 'image/webp',
-  'video/mp4': 'video/mp4',
-  'video/webm': 'video/webm',
-} as const;
-
-export type RatingsControllerModerate200DataAttachmentsItem = {
-  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
-  id: string;
-  url: string;
-  mimeType: RatingsControllerModerate200DataAttachmentsItemMimeType;
-};
-
-export type RatingsControllerModerate200Data = {
-  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
-  id: string;
-  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
-  shopId: string;
-  buyerName?: string;
-  /**
-   * @minimum -9007199254740991
-   * @maximum 9007199254740991
-   */
-  stars: number;
-  /** @nullable */
-  comment: string | null;
-  /** @items.pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
-  mediaIds: string[];
-  mediaUrls: string[];
-  attachments: RatingsControllerModerate200DataAttachmentsItem[];
-  /** @nullable */
-  reply: string | null;
-  /**
-   * @minimum -9007199254740991
-   * @maximum 9007199254740991
-   */
-  revision: number;
-  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
-  updatedAt: string;
-  verifiedTransaction: boolean;
-  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
-  orderId: string;
-  /**
-   * @minimum -9007199254740991
-   * @maximum 9007199254740991
-   */
-  replyRevision: number;
-  commentHidden: boolean;
-  mediaHidden: boolean;
-  replyHidden: boolean;
-  invalidated: boolean;
-  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
-  createdAt: string;
-};
-
-export type RatingsControllerModerate200 = {
-  statusCode: RatingsControllerModerate200StatusCode;
-  message: string;
-  data: RatingsControllerModerate200Data;
 };
 
 export type ReportControllerCreateBodyTargetType =
