@@ -73,6 +73,7 @@ export function useDisputeDecisionDialog({
     unknown,
     z.output<typeof disputeDecisionSchema>
   >({
+    mode: 'onTouched',
     resolver: zodResolver(disputeDecisionSchema),
     defaultValues: {
       outcome: target.decision?.outcome ?? 'UPHOLD_CLAIM',

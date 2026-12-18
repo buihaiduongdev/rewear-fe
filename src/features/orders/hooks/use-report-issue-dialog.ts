@@ -79,7 +79,7 @@ export function useReportIssueDialog({
     handleSubmit,
     formState: { errors },
   } = useForm<ReportIssueFormValues>({
-    mode: 'onChange',
+    mode: 'onTouched',
     resolver: zodResolver(reportIssueSchema),
     defaultValues: {
       productId: items[0]?.id ?? '',
