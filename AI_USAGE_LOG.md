@@ -1071,4 +1071,4 @@ Ghi một mục cho mỗi task có dùng AI. Cập nhật liên kết PR/commit 
 - **Phần tự làm hoặc đã chỉnh sửa:** Phát hiện trực tiếp khi kiểm thử giao diện rằng form khiếu nại chưa hiện lỗi sớm và đề xuất tự chuyển thẳng vào không gian làm việc cho Admin/Seller; kiểm tra lại toàn bộ kiểm thử trước khi mở PR.
 - **Cách kiểm chứng:** `pnpm check` pass 100% (TypeScript và ESLint, 0 lỗi); `pnpm test` pass 45/45 test files (270/270 tests).
 - **Lỗi hoặc đề xuất sai của AI đã phát hiện:** Không phát hiện.
-- **Minh chứng:** Branch `fix/dispute-form-validation-mode`.
+- **Minh chứng:** PR #93, branch `fix/dispute-form-validation-mode`, commit `e47fead`.
