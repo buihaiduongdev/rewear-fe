@@ -1058,4 +1058,4 @@ Ghi một mục cho mỗi task có dùng AI. Cập nhật liên kết PR/commit 
 - **Phần tự làm hoặc đã chỉnh sửa:** Đối chiếu thực tế giao diện xác nhận `tags` chỉ là kiểm tra hình thức, yêu cầu đồng bộ bằng Orval không sửa tay thư mục `src/shared/api/` và nghiệm thu toàn bộ bộ kiểm thử.
 - **Cách kiểm chứng:** `pnpm check` pass 100% (TypeScript và ESLint, 0 lỗi); `pnpm test` pass 45/45 test files (270/270 tests).
 - **Lỗi hoặc đề xuất sai của AI đã phát hiện:** Không phát hiện.
-- **Minh chứng:** Branch `refactor/drop-dispute-evidence`.
+- **Minh chứng:** PR #92, branch `refactor/drop-dispute-evidence`, commit `8312ef6`.
