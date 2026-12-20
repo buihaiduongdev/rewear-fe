@@ -9,7 +9,9 @@ import {
   PolicyModals,
   type PolicyModalType,
 } from '@/shared/components/marketplace/PolicyModals';
+import { ShopAvatar } from '@/shared/components/marketplace/ShopAvatar';
 import { Menu, X, type LucideIcon } from 'lucide-react';
+import { signOut } from 'next-auth/react';
 
 export interface WorkspaceNavItem {
   key: string;
@@ -17,6 +19,12 @@ export interface WorkspaceNavItem {
   icon: LucideIcon;
   href?: string;
   onSelect?: () => void;
+}
+
+export interface WorkspaceIdentity {
+  name: string;
+  logoUrl?: string | null;
+  href?: string;
 }
 
 interface WorkspaceShellProps {
@@ -27,9 +35,7 @@ interface WorkspaceShellProps {
   brandHref?: string;
   mobileSubtitle?: string;
   mobileMenuAriaLabel?: string;
-  sidebarIdentity?: React.ReactNode;
-  headerLeft?: React.ReactNode;
-  headerRight?: React.ReactNode;
+  identity?: WorkspaceIdentity;
   children: React.ReactNode;
 }
 
@@ -41,9 +47,7 @@ export function WorkspaceShell({
   brandHref = '/',
   mobileSubtitle,
   mobileMenuAriaLabel = 'Toggle navigation',
-  sidebarIdentity,
-  headerLeft,
-  headerRight,
+  identity,
   children,
 }: WorkspaceShellProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false);
@@ -102,9 +106,36 @@ export function WorkspaceShell({
               </Link>
             </div>
 
-            {sidebarIdentity && (
+            {identity && (
               <div onClick={() => setMobileMenuOpen(false)}>
-                {sidebarIdentity}
+                {identity.href ? (
+                  <Link
+                    href={identity.href}
+                    className="border-rewear-border hover:bg-rewear-soft/60 flex items-center gap-3 border-b px-1.5 pt-1 pb-5 transition"
+                  >
+                    <ShopAvatar
+                      name={identity.name}
+                      logoUrl={identity.logoUrl}
+                      size="md"
+                      className="border-rewear-border shrink-0 border"
+                    />
+                    <span className="text-rewear-text min-w-0 truncate text-sm font-semibold">
+                      {identity.name}
+                    </span>
+                  </Link>
+                ) : (
+                  <div className="border-rewear-border flex items-center gap-3 border-b px-1.5 pt-1 pb-5">
+                    <ShopAvatar
+                      name={identity.name}
+                      logoUrl={identity.logoUrl}
+                      size="md"
+                      className="border-rewear-border shrink-0 border"
+                    />
+                    <span className="text-rewear-text min-w-0 truncate text-sm font-semibold">
+                      {identity.name}
+                    </span>
+                  </div>
+                )}
               </div>
             )}
           </div>
@@ -172,13 +203,14 @@ export function WorkspaceShell({
 
       {/* Main Column */}
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="border-rewear-border bg-rewear-surface sticky top-0 z-20 flex h-16 items-center justify-between gap-4 border-b px-6 sm:h-20 lg:px-8">
-          <div className="flex min-w-0 items-center gap-2 text-sm">
-            {headerLeft}
-          </div>
-          <div className="flex shrink-0 items-center gap-3 sm:gap-4">
-            {headerRight}
-          </div>
+        <header className="border-rewear-border bg-rewear-surface sticky top-0 z-20 flex h-16 items-center justify-end gap-4 border-b px-6 sm:h-20 lg:px-8">
+          <button
+            type="button"
+            onClick={() => void signOut({ redirectTo: '/' })}
+            className="text-rewear-muted hover:text-rewear-text min-h-11 cursor-pointer text-sm font-semibold underline-offset-4 hover:underline"
+          >
+            Sign out
+          </button>
         </header>
 
         <main className="flex-1 p-6 sm:p-8 lg:p-10">{children}</main>

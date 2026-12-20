@@ -8,6 +8,11 @@
 import type {
   OrderControllerAccept200,
   OrderControllerAcceptBody,
+  OrderControllerAdminDetail200,
+  OrderControllerAdminList200,
+  OrderControllerAdminListParams,
+  OrderControllerAdminRevenueAnalytics200,
+  OrderControllerAdminRevenueAnalyticsParams,
   OrderControllerBuyerDetail200,
   OrderControllerBuyerList200,
   OrderControllerBuyerListParams,
@@ -20,6 +25,8 @@ import type {
   OrderControllerShopDetail200,
   OrderControllerShopList200,
   OrderControllerShopListParams,
+  OrderControllerShopRevenueAnalytics200,
+  OrderControllerShopRevenueAnalyticsParams,
 } from '../../models/index';
 import { orvalRequest } from '../../orval-request';
 
@@ -129,6 +136,47 @@ export const orderControllerReject = (
     options,
   );
 };
+export const orderControllerAdminList = (
+  params?: OrderControllerAdminListParams,
+  options?: SecondParameter<typeof orvalRequest<OrderControllerAdminList200>>,
+) => {
+  return orvalRequest<OrderControllerAdminList200>(
+    { url: `/api/admin/orders`, method: 'GET', params },
+    options,
+  );
+};
+export const orderControllerAdminDetail = (
+  id: string,
+  options?: SecondParameter<typeof orvalRequest<OrderControllerAdminDetail200>>,
+) => {
+  return orvalRequest<OrderControllerAdminDetail200>(
+    { url: `/api/admin/orders/${id}`, method: 'GET' },
+    options,
+  );
+};
+export const orderControllerAdminRevenueAnalytics = (
+  params?: OrderControllerAdminRevenueAnalyticsParams,
+  options?: SecondParameter<
+    typeof orvalRequest<OrderControllerAdminRevenueAnalytics200>
+  >,
+) => {
+  return orvalRequest<OrderControllerAdminRevenueAnalytics200>(
+    { url: `/api/admin/analytics/revenue`, method: 'GET', params },
+    options,
+  );
+};
+export const orderControllerShopRevenueAnalytics = (
+  shopId: string,
+  params?: OrderControllerShopRevenueAnalyticsParams,
+  options?: SecondParameter<
+    typeof orvalRequest<OrderControllerShopRevenueAnalytics200>
+  >,
+) => {
+  return orvalRequest<OrderControllerShopRevenueAnalytics200>(
+    { url: `/api/shops/${shopId}/analytics/revenue`, method: 'GET', params },
+    options,
+  );
+};
 export type OrderControllerBuyerListResult = NonNullable<
   Awaited<ReturnType<typeof orderControllerBuyerList>>
 >;
@@ -152,4 +200,16 @@ export type OrderControllerAcceptResult = NonNullable<
 >;
 export type OrderControllerRejectResult = NonNullable<
   Awaited<ReturnType<typeof orderControllerReject>>
+>;
+export type OrderControllerAdminListResult = NonNullable<
+  Awaited<ReturnType<typeof orderControllerAdminList>>
+>;
+export type OrderControllerAdminDetailResult = NonNullable<
+  Awaited<ReturnType<typeof orderControllerAdminDetail>>
+>;
+export type OrderControllerAdminRevenueAnalyticsResult = NonNullable<
+  Awaited<ReturnType<typeof orderControllerAdminRevenueAnalytics>>
+>;
+export type OrderControllerShopRevenueAnalyticsResult = NonNullable<
+  Awaited<ReturnType<typeof orderControllerShopRevenueAnalytics>>
 >;

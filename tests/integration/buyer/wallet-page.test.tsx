@@ -133,11 +133,9 @@ describe('WalletPage', () => {
     expect((await screen.findAllByText(/350\.000/)).length).toBeGreaterThan(0);
     expect(screen.getByText(/2\.500 coins/)).toBeInTheDocument();
     expect(
-      screen.getByText(/Covers up to 100% of checkout total/i),
+      screen.getByText(/Covers up to 100% of checkout/i),
     ).toBeInTheDocument();
-    expect(
-      screen.getByText(/Apply up to 10% of item subtotal at checkout/i),
-    ).toBeInTheDocument();
+    expect(screen.getByText(/Use up to 10% at checkout/i)).toBeInTheDocument();
 
     // Wallet ledger is active by default
     expect(screen.getByText('Cancelled order refund')).toBeInTheDocument();

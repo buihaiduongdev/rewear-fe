@@ -12,7 +12,7 @@ export function OrderTimeline({
       label: order.paymentMethod === 'COD' ? 'Placed' : 'Paid',
       date: eventTime(order.paymentMethod === 'COD' ? 'PLACED' : 'PAID'),
     },
-    { label: 'Confirmed', date: eventTime('ACCEPTED') ?? order.acceptedAt },
+    { label: 'Confirmed', date: eventTime('ACCEPTED') },
     { label: 'In transit', date: eventTime('SHIPPING') },
     {
       label: 'Delivered',

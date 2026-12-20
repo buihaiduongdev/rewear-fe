@@ -8,8 +8,9 @@ import { getApiErrorMessage } from '@/shared/api/api-error';
 import { searchUrlUpdateOptions } from '@/shared/utils/search-params.util';
 import type { CategoryControllerFindAll200DataItem } from '@/shared/api/models';
 import {
+  getCategoryControllerFindAllAdminQueryKey,
   getCategoryControllerFindAllQueryKey,
-  useCategoryControllerFindAll,
+  useCategoryControllerFindAllAdmin,
   useCategoryControllerUpdate,
 } from '@/shared/api/query-generated/categories/categories';
 import { useQueryClient } from '@tanstack/react-query';
@@ -45,7 +46,7 @@ export function useAdminCategories() {
   const [feedback, setFeedback] = useState('');
   const [toggleError, setToggleError] = useState('');
 
-  const categoriesQuery = useCategoryControllerFindAll({
+  const categoriesQuery = useCategoryControllerFindAllAdmin({
     query: {
       meta: { skipErrorToast: true },
     },
@@ -66,6 +67,9 @@ export function useAdminCategories() {
   function refreshCategories(message: string) {
     setFeedback(message);
     setToggleError('');
+    void queryClient.invalidateQueries({
+      queryKey: getCategoryControllerFindAllAdminQueryKey(),
+    });
     void queryClient.invalidateQueries({
       queryKey: getCategoryControllerFindAllQueryKey(),
     });

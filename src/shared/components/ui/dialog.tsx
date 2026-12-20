@@ -57,7 +57,7 @@ function DialogContent({
         className={cn(
           side === 'left'
             ? 'bg-rewear-surface text-rewear-text border-rewear-border data-open:animate-in data-open:fade-in-0 data-open:slide-in-from-left data-closed:animate-out data-closed:fade-out-0 data-closed:slide-out-to-left fixed top-0 left-0 z-50 flex h-dvh max-h-dvh w-full max-w-[440px] flex-col gap-0 rounded-none border-0 border-r p-0 text-sm shadow-2xl duration-200 outline-none sm:max-w-[440px]'
-            : 'bg-rewear-surface text-rewear-text data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95 fixed top-1/2 left-1/2 z-50 grid w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-4 rounded-xl p-6 text-sm shadow-xl duration-100 outline-none sm:max-w-lg',
+            : 'bg-rewear-surface text-rewear-text data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95 fixed top-1/2 left-1/2 z-50 grid w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-4 rounded-none p-6 text-sm shadow-xl duration-100 outline-none sm:max-w-lg',
           className,
         )}
         {...props}

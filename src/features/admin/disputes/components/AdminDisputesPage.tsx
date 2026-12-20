@@ -1,11 +1,11 @@
 'use client';
 
-import { PrivateImageLightboxDialog } from '@/shared/components/ui/private-receipt-preview';
-
 import { AdminWorkspaceLayout } from '@/features/admin/AdminWorkspaceLayout';
 import { formatIctDateTime, shortId } from '@/modules/disputes/api';
 import { DisputeCaseDrawer } from '@/modules/disputes/components/DisputeCaseDrawer';
 import { DisputeCaseList } from '@/modules/disputes/components/DisputeCaseList';
+import { UnderlineTabs } from '@/shared/components/marketplace/UnderlineTabs';
+import { PrivateImageLightboxDialog } from '@/shared/components/ui/private-receipt-preview';
 import { AlertTriangle } from 'lucide-react';
 
 import {
@@ -17,18 +17,19 @@ import { DisputeDecisionDialog } from './DisputeDecisionDialog';
 import { ExtendSlaDialog } from './ExtendSlaDialog';
 import { ReturnLabelDialog } from './ReturnLabelDialog';
 
-const QUEUE_FILTER_TABS: readonly (readonly [DisputeQueueFilter, string])[] = [
-  ['OPEN', 'Open'],
-  ['OVERDUE', 'Overdue'],
-  ['APPEALS', 'Appeals'],
-  ['CLOSED', 'Closed'],
-  ['ALL', 'All'],
+const QUEUE_FILTER_TABS: readonly { key: DisputeQueueFilter; label: string }[] = [
+  { key: 'OPEN', label: 'Open' },
+  { key: 'OVERDUE', label: 'Overdue' },
+  { key: 'APPEALS', label: 'Appeals' },
+  { key: 'CLOSED', label: 'Closed' },
+  { key: 'ALL', label: 'All' },
 ];
 
 export function AdminDisputesPage() {
   const {
     filter,
     selectedCaseId,
+    selectedShopName,
     rulingTarget,
     setRulingTarget,
     extendTarget,
@@ -36,7 +37,6 @@ export function AdminDisputesPage() {
     labelTarget,
     setLabelTarget,
     feedbackError,
-    feedbackSuccess,
     queueQuery,
     detailQuery,
     filteredCases,
@@ -60,37 +60,16 @@ export function AdminDisputesPage() {
   return (
     <AdminWorkspaceLayout activeNav="disputes" title="Disputes">
       <section className="space-y-6">
-        <div className="space-y-1">
-          <h1 className="text-[28px] leading-[34px] font-semibold tracking-[-0.02em] sm:text-[36px] sm:leading-[42px]">
-            Disputes
-          </h1>
-          <p className="text-rewear-muted text-sm">
-            Inspect buyer and seller evidence and record final rulings.
-          </p>
-        </div>
+        <h1 className="text-[28px] leading-[34px] font-semibold tracking-[-0.02em] sm:text-[36px] sm:leading-[42px]">
+          Disputes
+        </h1>
 
-        <div
-          className="border-rewear-border flex gap-1 overflow-x-auto border-b"
-          role="tablist"
-          aria-label="Filter disputes"
-        >
-          {QUEUE_FILTER_TABS.map(([key, label]) => (
-            <button
-              key={key}
-              type="button"
-              role="tab"
-              aria-selected={filter === key}
-              onClick={() => handleFilterChange(key)}
-              className={`min-h-11 shrink-0 cursor-pointer border-b-2 px-4 text-sm font-semibold transition-colors ${
-                filter === key
-                  ? 'border-rewear-text text-rewear-text'
-                  : 'text-rewear-muted hover:text-rewear-text border-transparent'
-              }`}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
+        <UnderlineTabs
+          ariaLabel="Filter disputes"
+          tabs={QUEUE_FILTER_TABS}
+          activeTab={filter}
+          onChange={handleFilterChange}
+        />
 
         {feedbackError && (
           <div
@@ -100,14 +79,6 @@ export function AdminDisputesPage() {
             <AlertTriangle size={16} className="mt-0.5 shrink-0" />
             <span>{feedbackError}</span>
           </div>
-        )}
-        {feedbackSuccess && (
-          <p
-            role="status"
-            className="bg-rewear-accent/40 text-rewear-text p-3.5 text-sm font-medium"
-          >
-            {feedbackSuccess}
-          </p>
         )}
 
         {isQueueLoading ? (
@@ -173,6 +144,7 @@ export function AdminDisputesPage() {
                 key={issue.id}
                 detail={detail}
                 issue={issue}
+                shopName={selectedShopName}
                 isRefunding={refundMutation.isPending}
                 isUpdatingCarrier={carrierStatusMutation.isPending}
                 onDownload={handleDownload}

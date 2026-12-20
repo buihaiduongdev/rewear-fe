@@ -10,6 +10,7 @@ import {
   RETURN_STATE_LABELS,
   type ReturnView,
 } from '@/modules/disputes/api';
+import { CopyButton } from '@/shared/components/ui/copy-button';
 import { formatPrice } from '@/shared/utils/product';
 
 import type { DisputeRulingTarget } from '../hooks/use-dispute-decision-dialog';
@@ -56,7 +57,7 @@ export function AdminDisputeDecisionCard({
         returnCase?.state === 'READY'));
 
   return (
-    <div className="border-rewear-border space-y-3 rounded-lg border bg-[#F9F9FB] p-4 text-sm">
+    <div className="border-rewear-border space-y-3 rounded-none border bg-[#F9F9FB] p-4 text-sm">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="font-semibold">
           Ruling:{' '}
@@ -76,7 +77,7 @@ export function AdminDisputeDecisionCard({
       {appeals.map((appeal) => (
         <div
           key={appeal.id}
-          className="border-rewear-border space-y-2 rounded-lg border bg-white p-4"
+          className="border-rewear-border space-y-2 rounded-none border bg-white p-4"
         >
           <div className="flex items-center justify-between text-xs">
             <span className="font-semibold">
@@ -114,20 +115,26 @@ export function AdminDisputeDecisionCard({
               decision,
             })
           }
-          className="bg-rewear-accent text-rewear-text min-h-11 rounded-lg px-4 text-xs font-semibold"
+          className="bg-rewear-accent text-rewear-text min-h-11 rounded-none px-4 text-xs font-semibold"
         >
           Conclude appeal
         </button>
       )}
 
       {returnCase && (
-        <div className="border-rewear-border space-y-3 rounded-lg border bg-white p-4">
+        <div className="border-rewear-border space-y-3 rounded-none border bg-white p-4">
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
             <span className="font-semibold">
               Return shipment · {RETURN_STATE_LABELS[returnCase.state]}
             </span>
-            <span className="font-bold">
-              {returnCase.labelCode ?? 'No waybill yet'}
+            <span className="inline-flex items-center gap-1 font-bold">
+              <span>{returnCase.labelCode ?? 'No waybill yet'}</span>
+              {returnCase.labelCode && (
+                <CopyButton
+                  value={returnCase.labelCode}
+                  label="return waybill"
+                />
+              )}
             </span>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -135,7 +142,7 @@ export function AdminDisputeDecisionCard({
               <button
                 type="button"
                 onClick={() => onIssueLabel(returnCase)}
-                className="bg-rewear-text min-h-11 rounded-lg px-4 text-xs font-semibold text-white"
+                className="bg-rewear-text min-h-11 rounded-none px-4 text-xs font-semibold text-white"
               >
                 Issue return label
               </button>
@@ -150,7 +157,7 @@ export function AdminDisputeDecisionCard({
                     status: 'IN_TRANSIT',
                   })
                 }
-                className="border-rewear-border min-h-11 rounded-lg border px-3 text-xs font-semibold"
+                className="border-rewear-border min-h-11 rounded-none border px-3 text-xs font-semibold"
               >
                 Mark In Transit
               </button>
@@ -165,7 +172,7 @@ export function AdminDisputeDecisionCard({
                     status: 'DELIVERED',
                   })
                 }
-                className="border-rewear-border min-h-11 rounded-lg border px-3 text-xs font-semibold"
+                className="border-rewear-border min-h-11 rounded-none border px-3 text-xs font-semibold"
               >
                 Mark Delivered
               </button>
@@ -184,7 +191,7 @@ export function AdminDisputeDecisionCard({
           type="button"
           disabled={isRefunding}
           onClick={() => onExecuteRefund(decision.id)}
-          className="bg-rewear-text min-h-11 rounded-lg px-5 text-sm font-semibold text-white disabled:opacity-50"
+          className="bg-rewear-text min-h-11 rounded-none px-5 text-sm font-semibold text-white disabled:opacity-50"
         >
           {isRefunding ? 'Executing refund…' : 'Execute refund'}
         </button>

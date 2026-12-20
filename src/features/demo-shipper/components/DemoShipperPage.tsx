@@ -3,6 +3,7 @@
 import Link from 'next/link';
 
 import { Badge } from '@/shared/components/ui/badge';
+import { Button } from '@/shared/components/ui/button';
 import { ArrowLeft, Search, Truck } from 'lucide-react';
 
 import {
@@ -13,6 +14,11 @@ import {
 
 export function DemoShipperPage() {
   const {
+    rwOrderCode,
+    setRwOrderCode,
+    simulateBook,
+    isSimulatingBook,
+    simulateBookError,
     orderCode,
     setOrderCode,
     evidenceUrl,
@@ -48,32 +54,67 @@ export function DemoShipperPage() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-3xl space-y-8 px-4 py-10 sm:px-6">
-        <div className="space-y-2">
-          <h1 className="text-[28px] leading-[34px] font-semibold tracking-[-0.02em]">
-            Simulate carrier delivery
-          </h1>
-          <p className="text-rewear-muted text-sm">
-            Trigger GHN webhook events locally to advance booked shipments
-            through pickup and delivery.
-          </p>
-        </div>
+      <main className="mx-auto max-w-3xl space-y-6 px-4 py-8 sm:px-6">
+        <h1 className="text-[28px] leading-[34px] font-semibold tracking-[-0.02em]">
+          Shipper Simulator
+        </h1>
 
-        <section className="border-rewear-border space-y-5 border bg-white p-6">
+        <section className="border-rewear-border space-y-2.5 border bg-white p-5">
+          <label
+            htmlFor="shipper-rw-order-code"
+            className="block text-sm font-semibold"
+          >
+            Simulate booking
+          </label>
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              simulateBook();
+            }}
+            className="flex flex-col gap-2 sm:flex-row"
+          >
+            <input
+              id="shipper-rw-order-code"
+              type="text"
+              aria-label="Order code"
+              value={rwOrderCode}
+              onChange={(e) => setRwOrderCode(e.target.value)}
+              placeholder="Order code (e.g. RW-59561F7218)"
+              className="border-rewear-border bg-rewear-soft/50 text-rewear-text placeholder:text-rewear-muted focus:border-rewear-text h-10 flex-1 border px-3.5 text-sm font-medium outline-none"
+            />
+            <Button
+              type="submit"
+              disabled={!rwOrderCode.trim() || isSimulatingBook}
+              className="shrink-0"
+            >
+              {isSimulatingBook ? 'Booking…' : 'Simulate booking'}
+            </Button>
+          </form>
+          {simulateBookError && (
+            <p
+              role="alert"
+              className="border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs text-red-700"
+            >
+              {simulateBookError}
+            </p>
+          )}
+        </section>
+
+        <section className="border-rewear-border space-y-4 border bg-white p-5">
           <div className="space-y-1.5">
             <label
               htmlFor="shipper-order-code"
               className="block text-sm font-semibold"
             >
-              GHN tracking code
+              Tracking code
             </label>
             <input
               id="shipper-order-code"
               type="text"
               value={orderCode}
               onChange={(e) => setOrderCode(e.target.value)}
-              placeholder="e.g. GY3K..."
-              className="border-rewear-border bg-rewear-soft/50 text-rewear-text placeholder:text-rewear-muted focus:border-rewear-text h-11 w-full border px-3.5 text-sm font-medium outline-none"
+              placeholder="e.g. SIM-... or GY3K..."
+              className="border-rewear-border bg-rewear-soft/50 text-rewear-text placeholder:text-rewear-muted focus:border-rewear-text h-10 w-full border px-3.5 text-sm font-medium outline-none"
             />
           </div>
 
@@ -83,14 +124,14 @@ export function DemoShipperPage() {
                 htmlFor="shipper-pod-url"
                 className="block text-sm font-semibold"
               >
-                Delivery proof photo URL (optional, sent on Delivered)
+                Delivery proof URL
               </label>
               <button
                 type="button"
                 onClick={() => setEvidenceUrl(SAMPLE_POD_PHOTO_URL)}
                 className="text-rewear-muted hover:text-rewear-text cursor-pointer text-xs font-semibold underline"
               >
-                Use sample photo
+                Use sample
               </button>
             </div>
             <input
@@ -98,8 +139,8 @@ export function DemoShipperPage() {
               type="url"
               value={evidenceUrl}
               onChange={(e) => setEvidenceUrl(e.target.value)}
-              placeholder="https://..."
-              className="border-rewear-border bg-rewear-soft/50 text-rewear-text placeholder:text-rewear-muted focus:border-rewear-text h-11 w-full border px-3.5 text-sm outline-none"
+              placeholder="Optional (sent on Delivered)"
+              className="border-rewear-border bg-rewear-soft/50 text-rewear-text placeholder:text-rewear-muted focus:border-rewear-text h-10 w-full border px-3.5 text-sm outline-none"
             />
             {/^https?:\/\//i.test(evidenceUrl.trim()) && (
               <div className="pt-1">
@@ -113,24 +154,21 @@ export function DemoShipperPage() {
             )}
           </div>
 
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid gap-2.5 sm:grid-cols-2">
             {SHIPPER_STATUS_ACTIONS.map((action) => {
               const isBusy = isPending && pendingStatus === action.status;
               return (
-                <button
+                <Button
                   key={action.status}
                   type="button"
+                  variant="outline"
+                  size="lg"
                   disabled={!orderCode.trim() || isPending}
                   onClick={() => triggerStatus(action.status)}
-                  className="border-rewear-border hover:bg-rewear-soft/60 flex cursor-pointer flex-col items-start gap-1 border p-4 text-left transition disabled:cursor-not-allowed disabled:opacity-50"
+                  className="w-full"
                 >
-                  <span className="text-sm font-semibold">
-                    {isBusy ? 'Sending…' : action.label}
-                  </span>
-                  <span className="text-rewear-muted text-xs leading-4">
-                    {action.description}
-                  </span>
-                </button>
+                  {isBusy ? 'Sending…' : action.label}
+                </Button>
               );
             })}
           </div>
@@ -164,15 +202,12 @@ export function DemoShipperPage() {
                   value={logQuery}
                   onChange={(e) => setLogQuery(e.target.value)}
                   placeholder="Tracking code or status"
-                  className="border-rewear-border bg-white px-3 py-1.5 text-xs outline-none focus:border-rewear-text border"
+                  className="border-rewear-border focus:border-rewear-text h-8 border bg-white px-3 text-xs outline-none"
                 />
-                <button
-                  type="submit"
-                  className="bg-rewear-text text-rewear-surface inline-flex cursor-pointer items-center gap-1.5 px-3 py-1.5 text-xs font-semibold"
-                >
+                <Button type="submit" size="xs" className="h-8 px-3">
                   <Search size={12} aria-hidden="true" />
                   Search
-                </button>
+                </Button>
                 {appliedLogQuery && (
                   <button
                     type="button"

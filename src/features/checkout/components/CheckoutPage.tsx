@@ -47,6 +47,9 @@ function resolvePlaceOrderLabel({
 }
 
 function getCheckoutStatusMessage(status: string): string {
+  if (status === 'COMPLETED') {
+    return 'This checkout has already been completed.';
+  }
   if (status === 'EXPIRED') {
     return 'Reservation expired. Your items have been released.';
   }
@@ -193,21 +196,25 @@ export function CheckoutPage() {
                   {getCheckoutStatusMessage(data.status)}
                 </p>
                 <Link
-                  href="/cart"
+                  href={data.status === 'COMPLETED' ? '/orders' : '/cart'}
                   className="bg-rewear-accent text-rewear-text inline-flex h-11 items-center justify-center px-6 text-sm font-semibold"
                 >
-                  Back to cart
+                  {data.status === 'COMPLETED'
+                    ? 'View your orders'
+                    : 'Back to cart'}
                 </Link>
               </div>
             )}
-            {data.removedItems.length > 0 && (
-              <p role="status">
-                {data.removedItems.length} unavailable{' '}
-                {data.removedItems.length === 1 ? 'item was' : 'items were'}{' '}
-                removed from this checkout and your cart.
-              </p>
-            )}
-            <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_416px] lg:gap-10">
+            {data.status !== 'COMPLETED' && (
+              <>
+                {data.removedItems.length > 0 && (
+                  <p role="status">
+                    {data.removedItems.length} unavailable{' '}
+                    {data.removedItems.length === 1 ? 'item was' : 'items were'}{' '}
+                    removed from this checkout and your cart.
+                  </p>
+                )}
+                <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_416px] lg:gap-10">
               <CheckoutOrdersColumn
                 data={data}
                 quote={quote}
@@ -255,6 +262,8 @@ export function CheckoutPage() {
                 actionClass={actionClass}
               />
             </div>
+              </>
+            )}
           </>
         )}
         {addressModalOpen && (

@@ -2,70 +2,82 @@
 
 import { codControllerDownloadReceiptEvidence } from '@/shared/api/generated/cod/cod';
 import type { CodControllerListReceiptHistory200DataItemsItem as CodReceiptHistoryEntry } from '@/shared/api/models';
+import { WorkspaceTableShell } from '@/shared/components/marketplace/WorkspaceTableShell';
 import { PrivateReceiptPreview } from '@/shared/components/ui/private-receipt-preview';
 import { formatVietnamDateTime } from '@/shared/utils/date';
 import { formatPrice } from '@/shared/utils/product';
 
-export function ReceiptHistory({ items }: { items: CodReceiptHistoryEntry[] }) {
+export function ReceiptHistory({
+  toolbar,
+  items,
+  isLoading = false,
+  error = null,
+  isEmpty = false,
+  emptyText = 'No recorded COD receipts.',
+}: {
+  toolbar?: React.ReactNode;
+  items: CodReceiptHistoryEntry[];
+  isLoading?: boolean;
+  error?: string | null;
+  isEmpty?: boolean;
+  emptyText?: string;
+}) {
   return (
-    <ul className="border-rewear-border divide-rewear-border divide-y rounded-lg border bg-white">
+    <WorkspaceTableShell
+      toolbar={toolbar}
+      headers={[
+        'Order',
+        'Bank reference',
+        'Cash received',
+        'Carrier fee',
+        'Recorded',
+        'Evidence',
+      ]}
+      isLoading={isLoading}
+      loadingText="Loading receipt history…"
+      error={error}
+      isEmpty={isEmpty}
+      emptyText={emptyText}
+    >
       {items.map((item) => (
-        <li key={item.id} className="space-y-3 p-4">
-          <h2 className="font-semibold">{item.orderCode}</h2>
-          <dl className="grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
-            <div className="col-span-2">
-              <dt className="text-rewear-muted">Bank reference</dt>
-              <dd className="font-medium wrap-anywhere">
-                {item.bankReference}
-              </dd>
-            </div>
-            <div>
-              <dt className="text-rewear-muted">Cash received</dt>
-              <dd className="font-medium tabular-nums">
-                {formatPrice(item.cashAmount)}
-              </dd>
-            </div>
-            <div>
-              <dt className="text-rewear-muted">Carrier fee deducted</dt>
-              <dd className="font-medium tabular-nums">
-                {formatPrice(item.feeDeducted)}
-              </dd>
-            </div>
-            <div className="col-span-2">
-              <dt className="text-rewear-muted">Recorded at (ICT)</dt>
-              <dd>
-                <time dateTime={item.recordedAt}>
-                  {formatVietnamDateTime(item.recordedAt)}
-                </time>
-              </dd>
-            </div>
-            <div className="col-span-2">
-              <dt className="text-rewear-muted">Recorded by</dt>
-              <dd className="wrap-anywhere">
+        <tr key={item.id} className="hover:bg-rewear-soft/30 transition">
+          <td className="px-4 py-3 font-semibold">{item.orderCode}</td>
+          <td className="px-4 py-3 font-medium wrap-anywhere">
+            {item.bankReference}
+          </td>
+          <td className="px-4 py-3 font-medium tabular-nums">
+            {formatPrice(item.cashAmount)}
+          </td>
+          <td className="px-4 py-3 font-medium tabular-nums">
+            {formatPrice(item.feeDeducted)}
+          </td>
+          <td className="px-4 py-3 text-xs">
+            <div className="space-y-0.5">
+              <time dateTime={item.recordedAt}>
+                {formatVietnamDateTime(item.recordedAt)}
+              </time>
+              <p className="text-rewear-muted wrap-anywhere">
                 {item.actorName || item.actorId}
-              </dd>
+              </p>
             </div>
-            <div className="col-span-2 sm:col-span-4">
-              <dt className="text-rewear-muted">Evidence</dt>
-              <dd className="wrap-anywhere whitespace-pre-wrap">
-                {item.evidence}
-                {item.hasEvidenceImage && (
-                  <div>
-                    <PrivateReceiptPreview
-                      label="View COD evidence image"
-                      getUrl={() =>
-                        codControllerDownloadReceiptEvidence(item.id).then(
-                          (response) => response.data.url,
-                        )
-                      }
-                    />
-                  </div>
-                )}
-              </dd>
-            </div>
-          </dl>
-        </li>
+          </td>
+          <td className="px-4 py-3 wrap-anywhere whitespace-pre-wrap">
+            {item.evidence}
+            {item.hasEvidenceImage && (
+              <div>
+                <PrivateReceiptPreview
+                  label="View COD evidence image"
+                  getUrl={() =>
+                    codControllerDownloadReceiptEvidence(item.id).then(
+                      (response) => response.data.url,
+                    )
+                  }
+                />
+              </div>
+            )}
+          </td>
+        </tr>
       ))}
-    </ul>
+    </WorkspaceTableShell>
   );
 }

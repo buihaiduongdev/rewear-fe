@@ -29,11 +29,17 @@ export function usePaymentReturn(cancellationReturn: boolean) {
       ? readPaymentSession(userId, params.get('checkoutId') || undefined)
       : null;
 
+  const rawMethod = !cancellationReturn ? params.get('method') : null;
+  const directMethod =
+    rawMethod === 'WALLET' || rawMethod === 'COD' ? rawMethod : null;
+  const rawAmount = Number(params.get('amount'));
+  const directAmount =
+    Number.isFinite(rawAmount) && rawAmount >= 0 ? rawAmount : null;
+
   // PayOS `id` is its payment-link identifier, not Rewear's payment UUID.
-  const paymentId = resolvePaymentReturnId(
-    params.get('paymentId'),
-    stored?.paymentId,
-  );
+  const paymentId = directMethod
+    ? ''
+    : resolvePaymentReturnId(params.get('paymentId'), stored?.paymentId);
 
   const { payment, query, reconcile, authenticated, authLoading } =
     usePaymentStatus(paymentId, cancellationReturn);
@@ -72,6 +78,34 @@ export function usePaymentReturn(cancellationReturn: boolean) {
     if (!paymentId) return;
     reconcile.mutate({ id: paymentId });
   };
+
+  if (directMethod && authenticated) {
+    return {
+      ...derived,
+      title: directMethod === 'COD' ? 'Order placed' : 'Payment confirmed',
+      state: 'PAID' as const,
+      pending: false,
+      error: false,
+      showCheckButton: false,
+      showReturnToCheckout: false,
+      stateInfo: {
+        message:
+          directMethod === 'COD'
+            ? 'Your Cash on Delivery order has been placed. View your orders for the latest status.'
+            : 'Your wallet payment is confirmed. View your orders for the latest order details.',
+        isStatus: false,
+      },
+      authLoading,
+      authenticated,
+      paymentId: directMethod,
+      payment: directAmount !== null ? { amount: directAmount } : undefined,
+      isReconcilePending: false,
+      policyModal,
+      setPolicyModal,
+      handleSearch,
+      handleCheckStatus,
+    };
+  }
 
   return {
     ...derived,

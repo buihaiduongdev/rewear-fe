@@ -12,6 +12,7 @@ export function DisputeMessageList({
   messages,
   evidence = [],
   isAdmin = false,
+  sellerLabel,
   attachmentPrefix,
   onDownload,
 }: {
@@ -19,6 +20,7 @@ export function DisputeMessageList({
   messages: DisputeMessageView[];
   evidence?: DisputeEvidenceView[];
   isAdmin?: boolean;
+  sellerLabel?: string | null;
   attachmentPrefix: string;
   onDownload: (id: string) => void;
 }) {
@@ -46,7 +48,11 @@ export function DisputeMessageList({
                     : 'bg-rewear-soft text-rewear-text'
                 }`}
               >
-                {isSeller ? 'Seller' : 'Buyer'}
+                {isSeller
+                  ? sellerLabel
+                    ? `Seller · ${sellerLabel}`
+                    : 'Seller'
+                  : 'Buyer'}
               </span>
               <span className="text-rewear-muted">
                 {formatIctDateTime(msg.createdAt)}

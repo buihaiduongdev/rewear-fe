@@ -211,6 +211,47 @@ export type CategoryControllerCreate201 = {
   data: CategoryControllerCreate201Data;
 };
 
+export type CategoryControllerFindAllAdmin200StatusCode =
+  (typeof CategoryControllerFindAllAdmin200StatusCode)[keyof typeof CategoryControllerFindAllAdmin200StatusCode];
+
+export const CategoryControllerFindAllAdmin200StatusCode = {
+  NUMBER_200: 200,
+} as const;
+
+export type CategoryControllerFindAllAdmin200DataItemRequiredMeasurementsItem =
+  (typeof CategoryControllerFindAllAdmin200DataItemRequiredMeasurementsItem)[keyof typeof CategoryControllerFindAllAdmin200DataItemRequiredMeasurementsItem];
+
+export const CategoryControllerFindAllAdmin200DataItemRequiredMeasurementsItem =
+  {
+    chest: 'chest',
+    waist: 'waist',
+    hip: 'hip',
+    length: 'length',
+    shoulder: 'shoulder',
+    sleeve: 'sleeve',
+    inseam: 'inseam',
+  } as const;
+
+export type CategoryControllerFindAllAdmin200DataItem = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  name: string;
+  slug: string;
+  isActive: boolean;
+  /** @maxItems 7 */
+  requiredMeasurements: CategoryControllerFindAllAdmin200DataItemRequiredMeasurementsItem[];
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
+  createdAt: string;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
+  updatedAt: string;
+};
+
+export type CategoryControllerFindAllAdmin200 = {
+  statusCode: CategoryControllerFindAllAdmin200StatusCode;
+  message: string;
+  data: CategoryControllerFindAllAdmin200DataItem[];
+};
+
 export type CategoryControllerFindOne200StatusCode =
   (typeof CategoryControllerFindOne200StatusCode)[keyof typeof CategoryControllerFindOne200StatusCode];
 
@@ -5396,6 +5437,11 @@ export type WalletControllerPay200 = {
 export type OrderControllerBuyerListParams = {
   status?: OrderControllerBuyerListStatus;
   /**
+   * @minLength 1
+   * @maxLength 60
+   */
+  search?: string;
+  /**
    * @minimum 1
    * @maximum 100
    */
@@ -5591,11 +5637,6 @@ export type OrderControllerBuyerList200DataItem = {
    * @nullable
    * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
    */
-  deliveryVerifiedAt: string | null;
-  /**
-   * @nullable
-   * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
-   */
   disputeDeadlineAt: string | null;
   /**
    * @nullable
@@ -5604,11 +5645,6 @@ export type OrderControllerBuyerList200DataItem = {
   carrierReturnedAt: string | null;
   /** @nullable */
   cancelState: OrderControllerBuyerList200DataItemCancelState;
-  /**
-   * @nullable
-   * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
-   */
-  cancelRequestedAt: string | null;
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
   shopId: string;
   shopName: string;
@@ -5628,13 +5664,13 @@ export type OrderControllerBuyerList200DataItem = {
    * @maximum 9007199254740991
    */
   total: number;
+  /**
+   * @minimum 0
+   * @maximum 9007199254740991
+   */
+  commissionBasisPoints?: number;
   /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
   sellerConfirmBy: string;
-  /**
-   * @nullable
-   * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
-   */
-  acceptedAt: string | null;
   /**
    * @nullable
    * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
@@ -5646,8 +5682,6 @@ export type OrderControllerBuyerList200DataItem = {
   cancellationNote: string | null;
   address: OrderControllerBuyerList200DataItemAddress;
   items: OrderControllerBuyerList200DataItemItemsItem[];
-  /** @items.pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
-  stockReleaseReviewIds: string[];
   /** @nullable */
   walletRefund?: OrderControllerBuyerList200DataItemWalletRefund;
   events?: OrderControllerBuyerList200DataItemEventsItem[];
@@ -5829,11 +5863,6 @@ export type OrderControllerBuyerDetail200Data = {
    * @nullable
    * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
    */
-  deliveryVerifiedAt: string | null;
-  /**
-   * @nullable
-   * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
-   */
   disputeDeadlineAt: string | null;
   /**
    * @nullable
@@ -5842,11 +5871,6 @@ export type OrderControllerBuyerDetail200Data = {
   carrierReturnedAt: string | null;
   /** @nullable */
   cancelState: OrderControllerBuyerDetail200DataCancelState;
-  /**
-   * @nullable
-   * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
-   */
-  cancelRequestedAt: string | null;
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
   shopId: string;
   shopName: string;
@@ -5866,13 +5890,13 @@ export type OrderControllerBuyerDetail200Data = {
    * @maximum 9007199254740991
    */
   total: number;
+  /**
+   * @minimum 0
+   * @maximum 9007199254740991
+   */
+  commissionBasisPoints?: number;
   /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
   sellerConfirmBy: string;
-  /**
-   * @nullable
-   * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
-   */
-  acceptedAt: string | null;
   /**
    * @nullable
    * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
@@ -5884,8 +5908,6 @@ export type OrderControllerBuyerDetail200Data = {
   cancellationNote: string | null;
   address: OrderControllerBuyerDetail200DataAddress;
   items: OrderControllerBuyerDetail200DataItemsItem[];
-  /** @items.pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
-  stockReleaseReviewIds: string[];
   /** @nullable */
   walletRefund?: OrderControllerBuyerDetail200DataWalletRefund;
   events?: OrderControllerBuyerDetail200DataEventsItem[];
@@ -6069,11 +6091,6 @@ export type OrderControllerCancelWalletOrder200Data = {
    * @nullable
    * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
    */
-  deliveryVerifiedAt: string | null;
-  /**
-   * @nullable
-   * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
-   */
   disputeDeadlineAt: string | null;
   /**
    * @nullable
@@ -6082,11 +6099,6 @@ export type OrderControllerCancelWalletOrder200Data = {
   carrierReturnedAt: string | null;
   /** @nullable */
   cancelState: OrderControllerCancelWalletOrder200DataCancelState;
-  /**
-   * @nullable
-   * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
-   */
-  cancelRequestedAt: string | null;
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
   shopId: string;
   shopName: string;
@@ -6106,13 +6118,13 @@ export type OrderControllerCancelWalletOrder200Data = {
    * @maximum 9007199254740991
    */
   total: number;
+  /**
+   * @minimum 0
+   * @maximum 9007199254740991
+   */
+  commissionBasisPoints?: number;
   /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
   sellerConfirmBy: string;
-  /**
-   * @nullable
-   * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
-   */
-  acceptedAt: string | null;
   /**
    * @nullable
    * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
@@ -6124,8 +6136,6 @@ export type OrderControllerCancelWalletOrder200Data = {
   cancellationNote: string | null;
   address: OrderControllerCancelWalletOrder200DataAddress;
   items: OrderControllerCancelWalletOrder200DataItemsItem[];
-  /** @items.pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
-  stockReleaseReviewIds: string[];
   /** @nullable */
   walletRefund?: OrderControllerCancelWalletOrder200DataWalletRefund;
   events?: OrderControllerCancelWalletOrder200DataEventsItem[];
@@ -6309,11 +6319,6 @@ export type OrderControllerCancelPayosOrder200Data = {
    * @nullable
    * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
    */
-  deliveryVerifiedAt: string | null;
-  /**
-   * @nullable
-   * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
-   */
   disputeDeadlineAt: string | null;
   /**
    * @nullable
@@ -6322,11 +6327,6 @@ export type OrderControllerCancelPayosOrder200Data = {
   carrierReturnedAt: string | null;
   /** @nullable */
   cancelState: OrderControllerCancelPayosOrder200DataCancelState;
-  /**
-   * @nullable
-   * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
-   */
-  cancelRequestedAt: string | null;
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
   shopId: string;
   shopName: string;
@@ -6346,13 +6346,13 @@ export type OrderControllerCancelPayosOrder200Data = {
    * @maximum 9007199254740991
    */
   total: number;
+  /**
+   * @minimum 0
+   * @maximum 9007199254740991
+   */
+  commissionBasisPoints?: number;
   /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
   sellerConfirmBy: string;
-  /**
-   * @nullable
-   * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
-   */
-  acceptedAt: string | null;
   /**
    * @nullable
    * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
@@ -6364,8 +6364,6 @@ export type OrderControllerCancelPayosOrder200Data = {
   cancellationNote: string | null;
   address: OrderControllerCancelPayosOrder200DataAddress;
   items: OrderControllerCancelPayosOrder200DataItemsItem[];
-  /** @items.pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
-  stockReleaseReviewIds: string[];
   /** @nullable */
   walletRefund?: OrderControllerCancelPayosOrder200DataWalletRefund;
   events?: OrderControllerCancelPayosOrder200DataEventsItem[];
@@ -6379,6 +6377,11 @@ export type OrderControllerCancelPayosOrder200 = {
 
 export type OrderControllerShopListParams = {
   status?: OrderControllerShopListStatus;
+  /**
+   * @minLength 1
+   * @maxLength 60
+   */
+  search?: string;
   /**
    * @minimum 1
    * @maximum 100
@@ -6575,11 +6578,6 @@ export type OrderControllerShopList200DataItem = {
    * @nullable
    * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
    */
-  deliveryVerifiedAt: string | null;
-  /**
-   * @nullable
-   * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
-   */
   disputeDeadlineAt: string | null;
   /**
    * @nullable
@@ -6588,11 +6586,6 @@ export type OrderControllerShopList200DataItem = {
   carrierReturnedAt: string | null;
   /** @nullable */
   cancelState: OrderControllerShopList200DataItemCancelState;
-  /**
-   * @nullable
-   * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
-   */
-  cancelRequestedAt: string | null;
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
   shopId: string;
   shopName: string;
@@ -6612,13 +6605,13 @@ export type OrderControllerShopList200DataItem = {
    * @maximum 9007199254740991
    */
   total: number;
+  /**
+   * @minimum 0
+   * @maximum 9007199254740991
+   */
+  commissionBasisPoints?: number;
   /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
   sellerConfirmBy: string;
-  /**
-   * @nullable
-   * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
-   */
-  acceptedAt: string | null;
   /**
    * @nullable
    * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
@@ -6630,8 +6623,6 @@ export type OrderControllerShopList200DataItem = {
   cancellationNote: string | null;
   address: OrderControllerShopList200DataItemAddress;
   items: OrderControllerShopList200DataItemItemsItem[];
-  /** @items.pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
-  stockReleaseReviewIds: string[];
   /** @nullable */
   walletRefund?: OrderControllerShopList200DataItemWalletRefund;
   events?: OrderControllerShopList200DataItemEventsItem[];
@@ -6813,11 +6804,6 @@ export type OrderControllerShopDetail200Data = {
    * @nullable
    * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
    */
-  deliveryVerifiedAt: string | null;
-  /**
-   * @nullable
-   * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
-   */
   disputeDeadlineAt: string | null;
   /**
    * @nullable
@@ -6826,11 +6812,6 @@ export type OrderControllerShopDetail200Data = {
   carrierReturnedAt: string | null;
   /** @nullable */
   cancelState: OrderControllerShopDetail200DataCancelState;
-  /**
-   * @nullable
-   * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
-   */
-  cancelRequestedAt: string | null;
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
   shopId: string;
   shopName: string;
@@ -6850,13 +6831,13 @@ export type OrderControllerShopDetail200Data = {
    * @maximum 9007199254740991
    */
   total: number;
+  /**
+   * @minimum 0
+   * @maximum 9007199254740991
+   */
+  commissionBasisPoints?: number;
   /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
   sellerConfirmBy: string;
-  /**
-   * @nullable
-   * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
-   */
-  acceptedAt: string | null;
   /**
    * @nullable
    * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
@@ -6868,8 +6849,6 @@ export type OrderControllerShopDetail200Data = {
   cancellationNote: string | null;
   address: OrderControllerShopDetail200DataAddress;
   items: OrderControllerShopDetail200DataItemsItem[];
-  /** @items.pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
-  stockReleaseReviewIds: string[];
   /** @nullable */
   walletRefund?: OrderControllerShopDetail200DataWalletRefund;
   events?: OrderControllerShopDetail200DataEventsItem[];
@@ -7049,11 +7028,6 @@ export type OrderControllerAccept200Data = {
    * @nullable
    * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
    */
-  deliveryVerifiedAt: string | null;
-  /**
-   * @nullable
-   * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
-   */
   disputeDeadlineAt: string | null;
   /**
    * @nullable
@@ -7062,11 +7036,6 @@ export type OrderControllerAccept200Data = {
   carrierReturnedAt: string | null;
   /** @nullable */
   cancelState: OrderControllerAccept200DataCancelState;
-  /**
-   * @nullable
-   * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
-   */
-  cancelRequestedAt: string | null;
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
   shopId: string;
   shopName: string;
@@ -7086,13 +7055,13 @@ export type OrderControllerAccept200Data = {
    * @maximum 9007199254740991
    */
   total: number;
+  /**
+   * @minimum 0
+   * @maximum 9007199254740991
+   */
+  commissionBasisPoints?: number;
   /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
   sellerConfirmBy: string;
-  /**
-   * @nullable
-   * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
-   */
-  acceptedAt: string | null;
   /**
    * @nullable
    * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
@@ -7104,8 +7073,6 @@ export type OrderControllerAccept200Data = {
   cancellationNote: string | null;
   address: OrderControllerAccept200DataAddress;
   items: OrderControllerAccept200DataItemsItem[];
-  /** @items.pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
-  stockReleaseReviewIds: string[];
   /** @nullable */
   walletRefund?: OrderControllerAccept200DataWalletRefund;
   events?: OrderControllerAccept200DataEventsItem[];
@@ -7291,11 +7258,6 @@ export type OrderControllerReject200Data = {
    * @nullable
    * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
    */
-  deliveryVerifiedAt: string | null;
-  /**
-   * @nullable
-   * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
-   */
   disputeDeadlineAt: string | null;
   /**
    * @nullable
@@ -7304,11 +7266,6 @@ export type OrderControllerReject200Data = {
   carrierReturnedAt: string | null;
   /** @nullable */
   cancelState: OrderControllerReject200DataCancelState;
-  /**
-   * @nullable
-   * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
-   */
-  cancelRequestedAt: string | null;
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
   shopId: string;
   shopName: string;
@@ -7328,13 +7285,13 @@ export type OrderControllerReject200Data = {
    * @maximum 9007199254740991
    */
   total: number;
+  /**
+   * @minimum 0
+   * @maximum 9007199254740991
+   */
+  commissionBasisPoints?: number;
   /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
   sellerConfirmBy: string;
-  /**
-   * @nullable
-   * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
-   */
-  acceptedAt: string | null;
   /**
    * @nullable
    * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
@@ -7346,8 +7303,6 @@ export type OrderControllerReject200Data = {
   cancellationNote: string | null;
   address: OrderControllerReject200DataAddress;
   items: OrderControllerReject200DataItemsItem[];
-  /** @items.pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
-  stockReleaseReviewIds: string[];
   /** @nullable */
   walletRefund?: OrderControllerReject200DataWalletRefund;
   events?: OrderControllerReject200DataEventsItem[];
@@ -7357,6 +7312,727 @@ export type OrderControllerReject200 = {
   statusCode: OrderControllerReject200StatusCode;
   message: string;
   data: OrderControllerReject200Data;
+};
+
+export type OrderControllerAdminListParams = {
+  status?: OrderControllerAdminListStatus;
+  /**
+   * @minLength 1
+   * @maxLength 60
+   */
+  search?: string;
+  /**
+   * @minimum 1
+   * @maximum 100
+   */
+  limit?: number;
+  /**
+   * @minimum 0
+   * @maximum 100000
+   */
+  offset?: number;
+};
+
+export type OrderControllerAdminListStatus =
+  (typeof OrderControllerAdminListStatus)[keyof typeof OrderControllerAdminListStatus];
+
+export const OrderControllerAdminListStatus = {
+  pending: 'pending',
+  preparing: 'preparing',
+  shipping: 'shipping',
+  delivered: 'delivered',
+  completed: 'completed',
+  dispute: 'dispute',
+  returns: 'returns',
+  cancelled: 'cancelled',
+} as const;
+
+export type OrderControllerAdminList200StatusCode =
+  (typeof OrderControllerAdminList200StatusCode)[keyof typeof OrderControllerAdminList200StatusCode];
+
+export const OrderControllerAdminList200StatusCode = {
+  NUMBER_200: 200,
+} as const;
+
+export type OrderControllerAdminList200DataItemPaymentMethod =
+  (typeof OrderControllerAdminList200DataItemPaymentMethod)[keyof typeof OrderControllerAdminList200DataItemPaymentMethod];
+
+export const OrderControllerAdminList200DataItemPaymentMethod = {
+  PAYOS: 'PAYOS',
+  COD: 'COD',
+  WALLET: 'WALLET',
+} as const;
+
+/**
+ * @nullable
+ */
+export type OrderControllerAdminList200DataItemCancelState =
+  | (typeof OrderControllerAdminList200DataItemCancelState)[keyof typeof OrderControllerAdminList200DataItemCancelState]
+  | null;
+
+export const OrderControllerAdminList200DataItemCancelState = {
+  APPROVED: 'APPROVED',
+  CLOSED: 'CLOSED',
+} as const;
+
+export type OrderControllerAdminList200DataItemStatus =
+  (typeof OrderControllerAdminList200DataItemStatus)[keyof typeof OrderControllerAdminList200DataItemStatus];
+
+export const OrderControllerAdminList200DataItemStatus = {
+  pending: 'pending',
+  preparing: 'preparing',
+  shipping: 'shipping',
+  delivered: 'delivered',
+  completed: 'completed',
+  dispute: 'dispute',
+  returns: 'returns',
+  cancelled: 'cancelled',
+} as const;
+
+/**
+ * @nullable
+ */
+export type OrderControllerAdminList200DataItemCancellationReason =
+  | (typeof OrderControllerAdminList200DataItemCancellationReason)[keyof typeof OrderControllerAdminList200DataItemCancellationReason]
+  | null;
+
+export const OrderControllerAdminList200DataItemCancellationReason = {
+  SELLER_REJECTED: 'SELLER_REJECTED',
+  SELLER_CONFIRM_TIMEOUT: 'SELLER_CONFIRM_TIMEOUT',
+  BUYER_CANCELLED: 'BUYER_CANCELLED',
+  BUYER_CANCEL_APPROVED: 'BUYER_CANCEL_APPROVED',
+  CARRIER_RETURNED: 'CARRIER_RETURNED',
+} as const;
+
+export type OrderControllerAdminList200DataItemAddress = {
+  [key: string]: unknown;
+};
+
+export type OrderControllerAdminList200DataItemItemsItem = {
+  [key: string]: unknown;
+};
+
+/**
+ * @nullable
+ */
+export type OrderControllerAdminList200DataItemWalletRefund = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  /**
+   * @maximum 9007199254740991
+   * @exclusiveMinimum 0
+   */
+  amount: number;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
+  creditedAt: string;
+} | null;
+
+export type OrderControllerAdminList200DataItemEventsItemAction =
+  (typeof OrderControllerAdminList200DataItemEventsItemAction)[keyof typeof OrderControllerAdminList200DataItemEventsItemAction];
+
+export const OrderControllerAdminList200DataItemEventsItemAction = {
+  RECEIPT_CONFIRMED: 'RECEIPT_CONFIRMED',
+  DELIVERY_VERIFIED: 'DELIVERY_VERIFIED',
+  SETTLED: 'SETTLED',
+  COMPLETED: 'COMPLETED',
+  PAID: 'PAID',
+  PLACED: 'PLACED',
+  ACCEPTED: 'ACCEPTED',
+  REJECTED: 'REJECTED',
+  EXPIRED: 'EXPIRED',
+  BUYER_CANCELLED: 'BUYER_CANCELLED',
+  CANCEL_APPROVED: 'CANCEL_APPROVED',
+  SHIPPING: 'SHIPPING',
+  DELIVERED: 'DELIVERED',
+  RETURNING: 'RETURNING',
+  RETURN_INSPECTED: 'RETURN_INSPECTED',
+  CANCEL_REQUESTED: 'CANCEL_REQUESTED',
+  CANCEL_DECISION: 'CANCEL_DECISION',
+  CANCEL_REVIEW_REQUESTED: 'CANCEL_REVIEW_REQUESTED',
+  CANCEL_REVIEW_DECIDED: 'CANCEL_REVIEW_DECIDED',
+} as const;
+
+export type OrderControllerAdminList200DataItemEventsItem = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  action: OrderControllerAdminList200DataItemEventsItemAction;
+  /**
+   * @nullable
+   * @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
+   */
+  actorId: string | null;
+  /** @nullable */
+  reason: string | null;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
+  createdAt: string;
+};
+
+export type OrderControllerAdminList200DataItem = {
+  /**
+   * @minimum 0
+   * @maximum 9007199254740991
+   */
+  coinDiscount: number;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  /** @pattern ^RW-[0-9A-F]{10}$ */
+  orderCode: string;
+  /** @nullable */
+  trackingCode?: string | null;
+  /** @nullable */
+  deliveryEvidence?: string | null;
+  /**
+   * @nullable
+   * @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
+   */
+  paymentId: string | null;
+  /**
+   * @nullable
+   * @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
+   */
+  walletDebitId: string | null;
+  paymentMethod: OrderControllerAdminList200DataItemPaymentMethod;
+  /**
+   * @nullable
+   * @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
+   */
+  checkoutId: string | null;
+  /**
+   * @nullable
+   * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
+   */
+  handoverBy: string | null;
+  handoverReviewRequired: boolean;
+  /**
+   * @nullable
+   * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
+   */
+  deliveryObservedAt: string | null;
+  /**
+   * @nullable
+   * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
+   */
+  receiptConfirmedAt: string | null;
+  /**
+   * @nullable
+   * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
+   */
+  disputeDeadlineAt: string | null;
+  /**
+   * @nullable
+   * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
+   */
+  carrierReturnedAt: string | null;
+  /** @nullable */
+  cancelState: OrderControllerAdminList200DataItemCancelState;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  shopId: string;
+  shopName: string;
+  status: OrderControllerAdminList200DataItemStatus;
+  /**
+   * @minimum -9007199254740991
+   * @maximum 9007199254740991
+   */
+  subtotal: number;
+  /**
+   * @minimum -9007199254740991
+   * @maximum 9007199254740991
+   */
+  shippingFee: number;
+  /**
+   * @minimum -9007199254740991
+   * @maximum 9007199254740991
+   */
+  total: number;
+  /**
+   * @minimum 0
+   * @maximum 9007199254740991
+   */
+  commissionBasisPoints?: number;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
+  sellerConfirmBy: string;
+  /**
+   * @nullable
+   * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
+   */
+  cancelledAt: string | null;
+  /** @nullable */
+  cancellationReason: OrderControllerAdminList200DataItemCancellationReason;
+  /** @nullable */
+  cancellationNote: string | null;
+  address: OrderControllerAdminList200DataItemAddress;
+  items: OrderControllerAdminList200DataItemItemsItem[];
+  /** @nullable */
+  walletRefund?: OrderControllerAdminList200DataItemWalletRefund;
+  events?: OrderControllerAdminList200DataItemEventsItem[];
+};
+
+export type OrderControllerAdminList200 = {
+  statusCode: OrderControllerAdminList200StatusCode;
+  message: string;
+  data: OrderControllerAdminList200DataItem[];
+};
+
+export type OrderControllerAdminDetail200StatusCode =
+  (typeof OrderControllerAdminDetail200StatusCode)[keyof typeof OrderControllerAdminDetail200StatusCode];
+
+export const OrderControllerAdminDetail200StatusCode = {
+  NUMBER_200: 200,
+} as const;
+
+export type OrderControllerAdminDetail200DataPaymentMethod =
+  (typeof OrderControllerAdminDetail200DataPaymentMethod)[keyof typeof OrderControllerAdminDetail200DataPaymentMethod];
+
+export const OrderControllerAdminDetail200DataPaymentMethod = {
+  PAYOS: 'PAYOS',
+  COD: 'COD',
+  WALLET: 'WALLET',
+} as const;
+
+/**
+ * @nullable
+ */
+export type OrderControllerAdminDetail200DataCancelState =
+  | (typeof OrderControllerAdminDetail200DataCancelState)[keyof typeof OrderControllerAdminDetail200DataCancelState]
+  | null;
+
+export const OrderControllerAdminDetail200DataCancelState = {
+  APPROVED: 'APPROVED',
+  CLOSED: 'CLOSED',
+} as const;
+
+export type OrderControllerAdminDetail200DataStatus =
+  (typeof OrderControllerAdminDetail200DataStatus)[keyof typeof OrderControllerAdminDetail200DataStatus];
+
+export const OrderControllerAdminDetail200DataStatus = {
+  pending: 'pending',
+  preparing: 'preparing',
+  shipping: 'shipping',
+  delivered: 'delivered',
+  completed: 'completed',
+  dispute: 'dispute',
+  returns: 'returns',
+  cancelled: 'cancelled',
+} as const;
+
+/**
+ * @nullable
+ */
+export type OrderControllerAdminDetail200DataCancellationReason =
+  | (typeof OrderControllerAdminDetail200DataCancellationReason)[keyof typeof OrderControllerAdminDetail200DataCancellationReason]
+  | null;
+
+export const OrderControllerAdminDetail200DataCancellationReason = {
+  SELLER_REJECTED: 'SELLER_REJECTED',
+  SELLER_CONFIRM_TIMEOUT: 'SELLER_CONFIRM_TIMEOUT',
+  BUYER_CANCELLED: 'BUYER_CANCELLED',
+  BUYER_CANCEL_APPROVED: 'BUYER_CANCEL_APPROVED',
+  CARRIER_RETURNED: 'CARRIER_RETURNED',
+} as const;
+
+export type OrderControllerAdminDetail200DataAddress = {
+  [key: string]: unknown;
+};
+
+export type OrderControllerAdminDetail200DataItemsItem = {
+  [key: string]: unknown;
+};
+
+/**
+ * @nullable
+ */
+export type OrderControllerAdminDetail200DataWalletRefund = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  /**
+   * @maximum 9007199254740991
+   * @exclusiveMinimum 0
+   */
+  amount: number;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
+  creditedAt: string;
+} | null;
+
+export type OrderControllerAdminDetail200DataEventsItemAction =
+  (typeof OrderControllerAdminDetail200DataEventsItemAction)[keyof typeof OrderControllerAdminDetail200DataEventsItemAction];
+
+export const OrderControllerAdminDetail200DataEventsItemAction = {
+  RECEIPT_CONFIRMED: 'RECEIPT_CONFIRMED',
+  DELIVERY_VERIFIED: 'DELIVERY_VERIFIED',
+  SETTLED: 'SETTLED',
+  COMPLETED: 'COMPLETED',
+  PAID: 'PAID',
+  PLACED: 'PLACED',
+  ACCEPTED: 'ACCEPTED',
+  REJECTED: 'REJECTED',
+  EXPIRED: 'EXPIRED',
+  BUYER_CANCELLED: 'BUYER_CANCELLED',
+  CANCEL_APPROVED: 'CANCEL_APPROVED',
+  SHIPPING: 'SHIPPING',
+  DELIVERED: 'DELIVERED',
+  RETURNING: 'RETURNING',
+  RETURN_INSPECTED: 'RETURN_INSPECTED',
+  CANCEL_REQUESTED: 'CANCEL_REQUESTED',
+  CANCEL_DECISION: 'CANCEL_DECISION',
+  CANCEL_REVIEW_REQUESTED: 'CANCEL_REVIEW_REQUESTED',
+  CANCEL_REVIEW_DECIDED: 'CANCEL_REVIEW_DECIDED',
+} as const;
+
+export type OrderControllerAdminDetail200DataEventsItem = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  action: OrderControllerAdminDetail200DataEventsItemAction;
+  /**
+   * @nullable
+   * @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
+   */
+  actorId: string | null;
+  /** @nullable */
+  reason: string | null;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
+  createdAt: string;
+};
+
+export type OrderControllerAdminDetail200Data = {
+  /**
+   * @minimum 0
+   * @maximum 9007199254740991
+   */
+  coinDiscount: number;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  /** @pattern ^RW-[0-9A-F]{10}$ */
+  orderCode: string;
+  /** @nullable */
+  trackingCode?: string | null;
+  /** @nullable */
+  deliveryEvidence?: string | null;
+  /**
+   * @nullable
+   * @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
+   */
+  paymentId: string | null;
+  /**
+   * @nullable
+   * @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
+   */
+  walletDebitId: string | null;
+  paymentMethod: OrderControllerAdminDetail200DataPaymentMethod;
+  /**
+   * @nullable
+   * @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
+   */
+  checkoutId: string | null;
+  /**
+   * @nullable
+   * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
+   */
+  handoverBy: string | null;
+  handoverReviewRequired: boolean;
+  /**
+   * @nullable
+   * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
+   */
+  deliveryObservedAt: string | null;
+  /**
+   * @nullable
+   * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
+   */
+  receiptConfirmedAt: string | null;
+  /**
+   * @nullable
+   * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
+   */
+  disputeDeadlineAt: string | null;
+  /**
+   * @nullable
+   * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
+   */
+  carrierReturnedAt: string | null;
+  /** @nullable */
+  cancelState: OrderControllerAdminDetail200DataCancelState;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  shopId: string;
+  shopName: string;
+  status: OrderControllerAdminDetail200DataStatus;
+  /**
+   * @minimum -9007199254740991
+   * @maximum 9007199254740991
+   */
+  subtotal: number;
+  /**
+   * @minimum -9007199254740991
+   * @maximum 9007199254740991
+   */
+  shippingFee: number;
+  /**
+   * @minimum -9007199254740991
+   * @maximum 9007199254740991
+   */
+  total: number;
+  /**
+   * @minimum 0
+   * @maximum 9007199254740991
+   */
+  commissionBasisPoints?: number;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
+  sellerConfirmBy: string;
+  /**
+   * @nullable
+   * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
+   */
+  cancelledAt: string | null;
+  /** @nullable */
+  cancellationReason: OrderControllerAdminDetail200DataCancellationReason;
+  /** @nullable */
+  cancellationNote: string | null;
+  address: OrderControllerAdminDetail200DataAddress;
+  items: OrderControllerAdminDetail200DataItemsItem[];
+  /** @nullable */
+  walletRefund?: OrderControllerAdminDetail200DataWalletRefund;
+  events?: OrderControllerAdminDetail200DataEventsItem[];
+};
+
+export type OrderControllerAdminDetail200 = {
+  statusCode: OrderControllerAdminDetail200StatusCode;
+  message: string;
+  data: OrderControllerAdminDetail200Data;
+};
+
+export type OrderControllerAdminRevenueAnalyticsParams = {
+  /**
+   * @minimum 7
+   * @maximum 90
+   */
+  days?: number;
+};
+
+export type OrderControllerAdminRevenueAnalytics200StatusCode =
+  (typeof OrderControllerAdminRevenueAnalytics200StatusCode)[keyof typeof OrderControllerAdminRevenueAnalytics200StatusCode];
+
+export const OrderControllerAdminRevenueAnalytics200StatusCode = {
+  NUMBER_200: 200,
+} as const;
+
+export type OrderControllerAdminRevenueAnalytics200DataSummary = {
+  /**
+   * @minimum 0
+   * @maximum 9007199254740991
+   */
+  grossMerchandiseValue: number;
+  /**
+   * @minimum 0
+   * @maximum 9007199254740991
+   */
+  platformFee: number;
+  /**
+   * @minimum 0
+   * @maximum 9007199254740991
+   */
+  netSellerRevenue: number;
+  /**
+   * @minimum 0
+   * @maximum 9007199254740991
+   */
+  totalOrders: number;
+  /**
+   * @minimum 0
+   * @maximum 9007199254740991
+   */
+  completedOrders: number;
+  /**
+   * @minimum 0
+   * @maximum 9007199254740991
+   */
+  cancelledOrders: number;
+  /**
+   * @minimum 0
+   * @maximum 9007199254740991
+   */
+  disputedOrders: number;
+};
+
+export type OrderControllerAdminRevenueAnalytics200DataDailyItem = {
+  date: string;
+  /**
+   * @minimum 0
+   * @maximum 9007199254740991
+   */
+  gmv: number;
+  /**
+   * @minimum 0
+   * @maximum 9007199254740991
+   */
+  platformFee: number;
+  /**
+   * @minimum 0
+   * @maximum 9007199254740991
+   */
+  netRevenue: number;
+  /**
+   * @minimum 0
+   * @maximum 9007199254740991
+   */
+  orders: number;
+};
+
+export type OrderControllerAdminRevenueAnalytics200DataByPaymentMethodItem = {
+  method: string;
+  /**
+   * @minimum 0
+   * @maximum 9007199254740991
+   */
+  orders: number;
+  /**
+   * @minimum 0
+   * @maximum 9007199254740991
+   */
+  gmv: number;
+};
+
+export type OrderControllerAdminRevenueAnalytics200DataByStatusItem = {
+  status: string;
+  /**
+   * @minimum 0
+   * @maximum 9007199254740991
+   */
+  orders: number;
+};
+
+export type OrderControllerAdminRevenueAnalytics200Data = {
+  /**
+   * @minimum -9007199254740991
+   * @maximum 9007199254740991
+   */
+  days: number;
+  summary: OrderControllerAdminRevenueAnalytics200DataSummary;
+  daily: OrderControllerAdminRevenueAnalytics200DataDailyItem[];
+  byPaymentMethod: OrderControllerAdminRevenueAnalytics200DataByPaymentMethodItem[];
+  byStatus: OrderControllerAdminRevenueAnalytics200DataByStatusItem[];
+};
+
+export type OrderControllerAdminRevenueAnalytics200 = {
+  statusCode: OrderControllerAdminRevenueAnalytics200StatusCode;
+  message: string;
+  data: OrderControllerAdminRevenueAnalytics200Data;
+};
+
+export type OrderControllerShopRevenueAnalyticsParams = {
+  /**
+   * @minimum 7
+   * @maximum 90
+   */
+  days?: number;
+};
+
+export type OrderControllerShopRevenueAnalytics200StatusCode =
+  (typeof OrderControllerShopRevenueAnalytics200StatusCode)[keyof typeof OrderControllerShopRevenueAnalytics200StatusCode];
+
+export const OrderControllerShopRevenueAnalytics200StatusCode = {
+  NUMBER_200: 200,
+} as const;
+
+export type OrderControllerShopRevenueAnalytics200DataSummary = {
+  /**
+   * @minimum 0
+   * @maximum 9007199254740991
+   */
+  grossMerchandiseValue: number;
+  /**
+   * @minimum 0
+   * @maximum 9007199254740991
+   */
+  platformFee: number;
+  /**
+   * @minimum 0
+   * @maximum 9007199254740991
+   */
+  netSellerRevenue: number;
+  /**
+   * @minimum 0
+   * @maximum 9007199254740991
+   */
+  totalOrders: number;
+  /**
+   * @minimum 0
+   * @maximum 9007199254740991
+   */
+  completedOrders: number;
+  /**
+   * @minimum 0
+   * @maximum 9007199254740991
+   */
+  cancelledOrders: number;
+  /**
+   * @minimum 0
+   * @maximum 9007199254740991
+   */
+  disputedOrders: number;
+};
+
+export type OrderControllerShopRevenueAnalytics200DataDailyItem = {
+  date: string;
+  /**
+   * @minimum 0
+   * @maximum 9007199254740991
+   */
+  gmv: number;
+  /**
+   * @minimum 0
+   * @maximum 9007199254740991
+   */
+  platformFee: number;
+  /**
+   * @minimum 0
+   * @maximum 9007199254740991
+   */
+  netRevenue: number;
+  /**
+   * @minimum 0
+   * @maximum 9007199254740991
+   */
+  orders: number;
+};
+
+export type OrderControllerShopRevenueAnalytics200DataByPaymentMethodItem = {
+  method: string;
+  /**
+   * @minimum 0
+   * @maximum 9007199254740991
+   */
+  orders: number;
+  /**
+   * @minimum 0
+   * @maximum 9007199254740991
+   */
+  gmv: number;
+};
+
+export type OrderControllerShopRevenueAnalytics200DataByStatusItem = {
+  status: string;
+  /**
+   * @minimum 0
+   * @maximum 9007199254740991
+   */
+  orders: number;
+};
+
+export type OrderControllerShopRevenueAnalytics200Data = {
+  /**
+   * @minimum -9007199254740991
+   * @maximum 9007199254740991
+   */
+  days: number;
+  summary: OrderControllerShopRevenueAnalytics200DataSummary;
+  daily: OrderControllerShopRevenueAnalytics200DataDailyItem[];
+  byPaymentMethod: OrderControllerShopRevenueAnalytics200DataByPaymentMethodItem[];
+  byStatus: OrderControllerShopRevenueAnalytics200DataByStatusItem[];
+};
+
+export type OrderControllerShopRevenueAnalytics200 = {
+  statusCode: OrderControllerShopRevenueAnalytics200StatusCode;
+  message: string;
+  data: OrderControllerShopRevenueAnalytics200Data;
 };
 
 export type OrderSettlementControllerConfirmReceiptBody = {
@@ -7534,11 +8210,6 @@ export type OrderSettlementControllerConfirmReceipt200Data = {
    * @nullable
    * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
    */
-  deliveryVerifiedAt: string | null;
-  /**
-   * @nullable
-   * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
-   */
   disputeDeadlineAt: string | null;
   /**
    * @nullable
@@ -7547,11 +8218,6 @@ export type OrderSettlementControllerConfirmReceipt200Data = {
   carrierReturnedAt: string | null;
   /** @nullable */
   cancelState: OrderSettlementControllerConfirmReceipt200DataCancelState;
-  /**
-   * @nullable
-   * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
-   */
-  cancelRequestedAt: string | null;
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
   shopId: string;
   shopName: string;
@@ -7571,13 +8237,13 @@ export type OrderSettlementControllerConfirmReceipt200Data = {
    * @maximum 9007199254740991
    */
   total: number;
+  /**
+   * @minimum 0
+   * @maximum 9007199254740991
+   */
+  commissionBasisPoints?: number;
   /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
   sellerConfirmBy: string;
-  /**
-   * @nullable
-   * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
-   */
-  acceptedAt: string | null;
   /**
    * @nullable
    * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
@@ -7589,8 +8255,6 @@ export type OrderSettlementControllerConfirmReceipt200Data = {
   cancellationNote: string | null;
   address: OrderSettlementControllerConfirmReceipt200DataAddress;
   items: OrderSettlementControllerConfirmReceipt200DataItemsItem[];
-  /** @items.pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
-  stockReleaseReviewIds: string[];
   /** @nullable */
   walletRefund?: OrderSettlementControllerConfirmReceipt200DataWalletRefund;
   events?: OrderSettlementControllerConfirmReceipt200DataEventsItem[];
@@ -10029,11 +10693,6 @@ export type CodControllerPlace200DataItem = {
    * @nullable
    * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
    */
-  deliveryVerifiedAt: string | null;
-  /**
-   * @nullable
-   * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
-   */
   disputeDeadlineAt: string | null;
   /**
    * @nullable
@@ -10042,11 +10701,6 @@ export type CodControllerPlace200DataItem = {
   carrierReturnedAt: string | null;
   /** @nullable */
   cancelState: CodControllerPlace200DataItemCancelState;
-  /**
-   * @nullable
-   * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
-   */
-  cancelRequestedAt: string | null;
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
   shopId: string;
   shopName: string;
@@ -10066,13 +10720,13 @@ export type CodControllerPlace200DataItem = {
    * @maximum 9007199254740991
    */
   total: number;
+  /**
+   * @minimum 0
+   * @maximum 9007199254740991
+   */
+  commissionBasisPoints?: number;
   /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
   sellerConfirmBy: string;
-  /**
-   * @nullable
-   * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
-   */
-  acceptedAt: string | null;
   /**
    * @nullable
    * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
@@ -10084,8 +10738,6 @@ export type CodControllerPlace200DataItem = {
   cancellationNote: string | null;
   address: CodControllerPlace200DataItemAddress;
   items: CodControllerPlace200DataItemItemsItem[];
-  /** @items.pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
-  stockReleaseReviewIds: string[];
   /** @nullable */
   walletRefund?: CodControllerPlace200DataItemWalletRefund;
   events?: CodControllerPlace200DataItemEventsItem[];
@@ -10116,6 +10768,14 @@ export type CodControllerListReceipts200DataItemsItem = {
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
   orderId: string;
   orderCode: string;
+  shopName?: string;
+  /** @nullable */
+  trackingCode?: string | null;
+  /**
+   * @nullable
+   * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
+   */
+  deliveredAt?: string | null;
   /**
    * @minimum 0
    * @maximum 9007199254740991
@@ -10260,6 +10920,14 @@ export type CodControllerRecordReceipt200Data = {
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
   orderId: string;
   orderCode: string;
+  shopName?: string;
+  /** @nullable */
+  trackingCode?: string | null;
+  /**
+   * @nullable
+   * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
+   */
+  deliveredAt?: string | null;
   /**
    * @minimum 0
    * @maximum 9007199254740991
@@ -10460,11 +11128,6 @@ export type CodControllerCancel200Data = {
    * @nullable
    * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
    */
-  deliveryVerifiedAt: string | null;
-  /**
-   * @nullable
-   * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
-   */
   disputeDeadlineAt: string | null;
   /**
    * @nullable
@@ -10473,11 +11136,6 @@ export type CodControllerCancel200Data = {
   carrierReturnedAt: string | null;
   /** @nullable */
   cancelState: CodControllerCancel200DataCancelState;
-  /**
-   * @nullable
-   * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
-   */
-  cancelRequestedAt: string | null;
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
   shopId: string;
   shopName: string;
@@ -10497,13 +11155,13 @@ export type CodControllerCancel200Data = {
    * @maximum 9007199254740991
    */
   total: number;
+  /**
+   * @minimum 0
+   * @maximum 9007199254740991
+   */
+  commissionBasisPoints?: number;
   /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
   sellerConfirmBy: string;
-  /**
-   * @nullable
-   * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
-   */
-  acceptedAt: string | null;
   /**
    * @nullable
    * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
@@ -10515,8 +11173,6 @@ export type CodControllerCancel200Data = {
   cancellationNote: string | null;
   address: CodControllerCancel200DataAddress;
   items: CodControllerCancel200DataItemsItem[];
-  /** @items.pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
-  stockReleaseReviewIds: string[];
   /** @nullable */
   walletRefund?: CodControllerCancel200DataWalletRefund;
   events?: CodControllerCancel200DataEventsItem[];
@@ -10716,11 +11372,6 @@ export type CodControllerResolveReturned200Data = {
    * @nullable
    * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
    */
-  deliveryVerifiedAt: string | null;
-  /**
-   * @nullable
-   * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
-   */
   disputeDeadlineAt: string | null;
   /**
    * @nullable
@@ -10729,11 +11380,6 @@ export type CodControllerResolveReturned200Data = {
   carrierReturnedAt: string | null;
   /** @nullable */
   cancelState: CodControllerResolveReturned200DataCancelState;
-  /**
-   * @nullable
-   * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
-   */
-  cancelRequestedAt: string | null;
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
   shopId: string;
   shopName: string;
@@ -10753,13 +11399,13 @@ export type CodControllerResolveReturned200Data = {
    * @maximum 9007199254740991
    */
   total: number;
+  /**
+   * @minimum 0
+   * @maximum 9007199254740991
+   */
+  commissionBasisPoints?: number;
   /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
   sellerConfirmBy: string;
-  /**
-   * @nullable
-   * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
-   */
-  acceptedAt: string | null;
   /**
    * @nullable
    * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
@@ -10771,8 +11417,6 @@ export type CodControllerResolveReturned200Data = {
   cancellationNote: string | null;
   address: CodControllerResolveReturned200DataAddress;
   items: CodControllerResolveReturned200DataItemsItem[];
-  /** @items.pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
-  stockReleaseReviewIds: string[];
   /** @nullable */
   walletRefund?: CodControllerResolveReturned200DataWalletRefund;
   events?: CodControllerResolveReturned200DataEventsItem[];
@@ -10877,6 +11521,18 @@ export type ShopFinanceControllerViewFinance200DataSettlementsItem = {
   orderId: string;
   /** @nullable */
   orderCode: string | null;
+  /**
+   * @minimum 0
+   * @maximum 9007199254740991
+   * @nullable
+   */
+  subtotal?: number | null;
+  /**
+   * @minimum 0
+   * @maximum 9007199254740991
+   * @nullable
+   */
+  platformFee?: number | null;
   /**
    * @minimum 0
    * @maximum 9007199254740991
@@ -14149,6 +14805,47 @@ export type ModerationControllerFindOne200DataShop = {
   ownerVerified?: boolean;
 };
 
+export type ModerationControllerFindOne200DataMediaItemMediaType =
+  (typeof ModerationControllerFindOne200DataMediaItemMediaType)[keyof typeof ModerationControllerFindOne200DataMediaItemMediaType];
+
+export const ModerationControllerFindOne200DataMediaItemMediaType = {
+  IMAGE: 'IMAGE',
+  VIDEO: 'VIDEO',
+} as const;
+
+export type ModerationControllerFindOne200DataMediaItemRole =
+  (typeof ModerationControllerFindOne200DataMediaItemRole)[keyof typeof ModerationControllerFindOne200DataMediaItemRole];
+
+export const ModerationControllerFindOne200DataMediaItemRole = {
+  COVER: 'COVER',
+  GALLERY: 'GALLERY',
+} as const;
+
+export type ModerationControllerFindOne200DataMediaItem = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  url: string;
+  mediaType: ModerationControllerFindOne200DataMediaItemMediaType;
+  mimeType: string;
+  /**
+   * @minimum 0
+   * @maximum 9007199254740991
+   */
+  sizeBytes: number;
+  role: ModerationControllerFindOne200DataMediaItemRole;
+  /** @nullable */
+  angle: string | null;
+  /**
+   * @minimum 0
+   * @maximum 9007199254740991
+   */
+  sortOrder: number;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
+  createdAt: string;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
+  updatedAt: string;
+};
+
 export type ModerationControllerFindOne200DataModeration = {
   /**
    * @maximum 9007199254740991
@@ -14220,6 +14917,7 @@ export type ModerationControllerFindOne200Data = {
   /** @nullable */
   category: ModerationControllerFindOne200DataCategory;
   shop: ModerationControllerFindOne200DataShop;
+  media: ModerationControllerFindOne200DataMediaItem[];
   moderation: ModerationControllerFindOne200DataModeration;
 };
 
@@ -16017,6 +16715,33 @@ export type ShipmentControllerWebhookBody = {
    * @maxLength 2000
    */
   Evidence?: string;
+};
+
+export type ShipmentControllerSimulateBookBody = {
+  /**
+   * @minLength 1
+   * @maxLength 30
+   */
+  orderCode: string;
+};
+
+export type ShipmentControllerSimulateBook200StatusCode =
+  (typeof ShipmentControllerSimulateBook200StatusCode)[keyof typeof ShipmentControllerSimulateBook200StatusCode];
+
+export const ShipmentControllerSimulateBook200StatusCode = {
+  NUMBER_200: 200,
+} as const;
+
+export type ShipmentControllerSimulateBook200Data = {
+  orderCode: string;
+  trackingCode: string;
+  alreadyBooked: boolean;
+};
+
+export type ShipmentControllerSimulateBook200 = {
+  statusCode: ShipmentControllerSimulateBook200StatusCode;
+  message: string;
+  data: ShipmentControllerSimulateBook200Data;
 };
 
 export type ShippingControllerUpdatePackageBody = {

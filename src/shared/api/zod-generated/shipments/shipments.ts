@@ -784,3 +784,22 @@ export const ShipmentControllerWebhookBody = zod.strictObject({
 });
 
 export const ShipmentControllerWebhookResponse = zod.unknown();
+
+export const shipmentControllerSimulateBookBodyOrderCodeMax = 30;
+
+export const ShipmentControllerSimulateBookBody = zod.strictObject({
+  orderCode: zod
+    .string()
+    .min(1)
+    .max(shipmentControllerSimulateBookBodyOrderCodeMax),
+});
+
+export const ShipmentControllerSimulateBookResponse = zod.object({
+  statusCode: zod.literal(200),
+  message: zod.string(),
+  data: zod.object({
+    orderCode: zod.string(),
+    trackingCode: zod.string(),
+    alreadyBooked: zod.boolean(),
+  }),
+});

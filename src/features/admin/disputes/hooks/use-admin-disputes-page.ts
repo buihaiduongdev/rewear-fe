@@ -17,7 +17,9 @@ import {
   disputeControllerExecuteRefund,
   disputeControllerUpdateReturnStatus,
 } from '@/shared/api/generated/disputes/disputes';
+import { shopControllerFindOne } from '@/shared/api/generated/shops/shops';
 import { usePrivateImageLightbox } from '@/shared/hooks/use-private-image-lightbox';
+import { useToastStore } from '@/shared/stores/toast.store';
 import { useMutation, useQuery } from '@tanstack/react-query';
 
 import type { DisputeRulingTarget } from './use-dispute-decision-dialog';
@@ -46,7 +48,6 @@ export function useAdminDisputesPage() {
   );
   const [labelTarget, setLabelTarget] = useState<ReturnView | null>(null);
   const [feedbackError, setFeedbackError] = useState('');
-  const [feedbackSuccess, setFeedbackSuccess] = useState('');
 
   const queueQuery = useQuery({
     queryKey: ['admin-disputes'],
@@ -77,7 +78,9 @@ export function useAdminDisputesPage() {
 
   const refreshAll = async (message?: string) => {
     setFeedbackError('');
-    setFeedbackSuccess(message ?? '');
+    if (message) {
+      useToastStore.getState().addToast({ type: 'success', title: message });
+    }
     await Promise.all([
       queueQuery.refetch(),
       ...(selectedCaseId ? [detailQuery.refetch()] : []),
@@ -90,7 +93,6 @@ export function useAdminDisputesPage() {
     meta: { skipSuccessToast: true, skipErrorToast: true },
     onMutate: () => {
       setFeedbackError('');
-      setFeedbackSuccess('');
     },
     onSuccess: async ({ data: credit }) => {
       await refreshAll(credit ? 'Refund execution recorded.' : undefined);
@@ -122,7 +124,6 @@ export function useAdminDisputesPage() {
   function handleSelectCase(caseId: string | null) {
     setSelectedCaseId(caseId);
     setFeedbackError('');
-    setFeedbackSuccess('');
   }
 
   const evidencePreview = usePrivateImageLightbox(
@@ -160,10 +161,20 @@ export function useAdminDisputesPage() {
   }
 
   const detail = detailQuery.data?.data ?? null;
+  const shopQuery = useQuery({
+    queryKey: ['admin-dispute-shop', detail?.shopId],
+    queryFn: () => shopControllerFindOne(detail!.shopId),
+    enabled: Boolean(detail?.shopId),
+    retry: false,
+    staleTime: 5 * 60 * 1000,
+    meta: { skipErrorToast: true },
+  });
+  const selectedShopName = shopQuery.data?.data?.name ?? null;
 
   return {
     filter,
     selectedCaseId,
+    selectedShopName,
     rulingTarget,
     setRulingTarget,
     extendTarget,
@@ -171,7 +182,6 @@ export function useAdminDisputesPage() {
     labelTarget,
     setLabelTarget,
     feedbackError,
-    feedbackSuccess,
     queueQuery,
     detailQuery,
     filteredCases,

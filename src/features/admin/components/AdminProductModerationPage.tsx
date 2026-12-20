@@ -1,10 +1,12 @@
 'use client';
 
-import { ListPagination } from '@/shared/components/marketplace/ListPagination';
 import { ProductPhoto } from '@/shared/components/marketplace/ProductPhoto';
+import { UnderlineTabs } from '@/shared/components/marketplace/UnderlineTabs';
+import { WorkspaceTableShell } from '@/shared/components/marketplace/WorkspaceTableShell';
 import { Badge } from '@/shared/components/ui/badge';
+import { SearchInput } from '@/shared/components/ui/search-input';
 import { formatCondition, formatPrice } from '@/shared/utils/product';
-import { CheckCircle2, Search } from 'lucide-react';
+import { CheckCircle2 } from 'lucide-react';
 
 import {
   type ModerationStatusTab,
@@ -15,7 +17,6 @@ import { AdminReviewListingModal } from './AdminReviewListingModal';
 const STATUS_TABS: Array<{ key: ModerationStatusTab; label: string }> = [
   { key: 'PENDING_REVIEW', label: 'Pending review' },
   { key: 'ACTIVE', label: 'Active' },
-  { key: 'DRAFT', label: 'Draft' },
   { key: 'INACTIVE', label: 'Inactive' },
   { key: 'SUSPENDED', label: 'Suspended' },
 ];
@@ -29,6 +30,14 @@ const STATUS_VARIANTS: Record<
   DRAFT: 'secondary',
   INACTIVE: 'secondary',
   SUSPENDED: 'destructive',
+};
+
+const STATUS_LABELS: Record<string, string> = {
+  PENDING_REVIEW: 'In review',
+  ACTIVE: 'Active',
+  DRAFT: 'Draft',
+  INACTIVE: 'Inactive',
+  SUSPENDED: 'Suspended',
 };
 
 export function AdminProductModerationPage() {
@@ -51,117 +60,77 @@ export function AdminProductModerationPage() {
 
   return (
     <div className="space-y-8">
-      <div className="space-y-2">
-        <h1 className="text-[28px] leading-[36px] font-semibold tracking-[-0.02em] sm:text-[40px] sm:leading-[46px]">
-          Product moderation
-        </h1>
-        <p className="text-rewear-muted text-sm">
-          Review submitted secondhand listings, verify condition disclosures,
-          and approve or reject items before publication.
-        </p>
-      </div>
+      <h1 className="text-[28px] leading-[34px] font-semibold tracking-[-0.02em] sm:text-[36px] sm:leading-[42px]">
+        Product moderation
+      </h1>
 
-      <div
-        role="tablist"
-        aria-label="Moderation status filter"
-        className="border-rewear-border flex flex-wrap gap-2 border-b pb-4"
-      >
-        {STATUS_TABS.map((tab) => {
-          const isSelected = statusTab === tab.key;
-          return (
-            <button
-              key={tab.key}
-              type="button"
-              role="tab"
-              aria-selected={isSelected}
-              onClick={() => handleTabChange(tab.key)}
-              className={`min-h-11 cursor-pointer rounded-[8px] border px-4 text-sm font-semibold transition ${
-                isSelected
-                  ? 'border-rewear-text bg-rewear-text text-rewear-surface'
-                  : 'border-rewear-border bg-rewear-surface text-rewear-text hover:bg-rewear-soft'
-              }`}
-            >
-              {tab.label}
-            </button>
-          );
-        })}
-      </div>
-
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="bg-rewear-soft border-rewear-border focus-within:border-rewear-text flex h-11 w-full max-w-md items-center gap-2.5 rounded-[8px] border px-3.5 transition">
-          <Search
-            size={16}
-            className="text-rewear-muted shrink-0"
-            aria-hidden="true"
-          />
-          <input
-            type="search"
-            aria-label="Search listings"
-            value={searchInput}
-            onChange={(event) => handleSearchChange(event.target.value)}
-            placeholder="Search by listing title or brand"
-            className="text-rewear-text placeholder:text-rewear-muted w-full bg-transparent text-sm outline-none"
-          />
-        </div>
-
-        {meta && (
-          <p className="text-rewear-muted text-xs font-semibold">
-            {meta.totalItems ?? 0}{' '}
-            {(meta.totalItems ?? 0) === 1 ? 'listing' : 'listings'}
-          </p>
-        )}
-      </div>
+      <UnderlineTabs
+        ariaLabel="Moderation status filter"
+        tabs={STATUS_TABS}
+        activeTab={statusTab}
+        onChange={handleTabChange}
+      />
 
       {feedback && (
         <div
           role="status"
-          className="border-rewear-text bg-rewear-accent/25 text-rewear-text flex items-center gap-2 rounded-[8px] border p-3.5 text-sm font-semibold"
+          className="border-rewear-text bg-rewear-accent/25 text-rewear-text flex items-center gap-2 border p-3.5 text-sm font-semibold"
         >
           <CheckCircle2 size={16} aria-hidden="true" />
           <span>{feedback}</span>
         </div>
       )}
 
-      <div className="border-rewear-border overflow-hidden rounded-[8px] border">
-        {queueQuery.isPending ? (
-          <div
-            role="status"
-            className="text-rewear-muted py-16 text-center text-sm"
-          >
-            Loading listings…
-          </div>
-        ) : queueQuery.isError ? (
-          <div role="alert" className="space-y-3 py-16 text-center text-sm">
-            <p className="text-[#BA1A1A]">Could not load moderation queue.</p>
-            <button
-              type="button"
-              onClick={() => void queueQuery.refetch()}
-              className="border-rewear-border text-rewear-text hover:bg-rewear-soft min-h-11 cursor-pointer rounded-[8px] border px-4 font-semibold"
-            >
-              Retry
-            </button>
-          </div>
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead className="border-rewear-border text-rewear-muted border-b bg-[#FAF9F6]">
-                <tr>
-                  <th className="px-4 py-3 font-semibold">Listing</th>
-                  <th className="px-4 py-3 font-semibold">Shop</th>
-                  <th className="px-4 py-3 font-semibold">Price</th>
-                  <th className="px-4 py-3 font-semibold">Status</th>
-                  <th className="px-4 py-3 text-right font-semibold">Action</th>
-                </tr>
-              </thead>
-              <tbody className="divide-rewear-border divide-y">
-                {items.map((item) => (
+      <WorkspaceTableShell
+        toolbar={
+          <>
+            <SearchInput
+              aria-label="Search listings"
+              value={searchInput}
+              onChange={(event) => handleSearchChange(event.target.value)}
+              placeholder="Search by listing title or brand"
+            />
+            {meta && (
+              <p className="text-rewear-muted text-xs font-semibold">
+                {meta.totalItems ?? 0}{' '}
+                {(meta.totalItems ?? 0) === 1 ? 'listing' : 'listings'}
+              </p>
+            )}
+          </>
+        }
+        headers={[
+          'Listing',
+          'Shop',
+          'Price',
+          'Status',
+          { label: 'Action', className: 'text-right' },
+        ]}
+        isLoading={queueQuery.isPending}
+        loadingText="Loading listings…"
+        error={queueQuery.isError ? 'Could not load moderation queue.' : null}
+        onRetry={() => void queueQuery.refetch()}
+        isEmpty={items.length === 0}
+        emptyText="No listings found in this status."
+        pagination={
+          meta && (meta.totalItems ?? 0) > 0
+            ? {
+                page,
+                totalPages: Math.max(totalPages, 1),
+                isFetching: queueQuery.isFetching,
+                onPageChange: handlePageChange,
+              }
+            : undefined
+        }
+      >
+        {items.map((item) => (
                   <tr
                     key={item.id}
-                    className="hover:bg-rewear-soft/40 transition"
+                    onClick={() => setSelectedListing(item)}
+                    className="hover:bg-rewear-soft/40 cursor-pointer transition"
                   >
                     <td className="px-4 py-3.5">
                       <div className="flex items-center gap-3.5">
-                        <div className="bg-rewear-soft relative h-16 w-12 shrink-0 overflow-hidden rounded-[6px]">
+                        <div className="bg-rewear-soft relative h-16 w-12 shrink-0 overflow-hidden">
                           <ProductPhoto
                             url={item.coverUrl}
                             title={item.title}
@@ -188,14 +157,14 @@ export function AdminProductModerationPage() {
                     </td>
                     <td className="px-4 py-3.5">
                       <Badge variant={STATUS_VARIANTS[item.status] ?? 'secondary'}>
-                        {item.status.replace('_', ' ')}
+                        {STATUS_LABELS[item.status] ?? item.status}
                       </Badge>
                     </td>
                     <td className="px-4 py-3.5 text-right">
                       <button
                         type="button"
                         onClick={() => setSelectedListing(item)}
-                        className="border-rewear-border text-rewear-text hover:bg-rewear-soft inline-flex min-h-11 cursor-pointer items-center justify-center rounded-[8px] border px-3.5 text-xs font-semibold transition"
+                        className="text-rewear-text hover:text-rewear-muted cursor-pointer text-sm font-semibold underline-offset-4 hover:underline"
                       >
                         {item.status === 'PENDING_REVIEW'
                           ? 'Review'
@@ -204,32 +173,7 @@ export function AdminProductModerationPage() {
                     </td>
                   </tr>
                 ))}
-
-                {items.length === 0 && (
-                  <tr>
-                    <td
-                      colSpan={5}
-                      className="text-rewear-muted py-14 text-center text-sm"
-                    >
-                      No listings found in this status.
-                    </td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
-          </div>
-        )}
-
-        {meta && (meta.totalItems ?? 0) > 0 && (
-          <ListPagination
-            page={page}
-            totalPages={Math.max(totalPages, 1)}
-            isFetching={queueQuery.isFetching}
-            onPageChange={handlePageChange}
-            className="border-rewear-border border-t px-4 py-3"
-          />
-        )}
-      </div>
+      </WorkspaceTableShell>
 
       <AdminReviewListingModal
         listing={selectedListing}

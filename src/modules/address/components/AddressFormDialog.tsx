@@ -49,7 +49,7 @@ export function AddressFormDialog({
           <DialogTitle className="text-[28px] leading-[34px] font-semibold tracking-[-0.02em]">
             {isEditing ? 'Edit address' : 'Add address'}
           </DialogTitle>
-          <DialogDescription className="text-rewear-muted text-sm leading-5">
+          <DialogDescription className="sr-only">
             Save a Vietnam delivery address with province, district, and ward
             details for faster checkout.
           </DialogDescription>

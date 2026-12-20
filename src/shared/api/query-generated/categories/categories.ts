@@ -25,6 +25,7 @@ import type {
   CategoryControllerCreate201,
   CategoryControllerCreateBody,
   CategoryControllerFindAll200,
+  CategoryControllerFindAllAdmin200,
   CategoryControllerFindOne200,
   CategoryControllerUpdate200,
   CategoryControllerUpdateBody,
@@ -290,6 +291,153 @@ export const useCategoryControllerCreate = <
     queryClient,
   );
 };
+export const categoryControllerFindAllAdmin = (
+  options?: SecondParameter<typeof orvalRequest>,
+  signal?: AbortSignal,
+) => {
+  return orvalRequest<CategoryControllerFindAllAdmin200>(
+    { url: `/api/categories/admin`, method: 'GET', signal },
+    options,
+  );
+};
+
+export const getCategoryControllerFindAllAdminQueryKey = () => {
+  return [`/api/categories/admin`] as const;
+};
+
+export const getCategoryControllerFindAllAdminQueryOptions = <
+  TData = Awaited<ReturnType<typeof categoryControllerFindAllAdmin>>,
+  TError = unknown,
+>(options?: {
+  query?: Partial<
+    UseQueryOptions<
+      Awaited<ReturnType<typeof categoryControllerFindAllAdmin>>,
+      TError,
+      TData
+    >
+  >;
+  request?: SecondParameter<typeof orvalRequest>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getCategoryControllerFindAllAdminQueryKey();
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof categoryControllerFindAllAdmin>>
+  > = ({ signal }) => categoryControllerFindAllAdmin(requestOptions, signal);
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof categoryControllerFindAllAdmin>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type CategoryControllerFindAllAdminQueryResult = NonNullable<
+  Awaited<ReturnType<typeof categoryControllerFindAllAdmin>>
+>;
+export type CategoryControllerFindAllAdminQueryError = unknown;
+
+export function useCategoryControllerFindAllAdmin<
+  TData = Awaited<ReturnType<typeof categoryControllerFindAllAdmin>>,
+  TError = unknown,
+>(
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof categoryControllerFindAllAdmin>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof categoryControllerFindAllAdmin>>,
+          TError,
+          Awaited<ReturnType<typeof categoryControllerFindAllAdmin>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof orvalRequest>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useCategoryControllerFindAllAdmin<
+  TData = Awaited<ReturnType<typeof categoryControllerFindAllAdmin>>,
+  TError = unknown,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof categoryControllerFindAllAdmin>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof categoryControllerFindAllAdmin>>,
+          TError,
+          Awaited<ReturnType<typeof categoryControllerFindAllAdmin>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof orvalRequest>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useCategoryControllerFindAllAdmin<
+  TData = Awaited<ReturnType<typeof categoryControllerFindAllAdmin>>,
+  TError = unknown,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof categoryControllerFindAllAdmin>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof orvalRequest>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+
+export function useCategoryControllerFindAllAdmin<
+  TData = Awaited<ReturnType<typeof categoryControllerFindAllAdmin>>,
+  TError = unknown,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof categoryControllerFindAllAdmin>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof orvalRequest>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+} {
+  const queryOptions = getCategoryControllerFindAllAdminQueryOptions(options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
 export const categoryControllerFindOne = (
   id: string,
   options?: SecondParameter<typeof orvalRequest>,

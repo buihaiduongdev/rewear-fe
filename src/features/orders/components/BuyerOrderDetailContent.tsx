@@ -2,6 +2,8 @@ import type { OrderControllerBuyerDetail200Data } from '@/shared/api/models';
 import { DeliveryProofCard } from '@/shared/components/marketplace/DeliveryProofCard';
 
 import type { useBuyerOrderDetail } from '../hooks/use-buyer-order-detail';
+import { CopyButton } from '@/shared/components/ui/copy-button';
+
 import { useOrderActions } from '../hooks/use-order-actions';
 import { getAddressLines, getBuyerOrderStatus } from '../utils/order-display';
 import { BuyerDisputePanel } from './BuyerDisputePanel';
@@ -39,7 +41,10 @@ export function BuyerOrderDetailContent({
         <h1 className="text-[28px] leading-tight font-semibold md:text-[40px]">
           Order details
         </h1>
-        <p className="text-rewear-muted text-sm">Order {order.orderCode}</p>
+        <p className="text-rewear-muted inline-flex items-center gap-1.5 text-sm">
+          <span>Order {order.orderCode}</span>
+          <CopyButton value={order.orderCode} label="order code" />
+        </p>
       </div>
       <div className="space-y-2 md:hidden">
         <h2 className="text-[32px] leading-tight font-semibold">

@@ -4,7 +4,6 @@ import { useState } from 'react';
 
 import { getApiErrorMessage } from '@/shared/api/api-error';
 import type { ModerationControllerFindAll200DataDataItem } from '@/shared/api/models';
-import { useProductMediaControllerFindAll } from '@/shared/api/query-generated/product-media/product-media';
 import { useQueryClient } from '@tanstack/react-query';
 import { isAxiosError } from 'axios';
 
@@ -45,14 +44,6 @@ export function useAdminReviewListingModal({
   const isPublishedActive = detail?.status === 'ACTIVE';
   const canSuspend = isPublishedActive || detail?.status === 'INACTIVE';
 
-  const mediaQuery = useProductMediaControllerFindAll(productId, {
-    query: {
-      enabled: Boolean(productId) && isPublishedActive,
-      retry: false,
-      meta: { skipErrorToast: true },
-    },
-  });
-
   const moderateMutation = useAdminListingDecision();
   const suspendMutation = useAdminListingSuspension();
 
@@ -63,7 +54,7 @@ export function useAdminReviewListingModal({
     suspendMutation.isPending ||
     detailQuery.isFetching;
 
-  const galleryItems = mediaQuery.data?.data ?? [];
+  const galleryItems = detailQuery.data?.data.media ?? [];
   const activePhotoUrl =
     selectedPhotoUrl ?? galleryItems[0]?.url ?? detail?.coverUrl ?? null;
 

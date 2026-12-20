@@ -30,6 +30,8 @@ import type {
   ShipmentControllerReconcile200,
   ShipmentControllerReconcileBody,
   ShipmentControllerShopView200,
+  ShipmentControllerSimulateBook200,
+  ShipmentControllerSimulateBookBody,
   ShipmentControllerWebhookBody,
 } from '../../models/index';
 import { orvalRequest } from '../../orval-request';
@@ -773,6 +775,99 @@ export const useShipmentControllerWebhook = <
 > => {
   return useMutation(
     getShipmentControllerWebhookMutationOptions(options),
+    queryClient,
+  );
+};
+export const shipmentControllerSimulateBook = (
+  shipmentControllerSimulateBookBody: ShipmentControllerSimulateBookBody,
+  options?: SecondParameter<typeof orvalRequest>,
+  signal?: AbortSignal,
+) => {
+  return orvalRequest<ShipmentControllerSimulateBook200>(
+    {
+      url: `/api/shipments/ghn/simulate-book`,
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      data: shipmentControllerSimulateBookBody,
+      signal,
+    },
+    options,
+  );
+};
+
+export const getShipmentControllerSimulateBookMutationKey = () =>
+  ['shipmentControllerSimulateBook'] as const;
+
+export const getShipmentControllerSimulateBookMutationOptions = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof shipmentControllerSimulateBook>>,
+    TError,
+    ShipmentControllerSimulateBookMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof orvalRequest>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof shipmentControllerSimulateBook>>,
+  TError,
+  ShipmentControllerSimulateBookMutationVariables,
+  TContext
+> => {
+  const mutationKey = getShipmentControllerSimulateBookMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      'mutationKey' in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof shipmentControllerSimulateBook>>,
+    ShipmentControllerSimulateBookMutationVariables
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return shipmentControllerSimulateBook(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type ShipmentControllerSimulateBookMutationResult = NonNullable<
+  Awaited<ReturnType<typeof shipmentControllerSimulateBook>>
+>;
+export type ShipmentControllerSimulateBookMutationBody =
+  ShipmentControllerSimulateBookBody;
+export type ShipmentControllerSimulateBookMutationError = unknown;
+export type ShipmentControllerSimulateBookMutationVariables = {
+  data: ShipmentControllerSimulateBookBody;
+};
+
+export const useShipmentControllerSimulateBook = <
+  TError = unknown,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof shipmentControllerSimulateBook>>,
+      TError,
+      ShipmentControllerSimulateBookMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof orvalRequest>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof shipmentControllerSimulateBook>>,
+  TError,
+  ShipmentControllerSimulateBookMutationVariables,
+  TContext
+> => {
+  return useMutation(
+    getShipmentControllerSimulateBookMutationOptions(options),
     queryClient,
   );
 };

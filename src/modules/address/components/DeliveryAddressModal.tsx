@@ -66,63 +66,71 @@ export function DeliveryAddressModal({
           </DialogDescription>
         </DialogHeader>
 
-        <div className="space-y-3">
-          {addresses.map((address) => {
-            const isSelected = address.id === tempSelectedId;
-            return (
-              <div
-                key={address.id}
-                role="button"
-                tabIndex={0}
-                onClick={() => setTempSelectedId(address.id)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === ' ') {
-                    setTempSelectedId(address.id);
-                  }
-                }}
-                className={cn(
-                  'cursor-pointer border p-4 text-left transition-all',
-                  isSelected
-                    ? 'border-rewear-text bg-rewear-soft/50 ring-rewear-text ring-1'
-                    : 'border-rewear-border/40 hover:border-rewear-border bg-rewear-surface',
-                )}
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2">
-                    <span className="text-rewear-text text-base font-semibold">
-                      {address.recipientName}
-                    </span>
-                    <span className="text-rewear-muted text-sm">
-                      {address.phone}
-                    </span>
-                  </div>
-                  {address.isDefault && (
-                    <Badge
-                      variant="secondary"
-                      className="h-5 px-1.5 text-[11px]"
-                    >
-                      Default
-                    </Badge>
+        {addresses.length === 0 ? (
+          <p className="border-rewear-border text-rewear-muted border p-4 text-sm">
+            No saved delivery addresses yet. Add a delivery address to continue.
+          </p>
+        ) : (
+          <div className="space-y-3">
+            {addresses.map((address) => {
+              const isSelected = address.id === tempSelectedId;
+              return (
+                <div
+                  key={address.id}
+                  role="button"
+                  tabIndex={0}
+                  onClick={() => setTempSelectedId(address.id)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      setTempSelectedId(address.id);
+                    }
+                  }}
+                  className={cn(
+                    'cursor-pointer border p-4 text-left transition-all',
+                    isSelected
+                      ? 'border-rewear-text bg-rewear-soft/50 ring-rewear-text ring-1'
+                      : 'border-rewear-border/40 hover:border-rewear-border bg-rewear-surface',
                   )}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <span className="text-rewear-text text-base font-semibold">
+                        {address.recipientName}
+                      </span>
+                      <span className="text-rewear-muted text-sm">
+                        {address.phone}
+                      </span>
+                    </div>
+                    {address.isDefault && (
+                      <Badge
+                        variant="secondary"
+                        className="h-5 px-1.5 text-[11px]"
+                      >
+                        Default
+                      </Badge>
+                    )}
+                  </div>
+                  <p className="text-rewear-muted mt-1 text-sm leading-relaxed">
+                    {address.addressLine}, {address.wardName},{' '}
+                    {address.provinceName}
+                  </p>
                 </div>
-                <p className="text-rewear-muted mt-1 text-sm leading-relaxed">
-                  {address.addressLine}, {address.wardName},{' '}
-                  {address.provinceName}
-                </p>
-              </div>
-            );
-          })}
-        </div>
+              );
+            })}
+          </div>
+        )}
 
         <div className="space-y-3 pt-2">
-          <button
-            type="button"
-            disabled={disabled || !tempSelectedId}
-            onClick={handleConfirm}
-            className="bg-rewear-accent text-rewear-text flex h-12 w-full cursor-pointer items-center justify-center text-sm font-semibold transition-opacity disabled:opacity-50"
-          >
-            Use this address
-          </button>
+          {addresses.length > 0 && (
+            <button
+              type="button"
+              disabled={disabled || !tempSelectedId}
+              onClick={handleConfirm}
+              className="bg-rewear-accent text-rewear-text flex h-12 w-full cursor-pointer items-center justify-center text-sm font-semibold transition-opacity disabled:opacity-50"
+            >
+              Use this address
+            </button>
+          )}
 
           {onAddressCreated && (
             <div className="text-center">
@@ -132,6 +140,7 @@ export function DeliveryAddressModal({
                   onAddressCreated(newAddress);
                   setTempSelectedId(newAddress.id);
                   onSelect(newAddress.id);
+                  onOpenChange(false);
                 }}
                 trigger="+ Add new address"
               />

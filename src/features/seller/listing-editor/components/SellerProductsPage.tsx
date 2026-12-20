@@ -4,11 +4,12 @@ import * as React from 'react';
 
 import Link from 'next/link';
 
-import { ListPagination } from '@/shared/components/marketplace/ListPagination';
 import { ProductPhoto } from '@/shared/components/marketplace/ProductPhoto';
+import { WorkspaceTableShell } from '@/shared/components/marketplace/WorkspaceTableShell';
 import { Badge } from '@/shared/components/ui/badge';
+import { SearchInput } from '@/shared/components/ui/search-input';
 import { Select } from '@/shared/components/ui/select';
-import { MoreHorizontal, Search, SlidersHorizontal } from 'lucide-react';
+import { MoreHorizontal, SlidersHorizontal } from 'lucide-react';
 
 import type { SellerProductItem } from '../../workspace/types';
 
@@ -123,16 +124,12 @@ export function SellerProductsPage({
       <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <div className="flex flex-1 flex-col gap-3 sm:flex-row sm:items-center">
           {/* Search Input: Figma 71:423 */}
-          <div className="bg-rewear-soft relative flex h-11 w-full max-w-md items-center px-4">
-            <Search size={16} className="text-rewear-muted mr-2 shrink-0" />
-            <input
-              type="text"
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              placeholder="Search products by title or code"
-              className="text-rewear-text placeholder:text-rewear-muted w-full bg-transparent text-sm outline-none"
-            />
-          </div>
+          <SearchInput
+            type="text"
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            placeholder="Search products by title or code"
+          />
 
           {/* Status Dropdown: Figma 53:1158 */}
           <Select
@@ -178,24 +175,33 @@ export function SellerProductsPage({
       </div>
 
       {/* Product Table: Figma 53:1162 */}
-      <div className="border-rewear-border overflow-hidden border">
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm">
-            {/* Table Header: Figma 53:1163 */}
-            <thead className="border-rewear-border text-rewear-muted border-b bg-transparent text-sm font-semibold">
-              <tr>
-                <th className="px-4 py-3 font-semibold">Product</th>
-                <th className="w-36 px-4 py-3 font-semibold">Price</th>
-                <th className="w-44 px-4 py-3 font-semibold">Status</th>
-                <th className="w-20 px-4 py-3 text-right font-semibold">
-                  Actions
-                </th>
-              </tr>
-            </thead>
-
-            {/* Table Rows: Figma 53:1172 */}
-            <tbody className="divide-rewear-border divide-y">
-              {filteredProducts.map((item) => (
+      <WorkspaceTableShell
+        headers={[
+          'Product',
+          { label: 'Price', className: 'w-36' },
+          { label: 'Status', className: 'w-44' },
+          { label: 'Actions', className: 'w-20 text-right' },
+        ]}
+        isEmpty={filteredProducts.length === 0}
+        emptyText={
+          products.length === 0
+            ? 'No products yet.'
+            : 'No products match the current filters.'
+        }
+        pagination={
+          onPageChange
+            ? {
+                page,
+                totalPages,
+                limit,
+                hasNext,
+                onPageChange,
+                onLimitChange,
+              }
+            : undefined
+        }
+      >
+        {filteredProducts.map((item) => (
                 <tr
                   key={item.id}
                   className="hover:bg-rewear-soft/30 transition"
@@ -335,34 +341,7 @@ export function SellerProductsPage({
                   </td>
                 </tr>
               ))}
-
-              {filteredProducts.length === 0 && (
-                <tr>
-                  <td
-                    colSpan={4}
-                    className="text-rewear-muted py-12 text-center"
-                  >
-                    {products.length === 0
-                      ? 'No products yet.'
-                      : 'No products match the current filters.'}
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
-        </div>
-        {onPageChange && (
-          <ListPagination
-            page={page}
-            totalPages={totalPages}
-            limit={limit}
-            hasNext={hasNext}
-            onPageChange={onPageChange}
-            onLimitChange={onLimitChange}
-            className="border-t p-4"
-          />
-        )}
-      </div>
+      </WorkspaceTableShell>
     </div>
   );
 }

@@ -114,6 +114,12 @@ export const shopFinanceControllerViewFinanceResponseDataSettlementsItemOrderIdR
   new RegExp(
     '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
   );
+export const shopFinanceControllerViewFinanceResponseDataSettlementsItemSubtotalMin = 0;
+export const shopFinanceControllerViewFinanceResponseDataSettlementsItemSubtotalMax = 9007199254740991;
+
+export const shopFinanceControllerViewFinanceResponseDataSettlementsItemPlatformFeeMin = 0;
+export const shopFinanceControllerViewFinanceResponseDataSettlementsItemPlatformFeeMax = 9007199254740991;
+
 export const shopFinanceControllerViewFinanceResponseDataSettlementsItemAmountMin = 0;
 export const shopFinanceControllerViewFinanceResponseDataSettlementsItemAmountMax = 9007199254740991;
 
@@ -295,6 +301,24 @@ export const ShopFinanceControllerViewFinanceResponse = zod.object({
             shopFinanceControllerViewFinanceResponseDataSettlementsItemOrderIdRegExp,
           ),
         orderCode: zod.string().nullable(),
+        subtotal: zod
+          .int()
+          .min(
+            shopFinanceControllerViewFinanceResponseDataSettlementsItemSubtotalMin,
+          )
+          .max(
+            shopFinanceControllerViewFinanceResponseDataSettlementsItemSubtotalMax,
+          )
+          .nullish(),
+        platformFee: zod
+          .int()
+          .min(
+            shopFinanceControllerViewFinanceResponseDataSettlementsItemPlatformFeeMin,
+          )
+          .max(
+            shopFinanceControllerViewFinanceResponseDataSettlementsItemPlatformFeeMax,
+          )
+          .nullish(),
         amount: zod
           .int()
           .min(

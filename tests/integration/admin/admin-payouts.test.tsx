@@ -125,7 +125,6 @@ describe('AdminPayoutsPage', () => {
       { name: 'COD Receipts', href: '/admin/cod-receipts', current: null },
       { name: 'Withdrawals', href: '/admin/payouts', current: 'page' },
       { name: 'Refunds', href: '/admin/refunds', current: null },
-      { name: 'COD & Settings', href: '/admin/settings', current: null },
     ];
 
     for (const item of expectedLinks) {

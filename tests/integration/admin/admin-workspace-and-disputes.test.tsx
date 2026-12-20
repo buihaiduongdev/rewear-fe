@@ -3,7 +3,6 @@ import * as React from 'react';
 import { AdminWorkspaceLayout } from '@/features/admin/AdminWorkspaceLayout';
 import { AdminDisputesPage } from '@/features/admin/disputes/components/AdminDisputesPage';
 import { ReturnLabelDialog } from '@/features/admin/disputes/components/ReturnLabelDialog';
-import { AdminCodSettingsPage } from '@/features/admin/settings/AdminCodSettingsPage';
 import { AdminUsersShopsPage } from '@/features/admin/users/components/AdminUsersShopsPage';
 import { BuyerDisputePanel } from '@/features/orders/components/BuyerDisputePanel';
 import { SellerReturnsSection } from '@/features/seller/returns/components/SellerReturnsSection';
@@ -178,8 +177,8 @@ describe('Admin workspace, disputes, KYC & COD reconciliation', () => {
       '/admin/users',
     );
     expect(
-      screen.getByRole('link', { name: 'COD & Settings' }),
-    ).toHaveAttribute('href', '/admin/settings');
+      screen.queryByRole('link', { name: 'COD & Settings' }),
+    ).not.toBeInTheDocument();
   });
 
   it('renders BuyerDisputePanel ruling, submits 2-day appeal, and confirms return handover', async () => {
@@ -631,25 +630,6 @@ describe('Admin workspace, disputes, KYC & COD reconciliation', () => {
       );
     },
   );
-
-  it('explains shipment reconciliation and renders platform policy parameters in AdminCodSettingsPage', () => {
-    renderWithQuery(<AdminCodSettingsPage />);
-
-    expect(
-      screen.getByText(
-        /COD collections are reconciled through shipment updates/i,
-      ),
-    ).toBeInTheDocument();
-    expect(
-      screen.queryByRole('button', { name: 'Record collection' }),
-    ).not.toBeInTheDocument();
-    expect(
-      screen.queryByRole('button', { name: 'Record remittance' }),
-    ).not.toBeInTheDocument();
-    expect(screen.getByText('72 hours after delivery')).toBeInTheDocument();
-    expect(screen.getByText('3–5 business days')).toBeInTheDocument();
-    expect(screen.getByText('2 business days')).toBeInTheDocument();
-  });
 });
 
 it('attaches an existing GHN return waybill without parcel data', async () => {

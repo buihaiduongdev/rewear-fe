@@ -7,6 +7,7 @@ import { MessageWorkspace } from '@/modules/chat/components/MessageWorkspace';
 import { isAxiosError } from 'axios';
 import { Store } from 'lucide-react';
 
+import { SellerAnalyticsSection } from '../../analytics/components/SellerAnalyticsSection';
 import { SellerFundsSection } from '../../funds/components/SellerFundsSection';
 import { SellerProductsPage } from '../../listing-editor/components/SellerProductsPage';
 import { SellerOrdersSection } from '../../orders/components/SellerOrdersSection';
@@ -166,6 +167,8 @@ export function SellerDashboardPage() {
             }}
           />
         </>
+      ) : activeTab === 'analytics' ? (
+        <SellerAnalyticsSection shopId={shopId} enabled={enabled} />
       ) : activeTab === 'products' ? (
         !shopId ? (
           <p role="alert">No shop is available for product management.</p>

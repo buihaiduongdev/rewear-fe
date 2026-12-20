@@ -67,7 +67,7 @@ export function ProductDetailPage({ id }: { id: string }) {
         </p>
         <div className="mt-6 flex justify-center gap-4">
           <Button
-            className="bg-rewear-accent text-rewear-text hover:bg-rewear-accent/90"
+            size="lg"
             render={<Link href="/products" />}
             nativeButton={false}
           >

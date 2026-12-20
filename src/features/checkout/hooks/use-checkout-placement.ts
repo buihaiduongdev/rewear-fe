@@ -168,12 +168,14 @@ export function useCheckoutPlacement({
       checkoutId: string;
       wallet: boolean;
     }) => {
-      const input = { expectedTotal: payableTotal };
+      const amount = payableTotal;
+      const input = { expectedTotal: amount };
       if (wallet) await walletControllerPay(checkoutId, input);
       else await codControllerPlace(checkoutId, input);
+      return amount;
     },
     meta: { skipSuccessToast: true, skipErrorToast: true },
-    onSuccess: (_, { checkoutId, wallet }) => {
+    onSuccess: (amount, { checkoutId, wallet }) => {
       clearActiveCheckout(checkoutId);
       void client.invalidateQueries({ queryKey: cartQueryKey(userId) });
       if (wallet)
@@ -181,7 +183,8 @@ export function useCheckoutPlacement({
           queryKey: ['/api/wallet/mine', userId],
         });
       void client.invalidateQueries({ queryKey: ['/api/orders/mine'] });
-      router.push('/orders');
+      const method = wallet ? 'WALLET' : 'COD';
+      router.replace(`/payment-result?method=${method}&amount=${amount}`);
     },
     onError: (error) => setPaymentError(getApiErrorMessage(error)),
     onSettled: () => {

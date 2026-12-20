@@ -1,12 +1,20 @@
 'use client';
 
+import { UnderlineTabs } from '@/shared/components/marketplace/UnderlineTabs';
+import { WorkspaceTableShell } from '@/shared/components/marketplace/WorkspaceTableShell';
 import { Badge } from '@/shared/components/ui/badge';
-import { AlertTriangle, CheckCircle2, Plus, Search } from 'lucide-react';
+import { Button } from '@/shared/components/ui/button';
+import { SearchInput } from '@/shared/components/ui/search-input';
+import { AlertTriangle, CheckCircle2, Plus } from 'lucide-react';
 
 import { useAdminCategories } from '../hooks/use-admin-categories';
 import { AdminCategoryModal } from './AdminCategoryModal';
 
-const STATUS_FILTERS = ['ALL', 'ACTIVE', 'INACTIVE'] as const;
+const CATEGORY_STATUS_TABS = [
+  { key: 'ALL', label: 'All' },
+  { key: 'ACTIVE', label: 'Active' },
+  { key: 'INACTIVE', label: 'Inactive' },
+] as const;
 
 export function AdminCategoriesPage() {
   const {
@@ -33,70 +41,30 @@ export function AdminCategoriesPage() {
     <div className="space-y-8">
       {/* Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div className="space-y-2">
-          <h1 className="text-[28px] leading-[36px] font-semibold tracking-[-0.02em] sm:text-[40px] sm:leading-[46px]">
-            Categories
-          </h1>
-          <p className="text-rewear-muted text-sm">
-            Manage flat clothing categories and required garment measurements.
-          </p>
-        </div>
+        <h1 className="text-[28px] leading-[34px] font-semibold tracking-[-0.02em] sm:text-[36px] sm:leading-[42px]">
+          Categories
+        </h1>
 
-        <button
-          type="button"
+        <Button
           onClick={handleOpenCreate}
-          className="bg-rewear-accent text-rewear-text hover:bg-rewear-accent/90 inline-flex h-12 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-[8px] px-5 text-sm font-semibold transition"
+          className="bg-rewear-accent text-rewear-text hover:bg-rewear-accent/90 h-11 rounded-none px-5 text-sm font-semibold"
         >
           <Plus size={16} aria-hidden="true" />
           Add category
-        </button>
+        </Button>
       </div>
 
-      {/* Filters */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="bg-rewear-soft border-rewear-border focus-within:border-rewear-text flex h-11 w-full max-w-md items-center gap-2.5 rounded-[8px] border px-3.5 transition">
-          <Search
-            size={16}
-            className="text-rewear-muted shrink-0"
-            aria-hidden="true"
-          />
-          <input
-            type="search"
-            aria-label="Search categories"
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-            placeholder="Search by name or slug"
-            className="text-rewear-text placeholder:text-rewear-muted w-full bg-transparent text-sm outline-none"
-          />
-        </div>
-
-        <div className="flex items-center gap-2">
-          {STATUS_FILTERS.map((status) => (
-            <button
-              key={status}
-              type="button"
-              onClick={() => setStatusFilter(status)}
-              aria-pressed={statusFilter === status}
-              className={`min-h-11 cursor-pointer rounded-[8px] border px-3.5 text-xs font-semibold transition ${
-                statusFilter === status
-                  ? 'border-rewear-text bg-rewear-text text-rewear-surface'
-                  : 'border-rewear-border bg-rewear-surface text-rewear-text hover:bg-rewear-soft'
-              }`}
-            >
-              {status === 'ALL'
-                ? 'All'
-                : status === 'ACTIVE'
-                  ? 'Active'
-                  : 'Inactive'}
-            </button>
-          ))}
-        </div>
-      </div>
+      <UnderlineTabs
+        ariaLabel="Filter categories by status"
+        tabs={CATEGORY_STATUS_TABS}
+        activeTab={statusFilter}
+        onChange={setStatusFilter}
+      />
 
       {feedback && (
         <div
           role="status"
-          className="border-rewear-text bg-rewear-accent/25 text-rewear-text flex items-center gap-2 rounded-[8px] border p-3.5 text-sm font-semibold"
+          className="border-rewear-text bg-rewear-accent/25 text-rewear-text flex items-center gap-2 border p-3.5 text-sm font-semibold"
         >
           <CheckCircle2 size={16} aria-hidden="true" />
           <span>{feedback}</span>
@@ -106,7 +74,7 @@ export function AdminCategoriesPage() {
       {toggleError && (
         <div
           role="alert"
-          className="flex items-center gap-2 rounded-[8px] border border-red-200 bg-red-50 p-3.5 text-sm text-[#BA1A1A]"
+          className="flex items-center gap-2 border border-red-200 bg-red-50 p-3.5 text-sm text-[#BA1A1A]"
         >
           <AlertTriangle size={16} aria-hidden="true" />
           <span>{toggleError}</span>
@@ -114,46 +82,38 @@ export function AdminCategoriesPage() {
       )}
 
       {/* Categories Table */}
-      <div className="border-rewear-border overflow-hidden rounded-[8px] border">
-        {categoriesQuery.isPending ? (
-          <div
-            role="status"
-            className="text-rewear-muted py-16 text-center text-sm"
-          >
-            Loading categories…
-          </div>
-        ) : categoriesQuery.isError ? (
-          <div role="alert" className="space-y-3 py-16 text-center text-sm">
-            <p className="text-[#BA1A1A]">Could not load categories.</p>
-            <button
-              type="button"
-              onClick={() => void categoriesQuery.refetch()}
-              className="border-rewear-border text-rewear-text hover:bg-rewear-soft min-h-11 cursor-pointer rounded-[8px] border px-4 font-semibold"
-            >
-              Retry
-            </button>
-          </div>
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead className="border-rewear-border text-rewear-muted border-b bg-[#FAF9F6]">
-                <tr>
-                  <th className="px-4 py-3 font-semibold">Name</th>
-                  <th className="px-4 py-3 font-semibold">Slug</th>
-                  <th className="px-4 py-3 font-semibold">
-                    Required measurements
-                  </th>
-                  <th className="px-4 py-3 font-semibold">Status</th>
-                  <th className="px-4 py-3 text-right font-semibold">
-                    Actions
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="divide-rewear-border divide-y">
-                {filteredCategories.map((category) => (
+      <WorkspaceTableShell
+        toolbar={
+          <SearchInput
+            aria-label="Search categories"
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+            placeholder="Search by name or slug"
+          />
+        }
+        headers={[
+          'Name',
+          'Slug',
+          'Required measurements',
+          'Status',
+          { label: 'Actions', className: 'text-right' },
+        ]}
+        isLoading={categoriesQuery.isPending}
+        loadingText="Loading categories…"
+        error={categoriesQuery.isError ? 'Could not load categories.' : null}
+        onRetry={() => void categoriesQuery.refetch()}
+        isEmpty={filteredCategories.length === 0}
+        emptyText={
+          categories.length === 0
+            ? 'No categories created yet.'
+            : 'No categories match the current filter.'
+        }
+      >
+        {filteredCategories.map((category) => (
                   <tr
                     key={category.id}
-                    className="hover:bg-rewear-soft/40 transition"
+                    onClick={() => handleOpenEdit(category)}
+                    className="hover:bg-rewear-soft/40 cursor-pointer transition"
                   >
                     <td className="text-rewear-text px-4 py-3.5 font-semibold">
                       {category.name}
@@ -173,45 +133,38 @@ export function AdminCategoriesPage() {
                         {category.isActive ? 'Active' : 'Inactive'}
                       </Badge>
                     </td>
-                    <td className="px-4 py-3.5 text-right">
+                    <td
+                      className="px-4 py-3.5 text-right"
+                      onClick={(e) => e.stopPropagation()}
+                    >
                       <div className="inline-flex items-center gap-2">
-                        <button
+                        <Button
                           type="button"
+                          variant="outline"
+                          size="xs"
                           onClick={() => handleOpenEdit(category)}
-                          className="border-rewear-border text-rewear-text hover:bg-rewear-soft min-h-11 cursor-pointer rounded-[8px] border px-3 text-xs font-semibold transition"
                         >
                           Edit
-                        </button>
-                        <button
+                        </Button>
+                        <Button
                           type="button"
+                          variant="outline"
+                          size="xs"
                           disabled={updateMutation.isPending}
                           onClick={() => void handleToggleActive(category)}
-                          className="border-rewear-border text-rewear-muted hover:text-rewear-text hover:bg-rewear-soft min-h-11 cursor-pointer rounded-[8px] border px-3 text-xs font-semibold transition disabled:opacity-50"
+                          className={
+                            category.isActive
+                              ? 'text-rewear-muted hover:text-destructive'
+                              : ''
+                          }
                         >
                           {category.isActive ? 'Deactivate' : 'Activate'}
-                        </button>
+                        </Button>
                       </div>
                     </td>
                   </tr>
                 ))}
-
-                {filteredCategories.length === 0 && (
-                  <tr>
-                    <td
-                      colSpan={5}
-                      className="text-rewear-muted py-14 text-center text-sm"
-                    >
-                      {categories.length === 0
-                        ? 'No categories created yet.'
-                        : 'No categories match the current filter.'}
-                    </td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </div>
+      </WorkspaceTableShell>
 
       <AdminCategoryModal
         open={modalOpen}

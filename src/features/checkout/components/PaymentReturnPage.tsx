@@ -7,6 +7,7 @@ import { MarketplaceHeader } from '@/shared/components/marketplace/MarketplaceHe
 import { MobileNavigation } from '@/shared/components/marketplace/MobileNavigation';
 import { PolicyModals } from '@/shared/components/marketplace/PolicyModals';
 import { formatPrice } from '@/shared/utils/product';
+import { CheckCircle2, Loader2 } from 'lucide-react';
 
 import { usePaymentReturn } from '../hooks/use-payment-return';
 
@@ -54,9 +55,16 @@ export function PaymentReturnPage({
         className="mx-auto flex w-full max-w-[1280px] flex-1 flex-col items-center px-4 py-12 md:px-12 md:py-20"
       >
         <div className="w-full max-w-[600px] space-y-6">
-          <h1 className="text-center text-[32px] leading-[38px] font-semibold tracking-[-0.02em] md:text-[40px] md:leading-[46px]">
-            {title}
-          </h1>
+          <div className="flex flex-col items-center gap-3 text-center">
+            {state === 'PAID' && (
+              <div className="flex size-14 items-center justify-center rounded-full bg-emerald-100 text-emerald-700">
+                <CheckCircle2 size={30} aria-hidden="true" />
+              </div>
+            )}
+            <h1 className="text-[32px] leading-[38px] font-semibold tracking-[-0.02em] md:text-[40px] md:leading-[46px]">
+              {title}
+            </h1>
+          </div>
           <section className="border-rewear-border bg-rewear-soft space-y-6 border p-6 md:p-8">
             {authLoading ? (
               <p role="status">
@@ -100,10 +108,19 @@ export function PaymentReturnPage({
                   </p>
                 )}
                 {pending && (
-                  <p role="status">
-                    Your payment is still being confirmed. Please wait before
-                    paying again. Automatic checks stop after a short period;
-                    you can check again below.
+                  <p
+                    role="status"
+                    className="text-rewear-muted flex items-center gap-2 text-sm"
+                  >
+                    <Loader2
+                      size={16}
+                      aria-hidden="true"
+                      className="shrink-0 animate-spin"
+                    />
+                    <span>
+                      Checking payment status automatically. Please wait before
+                      paying again.
+                    </span>
                   </p>
                 )}
                 {refunds.map((refund) => (
@@ -113,38 +130,63 @@ export function PaymentReturnPage({
                 ))}
               </>
             )}
-            {showCheckButton && (
-              <button
-                type="button"
-                className={actionClass}
-                disabled={isCheckingStatus}
-                onClick={handleCheckStatus}
-              >
-                {isReconcilePending
-                  ? 'Checking payment status...'
-                  : 'Check payment status'}
-              </button>
-            )}
-            {reconcileError && (
-              <p role="alert">The status check failed. Please try again.</p>
-            )}
-            <Link className={actionClass} href="/orders">
-              {state === 'PAID' ? 'View your orders' : 'Go to orders'}
-            </Link>
-            {showReturnToCheckout && (
-              <Link
-                className="flex min-h-11 items-center justify-center text-sm font-semibold hover:underline"
-                href={returnToCheckoutUrl}
-              >
-                Return to checkout
-              </Link>
-            )}
-            <Link
-              className="text-rewear-muted flex min-h-11 items-center justify-center text-sm font-semibold hover:underline"
-              href="/cart"
-            >
-              Back to cart
-            </Link>
+            <div className="space-y-3">
+              {state === 'PAID' ? (
+                <Link className={actionClass} href="/orders">
+                  View your orders
+                </Link>
+              ) : showCheckButton ? (
+                <button
+                  type="button"
+                  className={actionClass}
+                  disabled={isCheckingStatus}
+                  onClick={handleCheckStatus}
+                >
+                  {isReconcilePending
+                    ? 'Checking payment status...'
+                    : 'Check payment status'}
+                </button>
+              ) : showReturnToCheckout ? (
+                <Link className={actionClass} href={returnToCheckoutUrl}>
+                  Return to checkout
+                </Link>
+              ) : (
+                <Link className={actionClass} href="/orders">
+                  Go to orders
+                </Link>
+              )}
+              {reconcileError && (
+                <p role="alert" className="text-sm text-red-700">
+                  The status check failed. Please try again.
+                </p>
+              )}
+              <div className="text-rewear-muted flex flex-wrap items-center justify-center gap-x-5 gap-y-2 pt-1 text-sm font-semibold">
+                {showReturnToCheckout &&
+                  (state === 'PAID' || showCheckButton) && (
+                    <Link
+                      className="text-rewear-text hover:underline"
+                      href={returnToCheckoutUrl}
+                    >
+                      Return to checkout
+                    </Link>
+                  )}
+                {state !== 'PAID' &&
+                  (showCheckButton || showReturnToCheckout) && (
+                    <Link className="hover:underline" href="/orders">
+                      Go to orders
+                    </Link>
+                  )}
+                {state === 'PAID' ? (
+                  <Link className="hover:underline" href="/products">
+                    Continue shopping
+                  </Link>
+                ) : (
+                  <Link className="hover:underline" href="/cart">
+                    Back to cart
+                  </Link>
+                )}
+              </div>
+            </div>
           </section>
         </div>
       </main>

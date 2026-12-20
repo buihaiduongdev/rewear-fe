@@ -1,5 +1,7 @@
 import type { ReactElement, ReactNode } from 'react';
 
+import { ToastViewport } from '@/shared/components/ui/toast';
+import { useToastStore } from '@/shared/stores/toast.store';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render } from '@testing-library/react';
 import {
@@ -36,9 +38,15 @@ export function renderWithQuery(
   },
 ) {
   const client = createTestQueryClient(options);
+  useToastStore.setState({ toasts: [] });
   return {
     client,
-    ...render(<QueryClientProvider client={client}>{ui}</QueryClientProvider>, {
+    ...render(
+      <QueryClientProvider client={client}>
+        {ui}
+        <ToastViewport />
+      </QueryClientProvider>,
+      {
       wrapper: ({ children }) => (
         <NuqsTestingAdapter
           hasMemory

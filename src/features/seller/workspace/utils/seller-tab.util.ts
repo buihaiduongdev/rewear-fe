@@ -2,6 +2,7 @@ import type { SellerNavKey } from '../types';
 
 export const VALID_SELLER_TABS = [
   'overview',
+  'analytics',
   'products',
   'orders',
   'returns',

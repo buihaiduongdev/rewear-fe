@@ -6,10 +6,12 @@ import Link from 'next/link';
 
 import { WorkspaceShell } from '@/shared/components/marketplace/WorkspaceShell';
 import {
+  BarChart3,
+  Flag,
+  Package,
   Receipt,
   RotateCcw,
   Scale,
-  Settings,
   ShieldAlert,
   ShieldCheck,
   Tags,
@@ -17,17 +19,19 @@ import {
   Wallet,
   type LucideIcon,
 } from 'lucide-react';
-import { signOut, useSession } from 'next-auth/react';
+import { useSession } from 'next-auth/react';
 
 type AdminNavKey =
+  | 'analytics'
   | 'products'
+  | 'orders'
+  | 'reports'
   | 'categories'
   | 'disputes'
   | 'users'
   | 'cod-receipts'
   | 'payouts'
-  | 'refunds'
-  | 'settings';
+  | 'refunds';
 
 const ADMIN_NAV_ITEMS: {
   key: AdminNavKey;
@@ -36,10 +40,28 @@ const ADMIN_NAV_ITEMS: {
   icon: LucideIcon;
 }[] = [
   {
+    key: 'analytics',
+    label: 'Analytics',
+    href: '/admin/analytics',
+    icon: BarChart3,
+  },
+  {
     key: 'products',
     label: 'Moderation',
     href: '/admin/products',
     icon: ShieldCheck,
+  },
+  {
+    key: 'orders',
+    label: 'Orders',
+    href: '/admin/orders',
+    icon: Package,
+  },
+  {
+    key: 'reports',
+    label: 'Reports',
+    href: '/admin/reports',
+    icon: Flag,
   },
   {
     key: 'categories',
@@ -77,23 +99,16 @@ const ADMIN_NAV_ITEMS: {
     href: '/admin/refunds',
     icon: RotateCcw,
   },
-  {
-    key: 'settings',
-    label: 'COD & Settings',
-    href: '/admin/settings',
-    icon: Settings,
-  },
 ];
 
 interface AdminWorkspaceLayoutProps {
   activeNav: AdminNavKey;
-  title: string;
+  title?: string;
   children: React.ReactNode;
 }
 
 export function AdminWorkspaceLayout({
   activeNav,
-  title,
   children,
 }: AdminWorkspaceLayoutProps) {
   const { data: session, status } = useSession();
@@ -162,8 +177,6 @@ export function AdminWorkspaceLayout({
     );
   }
 
-  const adminName = session.user.fullName || session.user.email || 'Admin';
-
   return (
     <WorkspaceShell
       navId="admin-navigation"
@@ -173,39 +186,7 @@ export function AdminWorkspaceLayout({
       brandHref="/admin/disputes"
       mobileSubtitle="Admin"
       mobileMenuAriaLabel="Toggle admin navigation"
-      sidebarIdentity={
-        <div className="border-rewear-border flex items-center gap-3 border-b px-1.5 pt-1 pb-5">
-          <div className="bg-rewear-text text-rewear-accent flex size-9 shrink-0 items-center justify-center text-xs font-bold">
-            {adminName.slice(0, 2).toUpperCase()}
-          </div>
-          <div className="min-w-0">
-            <p className="text-rewear-text truncate text-sm font-semibold">
-              Admin workspace
-            </p>
-            <p className="text-rewear-muted truncate text-xs">{adminName}</p>
-          </div>
-        </div>
-      }
-      headerLeft={
-        <>
-          <span className="text-rewear-muted hidden sm:inline">Admin /</span>
-          <span className="font-semibold">{title}</span>
-        </>
-      }
-      headerRight={
-        <>
-          <span className="text-rewear-muted hidden text-sm font-medium sm:inline">
-            {adminName}
-          </span>
-          <button
-            type="button"
-            onClick={() => void signOut({ redirectTo: '/' })}
-            className="text-rewear-muted hover:text-rewear-text min-h-11 cursor-pointer text-sm font-semibold underline-offset-4 hover:underline"
-          >
-            Sign out
-          </button>
-        </>
-      }
+      identity={{ name: 'Admin workspace', href: '/account' }}
     >
       {children}
     </WorkspaceShell>

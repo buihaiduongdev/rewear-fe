@@ -5,7 +5,11 @@ import { useMemo, useState, useSyncExternalStore } from 'react';
 import { useSearchParams } from 'next/navigation';
 
 import { getApiErrorMessage } from '@/shared/api/api-error';
-import { shipmentControllerWebhook } from '@/shared/api/generated/shipments/shipments';
+import {
+  shipmentControllerSimulateBook,
+  shipmentControllerWebhook,
+} from '@/shared/api/generated/shipments/shipments';
+import { useToastStore } from '@/shared/stores/toast.store';
 import { useMutation } from '@tanstack/react-query';
 
 export const SAMPLE_POD_PHOTO_URL =
@@ -16,27 +20,10 @@ const LOG_CHANGE_EVENT = 'rewear-demo-shipper-logs-change';
 const EMPTY_LOGS: ShipperLogEntry[] = [];
 
 export const SHIPPER_STATUS_ACTIONS = [
-  {
-    status: 'picked',
-    label: '1. Picked up',
-    description: 'Shipper picked up parcel (Order: preparing → shipping)',
-  },
-  {
-    status: 'delivering',
-    label: '2. Out for delivery',
-    description: 'Courier is on the way to buyer',
-  },
-  {
-    status: 'delivered',
-    label: '3. Delivered',
-    description:
-      'Buyer received parcel (Order: shipping → delivered, opens 72h escrow)',
-  },
-  {
-    status: 'returned',
-    label: 'Returned to shop',
-    description: 'Delivery failed and parcel returned to seller',
-  },
+  { status: 'picked', label: '1. Picked up' },
+  { status: 'delivering', label: '2. Delivering' },
+  { status: 'delivered', label: '3. Delivered' },
+  { status: 'returned', label: 'Returned to shop' },
 ] as const;
 
 export interface ShipperLogEntry {
@@ -88,6 +75,7 @@ function subscribeLogs(callback: () => void) {
 
 export function useDemoShipper() {
   const searchParams = useSearchParams();
+  const [rwOrderCode, setRwOrderCode] = useState('');
   const [orderCode, setOrderCode] = useState(
     () => searchParams.get('code') ?? '',
   );
@@ -144,6 +132,27 @@ export function useDemoShipper() {
     },
   });
 
+  const simulateBookMutation = useMutation({
+    mutationFn: (code: string) =>
+      shipmentControllerSimulateBook({ orderCode: code.trim() }),
+    onSuccess: (res) => {
+      const { trackingCode, alreadyBooked } = res.data;
+      setOrderCode(trackingCode);
+      useToastStore.getState().addToast({
+        type: 'success',
+        title: alreadyBooked
+          ? `Order already booked (${trackingCode})`
+          : `Simulated booking created (${trackingCode})`,
+        description: 'Tracking code filled below. Ready to trigger webhooks.',
+      });
+    },
+  });
+
+  const simulateBook = () => {
+    if (!rwOrderCode.trim()) return;
+    simulateBookMutation.mutate(rwOrderCode);
+  };
+
   const triggerStatus = (status: string) => {
     if (!orderCode.trim()) return;
     const evidence =
@@ -160,6 +169,13 @@ export function useDemoShipper() {
   };
 
   return {
+    rwOrderCode,
+    setRwOrderCode,
+    simulateBook,
+    isSimulatingBook: simulateBookMutation.isPending,
+    simulateBookError: simulateBookMutation.error
+      ? getApiErrorMessage(simulateBookMutation.error)
+      : null,
     orderCode,
     setOrderCode,
     evidenceUrl,

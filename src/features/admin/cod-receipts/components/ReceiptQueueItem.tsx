@@ -2,7 +2,8 @@
 
 import type { CodControllerListReceipts200DataItemsItem as CodReceiptSummary } from '@/shared/api/models';
 import { Badge } from '@/shared/components/ui/badge';
-import { Button } from '@/shared/components/ui/button';
+import { CopyButton } from '@/shared/components/ui/copy-button';
+import { formatVietnamDateTime } from '@/shared/utils/date';
 import { formatPrice } from '@/shared/utils/product';
 
 import { remainingBalance } from '../utils/cod-receipt.util';
@@ -19,48 +20,63 @@ export function ReceiptQueueItem({
   const partiallyReconciled = item.cashReceived + item.feeDeducted > 0;
 
   return (
-    <li className="border-rewear-border space-y-4 rounded-lg border bg-white p-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-2">
-          <h2 className="font-semibold">{item.orderCode}</h2>
-          <Badge variant={partiallyReconciled ? 'warning' : 'secondary'}>
-            {partiallyReconciled ? 'Partial receipt' : 'Awaiting first receipt'}
-          </Badge>
+    <tr
+      onClick={() => {
+        if (!isBusy) onRecord();
+      }}
+      className="hover:bg-rewear-soft/40 cursor-pointer transition"
+    >
+      <td className="px-4 py-3">
+        <div className="space-y-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="font-semibold">{item.orderCode}</span>
+            <Badge variant={partiallyReconciled ? 'warning' : 'secondary'}>
+              {partiallyReconciled
+                ? 'Partial receipt'
+                : 'Awaiting first receipt'}
+            </Badge>
+          </div>
+          <div className="text-rewear-muted flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs">
+            {item.shopName && <span>{item.shopName}</span>}
+            {item.trackingCode && (
+              <span className="inline-flex items-center gap-1 font-medium">
+                <span>· {item.trackingCode}</span>
+                <CopyButton
+                  value={item.trackingCode}
+                  label="tracking code"
+                  className="h-5 w-5"
+                />
+              </span>
+            )}
+            {item.deliveredAt && (
+              <span>· Delivered {formatVietnamDateTime(item.deliveredAt)}</span>
+            )}
+          </div>
         </div>
-        <Button
-          variant="outline"
+      </td>
+      <td className="px-4 py-3 font-semibold tabular-nums">
+        {formatPrice(remainingBalance(item))}
+      </td>
+      <td className="px-4 py-3 tabular-nums">
+        {formatPrice(item.expectedAmount)}
+      </td>
+      <td className="px-4 py-3 tabular-nums">
+        {formatPrice(item.cashReceived)}
+      </td>
+      <td className="px-4 py-3 tabular-nums">
+        {formatPrice(item.feeDeducted)}
+      </td>
+      <td className="px-4 py-3 text-right">
+        <button
+          type="button"
           disabled={isBusy}
           aria-label={`Record receipt for ${item.orderCode}`}
           onClick={onRecord}
+          className="text-rewear-text hover:text-rewear-muted cursor-pointer text-sm font-semibold underline-offset-4 hover:underline disabled:opacity-50"
         >
           Record receipt
-        </Button>
-      </div>
-      <dl className="grid grid-cols-2 items-start gap-3 text-sm sm:grid-cols-4">
-        <div className="col-span-2 rounded-md bg-amber-50 px-3 py-2 text-amber-950 sm:col-span-1">
-          <dt>Still to reconcile</dt>
-          <dd className="text-base font-semibold tabular-nums">
-            {formatPrice(remainingBalance(item))}
-          </dd>
-        </div>
-        {(
-          [
-            ['Expected COD', item.expectedAmount],
-            ['Cash received', item.cashReceived],
-            ['Carrier fee recorded', item.feeDeducted],
-          ] as const
-        ).map(([label, amount]) => (
-          <div key={label} className="py-2">
-            <dt className="text-rewear-muted">{label}</dt>
-            <dd className="font-medium tabular-nums">{formatPrice(amount)}</dd>
-          </div>
-        ))}
-      </dl>
-      <p className="text-rewear-muted text-sm">
-        {partiallyReconciled
-          ? 'Check the bank statement and carrier fees for the remaining balance.'
-          : 'Waiting for evidence of the first transfer.'}
-      </p>
-    </li>
+        </button>
+      </td>
+    </tr>
   );
 }
