@@ -1084,4 +1084,4 @@ Ghi một mục cho mỗi task có dùng AI. Cập nhật liên kết PR/commit 
 - **Phần tự làm hoặc đã chỉnh sửa:** Trực tiếp kiểm thử E2E từng màn hình trên trình duyệt để phát hiện lỗi UX, độ trễ thông tin và sự không đồng nhất giữa các vai trò; yêu cầu tách thành phần đơn hàng dùng chung thay vì viết lại riêng, giữ thiết kế góc vuông thương hiệu và nghiệm thu toàn bộ kiểm thử.
 - **Cách kiểm chứng:** `pnpm check` pass 100% (TypeScript và ESLint, 0 lỗi); `pnpm test` pass 45/45 test files (269/269 tests).
 - **Lỗi hoặc đề xuất sai của AI đã phát hiện:** Ban đầu AI viết lại trang đơn hàng Admin riêng và áp class bo tròn `rounded-lg`/`rounded-md` từ shadcn khiến giao diện lệch chuẩn Rewear; đã yêu cầu tách thành phần dùng chung và chuẩn hóa toàn bộ sang góc vuông `rounded-none`.
-- **Minh chứng:** Đang cập nhật sau khi mở PR trên nhánh `refactor/unify-admin-with-seller-ui`.
+- **Minh chứng:** PR #95, branch `refactor/unify-admin-with-seller-ui`.
