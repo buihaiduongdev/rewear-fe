@@ -139,14 +139,18 @@ pnpm test:e2e:open
 pnpm test:e2e:typecheck
 ```
 
-Cypress targets `http://localhost:5000`. Override it with `CYPRESS_BASE_URL` if
-using another port. The headless command uses installed Chrome. Cypress is allowed to install its
-browser binary through the pnpm build policy; if the cache is missing, run
-`pnpm exec cypress install`.
+Cypress targets `http://localhost:5000` and reads the backend URL from
+`NEXT_PUBLIC_API_URL` (defaults to `http://localhost:5001/api`). Override the
+frontend URL with `CYPRESS_BASE_URL` if using another port. If Chrome hangs or
+errors with your local Cypress version, pass `--browser electron`:
 
-The current Cypress suite checks registration form validation and missing-token
-recovery. Full end-to-end auth coverage against a running backend and a
-dedicated seeded test database remains to be implemented.
+```bash
+pnpm exec cypress run --browser electron
+```
+
+The current Cypress suite covers 6 E2E specs against a running seeded backend
+(`cart`, `home`, `checkout`, `checkout-address`, `pickup-location`, and
+`shipping-quote`).
 
 Vitest and Cypress use separate TypeScript scopes to prevent their assertion
 types from conflicting. Failure screenshots are saved to `tests/cypress/screenshots/`
