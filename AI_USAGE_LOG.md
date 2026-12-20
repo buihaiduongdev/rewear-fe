@@ -1174,3 +1174,15 @@ Ghi một mục cho mỗi task có dùng AI. Cập nhật liên kết PR/commit 
 - **Cách kiểm chứng:** `pnpm check` pass 100% (TypeScript và ESLint, 0 lỗi); `pnpm test` pass 45/45 test files (269/269 tests).
 - **Lỗi hoặc đề xuất sai của AI đã phát hiện:** Ban đầu AI viết lại trang đơn hàng Admin riêng và áp class bo tròn `rounded-lg`/`rounded-md` từ shadcn khiến giao diện lệch chuẩn Rewear; đã yêu cầu tách thành phần dùng chung và chuẩn hóa toàn bộ sang góc vuông `rounded-none`.
 - **Minh chứng:** PR #95, branch `refactor/unify-admin-with-seller-ui`.
+
+### 2026-12-20 — Dọn tài liệu nháp cũ và gỡ tệp snapshot thiết kế khỏi Git
+
+- **Người thực hiện:** Bùi Hải Dương
+- **Công cụ:** Antigravity
+- **Mục đích và phạm vi:** Lưu trữ cục bộ các ghi chú kiểm thử cũ trong thư mục tài liệu và gỡ các tệp snapshot thiết kế đã được cấu hình ignore khỏi lịch sử theo dõi Git.
+- **Prompt chính:** Chuyển các tài liệu kiểm thử và backlog cũ sang lưu trữ cục bộ, đồng thời gỡ thư mục snapshot thiết kế khỏi Git tracking.
+- **Đầu ra AI được sử dụng:** Gỡ các tệp ghi chú cũ khỏi `docs/` và gỡ các tệp snapshot cũ khỏi index Git.
+- **Phần tự làm hoặc đã chỉnh sửa:** Đối chiếu danh sách tệp cần lưu trữ cục bộ trước khi gỡ khỏi repository.
+- **Cách kiểm chứng:** Đã chạy kiểm tra tĩnh `pnpm check` và kiểm tra trạng thái cây thư mục sạch.
+- **Lỗi hoặc đề xuất sai của AI đã phát hiện:** Không phát hiện.
+- **Minh chứng:** Branch `docs/cleanup-stale-notes`.
