@@ -782,7 +782,7 @@ Ghi một mục cho mỗi task có dùng AI. Cập nhật liên kết PR/commit 
 - **Giới hạn:** Dedicated database e2e chưa chạy được vì PostgreSQL authentication và Redis của môi trường test; không ghi nhận các case đó là đã pass. PR #29 chỉ tích hợp local; chưa commit/push/merge/đóng issue.
 - **Minh chứng:** docs/issues-30-31-testing.md; tests/messages.test.tsx, tests/followed-shops.test.tsx, tests/shop-storefront.test.tsx, tests/shop-report-and-rating.test.tsx; BE test/unit/modules/shop-follows/shop-follow-routes.spec.ts và test/e2e/shop-follows.spec.ts.
 
-- **Publication verification:** Publication snapshot: 32 Vitest files / 113 tests, TypeScript and ESLint pass. Issue-only production build is blocked by existing Google Fonts downloads; full local tree with separate font work built successfully.
+- **Kiểm chứng bản đưa lên PR:** Đạt 32 tệp Vitest với 113 ca, TypeScript và ESLint. Build production của nhánh chỉ sửa issue bị chặn ở bước tải Google Fonts. Bản local đầy đủ có phần font riêng đã build thành công.
 
 ### 2026-11-29 — Xuất bản phần thanh toán, font local và Admin hoàn tiền
 
@@ -811,10 +811,10 @@ Ghi một mục cho mỗi task có dùng AI. Cập nhật liên kết PR/commit 
 - **Lỗi hoặc đề xuất sai của AI đã phát hiện:** Không phát hiện.
 - **Minh chứng:** PR #28; branch `feat/chat-query-param-cards`.
 
-### 2026-11-30 — Pre-merge chat and shop API compatibility
+### 2026-11-30 — Rà tương thích API trò chuyện và cửa hàng trước khi merge
 
-- Integrate PR29 ancestry while retaining PR32 product photos, account-scoped context and mobile fixes. Preserve both AI usage entries.
-- Remove the obsolete ratings mode filter to match the strict unified backend query introduced on latest main. Add HTTP-boundary regression coverage.
+- Tích hợp lịch sử PR #29 và giữ các thay đổi ở PR #32 về ảnh sản phẩm, ngữ cảnh theo tài khoản và giao diện di động. Giữ cả hai mục nhật ký AI.
+- Bỏ bộ lọc chế độ đánh giá đã cũ để khớp schema truy vấn trên main mới. Thêm test hồi quy tại lớp giao tiếp HTTP.
 
 ### 2026-11-30 — Đồng bộ frontend địa chỉ sau refactor
 
@@ -830,6 +830,74 @@ Ghi một mục cho mỗi task có dùng AI. Cập nhật liên kết PR/commit 
 - **Thay đổi:** Lưu địa chỉ mới cho checkout, làm mới báo phí GHN, hiển thị ngày giao theo giờ Việt Nam và cho phép thử lại khi GHN từ chối. Điều chỉnh thanh toán theo sản phẩm đã chọn, Buy now, Save for later, và xử lý phiên khi người mua hủy trên PayOS.
 - **Kiểm chứng:** Vitest 42 tệp và 234 bài kiểm thử, TypeScript và ESLint đạt. Đổi địa chỉ qua backend local với GHN Sandbox cho kết quả phí 20.900 đ và 53.900 đ trên cùng checkout.
 - **Giới hạn:** Chưa tạo giao dịch PayOS hoặc vận đơn trong lượt kiểm chứng cho PR này.
+
+### 2026-12-01 — Báo giá khi đổi địa chỉ và khôi phục checkout
+
+- **Người thực hiện** Bùi Thành Tâm.
+- **Công cụ** Codex.
+- **Phạm vi** Checkout, giỏ hàng và PayOS.
+- **Prompt chính** Đổi địa chỉ phải tải lại cước. Phân biệt Back của trình duyệt với nút Hủy trên PayOS.
+- **Đầu ra AI được sử dụng** Cập nhật lấy giá, phiên checkout và trạng thái thanh toán khi quay lại.
+- **Phần sinh viên kiểm tra hoặc điều chỉnh** Tâm tự thử hai cách quay lại từ PayOS và báo tình huống link đã hủy vẫn hiện nút tiếp tục.
+- **Kiểm chứng** Commit có test về checkout, trang PayOS quay về và ước tính giao hàng.
+- **Vấn đề phát hiện khi rà soát** Đổi địa chỉ từng giữ cước cũ trên màn hình. Hai hành động Back và Hủy PayOS cần giữ tín hiệu khác nhau.
+- **Minh chứng** [FE #40](https://github.com/buihaiduongdev/rewear-fe/pull/40) · [`3d2193a`](https://github.com/buihaiduongdev/rewear-fe/commit/3d2193a).
+
+### 2026-12-01 — Chi tiết đơn seller khi chưa book GHN
+
+- **Người thực hiện** Bùi Thành Tâm.
+- **Công cụ** Codex.
+- **Phạm vi** Chi tiết đơn trong Seller Workspace.
+- **Prompt chính** Mở chi tiết đơn trước khi book GHN cần hiện sản phẩm và thông tin đơn, kể cả khi chưa có vận đơn.
+- **Đầu ra AI được sử dụng** Xử lý trạng thái chưa có vận đơn trong chi tiết và cập nhật test giao diện.
+- **Phần sinh viên kiểm tra hoặc điều chỉnh** Tâm mở Detail trước khi đặt vận đơn, báo lỗi Resource not found và đề nghị thêm ảnh sản phẩm để dễ đối chiếu.
+- **Kiểm chứng** Có regression test cho màn hình đơn seller trong PR.
+- **Vấn đề phát hiện khi rà soát** Trước bản sửa, màn hình chi tiết báo lỗi khi chưa có vận đơn. Bản sửa xử lý trường hợp này như trạng thái bình thường của đơn.
+- **Minh chứng** [FE #43](https://github.com/buihaiduongdev/rewear-fe/pull/43) · [`b9962f2`](https://github.com/buihaiduongdev/rewear-fe/commit/b9962f2).
+
+### 2026-12-09 — Hiển thị thông tin hoàn tiền, trả hàng và xét lại
+
+- **Người thực hiện** Bùi Thành Tâm.
+- **Công cụ** Codex.
+- **Phạm vi** Chi tiết đơn buyer và hồ sơ tranh chấp admin.
+- **Prompt chính** Cho buyer theo dõi kết quả đã xử lý. Làm rõ trường hợp đang chờ nhãn trả và còn hạn xét lại.
+- **Đầu ra AI được sử dụng** Cập nhật nội dung tiến trình, thông tin vận đơn trả và trạng thái xét lại.
+- **Phần sinh viên kiểm tra hoặc điều chỉnh** Tâm thử hồ sơ Wrong item, chỉ ra điểm buyer và admin khó biết ai cần thao tác tiếp.
+- **Kiểm chứng** Commit có test buyer orders và admin disputes.
+- **Minh chứng** [FE #59](https://github.com/buihaiduongdev/rewear-fe/pull/59) · [`a178106`](https://github.com/buihaiduongdev/rewear-fe/commit/a178106).
+
+### 2026-12-11 — Màn hình đối soát COD
+
+- **Người thực hiện** Bùi Thành Tâm.
+- **Công cụ** Codex.
+- **Phạm vi** Admin COD Receipts.
+- **Prompt chính** Cho admin theo dõi hàng chờ nhận tiền và lịch sử đối soát theo từng đợt.
+- **Đầu ra AI được sử dụng** Thêm giao diện ghi nhận khoản về và danh sách đối soát, cập nhật điều hướng admin.
+- **Phần sinh viên kiểm tra hoặc điều chỉnh** Tâm yêu cầu thử nhận một phần, nhập vượt số tiền, gửi trùng mã và ghi nốt khoản còn thiếu.
+- **Kiểm chứng** Commit có test admin COD receipts và điều hướng. Giao dịch kiểm thử sử dụng dữ liệu QA.
+- **Minh chứng** [FE #63](https://github.com/buihaiduongdev/rewear-fe/pull/63) · [`a5bedff`](https://github.com/buihaiduongdev/rewear-fe/commit/a5bedff).
+
+### 2026-12-11 — Hiển thị tách tiền hoàn và xu hoàn
+
+- **Người thực hiện** Bùi Thành Tâm.
+- **Công cụ** Codex.
+- **Phạm vi** Wallet của buyer.
+- **Prompt chính** Hiện riêng số tiền cộng vào ví và số xu trả lại khi hủy hoặc khiếu nại được chấp nhận.
+- **Đầu ra AI được sử dụng** Cập nhật dòng lịch sử ví cho giao dịch có cả tiền và xu.
+- **Phần sinh viên kiểm tra hoặc điều chỉnh** Tâm chốt cách tách tiền và xu để buyer đối chiếu số đã thanh toán.
+- **Kiểm chứng** Kiểm tra hợp đồng với BE #119 và các thành phần hiển thị ví trong commit.
+- **Minh chứng** [FE #64](https://github.com/buihaiduongdev/rewear-fe/pull/64) · [`d625e22`](https://github.com/buihaiduongdev/rewear-fe/commit/d625e22).
+
+### 2026-12-12 — Tạo hoặc gắn vận đơn trả từ hồ sơ tranh chấp
+
+- **Người thực hiện** Bùi Thành Tâm.
+- **Công cụ** Codex.
+- **Phạm vi** Admin disputes và phạm vi shop của seller.
+- **Prompt chính** Cho admin tạo vận đơn trả với GHN hoặc gắn mã có sẵn. Tải đơn seller đúng shop.
+- **Đầu ra AI được sử dụng** Thêm lựa chọn tạo/gắn mã và xử lý thông tin kiện hàng trong giao diện admin.
+- **Phần sinh viên kiểm tra hoặc điều chỉnh** Tâm yêu cầu các ca cấp mã mới, nhập mã sẵn và buyer xem hướng dẫn bàn giao.
+- **Kiểm chứng** Commit có test giao diện admin tranh chấp và seller. BE #105 là issue theo dõi vận đơn chiều trả.
+- **Minh chứng** [FE #65](https://github.com/buihaiduongdev/rewear-fe/pull/65) · [`be5b04f`](https://github.com/buihaiduongdev/rewear-fe/commit/be5b04f).
 
 ### 2026-12-13 — Tinh gọn giao diện trang chủ, đăng nhập và danh mục sản phẩm
 
@@ -854,6 +922,17 @@ Ghi một mục cho mỗi task có dùng AI. Cập nhật liên kết PR/commit 
 - **Cách kiểm chứng:** `pnpm check` pass 100%, `pnpm test` pass 48/48 files (245/245 tests).
 - **Lỗi hoặc đề xuất sai của AI đã phát hiện:** Đã bổ sung header `X-Shop-Id` cho API trả lời đánh giá để qua guard phân quyền ở backend.
 - **Minh chứng:** PR #70, branch `feat/shop-avatar-reviews-and-detail-polish`, commit `046bb5a`.
+
+### 2026-12-13 — Đồng bộ sản phẩm và kiểm duyệt với backend
+
+- **Người thực hiện** Bùi Thành Tâm.
+- **Công cụ** Codex.
+- **Phạm vi** Danh mục, trang sản phẩm, form seller và admin.
+- **Prompt chính** Dùng đúng API và trạng thái kiểm duyệt mới. Kiểm tra lọc khu vực và phạm vi shop.
+- **Đầu ra AI được sử dụng** Sửa các chỗ gọi API và hiển thị theo hợp đồng backend, cập nhật test liên quan.
+- **Phần sinh viên kiểm tra hoặc điều chỉnh** Tâm yêu cầu rà lại FE #54 và đồng bộ frontend theo backend.
+- **Kiểm chứng** Có test cho lọc khu vực, trang chi tiết, form seller và màn hình admin moderation.
+- **Minh chứng** [FE #66](https://github.com/buihaiduongdev/rewear-fe/pull/66) · [`3671345`](https://github.com/buihaiduongdev/rewear-fe/commit/3671345).
 
 ### 2026-12-14 — Đồng bộ client API sinh tự động từ Orval và xoá các lớp bọc thủ công
 
@@ -997,6 +1076,17 @@ Ghi một mục cho mỗi task có dùng AI. Cập nhật liên kết PR/commit 
 - **Lỗi hoặc đề xuất sai của AI đã phát hiện:** Lần đầu worker sửa tay trường `shopLogoUrl` trong tệp model generated thay vì chạy Orval; đã tải OpenAPI mới nhất từ backend và chạy lại `pnpm api:generate` cho chuẩn đồng bộ.
 - **Minh chứng:** PR #82, branch `fix/ui-feedback-and-report-cors`, commit `90dcc64`.
 
+### 2026-12-14 — Ảnh, video, hạng đánh giá và dấu KYC
+
+- **Người thực hiện** Bùi Thành Tâm.
+- **Công cụ** Codex, Chrome DevTools MCP và GitHub plugin.
+- **Phạm vi** Đơn buyer, hộp thoại đánh giá và trang shop.
+- **Prompt chính** Dùng API điều kiện đánh giá. Thêm ảnh/video và hiển thị sao ngay khi shop có đánh giá.
+- **Đầu ra AI được sử dụng** Cập nhật nút Rate shop, thành phần hiển thị ảnh/video và biểu tượng hạng, dấu xác minh.
+- **Phần sinh viên kiểm tra hoặc điều chỉnh** Tâm yêu cầu bỏ thông báo chưa đủ đánh giá khi đã có sao và dùng biểu tượng riêng cho hạng.
+- **Kiểm chứng** CI FE #83 đạt. 264 test frontend đạt ở lượt kiểm tra local. Chrome DevTools kiểm tra chọn tệp và phần hiển thị. Chưa thử tải tệp lên kho thật trong lượt này.
+- **Minh chứng** [FE #83](https://github.com/buihaiduongdev/rewear-fe/pull/83) · [`364dec6`](https://github.com/buihaiduongdev/rewear-fe/commit/364dec6).
+
 ### 2026-12-15 — Thêm nút thêm nhanh vào giỏ hàng khi rê chuột trên thẻ sản phẩm
 
 - **Người thực hiện:** Bùi Hải Dương
@@ -1072,7 +1162,6 @@ Ghi một mục cho mỗi task có dùng AI. Cập nhật liên kết PR/commit 
 - **Cách kiểm chứng:** `pnpm check` pass 100% (TypeScript và ESLint, 0 lỗi); `pnpm test` pass 45/45 test files (270/270 tests).
 - **Lỗi hoặc đề xuất sai của AI đã phát hiện:** Không phát hiện.
 - **Minh chứng:** PR #93, branch `fix/dispute-form-validation-mode`, commit `e47fead`.
-
 
 ### 2026-12-20 — Thống nhất giao diện Admin/Seller, bổ sung trang vận hành Admin, biểu đồ doanh thu và tối ưu UX E2E
 
