@@ -1185,4 +1185,4 @@ Ghi một mục cho mỗi task có dùng AI. Cập nhật liên kết PR/commit 
 - **Phần tự làm hoặc đã chỉnh sửa:** Đối chiếu danh sách tệp cần lưu trữ cục bộ trước khi gỡ khỏi repository.
 - **Cách kiểm chứng:** Đã chạy kiểm tra tĩnh `pnpm check` và kiểm tra trạng thái cây thư mục sạch.
 - **Lỗi hoặc đề xuất sai của AI đã phát hiện:** Không phát hiện.
-- **Minh chứng:** Branch `docs/cleanup-stale-notes`.
+- **Minh chứng:** PR #96, branch `docs/cleanup-stale-notes`.
