@@ -60,7 +60,7 @@ export function AdminReviewListingActions({
                 type="button"
                 disabled={busy}
                 onClick={onApprove}
-                className="bg-rewear-accent text-rewear-text hover:bg-rewear-accent/90 flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-[8px] text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50"
+                className="bg-rewear-accent text-rewear-text hover:bg-rewear-accent/90 flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-none text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50"
               >
                 <CheckCircle2 size={16} aria-hidden="true" />
                 {isModerating ? 'Submitting decision…' : 'Approve listing'}
@@ -81,13 +81,13 @@ export function AdminReviewListingActions({
                   disabled={busy}
                   onChange={(event) => onReasonChange(event.target.value)}
                   placeholder="Explain clearly what the seller needs to fix before resubmitting..."
-                  className="border-rewear-border bg-rewear-soft text-rewear-text placeholder:text-rewear-muted focus:border-rewear-text focus:bg-rewear-surface w-full rounded-[8px] border p-3 text-sm transition outline-none"
+                  className="border-rewear-border bg-rewear-soft text-rewear-text placeholder:text-rewear-muted focus:border-rewear-text focus:bg-rewear-surface w-full rounded-none border p-3 text-sm transition outline-none"
                 />
                 <button
                   type="button"
                   disabled={busy}
                   onClick={onReject}
-                  className="border-rewear-border flex h-12 w-full cursor-pointer items-center justify-center rounded-[8px] border text-sm font-semibold text-[#BA1A1A] transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="border-rewear-border flex h-12 w-full cursor-pointer items-center justify-center rounded-none border text-sm font-semibold text-[#BA1A1A] transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   Reject listing
                 </button>
@@ -113,13 +113,13 @@ export function AdminReviewListingActions({
             disabled={busy}
             onChange={(event) => onReasonChange(event.target.value)}
             placeholder="Enter the reason for suspending this listing"
-            className="border-rewear-border bg-rewear-soft text-rewear-text placeholder:text-rewear-muted focus:border-rewear-text focus:bg-rewear-surface w-full rounded-[8px] border p-3 text-sm transition outline-none"
+            className="border-rewear-border bg-rewear-soft text-rewear-text placeholder:text-rewear-muted focus:border-rewear-text focus:bg-rewear-surface w-full rounded-none border p-3 text-sm transition outline-none"
           />
           <button
             type="button"
             disabled={busy || !hasModeration}
             onClick={onSuspend}
-            className="border-rewear-border flex h-11 w-full cursor-pointer items-center justify-center rounded-[8px] border text-sm font-semibold text-[#BA1A1A] transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
+            className="border-rewear-border flex h-11 w-full cursor-pointer items-center justify-center rounded-none border text-sm font-semibold text-[#BA1A1A] transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
           >
             {isSuspending ? 'Suspending…' : 'Suspend listing'}
           </button>

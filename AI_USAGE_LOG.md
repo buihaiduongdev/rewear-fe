@@ -1072,3 +1072,16 @@ Ghi một mục cho mỗi task có dùng AI. Cập nhật liên kết PR/commit 
 - **Cách kiểm chứng:** `pnpm check` pass 100% (TypeScript và ESLint, 0 lỗi); `pnpm test` pass 45/45 test files (270/270 tests).
 - **Lỗi hoặc đề xuất sai của AI đã phát hiện:** Không phát hiện.
 - **Minh chứng:** PR #93, branch `fix/dispute-form-validation-mode`, commit `e47fead`.
+
+
+### 2026-12-20 — Thống nhất giao diện Admin/Seller, bổ sung trang vận hành Admin, biểu đồ doanh thu và tối ưu UX E2E
+
+- **Người thực hiện:** Bùi Hải Dương
+- **Công cụ:** Antigravity
+- **Mục đích và phạm vi:** Chuẩn hóa giao diện quản trị theo chuẩn Seller (shell, bảng, tab, badge, nút bấm góc vuông), hoàn thiện các màn hình vận hành còn thiếu (đơn hàng toàn sàn, báo cáo vi phạm, biểu đồ doanh thu Admin & Seller) và khắc phục các lỗi UX phát hiện trong quá trình kiểm thử E2E.
+- **Prompt chính:** Thống nhất bố cục, bảng dữ liệu và hệ nút vuông chuẩn Rewear cho khu vực Admin và Seller; tái sử dụng thành phần đơn hàng dùng chung cho màn hình tra cứu đơn toàn sàn; bổ sung trang duyệt báo cáo vi phạm và trang biểu đồ doanh thu 7/14/30 ngày cho Admin và Seller; đồng bộ API qua Orval cho các endpoint mới (giả lập book GHN, danh mục Admin, chi tiết phí sàn, ảnh kiểm duyệt sản phẩm); bổ sung nút sao chép mã đơn/vận đơn, nút tự điền đối soát COD và khắc phục các lỗi luồng giỏ hàng, thanh toán và xác nhận nhận hàng.
+- **Đầu ra AI được sử dụng:** Tạo bảng dùng chung `WorkspaceTableShell`, `WorkspaceOrdersView`, `RevenueAnalyticsView`, `CopyButton` và chuẩn hóa `button.tsx`/`dialog.tsx` góc vuông; xây dựng các trang `/admin/orders`, `/admin/reports`, `/admin/analytics`, `/selling?tab=analytics` và nâng cấp modal duyệt sản phẩm sang 2 cột đầy đủ ảnh; bổ sung tìm kiếm/sao chép/auto-fill ở đối soát COD, nút giả lập book đơn trên `/demo/shipper`, hiển thị phí sàn trên đơn hàng và bảng `Order funds`; đồng bộ client API qua Orval và sửa các lỗi giỏ hàng, địa chỉ trống, màn hình kết quả thanh toán.
+- **Phần tự làm hoặc đã chỉnh sửa:** Trực tiếp kiểm thử E2E từng màn hình trên trình duyệt để phát hiện lỗi UX, độ trễ thông tin và sự không đồng nhất giữa các vai trò; yêu cầu tách thành phần đơn hàng dùng chung thay vì viết lại riêng, giữ thiết kế góc vuông thương hiệu và nghiệm thu toàn bộ kiểm thử.
+- **Cách kiểm chứng:** `pnpm check` pass 100% (TypeScript và ESLint, 0 lỗi); `pnpm test` pass 45/45 test files (269/269 tests).
+- **Lỗi hoặc đề xuất sai của AI đã phát hiện:** Ban đầu AI viết lại trang đơn hàng Admin riêng và áp class bo tròn `rounded-lg`/`rounded-md` từ shadcn khiến giao diện lệch chuẩn Rewear; đã yêu cầu tách thành phần dùng chung và chuẩn hóa toàn bộ sang góc vuông `rounded-none`.
+- **Minh chứng:** Đang cập nhật sau khi mở PR trên nhánh `refactor/unify-admin-with-seller-ui`.

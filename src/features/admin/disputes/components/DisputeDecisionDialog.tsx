@@ -35,7 +35,7 @@ export function DisputeDecisionDialog({
 
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="border-rewear-border max-w-[540px] rounded-lg border p-8">
+      <DialogContent className="border-rewear-border max-w-[540px] rounded-none border p-8">
         <DialogTitle>
           {target.mode === 'APPEAL'
             ? 'Conclude reconsideration appeal'
@@ -51,7 +51,7 @@ export function DisputeDecisionDialog({
             <Select
               icon={<Gavel size={14} aria-hidden="true" />}
               {...register('outcome')}
-              className="rounded-lg bg-white font-normal"
+              className="rounded-none bg-white font-normal"
             >
               <option value="UPHOLD_CLAIM">Approve refund (no return)</option>
               <option value="REQUIRE_RETURN">
@@ -65,7 +65,7 @@ export function DisputeDecisionDialog({
             <Select
               icon={<ShieldAlert size={14} aria-hidden="true" />}
               {...register('responsibility')}
-              className="rounded-lg bg-white font-normal"
+              className="rounded-none bg-white font-normal"
             >
               <option value="SELLER">Seller</option>
               <option value="BUYER">Buyer</option>
@@ -80,7 +80,7 @@ export function DisputeDecisionDialog({
                 inputMode="numeric"
                 {...register('refundAmount', { onChange: clearRefundError })}
                 placeholder="e.g. 40000"
-                className="border-rewear-border min-h-11 rounded-lg border px-3 font-normal"
+                className="border-rewear-border min-h-11 rounded-none border px-3 font-normal"
               />
             </label>
           )}
@@ -91,7 +91,7 @@ export function DisputeDecisionDialog({
               maxLength={2000}
               {...register('reason')}
               placeholder="Document evidence findings and refund/return terms…"
-              className="border-rewear-border rounded-lg border p-3 font-normal"
+              className="border-rewear-border rounded-none border p-3 font-normal"
             />
           </label>
           {error && (
@@ -103,14 +103,14 @@ export function DisputeDecisionDialog({
             <button
               type="button"
               onClick={onClose}
-              className="border-rewear-border min-h-11 rounded-lg border px-4 text-sm font-semibold"
+              className="border-rewear-border min-h-11 rounded-none border px-4 text-sm font-semibold"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={isSubmitDisabled}
-              className="bg-rewear-accent text-rewear-text min-h-11 rounded-lg px-5 text-sm font-semibold disabled:opacity-50"
+              className="bg-rewear-accent text-rewear-text min-h-11 rounded-none px-5 text-sm font-semibold disabled:opacity-50"
             >
               {isPending ? 'Saving…' : 'Confirm ruling'}
             </button>

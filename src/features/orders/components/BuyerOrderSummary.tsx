@@ -111,7 +111,7 @@ export function BuyerOrderSummary({
           error={actions.reportIssue.error}
         />
       )}
-      {(order.deliveryObservedAt || order.deliveryVerifiedAt) && (
+      {order.deliveryObservedAt && (
         <RateShopDialog
           orderId={order.id}
           shopId={order.shopId}

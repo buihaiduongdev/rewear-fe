@@ -12,6 +12,7 @@ import type {
 } from '@/shared/api/models';
 import { useShopControllerFindAll } from '@/shared/api/query-generated/shops/shops';
 import { useUserControllerFindAll } from '@/shared/api/query-generated/users/users';
+import { useToastStore } from '@/shared/stores/toast.store';
 import { searchUrlUpdateOptions } from '@/shared/utils/search-params.util';
 import { useQuery } from '@tanstack/react-query';
 
@@ -35,7 +36,6 @@ export function useAdminUsersShops() {
   const [selectedShop, setSelectedShop] =
     useState<ShopControllerFindAll200DataDataItem | null>(null);
   const [selectedKycId, setSelectedKycId] = useState<string | null>(null);
-  const [feedbackSuccess, setFeedbackSuccess] = useState('');
 
   const usersQuery = useUserControllerFindAll(
     {
@@ -74,7 +74,6 @@ export function useAdminUsersShops() {
 
   const handleTabChange = (nextTab: DirectoryTab) => {
     void setQueryState({ tab: nextTab });
-    setFeedbackSuccess('');
   };
 
   const handleSearchChange = (value: string) => {
@@ -86,7 +85,10 @@ export function useAdminUsersShops() {
 
   const handleUserSaved = async () => {
     setSelectedUser(null);
-    setFeedbackSuccess('Account status updated.');
+    useToastStore.getState().addToast({
+      type: 'success',
+      title: 'Account status updated.',
+    });
     await usersQuery.refetch();
   };
 
@@ -97,7 +99,10 @@ export function useAdminUsersShops() {
 
   const handleKycDecided = async () => {
     setSelectedKycId(null);
-    setFeedbackSuccess('KYC review decision saved.');
+    useToastStore.getState().addToast({
+      type: 'success',
+      title: 'KYC review decision saved.',
+    });
     await kycQuery.refetch();
   };
 
@@ -116,7 +121,6 @@ export function useAdminUsersShops() {
     setSelectedShop,
     selectedKycId,
     setSelectedKycId,
-    feedbackSuccess,
     users,
     totalUsers,
     hasNextUsers,

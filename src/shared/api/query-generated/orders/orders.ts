@@ -24,6 +24,11 @@ import type {
 import type {
   OrderControllerAccept200,
   OrderControllerAcceptBody,
+  OrderControllerAdminDetail200,
+  OrderControllerAdminList200,
+  OrderControllerAdminListParams,
+  OrderControllerAdminRevenueAnalytics200,
+  OrderControllerAdminRevenueAnalyticsParams,
   OrderControllerBuyerDetail200,
   OrderControllerBuyerList200,
   OrderControllerBuyerListParams,
@@ -36,6 +41,8 @@ import type {
   OrderControllerShopDetail200,
   OrderControllerShopList200,
   OrderControllerShopListParams,
+  OrderControllerShopRevenueAnalytics200,
+  OrderControllerShopRevenueAnalyticsParams,
 } from '../../models/index';
 import { orvalRequest } from '../../orval-request';
 
@@ -1105,3 +1112,664 @@ export const useOrderControllerReject = <TError = unknown, TContext = unknown>(
     queryClient,
   );
 };
+export const orderControllerAdminList = (
+  params?: OrderControllerAdminListParams,
+  options?: SecondParameter<typeof orvalRequest>,
+  signal?: AbortSignal,
+) => {
+  return orvalRequest<OrderControllerAdminList200>(
+    { url: `/api/admin/orders`, method: 'GET', params, signal },
+    options,
+  );
+};
+
+export const getOrderControllerAdminListQueryKey = (
+  params?: OrderControllerAdminListParams,
+) => {
+  return [`/api/admin/orders`, ...(params ? [params] : [])] as const;
+};
+
+export const getOrderControllerAdminListQueryOptions = <
+  TData = Awaited<ReturnType<typeof orderControllerAdminList>>,
+  TError = unknown,
+>(
+  params?: OrderControllerAdminListParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof orderControllerAdminList>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof orvalRequest>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getOrderControllerAdminListQueryKey(params);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof orderControllerAdminList>>
+  > = ({ signal }) => orderControllerAdminList(params, requestOptions, signal);
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof orderControllerAdminList>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type OrderControllerAdminListQueryResult = NonNullable<
+  Awaited<ReturnType<typeof orderControllerAdminList>>
+>;
+export type OrderControllerAdminListQueryError = unknown;
+
+export function useOrderControllerAdminList<
+  TData = Awaited<ReturnType<typeof orderControllerAdminList>>,
+  TError = unknown,
+>(
+  params: undefined | OrderControllerAdminListParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof orderControllerAdminList>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof orderControllerAdminList>>,
+          TError,
+          Awaited<ReturnType<typeof orderControllerAdminList>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof orvalRequest>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useOrderControllerAdminList<
+  TData = Awaited<ReturnType<typeof orderControllerAdminList>>,
+  TError = unknown,
+>(
+  params?: OrderControllerAdminListParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof orderControllerAdminList>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof orderControllerAdminList>>,
+          TError,
+          Awaited<ReturnType<typeof orderControllerAdminList>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof orvalRequest>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useOrderControllerAdminList<
+  TData = Awaited<ReturnType<typeof orderControllerAdminList>>,
+  TError = unknown,
+>(
+  params?: OrderControllerAdminListParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof orderControllerAdminList>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof orvalRequest>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+
+export function useOrderControllerAdminList<
+  TData = Awaited<ReturnType<typeof orderControllerAdminList>>,
+  TError = unknown,
+>(
+  params?: OrderControllerAdminListParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof orderControllerAdminList>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof orvalRequest>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+} {
+  const queryOptions = getOrderControllerAdminListQueryOptions(params, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export const orderControllerAdminDetail = (
+  id: string,
+  options?: SecondParameter<typeof orvalRequest>,
+  signal?: AbortSignal,
+) => {
+  return orvalRequest<OrderControllerAdminDetail200>(
+    { url: `/api/admin/orders/${id}`, method: 'GET', signal },
+    options,
+  );
+};
+
+export const getOrderControllerAdminDetailQueryKey = (id: string) => {
+  return [`/api/admin/orders/${id}`] as const;
+};
+
+export const getOrderControllerAdminDetailQueryOptions = <
+  TData = Awaited<ReturnType<typeof orderControllerAdminDetail>>,
+  TError = unknown,
+>(
+  id: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof orderControllerAdminDetail>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof orvalRequest>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getOrderControllerAdminDetailQueryKey(id);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof orderControllerAdminDetail>>
+  > = ({ signal }) => orderControllerAdminDetail(id, requestOptions, signal);
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: id !== null && id !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof orderControllerAdminDetail>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type OrderControllerAdminDetailQueryResult = NonNullable<
+  Awaited<ReturnType<typeof orderControllerAdminDetail>>
+>;
+export type OrderControllerAdminDetailQueryError = unknown;
+
+export function useOrderControllerAdminDetail<
+  TData = Awaited<ReturnType<typeof orderControllerAdminDetail>>,
+  TError = unknown,
+>(
+  id: string,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof orderControllerAdminDetail>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof orderControllerAdminDetail>>,
+          TError,
+          Awaited<ReturnType<typeof orderControllerAdminDetail>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof orvalRequest>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useOrderControllerAdminDetail<
+  TData = Awaited<ReturnType<typeof orderControllerAdminDetail>>,
+  TError = unknown,
+>(
+  id: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof orderControllerAdminDetail>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof orderControllerAdminDetail>>,
+          TError,
+          Awaited<ReturnType<typeof orderControllerAdminDetail>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof orvalRequest>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useOrderControllerAdminDetail<
+  TData = Awaited<ReturnType<typeof orderControllerAdminDetail>>,
+  TError = unknown,
+>(
+  id: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof orderControllerAdminDetail>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof orvalRequest>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+
+export function useOrderControllerAdminDetail<
+  TData = Awaited<ReturnType<typeof orderControllerAdminDetail>>,
+  TError = unknown,
+>(
+  id: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof orderControllerAdminDetail>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof orvalRequest>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+} {
+  const queryOptions = getOrderControllerAdminDetailQueryOptions(id, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export const orderControllerAdminRevenueAnalytics = (
+  params?: OrderControllerAdminRevenueAnalyticsParams,
+  options?: SecondParameter<typeof orvalRequest>,
+  signal?: AbortSignal,
+) => {
+  return orvalRequest<OrderControllerAdminRevenueAnalytics200>(
+    { url: `/api/admin/analytics/revenue`, method: 'GET', params, signal },
+    options,
+  );
+};
+
+export const getOrderControllerAdminRevenueAnalyticsQueryKey = (
+  params?: OrderControllerAdminRevenueAnalyticsParams,
+) => {
+  return [`/api/admin/analytics/revenue`, ...(params ? [params] : [])] as const;
+};
+
+export const getOrderControllerAdminRevenueAnalyticsQueryOptions = <
+  TData = Awaited<ReturnType<typeof orderControllerAdminRevenueAnalytics>>,
+  TError = unknown,
+>(
+  params?: OrderControllerAdminRevenueAnalyticsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof orderControllerAdminRevenueAnalytics>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof orvalRequest>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ??
+    getOrderControllerAdminRevenueAnalyticsQueryKey(params);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof orderControllerAdminRevenueAnalytics>>
+  > = ({ signal }) =>
+    orderControllerAdminRevenueAnalytics(params, requestOptions, signal);
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof orderControllerAdminRevenueAnalytics>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type OrderControllerAdminRevenueAnalyticsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof orderControllerAdminRevenueAnalytics>>
+>;
+export type OrderControllerAdminRevenueAnalyticsQueryError = unknown;
+
+export function useOrderControllerAdminRevenueAnalytics<
+  TData = Awaited<ReturnType<typeof orderControllerAdminRevenueAnalytics>>,
+  TError = unknown,
+>(
+  params: undefined | OrderControllerAdminRevenueAnalyticsParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof orderControllerAdminRevenueAnalytics>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof orderControllerAdminRevenueAnalytics>>,
+          TError,
+          Awaited<ReturnType<typeof orderControllerAdminRevenueAnalytics>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof orvalRequest>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useOrderControllerAdminRevenueAnalytics<
+  TData = Awaited<ReturnType<typeof orderControllerAdminRevenueAnalytics>>,
+  TError = unknown,
+>(
+  params?: OrderControllerAdminRevenueAnalyticsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof orderControllerAdminRevenueAnalytics>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof orderControllerAdminRevenueAnalytics>>,
+          TError,
+          Awaited<ReturnType<typeof orderControllerAdminRevenueAnalytics>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof orvalRequest>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useOrderControllerAdminRevenueAnalytics<
+  TData = Awaited<ReturnType<typeof orderControllerAdminRevenueAnalytics>>,
+  TError = unknown,
+>(
+  params?: OrderControllerAdminRevenueAnalyticsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof orderControllerAdminRevenueAnalytics>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof orvalRequest>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+
+export function useOrderControllerAdminRevenueAnalytics<
+  TData = Awaited<ReturnType<typeof orderControllerAdminRevenueAnalytics>>,
+  TError = unknown,
+>(
+  params?: OrderControllerAdminRevenueAnalyticsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof orderControllerAdminRevenueAnalytics>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof orvalRequest>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+} {
+  const queryOptions = getOrderControllerAdminRevenueAnalyticsQueryOptions(
+    params,
+    options,
+  );
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export const orderControllerShopRevenueAnalytics = (
+  shopId: string,
+  params?: OrderControllerShopRevenueAnalyticsParams,
+  options?: SecondParameter<typeof orvalRequest>,
+  signal?: AbortSignal,
+) => {
+  return orvalRequest<OrderControllerShopRevenueAnalytics200>(
+    {
+      url: `/api/shops/${shopId}/analytics/revenue`,
+      method: 'GET',
+      params,
+      signal,
+    },
+    options,
+  );
+};
+
+export const getOrderControllerShopRevenueAnalyticsQueryKey = (
+  shopId: string,
+  params?: OrderControllerShopRevenueAnalyticsParams,
+) => {
+  return [
+    `/api/shops/${shopId}/analytics/revenue`,
+    ...(params ? [params] : []),
+  ] as const;
+};
+
+export const getOrderControllerShopRevenueAnalyticsQueryOptions = <
+  TData = Awaited<ReturnType<typeof orderControllerShopRevenueAnalytics>>,
+  TError = unknown,
+>(
+  shopId: string,
+  params?: OrderControllerShopRevenueAnalyticsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof orderControllerShopRevenueAnalytics>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof orvalRequest>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ??
+    getOrderControllerShopRevenueAnalyticsQueryKey(shopId, params);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof orderControllerShopRevenueAnalytics>>
+  > = ({ signal }) =>
+    orderControllerShopRevenueAnalytics(shopId, params, requestOptions, signal);
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: shopId !== null && shopId !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof orderControllerShopRevenueAnalytics>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type OrderControllerShopRevenueAnalyticsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof orderControllerShopRevenueAnalytics>>
+>;
+export type OrderControllerShopRevenueAnalyticsQueryError = unknown;
+
+export function useOrderControllerShopRevenueAnalytics<
+  TData = Awaited<ReturnType<typeof orderControllerShopRevenueAnalytics>>,
+  TError = unknown,
+>(
+  shopId: string,
+  params: undefined | OrderControllerShopRevenueAnalyticsParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof orderControllerShopRevenueAnalytics>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof orderControllerShopRevenueAnalytics>>,
+          TError,
+          Awaited<ReturnType<typeof orderControllerShopRevenueAnalytics>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof orvalRequest>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useOrderControllerShopRevenueAnalytics<
+  TData = Awaited<ReturnType<typeof orderControllerShopRevenueAnalytics>>,
+  TError = unknown,
+>(
+  shopId: string,
+  params?: OrderControllerShopRevenueAnalyticsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof orderControllerShopRevenueAnalytics>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof orderControllerShopRevenueAnalytics>>,
+          TError,
+          Awaited<ReturnType<typeof orderControllerShopRevenueAnalytics>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof orvalRequest>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useOrderControllerShopRevenueAnalytics<
+  TData = Awaited<ReturnType<typeof orderControllerShopRevenueAnalytics>>,
+  TError = unknown,
+>(
+  shopId: string,
+  params?: OrderControllerShopRevenueAnalyticsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof orderControllerShopRevenueAnalytics>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof orvalRequest>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+
+export function useOrderControllerShopRevenueAnalytics<
+  TData = Awaited<ReturnType<typeof orderControllerShopRevenueAnalytics>>,
+  TError = unknown,
+>(
+  shopId: string,
+  params?: OrderControllerShopRevenueAnalyticsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof orderControllerShopRevenueAnalytics>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof orvalRequest>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+} {
+  const queryOptions = getOrderControllerShopRevenueAnalyticsQueryOptions(
+    shopId,
+    params,
+    options,
+  );
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}

@@ -8,7 +8,7 @@ import { getApiErrorMessage } from '@/shared/api/api-error';
 import { IMAGE_UPLOAD_MIME_TYPES } from '@/shared/api/media-upload';
 import { ShopAvatar } from '@/shared/components/marketplace/ShopAvatar';
 import { UnderlineTabs } from '@/shared/components/marketplace/UnderlineTabs';
-import { ExternalLink, MapPin, ShieldCheck } from 'lucide-react';
+import { ExternalLink, MapPin, ShieldCheck, Truck } from 'lucide-react';
 
 import { useSellerSettings } from '../hooks/use-seller-settings';
 import { SellerTeamSection } from './SellerTeamSection';
@@ -213,6 +213,46 @@ export function SellerSettingsSection({
             </div>
             <span aria-hidden="true" className="text-sm font-semibold">
               →
+            </span>
+          </Link>
+
+          <a
+            href="https://5sao.ghn.dev"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="border-rewear-border hover:bg-rewear-soft/40 flex items-center justify-between gap-4 border bg-white p-6 transition"
+          >
+            <div className="space-y-1">
+              <div className="flex items-center gap-2 font-semibold">
+                <ExternalLink size={16} aria-hidden="true" />
+                <h3>GHN Sandbox Portal</h3>
+              </div>
+              <p className="text-rewear-muted text-sm">
+                Inspect connected GHN shops &amp; booked shipments
+              </p>
+            </div>
+            <span aria-hidden="true" className="text-sm font-semibold">
+              ↗
+            </span>
+          </a>
+
+          <Link
+            href="/demo/shipper"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="border-rewear-border hover:bg-rewear-soft/40 flex items-center justify-between gap-4 border bg-white p-6 transition"
+          >
+            <div className="space-y-1">
+              <div className="flex items-center gap-2 font-semibold">
+                <Truck size={16} aria-hidden="true" />
+                <h3>Shipper Simulator</h3>
+              </div>
+              <p className="text-rewear-muted text-sm">
+                Simulate pickup, delivery &amp; proof photo webhooks
+              </p>
+            </div>
+            <span aria-hidden="true" className="text-sm font-semibold">
+              ↗
             </span>
           </Link>
         </section>

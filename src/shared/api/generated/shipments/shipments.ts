@@ -14,6 +14,8 @@ import type {
   ShipmentControllerReconcile200,
   ShipmentControllerReconcileBody,
   ShipmentControllerShopView200,
+  ShipmentControllerSimulateBook200,
+  ShipmentControllerSimulateBookBody,
   ShipmentControllerWebhookBody,
 } from '../../models/index';
 import { orvalRequest } from '../../orval-request';
@@ -104,6 +106,22 @@ export const shipmentControllerWebhook = (
     options,
   );
 };
+export const shipmentControllerSimulateBook = (
+  shipmentControllerSimulateBookBody: ShipmentControllerSimulateBookBody,
+  options?: SecondParameter<
+    typeof orvalRequest<ShipmentControllerSimulateBook200>
+  >,
+) => {
+  return orvalRequest<ShipmentControllerSimulateBook200>(
+    {
+      url: `/api/shipments/ghn/simulate-book`,
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      data: shipmentControllerSimulateBookBody,
+    },
+    options,
+  );
+};
 export type ShipmentControllerCreateResult = NonNullable<
   Awaited<ReturnType<typeof shipmentControllerCreate>>
 >;
@@ -121,4 +139,7 @@ export type ShipmentControllerLabelResult = NonNullable<
 >;
 export type ShipmentControllerWebhookResult = NonNullable<
   Awaited<ReturnType<typeof shipmentControllerWebhook>>
+>;
+export type ShipmentControllerSimulateBookResult = NonNullable<
+  Awaited<ReturnType<typeof shipmentControllerSimulateBook>>
 >;

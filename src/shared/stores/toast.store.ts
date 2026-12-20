@@ -2,6 +2,7 @@
 
 import type { ReactNode } from 'react';
 
+import { TOAST_DURATION_MS } from '@/shared/constants/toast';
 import { create } from 'zustand';
 
 type TToastType = 'success' | 'error' | 'info';
@@ -22,7 +23,11 @@ export type TToast = {
 
 type TToastStore = {
   toasts: TToast[];
-  addToast: (toast: Omit<TToast, 'id' | 'createdAt'>) => string;
+  addToast: (
+    toast: Omit<TToast, 'id' | 'createdAt' | 'durationMs'> & {
+      durationMs?: number;
+    },
+  ) => string;
   removeToast: (id: string) => void;
 };
 
@@ -45,7 +50,15 @@ export const useToastStore = create<TToastStore>((set) => ({
     const id = `toast-${++nextToastId}`;
 
     set((state) => ({
-      toasts: [...state.toasts, { id, createdAt: Date.now(), ...toast }],
+      toasts: [
+        ...state.toasts,
+        {
+          id,
+          createdAt: Date.now(),
+          durationMs: toast.durationMs ?? TOAST_DURATION_MS.DEFAULT,
+          ...toast,
+        },
+      ],
     }));
 
     return id;

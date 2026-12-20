@@ -139,7 +139,14 @@ const sampleCategories = [
 
 vi.mock('@/shared/api/query-generated/categories/categories', () => ({
   getCategoryControllerFindAllQueryKey: () => ['/api/categories'],
+  getCategoryControllerFindAllAdminQueryKey: () => ['/api/categories/admin'],
   useCategoryControllerFindAll: () => ({
+    data: { data: sampleCategories },
+    isPending: false,
+    isError: false,
+    refetch: vi.fn(),
+  }),
+  useCategoryControllerFindAllAdmin: () => ({
     data: { data: sampleCategories },
     isPending: false,
     isError: false,

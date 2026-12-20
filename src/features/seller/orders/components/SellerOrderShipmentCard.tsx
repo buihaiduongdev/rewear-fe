@@ -3,55 +3,9 @@
 import type { OrderControllerShopList200DataItem } from '@/shared/api/models';
 import { useShipmentControllerShopView } from '@/shared/api/query-generated/shipments/shipments';
 import { Badge } from '@/shared/components/ui/badge';
+import { CopyButton } from '@/shared/components/ui/copy-button';
+import { getShipmentDisplayStatus } from '@/shared/utils/shipment-status';
 import { isAxiosError } from 'axios';
-
-const SHIPMENT_STATE_META: Record<
-  string,
-  { label: string; variant: 'success' | 'secondary' | 'info' | 'warning' }
-> = {
-  BOOKED: { label: 'Booked', variant: 'info' },
-  CANCELLED: { label: 'Cancelled', variant: 'secondary' },
-  CANCEL_PENDING: { label: 'Cancelling', variant: 'warning' },
-  CREATING: { label: 'Booking', variant: 'info' },
-  UNKNOWN: { label: 'Checking', variant: 'warning' },
-};
-
-function getShipmentDisplayStatus(
-  state?: string | null,
-  providerStatus?: string | null,
-): { label: string; variant: 'success' | 'secondary' | 'info' | 'warning' } | null {
-  if (!state) return null;
-  if (state === 'CANCELLED') return SHIPMENT_STATE_META.CANCELLED;
-  switch (providerStatus) {
-    case 'delivered':
-      return { label: 'Delivered', variant: 'success' };
-    case 'delivering':
-    case 'money_collect_delivering':
-      return { label: 'Out for delivery', variant: 'info' };
-    case 'picked':
-    case 'storing':
-    case 'sorting':
-    case 'transporting':
-      return { label: 'In transit', variant: 'info' };
-    case 'returned':
-      return { label: 'Returned', variant: 'warning' };
-    case 'return':
-    case 'returning':
-    case 'return_transporting':
-    case 'return_sorting':
-    case 'waiting_to_return':
-      return { label: 'Returning', variant: 'warning' };
-    case 'cancel':
-      return { label: 'Cancelled', variant: 'secondary' };
-    default:
-      return (
-        SHIPMENT_STATE_META[state] ?? {
-          label: state.toLowerCase(),
-          variant: 'info',
-        }
-      );
-  }
-}
 
 export function SellerOrderShipmentCard({
   shopId,
@@ -106,10 +60,16 @@ export function SellerOrderShipmentCard({
         <div className="space-y-2 text-xs">
           <div className="flex items-center justify-between gap-2">
             <span className="text-rewear-muted">Tracking code</span>
-            <div className="flex items-center gap-2.5">
+            <div className="flex items-center gap-1.5">
               <span className="font-semibold">
                 {shipment.orderCode ?? '—'}
               </span>
+              {shipment.orderCode && (
+                <CopyButton
+                  value={shipment.orderCode}
+                  label="tracking code"
+                />
+              )}
               {shipment.orderCode &&
                 (order.status === 'preparing' ||
                   order.status === 'shipping') && (

@@ -51,19 +51,11 @@ export const orderSettlementControllerConfirmReceiptResponseDataReceiptConfirmed
   new RegExp(
     '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
   );
-export const orderSettlementControllerConfirmReceiptResponseDataDeliveryVerifiedAtRegExp =
-  new RegExp(
-    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
-  );
 export const orderSettlementControllerConfirmReceiptResponseDataDisputeDeadlineAtRegExp =
   new RegExp(
     '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
   );
 export const orderSettlementControllerConfirmReceiptResponseDataCarrierReturnedAtRegExp =
-  new RegExp(
-    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
-  );
-export const orderSettlementControllerConfirmReceiptResponseDataCancelRequestedAtRegExp =
   new RegExp(
     '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
   );
@@ -83,21 +75,16 @@ export const orderSettlementControllerConfirmReceiptResponseDataTotalMin =
   -9007199254740991;
 export const orderSettlementControllerConfirmReceiptResponseDataTotalMax = 9007199254740991;
 
+export const orderSettlementControllerConfirmReceiptResponseDataCommissionBasisPointsMin = 0;
+export const orderSettlementControllerConfirmReceiptResponseDataCommissionBasisPointsMax = 9007199254740991;
+
 export const orderSettlementControllerConfirmReceiptResponseDataSellerConfirmByRegExp =
-  new RegExp(
-    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
-  );
-export const orderSettlementControllerConfirmReceiptResponseDataAcceptedAtRegExp =
   new RegExp(
     '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
   );
 export const orderSettlementControllerConfirmReceiptResponseDataCancelledAtRegExp =
   new RegExp(
     '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
-  );
-export const orderSettlementControllerConfirmReceiptResponseDataStockReleaseReviewIdsItemRegExp =
-  new RegExp(
-    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
   );
 export const orderSettlementControllerConfirmReceiptResponseDataWalletRefundIdRegExp =
   new RegExp(
@@ -180,12 +167,6 @@ export const OrderSettlementControllerConfirmReceiptResponse = zod.object({
         orderSettlementControllerConfirmReceiptResponseDataReceiptConfirmedAtRegExp,
       )
       .nullable(),
-    deliveryVerifiedAt: zod.iso
-      .datetime({ offset: true })
-      .regex(
-        orderSettlementControllerConfirmReceiptResponseDataDeliveryVerifiedAtRegExp,
-      )
-      .nullable(),
     disputeDeadlineAt: zod.iso
       .datetime({ offset: true })
       .regex(
@@ -204,12 +185,6 @@ export const OrderSettlementControllerConfirmReceiptResponse = zod.object({
         zod.literal('CLOSED'),
         zod.literal(null),
       ])
-      .nullable(),
-    cancelRequestedAt: zod.iso
-      .datetime({ offset: true })
-      .regex(
-        orderSettlementControllerConfirmReceiptResponseDataCancelRequestedAtRegExp,
-      )
       .nullable(),
     shopId: zod
       .uuid()
@@ -237,17 +212,20 @@ export const OrderSettlementControllerConfirmReceiptResponse = zod.object({
       .int()
       .min(orderSettlementControllerConfirmReceiptResponseDataTotalMin)
       .max(orderSettlementControllerConfirmReceiptResponseDataTotalMax),
+    commissionBasisPoints: zod
+      .int()
+      .min(
+        orderSettlementControllerConfirmReceiptResponseDataCommissionBasisPointsMin,
+      )
+      .max(
+        orderSettlementControllerConfirmReceiptResponseDataCommissionBasisPointsMax,
+      )
+      .optional(),
     sellerConfirmBy: zod.iso
       .datetime({ offset: true })
       .regex(
         orderSettlementControllerConfirmReceiptResponseDataSellerConfirmByRegExp,
       ),
-    acceptedAt: zod.iso
-      .datetime({ offset: true })
-      .regex(
-        orderSettlementControllerConfirmReceiptResponseDataAcceptedAtRegExp,
-      )
-      .nullable(),
     cancelledAt: zod.iso
       .datetime({ offset: true })
       .regex(
@@ -267,13 +245,6 @@ export const OrderSettlementControllerConfirmReceiptResponse = zod.object({
     cancellationNote: zod.string().nullable(),
     address: zod.record(zod.string(), zod.unknown()),
     items: zod.array(zod.record(zod.string(), zod.unknown())),
-    stockReleaseReviewIds: zod.array(
-      zod
-        .uuid()
-        .regex(
-          orderSettlementControllerConfirmReceiptResponseDataStockReleaseReviewIdsItemRegExp,
-        ),
-    ),
     walletRefund: zod
       .object({
         id: zod

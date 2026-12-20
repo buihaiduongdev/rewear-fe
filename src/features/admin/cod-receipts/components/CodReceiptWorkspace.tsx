@@ -2,7 +2,10 @@
 
 import { getApiErrorMessage } from '@/shared/api/api-error';
 import { UnderlineTabs } from '@/shared/components/marketplace/UnderlineTabs';
+import { WorkspaceTableShell } from '@/shared/components/marketplace/WorkspaceTableShell';
 import { Button } from '@/shared/components/ui/button';
+import { CopyButton } from '@/shared/components/ui/copy-button';
+import { SearchInput } from '@/shared/components/ui/search-input';
 import {
   Dialog,
   DialogContent,
@@ -25,13 +28,13 @@ const COD_RECEIPT_TAB_OPTIONS = [
 export function CodReceiptWorkspace({ userId }: { userId: string }) {
   const {
     tab,
+    search,
+    setSearch,
     offsets,
     nextOffset,
     selected,
-    notice,
     queue,
     history,
-    activeQuery,
     items,
     historyItems,
     receipt,
@@ -60,75 +63,66 @@ export function CodReceiptWorkspace({ userId }: { userId: string }) {
           activeTab={tab}
           onChange={handleTabChange}
         />
-        {activeQuery.isPending && (
-          <p role="status">
-            {tab === 'queue'
-              ? 'Loading COD receipts…'
-              : 'Loading receipt history…'}
-          </p>
-        )}
-        {activeQuery.isError && (
-          <p role="alert">{getApiErrorMessage(activeQuery.error)}</p>
-        )}
         {tab === 'queue' && (
           <div className="space-y-4">
-            {notice && (
-              <p role="status" className="text-sm">
-                {notice}
-              </p>
-            )}
-            {queue.isSuccess && items.length === 0 && (
-              <p className="text-rewear-muted text-sm">
-                No COD receipts awaiting reconciliation.
-              </p>
-            )}
-            {items.length > 0 && (
-              <div className="border-rewear-border overflow-hidden border bg-white">
-                <div className="overflow-x-auto">
-                  <table className="w-full text-left text-sm">
-                    <thead className="border-rewear-border text-rewear-muted border-b bg-transparent text-sm font-semibold">
-                      <tr>
-                        <th className="px-4 py-3 font-semibold">Order</th>
-                        <th className="px-4 py-3 font-semibold">
-                          Still to reconcile
-                        </th>
-                        <th className="px-4 py-3 font-semibold">
-                          Expected COD
-                        </th>
-                        <th className="px-4 py-3 font-semibold">
-                          Cash received
-                        </th>
-                        <th className="px-4 py-3 font-semibold">Carrier fee</th>
-                        <th className="px-4 py-3 text-right font-semibold">
-                          Actions
-                        </th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-rewear-border divide-y">
-                      {items.map((item) => (
-                        <ReceiptQueueItem
-                          key={item.orderId}
-                          item={item}
-                          isBusy={isBusy}
-                          onRecord={() => handleSelectReceipt(item)}
-                        />
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-            )}
+            <WorkspaceTableShell
+              toolbar={
+                <SearchInput
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  placeholder="Search order code, shop or tracking code…"
+                  aria-label="Search COD receipts"
+                />
+              }
+              headers={[
+                'Order',
+                'Still to reconcile',
+                'Expected COD',
+                'Cash received',
+                'Carrier fee',
+                { label: 'Actions', className: 'text-right' },
+              ]}
+              isLoading={queue.isPending}
+              loadingText="Loading COD receipts…"
+              error={queue.isError ? getApiErrorMessage(queue.error) : null}
+              isEmpty={queue.isSuccess && items.length === 0}
+              emptyText={
+                search.trim()
+                  ? `No COD receipts match "${search.trim()}".`
+                  : 'No COD receipts awaiting reconciliation.'
+              }
+            >
+              {items.map((item) => (
+                <ReceiptQueueItem
+                  key={item.orderId}
+                  item={item}
+                  isBusy={isBusy}
+                  onRecord={() => handleSelectReceipt(item)}
+                />
+              ))}
+            </WorkspaceTableShell>
           </div>
         )}
         {tab === 'history' && (
-          <div>
-            {history.isSuccess && historyItems.length === 0 && (
-              <p className="text-rewear-muted text-sm">
-                No recorded COD receipts.
-              </p>
-            )}
-            {historyItems.length > 0 && <ReceiptHistory items={historyItems} />}
-          </div>
+          <ReceiptHistory
+            toolbar={
+              <SearchInput
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Search order code or bank reference…"
+                aria-label="Search COD receipt history"
+              />
+            }
+            items={historyItems}
+            isLoading={history.isPending}
+            error={history.isError ? getApiErrorMessage(history.error) : null}
+            isEmpty={history.isSuccess && historyItems.length === 0}
+            emptyText={
+              search.trim()
+                ? `No recorded receipts match "${search.trim()}".`
+                : 'No recorded COD receipts.'
+            }
+          />
         )}
       </div>
       {(offsets.length > 1 || nextOffset != null) && (
@@ -152,14 +146,18 @@ export function CodReceiptWorkspace({ userId }: { userId: string }) {
       <Dialog open={Boolean(selected)} onOpenChange={handleDialogOpenChange}>
         {selected && (
           <DialogContent showCloseButton={!receipt.isPending}>
-            <DialogTitle>Record receipt for {selected.orderCode}</DialogTitle>
+            <DialogTitle className="flex items-center gap-1.5">
+              <span>Record receipt for {selected.orderCode}</span>
+              <CopyButton value={selected.orderCode} label="order code" />
+            </DialogTitle>
             <DialogDescription>
-              {formatPrice(remainingBalance(selected))} still to reconcile. Use
-              the bank reference and the amounts shown in the supporting
-              documents for this transfer.
+              {formatPrice(remainingBalance(selected))} still to reconcile
+              {selected.shopName ? ` · ${selected.shopName}` : ''}
+              {selected.trackingCode ? ` · ${selected.trackingCode}` : ''}.
             </DialogDescription>
             <ReceiptForm
               key={selected.orderId}
+              orderCode={selected.orderCode}
               remaining={remainingBalance(selected)}
               isPending={receipt.isPending}
               serverError={receipt.error}

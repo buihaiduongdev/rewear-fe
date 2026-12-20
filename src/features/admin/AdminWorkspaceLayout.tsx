@@ -6,6 +6,9 @@ import Link from 'next/link';
 
 import { WorkspaceShell } from '@/shared/components/marketplace/WorkspaceShell';
 import {
+  BarChart3,
+  Flag,
+  Package,
   Receipt,
   RotateCcw,
   Scale,
@@ -19,7 +22,10 @@ import {
 import { useSession } from 'next-auth/react';
 
 type AdminNavKey =
+  | 'analytics'
   | 'products'
+  | 'orders'
+  | 'reports'
   | 'categories'
   | 'disputes'
   | 'users'
@@ -34,10 +40,28 @@ const ADMIN_NAV_ITEMS: {
   icon: LucideIcon;
 }[] = [
   {
+    key: 'analytics',
+    label: 'Analytics',
+    href: '/admin/analytics',
+    icon: BarChart3,
+  },
+  {
     key: 'products',
     label: 'Moderation',
     href: '/admin/products',
     icon: ShieldCheck,
+  },
+  {
+    key: 'orders',
+    label: 'Orders',
+    href: '/admin/orders',
+    icon: Package,
+  },
+  {
+    key: 'reports',
+    label: 'Reports',
+    href: '/admin/reports',
+    icon: Flag,
   },
   {
     key: 'categories',
@@ -153,8 +177,6 @@ export function AdminWorkspaceLayout({
     );
   }
 
-  const adminName = session.user.fullName || session.user.email || 'Admin';
-
   return (
     <WorkspaceShell
       navId="admin-navigation"
@@ -165,7 +187,6 @@ export function AdminWorkspaceLayout({
       mobileSubtitle="Admin"
       mobileMenuAriaLabel="Toggle admin navigation"
       identity={{ name: 'Admin workspace', href: '/account' }}
-      accountName={adminName}
     >
       {children}
     </WorkspaceShell>

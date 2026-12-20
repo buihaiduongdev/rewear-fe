@@ -1,3 +1,5 @@
+import Link from 'next/link';
+
 import {
   DISPUTE_ISSUE_STATUS_LABELS,
   DISPUTE_KIND_LABELS,
@@ -5,11 +7,15 @@ import {
   getDisputeIssueStatusVariant,
 } from '@/modules/disputes/api';
 import { Badge } from '@/shared/components/ui/badge';
+import { ArrowUpRight } from 'lucide-react';
 
 export function DisputeIssueHeader({
   issue,
   caseLabel,
   titleClassName = 'text-base font-semibold',
+  productHref,
+  shopName,
+  shopHref,
 }: {
   issue: Pick<
     DisputeIssueView,
@@ -17,7 +23,13 @@ export function DisputeIssueHeader({
   >;
   caseLabel?: string;
   titleClassName?: string;
+  productHref?: string;
+  shopName?: string | null;
+  shopHref?: string;
 }) {
+  const titleText =
+    issue.productTitle ?? DISPUTE_KIND_LABELS[issue.kind] ?? issue.kind;
+
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-start justify-between gap-3">
@@ -26,14 +38,42 @@ export function DisputeIssueHeader({
             <p className="text-rewear-muted text-xs">{caseLabel}</p>
           )}
           <h3 className={titleClassName}>
-            {issue.productTitle ?? DISPUTE_KIND_LABELS[issue.kind] ?? issue.kind}
+            {productHref ? (
+              <Link
+                href={productHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 underline-offset-4 hover:underline"
+              >
+                {titleText}
+                <ArrowUpRight size={14} aria-hidden="true" />
+              </Link>
+            ) : (
+              titleText
+            )}
           </h3>
-          <p className="text-rewear-muted text-xs">
-            Reason:{' '}
-            <span className="text-rewear-text font-medium">
-              {DISPUTE_KIND_LABELS[issue.kind] ?? issue.kind}
-            </span>
-          </p>
+          <div className="text-rewear-muted flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
+            <p>
+              Reason:{' '}
+              <span className="text-rewear-text font-medium">
+                {DISPUTE_KIND_LABELS[issue.kind] ?? issue.kind}
+              </span>
+            </p>
+            {shopHref && (
+              <p>
+                Shop:{' '}
+                <Link
+                  href={shopHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-rewear-text inline-flex items-center gap-0.5 font-medium underline-offset-4 hover:underline"
+                >
+                  {shopName || 'View shop'}
+                  <ArrowUpRight size={12} aria-hidden="true" />
+                </Link>
+              </p>
+            )}
+          </div>
         </div>
         <Badge
           variant={getDisputeIssueStatusVariant(

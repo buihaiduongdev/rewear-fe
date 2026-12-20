@@ -123,7 +123,6 @@ it('records partial cash and fees before completing the remaining COD balance', 
     screen.getAllByText(formatPrice(40_000), { normalizer: (value) => value })
       .length,
   ).toBeGreaterThanOrEqual(1);
-  expect(screen.getByText(/check the bank statement/i)).toBeVisible();
   fireEvent.click(screen.getByRole('button', formButton));
   fill(40_000, 0, 'BANK-FINAL');
   submit();

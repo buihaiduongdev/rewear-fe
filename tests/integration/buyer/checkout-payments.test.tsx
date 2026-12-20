@@ -405,7 +405,9 @@ describe('CheckoutPage payments', () => {
         expectedTotal: 225000,
       }),
     );
-    expect(routerPush).toHaveBeenCalledWith('/orders');
+    expect(routerReplace).toHaveBeenCalledWith(
+      expect.stringMatching(/^\/payment-result\?method=COD&amount=\d+$/),
+    );
   });
 
   it('uses one wallet payment request after applying reward coins', async () => {
@@ -438,7 +440,9 @@ describe('CheckoutPage payments', () => {
     );
     expect(mockApi.payWithWallet).toHaveBeenCalledTimes(1);
     expect(mockApi.confirmWalletCheckout).not.toHaveBeenCalled();
-    expect(routerPush).toHaveBeenCalledWith('/orders');
+    expect(routerReplace).toHaveBeenCalledWith(
+      expect.stringMatching(/^\/payment-result\?method=WALLET&amount=\d+$/),
+    );
   });
 
   it('opens the shared Help & returns policy modal from checkout footer', async () => {

@@ -15,6 +15,7 @@ import {
   shipmentControllerCreate,
   shipmentControllerLabel,
 } from '@/shared/api/query-generated/shipments/shipments';
+import { useToastStore } from '@/shared/stores/toast.store';
 import { useQueryClient } from '@tanstack/react-query';
 
 import {
@@ -49,7 +50,6 @@ export function useSellerOrders(
   const [sortBy, setSortBy] = useState<OrderSort>('newest');
   const [busyId, setBusyId] = useState('');
   const [error, setError] = useState('');
-  const [notice, setNotice] = useState('');
   const [labelLinks, setLabelLinks] = useState<Record<string, string>>({});
   const [nowMs, setNowMs] = useState(() => Date.now());
 
@@ -108,16 +108,17 @@ export function useSellerOrders(
   const handleFilterChange = (next: SellerOrderFilter) => {
     void setQueryState({ orderStatus: next, orderOffset: 0 });
     setError('');
-    setNotice('');
   };
 
   async function acceptOrder(orderId: string) {
     setBusyId(orderId);
     setError('');
-    setNotice('');
     try {
       await orderControllerAccept(shopId, orderId, {});
-      setNotice('Order confirmed. You can now book a carrier shipment.');
+      useToastStore.getState().addToast({
+        type: 'success',
+        title: 'Order confirmed. You can now book a carrier shipment.',
+      });
       await ordersQuery.refetch();
     } catch (cause) {
       setError(getApiErrorMessage(cause));
@@ -129,10 +130,12 @@ export function useSellerOrders(
   async function rejectOrder(orderId: string, reason: string) {
     setBusyId(orderId);
     setError('');
-    setNotice('');
     try {
       await orderControllerReject(shopId, orderId, { reason: reason.trim() });
-      setNotice('Order rejected and buyer refund initiated.');
+      useToastStore.getState().addToast({
+        type: 'success',
+        title: 'Order rejected and buyer refund initiated.',
+      });
       await ordersQuery.refetch();
       return true;
     } catch (cause) {
@@ -146,15 +149,15 @@ export function useSellerOrders(
   async function createShipment(orderId: string) {
     setBusyId(orderId);
     setError('');
-    setNotice('');
     try {
       const response = await shipmentControllerCreate(shopId, orderId, {});
       setExpandedId(orderId);
-      setNotice(
-        response.data.orderCode
+      useToastStore.getState().addToast({
+        type: 'success',
+        title: response.data.orderCode
           ? `Carrier shipment booked (${response.data.orderCode}).`
           : 'Carrier shipment booking submitted.',
-      );
+      });
       await queryClient.invalidateQueries({
         queryKey: getShipmentControllerShopViewQueryKey(shopId, orderId),
       });
@@ -171,7 +174,6 @@ export function useSellerOrders(
   async function printShippingLabel(orderId: string) {
     setBusyId(orderId);
     setError('');
-    setNotice('');
     try {
       const response = await shipmentControllerLabel(shopId, orderId, {});
       const url = response.data.url;
@@ -179,7 +181,10 @@ export function useSellerOrders(
       if (typeof window !== 'undefined') {
         window.open(url, '_blank', 'noopener,noreferrer');
       }
-      setNotice('Carrier A5 shipping label opened in a new tab.');
+      useToastStore.getState().addToast({
+        type: 'success',
+        title: 'Carrier A5 shipping label opened in a new tab.',
+      });
       return url;
     } catch (cause) {
       setError(getApiErrorMessage(cause));
@@ -209,7 +214,6 @@ export function useSellerOrders(
     setExpandedId,
     busyId,
     error,
-    notice,
     labelLinks,
     nowMs,
     ordersQuery,

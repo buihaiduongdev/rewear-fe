@@ -1,3 +1,6 @@
+import { CopyButton } from '@/shared/components/ui/copy-button';
+import { getShipmentDisplayStatus } from '@/shared/utils/shipment-status';
+
 import type { useOrderActions } from '../hooks/use-order-actions';
 
 export function BuyerOrderShipment({
@@ -27,12 +30,21 @@ export function BuyerOrderShipment({
         <>
           <p>{label}</p>
           {shipment.data?.data.orderCode && (
-            <p>Tracking number: {shipment.data.data.orderCode}</p>
+            <p className="inline-flex items-center gap-1.5">
+              <span>Tracking number: {shipment.data.data.orderCode}</span>
+              <CopyButton
+                value={shipment.data.data.orderCode}
+                label="tracking number"
+              />
+            </p>
           )}
           {shipment.data?.data.providerStatus && (
             <p className="text-rewear-muted text-sm">
               Carrier status:{' '}
-              {shipment.data.data.providerStatus.replaceAll('_', ' ')}
+              {getShipmentDisplayStatus(
+                shipment.data.data.state,
+                shipment.data.data.providerStatus,
+              )?.label ?? shipment.data.data.providerStatus.replaceAll('_', ' ')}
             </p>
           )}
         </>

@@ -5,7 +5,6 @@ import { parseAsPage } from '@/shared/utils/search-params.util';
 const MODERATION_STATUS_TABS = [
   'PENDING_REVIEW',
   'ACTIVE',
-  'DRAFT',
   'INACTIVE',
   'SUSPENDED',
 ] as const;

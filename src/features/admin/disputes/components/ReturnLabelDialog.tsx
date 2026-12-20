@@ -14,7 +14,7 @@ import {
 } from '../hooks/use-return-label';
 
 const fieldClass =
-  'border-rewear-border min-h-11 w-full rounded-lg border px-3 font-normal';
+  'border-rewear-border min-h-11 w-full rounded-none border px-3 font-normal';
 
 export function ReturnLabelDialog({
   returnCase,
@@ -30,7 +30,7 @@ export function ReturnLabelDialog({
 
   return (
     <Dialog open onOpenChange={(open) => !open && !isPending && onClose()}>
-      <DialogContent className="border-rewear-border max-h-[90dvh] overflow-y-auto rounded-lg border p-6 sm:max-w-lg">
+      <DialogContent className="border-rewear-border max-h-[90dvh] overflow-y-auto rounded-none border p-6 sm:max-w-lg">
         <DialogTitle>Issue return shipping label</DialogTitle>
         <DialogDescription>
           The buyer can view the waybill and handover deadline once the label is
@@ -40,7 +40,7 @@ export function ReturnLabelDialog({
           <fieldset className="space-y-4" disabled={isPending}>
             <legend className="mb-2 font-semibold">Return label source</legend>
             <div className="grid gap-2 sm:grid-cols-2">
-              <label className="border-rewear-border flex min-h-11 items-center gap-2 rounded-lg border px-3">
+              <label className="border-rewear-border flex min-h-11 items-center gap-2 rounded-none border px-3">
                 <input
                   type="radio"
                   name="source"
@@ -49,7 +49,7 @@ export function ReturnLabelDialog({
                 />
                 Create with GHN
               </label>
-              <label className="border-rewear-border flex min-h-11 items-center gap-2 rounded-lg border px-3">
+              <label className="border-rewear-border flex min-h-11 items-center gap-2 rounded-none border px-3">
                 <input
                   type="radio"
                   name="source"
@@ -94,7 +94,7 @@ export function ReturnLabelDialog({
               <textarea
                 rows={2}
                 maxLength={1000}
-                className="border-rewear-border rounded-lg border px-3 py-2 font-normal"
+                className="border-rewear-border rounded-none border px-3 py-2 font-normal"
                 {...register('instructions')}
               />
             </label>
@@ -109,14 +109,14 @@ export function ReturnLabelDialog({
               type="button"
               onClick={onClose}
               disabled={isPending}
-              className="border-rewear-border min-h-11 rounded-lg border px-4 font-semibold disabled:opacity-50"
+              className="border-rewear-border min-h-11 rounded-none border px-4 font-semibold disabled:opacity-50"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={isPending}
-              className="bg-rewear-accent text-rewear-text min-h-11 rounded-lg px-5 font-semibold disabled:opacity-50"
+              className="bg-rewear-accent text-rewear-text min-h-11 rounded-none px-5 font-semibold disabled:opacity-50"
             >
               {isPending
                 ? 'Issuing…'

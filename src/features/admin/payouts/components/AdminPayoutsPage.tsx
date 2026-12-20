@@ -90,7 +90,7 @@ export function AdminPayoutsPage() {
                       <h2 className="text-sm font-semibold">
                         {payout.requestId}
                       </h2>
-                      <PayoutStatusBadge status={payout.status} raw />
+                      <PayoutStatusBadge status={payout.status} />
                     </div>
                     <p className="text-rewear-muted text-xs">
                       Shop {payout.shopId.slice(0, 8)} · Requested{' '}

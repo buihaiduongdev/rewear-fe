@@ -143,15 +143,16 @@ export function UserAddressForm({
           <Button
             type="button"
             variant="outline"
+            size="lg"
             disabled={isPending}
             onClick={onCancel}
-            className="min-h-11"
           >
             Cancel
           </Button>
         )}
         <Button
           type="submit"
+          size="lg"
           loading={isPending}
           disabled={
             isPending ||
@@ -160,7 +161,7 @@ export function UserAddressForm({
             !!(provinceId && districts.isPending) ||
             !!(districtId && wards.isPending)
           }
-          className="bg-rewear-accent text-rewear-text hover:bg-rewear-accent/90 min-h-11 w-full sm:w-auto"
+          className="w-full sm:w-auto"
         >
           {isPending ? 'Saving…' : 'Save address'}
         </Button>

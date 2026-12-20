@@ -18,6 +18,7 @@ export interface SellerProductItem {
 
 export type SellerNavKey =
   | 'overview'
+  | 'analytics'
   | 'products'
   | 'orders'
   | 'returns'

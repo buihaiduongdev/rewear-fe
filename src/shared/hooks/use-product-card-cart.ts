@@ -53,16 +53,6 @@ export function useAddToCartAction() {
     addCartItem.mutate(
       { productId: item.id },
       {
-        onSuccess: () => {
-          addToast({
-            type: 'success',
-            title: 'Added to cart',
-            description: [item.title, item.size].filter(Boolean).join(' · '),
-            durationMs: TOAST_DURATION_MS.DEFAULT,
-            href: '/cart',
-            actionLabel: 'View cart',
-          });
-        },
         onError: (err) => {
           addToast({
             type: 'error',

@@ -3,7 +3,13 @@
 import { formatIctDateTime } from '@/modules/disputes/api';
 import type { UserControllerFindAll200DataDataItem } from '@/shared/api/models';
 import { ListPagination } from '@/shared/components/marketplace/ListPagination';
-import { Button } from '@/shared/components/ui/button';
+import { WorkspaceTableShell } from '@/shared/components/marketplace/WorkspaceTableShell';
+import { Badge } from '@/shared/components/ui/badge';
+
+const USER_STATUS_LABELS: Record<string, string> = {
+  ACTIVE: 'Active',
+  SUSPENDED: 'Suspended',
+};
 
 export function AdminUsersTable({
   users,
@@ -27,76 +33,23 @@ export function AdminUsersTable({
   onPageChange: (nextPage: number) => void;
 }) {
   return (
-    <section className="border-rewear-border overflow-hidden border bg-white">
-      {isPending ? (
-        <p role="status" className="text-rewear-muted p-6 text-sm">
-          Loading users…
-        </p>
-      ) : isError ? (
-        <div role="alert" className="p-6 text-sm">
-          <p>Could not load user accounts.</p>
-          <button
-            type="button"
-            onClick={onRetry}
-            className="mt-2 min-h-11 font-semibold underline"
-          >
-            Retry
-          </button>
-        </div>
-      ) : users.length === 0 ? (
-        <p className="text-rewear-muted p-6 text-sm">
-          No matching user accounts found.
-        </p>
-      ) : (
-        <>
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead className="border-rewear-border text-rewear-muted border-b bg-transparent text-sm font-semibold">
-                <tr>
-                  <th className="px-4 py-3 font-semibold">Account</th>
-                  <th className="px-4 py-3 font-semibold">Role</th>
-                  <th className="px-4 py-3 font-semibold">Status</th>
-                  <th className="px-4 py-3 font-semibold">Joined</th>
-                  <th className="px-4 py-3 text-right font-semibold">Action</th>
-                </tr>
-              </thead>
-              <tbody className="divide-rewear-border divide-y">
-                {users.map((user) => (
-                  <tr key={user.id} className="hover:bg-rewear-soft/40">
-                    <td className="px-4 py-3.5">
-                      <p className="font-semibold">{user.fullName}</p>
-                      <p className="text-rewear-muted text-xs">{user.email}</p>
-                    </td>
-                    <td className="px-4 py-3.5 text-xs">{user.role}</td>
-                    <td className="px-4 py-3.5">
-                      <span
-                        className={`rounded-md px-2 py-0.5 text-xs font-semibold ${
-                          user.status === 'ACTIVE'
-                            ? 'bg-rewear-accent text-rewear-text'
-                            : 'bg-[#BA1A1A]/10 text-[#BA1A1A]'
-                        }`}
-                      >
-                        {user.status}
-                      </span>
-                    </td>
-                    <td className="text-rewear-muted px-4 py-3.5 text-xs">
-                      {formatIctDateTime(user.createdAt)}
-                    </td>
-                    <td className="px-4 py-3.5 text-right">
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => onSelectUser(user)}
-                      >
-                        Manage
-                      </Button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          <div className="border-rewear-border flex items-center justify-between border-t px-4 py-3 text-xs">
+    <WorkspaceTableShell
+      headers={[
+        'Account',
+        'Role',
+        'Status',
+        'Joined',
+        { label: 'Action', className: 'text-right' },
+      ]}
+      isLoading={isPending}
+      loadingText="Loading users…"
+      error={isError ? 'Could not load user accounts.' : null}
+      onRetry={onRetry}
+      isEmpty={users.length === 0}
+      emptyText="No matching user accounts found."
+      pagination={
+        !isPending && !isError && users.length > 0 ? (
+          <div className="flex items-center justify-between text-xs">
             <span className="text-rewear-muted">
               Showing page {userPage} · {totalUsers} total accounts
             </span>
@@ -107,8 +60,43 @@ export function AdminUsersTable({
               className="w-auto pt-0"
             />
           </div>
-        </>
-      )}
-    </section>
+        ) : undefined
+      }
+    >
+      {users.map((user) => (
+                  <tr
+                    key={user.id}
+                    onClick={() => onSelectUser(user)}
+                    className="hover:bg-rewear-soft/40 cursor-pointer transition"
+                  >
+                    <td className="px-4 py-3.5">
+                      <p className="font-semibold">{user.fullName}</p>
+                      <p className="text-rewear-muted text-xs">{user.email}</p>
+                    </td>
+                    <td className="px-4 py-3.5 text-xs">{user.role}</td>
+                    <td className="px-4 py-3.5">
+                      <Badge
+                        variant={
+                          user.status === 'ACTIVE' ? 'success' : 'destructive'
+                        }
+                      >
+                        {USER_STATUS_LABELS[user.status] ?? user.status}
+                      </Badge>
+                    </td>
+                    <td className="text-rewear-muted px-4 py-3.5 text-xs">
+                      {formatIctDateTime(user.createdAt)}
+                    </td>
+                    <td className="px-4 py-3.5 text-right">
+                      <button
+                        type="button"
+                        onClick={() => onSelectUser(user)}
+                        className="text-rewear-text hover:text-rewear-muted cursor-pointer text-sm font-semibold underline-offset-4 hover:underline"
+                      >
+                        Manage
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+    </WorkspaceTableShell>
   );
 }

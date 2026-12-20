@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 
 import {
   parseAsArrayOf,
@@ -19,6 +19,7 @@ import type {
   CodControllerListReceipts200DataItemsItem as CodReceiptSummary,
 } from '@/shared/api/models';
 import { uploadPrivateMedia } from '@/shared/api/private-media';
+import { useToastStore } from '@/shared/stores/toast.store';
 import { parseAsOffset } from '@/shared/utils/search-params.util';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
@@ -38,7 +39,7 @@ export function useCodReceiptWorkspace(userId: string) {
     historyOffsets: parseAsArrayOf(parseAsOffset).withDefault([0]),
   });
   const [selected, setSelected] = useState<CodReceiptSummary | null>(null);
-  const [notice, setNotice] = useState('');
+  const [search, setSearch] = useState('');
   const uploadedImage = useRef<{ file: File; mediaId: string } | null>(null);
 
   const offsets = tab === 'queue' ? queueOffsets : historyOffsets;
@@ -67,8 +68,28 @@ export function useCodReceiptWorkspace(userId: string) {
   });
 
   const activeQuery = tab === 'queue' ? queue : history;
-  const items = queue.data?.items ?? [];
-  const historyItems = history.data?.items ?? [];
+  const items = useMemo(() => {
+    const rows = queue.data?.items ?? [];
+    const q = search.trim().toLowerCase();
+    if (!q) return rows;
+    return rows.filter(
+      (item) =>
+        item.orderCode.toLowerCase().includes(q) ||
+        (item.shopName ?? '').toLowerCase().includes(q) ||
+        (item.trackingCode ?? '').toLowerCase().includes(q),
+    );
+  }, [queue.data?.items, search]);
+  const historyItems = useMemo(() => {
+    const rows = history.data?.items ?? [];
+    const q = search.trim().toLowerCase();
+    if (!q) return rows;
+    return rows.filter(
+      (item) =>
+        item.orderCode.toLowerCase().includes(q) ||
+        item.bankReference.toLowerCase().includes(q) ||
+        (item.actorName ?? '').toLowerCase().includes(q),
+    );
+  }, [history.data?.items, search]);
   const nextOffset = activeQuery.data?.nextOffset;
 
   const receipt = useMutation({
@@ -99,7 +120,10 @@ export function useCodReceiptWorkspace(userId: string) {
     },
     meta: { skipErrorToast: true, skipSuccessToast: true },
     onSuccess: async (updated) => {
-      setNotice(formatReceiptNotice(updated));
+      useToastStore.getState().addToast({
+        type: 'success',
+        title: formatReceiptNotice(updated),
+      });
       setSelected(null);
       void setOffsetState({ queueOffsets: [0], historyOffsets: [0] });
       await client.invalidateQueries({ queryKey });
@@ -117,7 +141,6 @@ export function useCodReceiptWorkspace(userId: string) {
   function handleSelectReceipt(item: CodReceiptSummary) {
     receipt.reset();
     uploadedImage.current = null;
-    setNotice('');
     setSelected(item);
   }
 
@@ -150,10 +173,11 @@ export function useCodReceiptWorkspace(userId: string) {
 
   return {
     tab,
+    search,
+    setSearch,
     offsets,
     nextOffset,
     selected,
-    notice,
     queue,
     history,
     activeQuery,

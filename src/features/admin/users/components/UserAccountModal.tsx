@@ -28,7 +28,7 @@ export function UserAccountModal({
 
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="border-rewear-border max-w-[480px] rounded-lg border p-8">
+      <DialogContent className="border-rewear-border max-w-[480px] rounded-none border p-8">
         <DialogTitle>Account details</DialogTitle>
         <DialogDescription>
           {user.fullName} ({user.email})
@@ -39,7 +39,7 @@ export function UserAccountModal({
             <Select
               icon={<ShieldCheck size={14} aria-hidden="true" />}
               {...register('status')}
-              className="rounded-lg bg-white font-normal"
+              className="rounded-none bg-white font-normal"
             >
               <option value="ACTIVE">Active</option>
               <option value="INACTIVE">Suspended / Inactive</option>
@@ -50,7 +50,7 @@ export function UserAccountModal({
             <Select
               icon={<UserCog size={14} aria-hidden="true" />}
               {...register('role')}
-              className="rounded-lg bg-white font-normal"
+              className="rounded-none bg-white font-normal"
             >
               <option value="USER">User</option>
               <option value="ADMIN">Admin</option>
@@ -65,14 +65,14 @@ export function UserAccountModal({
             <button
               type="button"
               onClick={onClose}
-              className="border-rewear-border min-h-11 rounded-lg border px-4 text-sm font-semibold"
+              className="border-rewear-border min-h-11 rounded-none border px-4 text-sm font-semibold"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={isPending}
-              className="bg-rewear-accent text-rewear-text min-h-11 rounded-lg px-5 text-sm font-semibold disabled:opacity-50"
+              className="bg-rewear-accent text-rewear-text min-h-11 rounded-none px-5 text-sm font-semibold disabled:opacity-50"
             >
               {isPending ? 'Saving…' : 'Save changes'}
             </button>

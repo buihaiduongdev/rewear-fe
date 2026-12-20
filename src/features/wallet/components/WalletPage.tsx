@@ -9,7 +9,7 @@ import { MobileNavigation } from '@/shared/components/marketplace/MobileNavigati
 import { Badge } from '@/shared/components/ui/badge';
 import { formatVietnamDateTime } from '@/shared/utils/date';
 import { formatPrice } from '@/shared/utils/product';
-import { Coins, Info, Wallet } from 'lucide-react';
+import { Coins, Wallet } from 'lucide-react';
 
 import { useWalletPage } from '../hooks/use-wallet-page';
 import { type CoinLedgerRow, formatCoins } from '../utils/wallet-ledger.util';
@@ -54,14 +54,9 @@ export function WalletPage() {
         id="main-content"
         className="mx-auto w-full max-w-[1280px] flex-1 space-y-8 px-4 py-8 md:px-12 md:py-12"
       >
-        <div className="space-y-2">
-          <h1 className="text-[32px] leading-tight font-semibold tracking-[-0.02em] md:text-[40px] md:leading-[46px]">
-            Wallet &amp; Coins
-          </h1>
-          <p className="text-rewear-muted max-w-2xl text-sm leading-6">
-            Track refund credits and reward coins earned from completed orders.
-          </p>
-        </div>
+        <h1 className="text-[32px] leading-tight font-semibold tracking-[-0.02em] md:text-[40px] md:leading-[46px]">
+          Wallet &amp; Coins
+        </h1>
 
         {isLoading ? (
           <p role="status" className="text-rewear-muted text-sm">
@@ -109,21 +104,22 @@ export function WalletPage() {
                     <p className="text-3xl font-semibold tracking-tight tabular-nums">
                       {formatPrice(walletBalance)}
                     </p>
-                    <p className="text-rewear-muted text-xs">
-                      Held for checkout:{' '}
-                      <span className="tabular-nums">
-                        {formatPrice(walletHeldBalance)}
-                      </span>
-                    </p>
+                    {walletHeldBalance > 0 && (
+                      <p className="text-rewear-muted text-xs">
+                        Held for checkout:{' '}
+                        <span className="tabular-nums">
+                          {formatPrice(walletHeldBalance)}
+                        </span>
+                      </p>
+                    )}
                   </div>
                   <div className="bg-rewear-soft flex size-11 shrink-0 items-center justify-center">
                     <Wallet size={20} aria-hidden="true" />
                   </div>
                 </div>
-                <p className="border-rewear-border text-rewear-muted border-t pt-4 text-xs leading-5">
-                  Credited automatically from cancelled orders and approved
-                  disputes. Covers up to 100% of checkout total.
-                  Non-withdrawable and cannot be topped up manually.
+                <p className="border-rewear-border text-rewear-muted border-t pt-3 text-xs">
+                  Refunds only · Covers up to 100% of checkout ·
+                  Non-withdrawable
                 </p>
               </div>
 
@@ -139,26 +135,11 @@ export function WalletPage() {
                     <Coins size={20} aria-hidden="true" />
                   </div>
                 </div>
-                <p className="border-rewear-border text-rewear-muted border-t pt-4 text-xs leading-5">
-                  Earn 0.5% of net order value after the issue-reporting window
-                  closes and any disputes are resolved (1 coin = 1₫). Apply up
-                  to 10% of item subtotal at checkout.
+                <p className="border-rewear-border text-rewear-muted border-t pt-3 text-xs">
+                  0.5% back on completed orders (1 coin = 1 ₫) · Use up to 10%
+                  at checkout
                 </p>
               </div>
-            </section>
-
-            {/* Policy note */}
-            <section className="bg-rewear-soft flex items-start gap-3 p-4 text-sm">
-              <Info
-                size={18}
-                className="text-rewear-muted mt-0.5 shrink-0"
-                aria-hidden="true"
-              />
-              <p className="text-rewear-text leading-6">
-                At checkout, you can pay 100% of an order with your Refund-only
-                Wallet when your balance covers the total, and combine Reward
-                Coins up to 10% of the item subtotal.
-              </p>
             </section>
 
             {/* Ledger tabs */}

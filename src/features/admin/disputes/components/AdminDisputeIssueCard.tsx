@@ -20,6 +20,7 @@ type AdminDisputeDetail = Awaited<
 export function AdminDisputeIssueCard({
   detail,
   issue,
+  shopName,
   isRefunding,
   isUpdatingCarrier,
   onDownload,
@@ -31,6 +32,7 @@ export function AdminDisputeIssueCard({
 }: {
   detail: AdminDisputeDetail;
   issue: DisputeIssueView;
+  shopName?: string | null;
   isRefunding: boolean;
   isUpdatingCarrier: boolean;
   onDownload: (evidenceId: string) => void;
@@ -58,7 +60,12 @@ export function AdminDisputeIssueCard({
 
   return (
     <article className="space-y-5">
-      <DisputeIssueHeader issue={issue} />
+      <DisputeIssueHeader
+        issue={issue}
+        productHref={`/products/${issue.productId}`}
+        shopName={shopName}
+        shopHref={`/shops/${detail.shopId}`}
+      />
 
       {/* Deadlines + Extend */}
       <div className="border-rewear-border bg-rewear-soft flex flex-wrap items-center justify-between gap-3 border p-4 text-xs">
@@ -120,6 +127,7 @@ export function AdminDisputeIssueCard({
             messages={issueMessages}
             evidence={detail.evidence}
             isAdmin
+            sellerLabel={shopName}
             attachmentPrefix="Attachment"
             onDownload={onDownload}
           />

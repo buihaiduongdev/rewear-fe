@@ -192,7 +192,7 @@ describe('SellerOrdersSection', () => {
       error: { isAxiosError: true, response: { status: 503 } },
       refetch,
     });
-    fireEvent.click(screen.getByRole('button', { name: /close/i }));
+    fireEvent.click(screen.getByRole('button', { name: /^close\s*×?$/i }));
     fireEvent.click(screen.getAllByText('RW-BBB2222222')[0]);
     expect(
       screen.getByText('Could not load carrier shipment details.'),
@@ -304,7 +304,7 @@ describe('SellerOrdersSection', () => {
         },
       },
     });
-    fireEvent.click(screen.getByRole('button', { name: /close/i }));
+    fireEvent.click(screen.getByRole('button', { name: /^close\s*×?$/i }));
     fireEvent.click(screen.getAllByText('RW-BBB2222222')[0]);
     fireEvent.click(screen.getByRole('button', { name: 'Print A5 label' }));
     await waitFor(() =>

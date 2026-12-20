@@ -11,11 +11,13 @@ import {
 } from '../utils/parse-cod-receipt-form';
 
 export function useReceiptForm({
+  orderCode,
   remaining,
   isPending,
   serverError,
   onSave,
 }: {
+  orderCode: string;
   remaining: number;
   isPending: boolean;
   serverError: Error | null;
@@ -49,6 +51,15 @@ export function useReceiptForm({
     setValue('evidenceImage', file);
   };
 
+  const fillFullBalance = () => {
+    setValue('cashAmount', String(remaining), { shouldValidate: true });
+    setValue('feeDeducted', '0', { shouldValidate: true });
+    setValue('bankReference', `GHN-${orderCode}`, { shouldValidate: true });
+    setValue('evidence', `GHN COD settlement for ${orderCode}`, {
+      shouldValidate: true,
+    });
+  };
+
   const onSubmit = handleSubmit((parsed) => {
     if (isPending) return;
     onSave(parsed.input, parsed.image);
@@ -68,6 +79,7 @@ export function useReceiptForm({
     register,
     evidenceImage,
     setEvidenceImage,
+    fillFullBalance,
     error,
     handleSubmit: onSubmit,
   };

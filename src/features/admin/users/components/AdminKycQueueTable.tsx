@@ -2,8 +2,7 @@
 
 import { formatIctDateTime, shortId } from '@/modules/disputes/api';
 import type { shopKycControllerQueue } from '@/shared/api/generated/shop-kyc/shop-kyc';
-import { ListPagination } from '@/shared/components/marketplace/ListPagination';
-import { Button } from '@/shared/components/ui/button';
+import { WorkspaceTableShell } from '@/shared/components/marketplace/WorkspaceTableShell';
 
 type KycQueueItem = Awaited<
   ReturnType<typeof shopKycControllerQueue>
@@ -31,39 +30,35 @@ export function AdminKycQueueTable({
   onPageChange: (nextPage: number) => void;
 }) {
   return (
-    <section className="border-rewear-border overflow-hidden border bg-white">
-      {isPending ? (
-        <p role="status" className="text-rewear-muted p-6 text-sm">
-          Loading KYC applications…
-        </p>
-      ) : isError ? (
-        <div role="alert" className="p-6 text-sm">
-          <p>Could not load KYC applications.</p>
-          <button
-            type="button"
-            onClick={onRetry}
-            className="mt-2 min-h-11 font-semibold underline"
-          >
-            Retry
-          </button>
-        </div>
-      ) : kycItems.length === 0 ? (
-        <p className="text-rewear-muted p-6 text-sm">
-          No KYC applications awaiting review.
-        </p>
-      ) : (
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm">
-            <thead className="border-rewear-border text-rewear-muted border-b bg-transparent text-sm font-semibold">
-              <tr>
-                <th className="px-4 py-3 font-semibold">Application</th>
-                <th className="px-4 py-3 font-semibold">Submitted</th>
-                <th className="px-4 py-3 text-right font-semibold">Action</th>
-              </tr>
-            </thead>
-            <tbody className="divide-rewear-border divide-y">
-              {kycItems.map((app) => (
-                <tr key={app.id} className="hover:bg-rewear-soft/40">
+    <WorkspaceTableShell
+      headers={[
+        'Application',
+        'Submitted',
+        { label: 'Action', className: 'text-right' },
+      ]}
+      isLoading={isPending}
+      loadingText="Loading KYC applications…"
+      error={isError ? 'Could not load KYC applications.' : null}
+      onRetry={onRetry}
+      isEmpty={kycItems.length === 0}
+      emptyText="No KYC applications awaiting review."
+      pagination={
+        kycPage > 1 || hasNextKyc
+          ? {
+              page: kycPage,
+              hasNext: hasNextKyc,
+              isFetching,
+              onPageChange,
+            }
+          : undefined
+      }
+    >
+      {kycItems.map((app) => (
+                <tr
+                  key={app.id}
+                  onClick={() => onSelectKyc(app.id)}
+                  className="hover:bg-rewear-soft/40 cursor-pointer transition"
+                >
                   <td className="px-4 py-3.5">
                     <p className="text-xs font-bold">APP #{shortId(app.id)}</p>
                     <p className="text-rewear-muted text-xs">
@@ -74,29 +69,16 @@ export function AdminKycQueueTable({
                     {formatIctDateTime(app.submittedAt)}
                   </td>
                   <td className="px-4 py-3.5 text-right">
-                    <Button
-                      variant="outline"
-                      size="sm"
+                    <button
+                      type="button"
                       onClick={() => onSelectKyc(app.id)}
+                      className="text-rewear-text hover:text-rewear-muted cursor-pointer text-sm font-semibold underline-offset-4 hover:underline"
                     >
                       Review KYC
-                    </Button>
+                    </button>
                   </td>
                 </tr>
               ))}
-            </tbody>
-          </table>
-        </div>
-      )}
-      {(kycPage > 1 || hasNextKyc) && (
-        <ListPagination
-          page={kycPage}
-          hasNext={hasNextKyc}
-          isFetching={isFetching}
-          onPageChange={onPageChange}
-          className="border-rewear-border border-t px-4 py-2"
-        />
-      )}
-    </section>
+    </WorkspaceTableShell>
   );
 }

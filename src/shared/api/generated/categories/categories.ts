@@ -9,6 +9,7 @@ import type {
   CategoryControllerCreate201,
   CategoryControllerCreateBody,
   CategoryControllerFindAll200,
+  CategoryControllerFindAllAdmin200,
   CategoryControllerFindOne200,
   CategoryControllerUpdate200,
   CategoryControllerUpdateBody,
@@ -36,6 +37,16 @@ export const categoryControllerCreate = (
       headers: { 'Content-Type': 'application/json' },
       data: categoryControllerCreateBody,
     },
+    options,
+  );
+};
+export const categoryControllerFindAllAdmin = (
+  options?: SecondParameter<
+    typeof orvalRequest<CategoryControllerFindAllAdmin200>
+  >,
+) => {
+  return orvalRequest<CategoryControllerFindAllAdmin200>(
+    { url: `/api/categories/admin`, method: 'GET' },
     options,
   );
 };
@@ -77,6 +88,9 @@ export type CategoryControllerFindAllResult = NonNullable<
 >;
 export type CategoryControllerCreateResult = NonNullable<
   Awaited<ReturnType<typeof categoryControllerCreate>>
+>;
+export type CategoryControllerFindAllAdminResult = NonNullable<
+  Awaited<ReturnType<typeof categoryControllerFindAllAdmin>>
 >;
 export type CategoryControllerFindOneResult = NonNullable<
   Awaited<ReturnType<typeof categoryControllerFindOne>>

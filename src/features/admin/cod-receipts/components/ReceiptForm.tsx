@@ -10,25 +10,34 @@ import { Textarea } from '@/shared/components/ui/textarea';
 import { useReceiptForm } from '../hooks/use-receipt-form';
 
 export function ReceiptForm({
+  orderCode,
   remaining,
   isPending,
   serverError,
   onCancel,
   onSave,
 }: {
+  orderCode: string;
   remaining: number;
   isPending: boolean;
   serverError: Error | null;
   onCancel: () => void;
   onSave: (input: CodReceiptInput, image?: File) => void;
 }) {
-  const { register, evidenceImage, setEvidenceImage, error, handleSubmit } =
-    useReceiptForm({
-      remaining,
-      isPending,
-      serverError,
-      onSave,
-    });
+  const {
+    register,
+    evidenceImage,
+    setEvidenceImage,
+    fillFullBalance,
+    error,
+    handleSubmit,
+  } = useReceiptForm({
+    orderCode,
+    remaining,
+    isPending,
+    serverError,
+    onSave,
+  });
 
   return (
     <form onSubmit={handleSubmit} noValidate className="space-y-4">
@@ -82,18 +91,29 @@ export function ReceiptForm({
           {error}
         </p>
       )}
-      <div className="flex justify-end gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <Button
           type="button"
           variant="outline"
+          size="sm"
           disabled={isPending}
-          onClick={onCancel}
+          onClick={fillFullBalance}
         >
-          Cancel
+          Fill full balance
         </Button>
-        <Button type="submit" disabled={isPending}>
-          {isPending ? 'Saving receipt…' : 'Save receipt'}
-        </Button>
+        <div className="flex gap-2">
+          <Button
+            type="button"
+            variant="outline"
+            disabled={isPending}
+            onClick={onCancel}
+          >
+            Cancel
+          </Button>
+          <Button type="submit" disabled={isPending}>
+            {isPending ? 'Saving receipt…' : 'Save receipt'}
+          </Button>
+        </div>
       </div>
     </form>
   );

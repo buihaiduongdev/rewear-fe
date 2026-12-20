@@ -27,7 +27,7 @@ export function ExtendSlaDialog({
 
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="border-rewear-border max-w-[480px] rounded-lg border p-8">
+      <DialogContent className="border-rewear-border max-w-[480px] rounded-none border p-8">
         <DialogTitle>Extend review SLA</DialogTitle>
         <DialogDescription>
           Extend this issue&apos;s review window from 3 to 5 business days (max{' '}
@@ -43,7 +43,7 @@ export function ExtendSlaDialog({
               value={reason}
               onChange={(e) => setReason(e.target.value)}
               placeholder="e.g. Waiting for carrier transit investigation report…"
-              className="border-rewear-border rounded-lg border p-3 font-normal"
+              className="border-rewear-border rounded-none border p-3 font-normal"
             />
           </label>
           {error && (
@@ -55,14 +55,14 @@ export function ExtendSlaDialog({
             <button
               type="button"
               onClick={onClose}
-              className="border-rewear-border min-h-11 rounded-lg border px-4 text-sm font-semibold"
+              className="border-rewear-border min-h-11 rounded-none border px-4 text-sm font-semibold"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={mutation.isPending || !reason.trim()}
-              className="bg-rewear-text min-h-11 rounded-lg px-5 text-sm font-semibold text-white disabled:opacity-50"
+              className="bg-rewear-text min-h-11 rounded-none px-5 text-sm font-semibold text-white disabled:opacity-50"
             >
               {mutation.isPending ? 'Extending…' : 'Extend SLA'}
             </button>

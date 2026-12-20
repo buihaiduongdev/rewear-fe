@@ -11,6 +11,7 @@ import {
 } from '@/shared/components/marketplace/PolicyModals';
 import { ShopAvatar } from '@/shared/components/marketplace/ShopAvatar';
 import { Menu, X, type LucideIcon } from 'lucide-react';
+import { signOut } from 'next-auth/react';
 
 export interface WorkspaceNavItem {
   key: string;
@@ -35,7 +36,6 @@ interface WorkspaceShellProps {
   mobileSubtitle?: string;
   mobileMenuAriaLabel?: string;
   identity?: WorkspaceIdentity;
-  accountName?: string | null;
   children: React.ReactNode;
 }
 
@@ -48,7 +48,6 @@ export function WorkspaceShell({
   mobileSubtitle,
   mobileMenuAriaLabel = 'Toggle navigation',
   identity,
-  accountName,
   children,
 }: WorkspaceShellProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false);
@@ -205,14 +204,13 @@ export function WorkspaceShell({
       {/* Main Column */}
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="border-rewear-border bg-rewear-surface sticky top-0 z-20 flex h-16 items-center justify-end gap-4 border-b px-6 sm:h-20 lg:px-8">
-          {accountName && (
-            <Link
-              href="/account"
-              className="text-rewear-muted hover:text-rewear-text inline-flex min-h-11 items-center px-2 text-sm font-medium transition"
-            >
-              {accountName}
-            </Link>
-          )}
+          <button
+            type="button"
+            onClick={() => void signOut({ redirectTo: '/' })}
+            className="text-rewear-muted hover:text-rewear-text min-h-11 cursor-pointer text-sm font-semibold underline-offset-4 hover:underline"
+          >
+            Sign out
+          </button>
         </header>
 
         <main className="flex-1 p-6 sm:p-8 lg:p-10">{children}</main>

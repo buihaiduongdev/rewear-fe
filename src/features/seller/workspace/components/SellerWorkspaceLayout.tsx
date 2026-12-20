@@ -4,6 +4,7 @@ import * as React from 'react';
 
 import { WorkspaceShell } from '@/shared/components/marketplace/WorkspaceShell';
 import {
+  BarChart3,
   ClipboardList,
   LayoutDashboard,
   MessageSquare,
@@ -14,7 +15,6 @@ import {
   Wallet,
   type LucideIcon,
 } from 'lucide-react';
-import { useSession } from 'next-auth/react';
 
 import type { SellerNavKey } from '../types';
 
@@ -29,6 +29,7 @@ interface SellerWorkspaceLayoutProps {
 
 const NAV_ITEMS: { key: SellerNavKey; label: string; icon: LucideIcon }[] = [
   { key: 'overview', label: 'Overview', icon: LayoutDashboard },
+  { key: 'analytics', label: 'Analytics', icon: BarChart3 },
   { key: 'products', label: 'Products', icon: Shirt },
   { key: 'orders', label: 'Orders', icon: ClipboardList },
   { key: 'returns', label: 'Returns', icon: RotateCcw },
@@ -46,9 +47,6 @@ export function SellerWorkspaceLayout({
   shopName = 'My shop',
   shopLogo,
 }: SellerWorkspaceLayoutProps) {
-  const { data: session } = useSession();
-  const accountName = session?.user?.fullName || session?.user?.email;
-
   return (
     <WorkspaceShell
       navLabel="Seller workspace"
@@ -64,7 +62,6 @@ export function SellerWorkspaceLayout({
         logoUrl: shopLogo,
         href: shopId ? `/shops/${shopId}` : '/account',
       }}
-      accountName={accountName}
     >
       {children}
     </WorkspaceShell>

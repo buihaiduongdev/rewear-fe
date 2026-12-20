@@ -296,6 +296,9 @@ export function CartPage() {
           setAddressModalOpen(false);
           handleContinueToCheckout(id);
         }}
+        onAddressCreated={() => {
+          void addresses.refetch();
+        }}
       />
     </div>
   );

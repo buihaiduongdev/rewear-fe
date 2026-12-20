@@ -8,8 +8,10 @@ describe('Cart with the real backend', () => {
     cy.location('pathname', { timeout: 30000 }).should('eq', '/');
     cy.get('#new-arrivals article button', { timeout: 30000 }).first().click();
     cy.get('[role="dialog"]').contains('button', 'Add to cart').click();
-    cy.contains('Added to cart', { timeout: 30000 }).should('be.visible');
-    cy.contains('a', 'View cart').click();
+    cy.get('[role="dialog"]')
+      .contains('In cart', { timeout: 30000 })
+      .should('be.visible');
+    cy.visit('/cart');
     cy.location('pathname').should('eq', '/cart');
     cy.contains('h1', 'Your cart').should('be.visible');
     cy.contains('button', 'Remove', { timeout: 30000 }).click();

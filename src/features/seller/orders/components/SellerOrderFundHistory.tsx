@@ -11,6 +11,8 @@ type OrderActivity = {
   orderId: string;
   orderCode: string | null;
   latestAt: string;
+  subtotal: number | null;
+  platformFee: number | null;
   released: number | null;
   refundDebit: number;
   shippingDebit: number;
@@ -27,6 +29,8 @@ function orderActivities({ settlements, refunds, entries }: FinanceHistory) {
       orderId: event.orderId,
       orderCode: null,
       latestAt: event.createdAt,
+      subtotal: null,
+      platformFee: null,
       released: null,
       refundDebit: 0,
       shippingDebit: 0,
@@ -38,7 +42,10 @@ function orderActivities({ settlements, refunds, entries }: FinanceHistory) {
   }
 
   for (const settlement of settlements) {
-    rowFor(settlement).released = settlement.amount;
+    const row = rowFor(settlement);
+    row.subtotal = settlement.subtotal ?? null;
+    row.platformFee = settlement.platformFee ?? null;
+    row.released = settlement.amount;
   }
   for (const refund of refunds ?? []) {
     rowFor(refund).refundDebit += refund.sellerDebit;
@@ -88,6 +95,12 @@ export function SellerOrderFundHistory(props: FinanceHistory) {
                   Order
                 </th>
                 <th className="px-4 py-3 text-right" scope="col">
+                  Order subtotal
+                </th>
+                <th className="px-4 py-3 text-right" scope="col">
+                  Platform fee
+                </th>
+                <th className="px-4 py-3 text-right" scope="col">
                   Released to balance
                 </th>
                 <th className="px-4 py-3 text-right" scope="col">
@@ -108,6 +121,14 @@ export function SellerOrderFundHistory(props: FinanceHistory) {
                     {row.orderCode ??
                       '#' + row.orderId.slice(0, 8).toUpperCase()}
                   </th>
+                  <td className="px-4 py-3 text-right tabular-nums">
+                    {row.subtotal === null ? '—' : formatPrice(row.subtotal)}
+                  </td>
+                  <td className="text-rewear-muted px-4 py-3 text-right tabular-nums">
+                    {row.platformFee === null
+                      ? '—'
+                      : formatPrice(-row.platformFee)}
+                  </td>
                   <td className="px-4 py-3 text-right font-semibold tabular-nums">
                     {row.released === null ? '—' : formatPrice(row.released)}
                   </td>

@@ -29,6 +29,7 @@ export function AdminDisputesPage() {
   const {
     filter,
     selectedCaseId,
+    selectedShopName,
     rulingTarget,
     setRulingTarget,
     extendTarget,
@@ -36,7 +37,6 @@ export function AdminDisputesPage() {
     labelTarget,
     setLabelTarget,
     feedbackError,
-    feedbackSuccess,
     queueQuery,
     detailQuery,
     filteredCases,
@@ -79,14 +79,6 @@ export function AdminDisputesPage() {
             <AlertTriangle size={16} className="mt-0.5 shrink-0" />
             <span>{feedbackError}</span>
           </div>
-        )}
-        {feedbackSuccess && (
-          <p
-            role="status"
-            className="bg-rewear-accent/40 text-rewear-text p-3.5 text-sm font-medium"
-          >
-            {feedbackSuccess}
-          </p>
         )}
 
         {isQueueLoading ? (
@@ -152,6 +144,7 @@ export function AdminDisputesPage() {
                 key={issue.id}
                 detail={detail}
                 issue={issue}
+                shopName={selectedShopName}
                 isRefunding={refundMutation.isPending}
                 isUpdatingCarrier={carrierStatusMutation.isPending}
                 onDownload={handleDownload}

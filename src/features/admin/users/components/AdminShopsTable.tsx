@@ -2,7 +2,23 @@
 
 import { formatIctDateTime } from '@/modules/disputes/api';
 import type { ShopControllerFindAll200DataDataItem } from '@/shared/api/models';
-import { Button } from '@/shared/components/ui/button';
+import { ShopAvatar } from '@/shared/components/marketplace/ShopAvatar';
+import { WorkspaceTableShell } from '@/shared/components/marketplace/WorkspaceTableShell';
+import { Badge } from '@/shared/components/ui/badge';
+
+const SHOP_STATUS_VARIANTS: Record<
+  string,
+  'success' | 'destructive' | 'secondary'
+> = {
+  ACTIVE: 'success',
+  SUSPENDED: 'destructive',
+};
+
+const SHOP_STATUS_LABELS: Record<string, string> = {
+  ACTIVE: 'Active',
+  SUSPENDED: 'Suspended',
+  INACTIVE: 'Inactive',
+};
 
 export function AdminShopsTable({
   shops,
@@ -18,75 +34,60 @@ export function AdminShopsTable({
   onSelectShop: (shop: ShopControllerFindAll200DataDataItem) => void;
 }) {
   return (
-    <section className="border-rewear-border overflow-hidden border bg-white">
-      {isPending ? (
-        <p role="status" className="text-rewear-muted p-6 text-sm">
-          Loading shops…
-        </p>
-      ) : isError ? (
-        <div role="alert" className="p-6 text-sm">
-          <p>Could not load shops.</p>
-          <button
-            type="button"
-            onClick={onRetry}
-            className="mt-2 min-h-11 font-semibold underline"
-          >
-            Retry
-          </button>
-        </div>
-      ) : shops.length === 0 ? (
-        <p className="text-rewear-muted p-6 text-sm">
-          No matching shops found.
-        </p>
-      ) : (
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm">
-            <thead className="border-rewear-border text-rewear-muted border-b bg-transparent text-sm font-semibold">
-              <tr>
-                <th className="px-4 py-3 font-semibold">Shop</th>
-                <th className="px-4 py-3 font-semibold">Status</th>
-                <th className="px-4 py-3 font-semibold">Created</th>
-                <th className="px-4 py-3 text-right font-semibold">Action</th>
-              </tr>
-            </thead>
-            <tbody className="divide-rewear-border divide-y">
-              {shops.map((shop) => (
-                <tr key={shop.id} className="hover:bg-rewear-soft/40">
+    <WorkspaceTableShell
+      headers={[
+        'Shop',
+        'Status',
+        'Created',
+        { label: 'Action', className: 'text-right' },
+      ]}
+      isLoading={isPending}
+      loadingText="Loading shops…"
+      error={isError ? 'Could not load shops.' : null}
+      onRetry={onRetry}
+      isEmpty={shops.length === 0}
+      emptyText="No matching shops found."
+    >
+      {shops.map((shop) => (
+                <tr
+                  key={shop.id}
+                  onClick={() => onSelectShop(shop)}
+                  className="hover:bg-rewear-soft/40 cursor-pointer transition"
+                >
                   <td className="px-4 py-3.5">
-                    <p className="font-semibold">{shop.name}</p>
-                    <p className="text-rewear-muted line-clamp-1 text-xs">
-                      {shop.description ?? 'No shop bio'}
-                    </p>
+                    <div className="flex items-center gap-3">
+                      <ShopAvatar
+                        name={shop.name}
+                        logoUrl={shop.logoUrl}
+                        size="sm"
+                        className="border-rewear-border shrink-0 border"
+                      />
+                      <span className="font-semibold">{shop.name}</span>
+                    </div>
                   </td>
                   <td className="px-4 py-3.5">
-                    <span
-                      className={`rounded-md px-2 py-0.5 text-xs font-semibold ${
-                        shop.status === 'ACTIVE'
-                          ? 'bg-rewear-accent text-rewear-text'
-                          : 'bg-rewear-soft text-rewear-muted'
-                      }`}
+                    <Badge
+                      variant={
+                        SHOP_STATUS_VARIANTS[shop.status] ?? 'secondary'
+                      }
                     >
-                      {shop.status}
-                    </span>
+                      {SHOP_STATUS_LABELS[shop.status] ?? shop.status}
+                    </Badge>
                   </td>
                   <td className="text-rewear-muted px-4 py-3.5 text-xs">
                     {formatIctDateTime(shop.createdAt)}
                   </td>
                   <td className="px-4 py-3.5 text-right">
-                    <Button
-                      variant="outline"
-                      size="sm"
+                    <button
+                      type="button"
                       onClick={() => onSelectShop(shop)}
+                      className="text-rewear-text hover:text-rewear-muted cursor-pointer text-sm font-semibold underline-offset-4 hover:underline"
                     >
                       Inspect
-                    </Button>
+                    </button>
                   </td>
                 </tr>
               ))}
-            </tbody>
-          </table>
-        </div>
-      )}
-    </section>
+    </WorkspaceTableShell>
   );
 }
