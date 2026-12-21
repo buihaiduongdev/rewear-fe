@@ -51,12 +51,16 @@ import type {
   DisputeControllerRefundView200,
   DisputeControllerReply200,
   DisputeControllerReplyBody,
+  DisputeControllerSellerAccept200,
+  DisputeControllerSellerAcceptBody,
   DisputeControllerShop200,
   DisputeControllerShopParams,
   DisputeControllerSubmitAppeal200,
   DisputeControllerSubmitAppealBody,
   DisputeControllerUpdateReturnStatus200,
   DisputeControllerUpdateReturnStatusBody,
+  DisputeControllerWithdraw200,
+  DisputeControllerWithdrawBody,
 } from '../../models/index';
 import { orvalRequest } from '../../orval-request';
 
@@ -626,6 +630,196 @@ export const useDisputeControllerReply = <TError = unknown, TContext = unknown>(
 > => {
   return useMutation(
     getDisputeControllerReplyMutationOptions(options),
+    queryClient,
+  );
+};
+export const disputeControllerWithdraw = (
+  id: string,
+  disputeControllerWithdrawBody: DisputeControllerWithdrawBody,
+  options?: SecondParameter<typeof orvalRequest>,
+  signal?: AbortSignal,
+) => {
+  return orvalRequest<DisputeControllerWithdraw200>(
+    {
+      url: `/api/dispute-issues/${id}/withdraw`,
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      data: disputeControllerWithdrawBody,
+      signal,
+    },
+    options,
+  );
+};
+
+export const getDisputeControllerWithdrawMutationKey = () =>
+  ['disputeControllerWithdraw'] as const;
+
+export const getDisputeControllerWithdrawMutationOptions = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof disputeControllerWithdraw>>,
+    TError,
+    DisputeControllerWithdrawMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof orvalRequest>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof disputeControllerWithdraw>>,
+  TError,
+  DisputeControllerWithdrawMutationVariables,
+  TContext
+> => {
+  const mutationKey = getDisputeControllerWithdrawMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      'mutationKey' in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof disputeControllerWithdraw>>,
+    DisputeControllerWithdrawMutationVariables
+  > = (props) => {
+    const { id, data } = props ?? {};
+
+    return disputeControllerWithdraw(id, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type DisputeControllerWithdrawMutationResult = NonNullable<
+  Awaited<ReturnType<typeof disputeControllerWithdraw>>
+>;
+export type DisputeControllerWithdrawMutationBody =
+  DisputeControllerWithdrawBody;
+export type DisputeControllerWithdrawMutationError = unknown;
+export type DisputeControllerWithdrawMutationVariables = {
+  id: string;
+  data: DisputeControllerWithdrawBody;
+};
+
+export const useDisputeControllerWithdraw = <
+  TError = unknown,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof disputeControllerWithdraw>>,
+      TError,
+      DisputeControllerWithdrawMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof orvalRequest>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof disputeControllerWithdraw>>,
+  TError,
+  DisputeControllerWithdrawMutationVariables,
+  TContext
+> => {
+  return useMutation(
+    getDisputeControllerWithdrawMutationOptions(options),
+    queryClient,
+  );
+};
+export const disputeControllerSellerAccept = (
+  id: string,
+  disputeControllerSellerAcceptBody: DisputeControllerSellerAcceptBody,
+  options?: SecondParameter<typeof orvalRequest>,
+  signal?: AbortSignal,
+) => {
+  return orvalRequest<DisputeControllerSellerAccept200>(
+    {
+      url: `/api/dispute-issues/${id}/seller-accept`,
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      data: disputeControllerSellerAcceptBody,
+      signal,
+    },
+    options,
+  );
+};
+
+export const getDisputeControllerSellerAcceptMutationKey = () =>
+  ['disputeControllerSellerAccept'] as const;
+
+export const getDisputeControllerSellerAcceptMutationOptions = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof disputeControllerSellerAccept>>,
+    TError,
+    DisputeControllerSellerAcceptMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof orvalRequest>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof disputeControllerSellerAccept>>,
+  TError,
+  DisputeControllerSellerAcceptMutationVariables,
+  TContext
+> => {
+  const mutationKey = getDisputeControllerSellerAcceptMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      'mutationKey' in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof disputeControllerSellerAccept>>,
+    DisputeControllerSellerAcceptMutationVariables
+  > = (props) => {
+    const { id, data } = props ?? {};
+
+    return disputeControllerSellerAccept(id, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type DisputeControllerSellerAcceptMutationResult = NonNullable<
+  Awaited<ReturnType<typeof disputeControllerSellerAccept>>
+>;
+export type DisputeControllerSellerAcceptMutationBody =
+  DisputeControllerSellerAcceptBody;
+export type DisputeControllerSellerAcceptMutationError = unknown;
+export type DisputeControllerSellerAcceptMutationVariables = {
+  id: string;
+  data: DisputeControllerSellerAcceptBody;
+};
+
+export const useDisputeControllerSellerAccept = <
+  TError = unknown,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof disputeControllerSellerAccept>>,
+      TError,
+      DisputeControllerSellerAcceptMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof orvalRequest>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof disputeControllerSellerAccept>>,
+  TError,
+  DisputeControllerSellerAcceptMutationVariables,
+  TContext
+> => {
+  return useMutation(
+    getDisputeControllerSellerAcceptMutationOptions(options),
     queryClient,
   );
 };

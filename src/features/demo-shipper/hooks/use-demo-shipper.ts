@@ -9,7 +9,9 @@ import {
   shipmentControllerSimulateBook,
   shipmentControllerWebhook,
 } from '@/shared/api/generated/shipments/shipments';
+import { orvalRequest } from '@/shared/api/orval-request';
 import { useToastStore } from '@/shared/stores/toast.store';
+import { formatPrice } from '@/shared/utils/product';
 import { useMutation } from '@tanstack/react-query';
 
 export const SAMPLE_POD_PHOTO_URL =
@@ -75,7 +77,9 @@ function subscribeLogs(callback: () => void) {
 
 export function useDemoShipper() {
   const searchParams = useSearchParams();
-  const [rwOrderCode, setRwOrderCode] = useState('');
+  const [rwOrderCode, setRwOrderCode] = useState(
+    () => searchParams.get('rw') ?? '',
+  );
   const [orderCode, setOrderCode] = useState(
     () => searchParams.get('code') ?? '',
   );
@@ -148,9 +152,40 @@ export function useDemoShipper() {
     },
   });
 
+  const simulateSettleMutation = useMutation({
+    mutationFn: (code: string) =>
+      orvalRequest<{
+        data: {
+          orderCode: string;
+          settledAmount: number;
+          alreadySettled: boolean;
+        };
+      }>({
+        url: '/api/shipments/ghn/simulate-settle',
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        data: { orderCode: code.trim() },
+      }),
+    onSuccess: (res) => {
+      const { orderCode: code, settledAmount, alreadySettled } = res.data;
+      useToastStore.getState().addToast({
+        type: 'success',
+        title: alreadySettled
+          ? `${code} is already settled (${formatPrice(settledAmount)})`
+          : `${code} fast-forwarded +72h & settled (${formatPrice(settledAmount)})`,
+        description: 'Funds are now available in Seller Funds.',
+      });
+    },
+  });
+
   const simulateBook = () => {
     if (!rwOrderCode.trim()) return;
     simulateBookMutation.mutate(rwOrderCode);
+  };
+
+  const simulateSettle = () => {
+    if (!rwOrderCode.trim()) return;
+    simulateSettleMutation.mutate(rwOrderCode);
   };
 
   const triggerStatus = (status: string) => {
@@ -175,6 +210,11 @@ export function useDemoShipper() {
     isSimulatingBook: simulateBookMutation.isPending,
     simulateBookError: simulateBookMutation.error
       ? getApiErrorMessage(simulateBookMutation.error)
+      : null,
+    simulateSettle,
+    isSimulatingSettle: simulateSettleMutation.isPending,
+    simulateSettleError: simulateSettleMutation.error
+      ? getApiErrorMessage(simulateSettleMutation.error)
       : null,
     orderCode,
     setOrderCode,

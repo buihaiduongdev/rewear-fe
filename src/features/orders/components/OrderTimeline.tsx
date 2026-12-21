@@ -63,7 +63,7 @@ export function OrderTimeline({
             warning: false,
           },
           {
-            label: 'In transit',
+            label: 'Shipping',
             date: eventTime('SHIPPING'),
             cancelled: false,
             warning: false,

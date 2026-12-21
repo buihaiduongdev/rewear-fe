@@ -195,6 +195,22 @@ export function useSellerOrders(
     }
   }
 
+  async function refreshOrders() {
+    await Promise.all([
+      ordersQuery.refetch(),
+      ...(expandedId
+        ? [
+            queryClient.invalidateQueries({
+              queryKey: getShipmentControllerShopViewQueryKey(
+                shopId,
+                expandedId,
+              ),
+            }),
+          ]
+        : []),
+    ]);
+  }
+
   return {
     statusFilter,
     handleFilterChange,
@@ -219,6 +235,7 @@ export function useSellerOrders(
     nowMs,
     ordersQuery,
     items: visibleItems,
+    refreshOrders,
     acceptOrder,
     rejectOrder,
     createShipment,

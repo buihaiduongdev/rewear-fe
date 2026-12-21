@@ -66,6 +66,7 @@ export function SellerOrdersSection({
     nowMs,
     items,
     ordersQuery,
+    refreshOrders,
     acceptOrder,
     rejectOrder,
     createShipment,
@@ -98,7 +99,7 @@ export function SellerOrdersSection({
         items={items}
         isLoading={!enabled || !shopId || ordersQuery.isPending}
         isError={ordersQuery.isError}
-        onRetry={() => void ordersQuery.refetch()}
+        onRetry={() => void refreshOrders()}
         error={error}
         statusFilter={statusFilter}
         onStatusFilterChange={onStatusFilterChange}

@@ -1,7 +1,7 @@
 'use client';
 
 import { AdminWorkspaceLayout } from '@/features/admin/AdminWorkspaceLayout';
-import { formatIctDateTime, shortId } from '@/modules/disputes/api';
+import { shortId } from '@/modules/disputes/api';
 import { DisputeCaseDrawer } from '@/modules/disputes/components/DisputeCaseDrawer';
 import { DisputeCaseList } from '@/modules/disputes/components/DisputeCaseList';
 import { UnderlineTabs } from '@/shared/components/marketplace/UnderlineTabs';
@@ -114,11 +114,10 @@ export function AdminDisputesPage() {
 
       <DisputeCaseDrawer
         open={Boolean(selectedCaseId)}
-        title={selectedCaseId ? `Case #${shortId(selectedCaseId)}` : ''}
-        subtitle={
-          detail
-            ? `Opened ${formatIctDateTime(detail.createdAt)}`
-            : undefined
+        title={
+          selectedCaseId
+            ? `Order ${detail?.orderCode ?? shortId(detail?.orderId ?? selectedCaseId)}`
+            : ''
         }
         onClose={() => handleSelectCase(null)}
       >

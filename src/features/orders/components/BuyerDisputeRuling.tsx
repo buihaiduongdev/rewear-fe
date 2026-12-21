@@ -19,16 +19,28 @@ export function BuyerDisputeRuling({
   canAppeal: boolean;
   onAppeal: () => void;
 }) {
+  const isSellerAccepted = decision.decidedAt === decision.appealUntil;
+
   return (
     <div className="border-rewear-border space-y-4 border bg-[#F9F9FB] p-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h4 className="text-base font-semibold">Admin ruling</h4>
+        <h4 className="text-base font-semibold">
+          {isSellerAccepted ? 'Seller accepted' : 'Admin ruling'}
+        </h4>
         <span className="bg-rewear-text text-rewear-surface px-2.5 py-1 text-xs font-semibold">
-          {DISPUTE_OUTCOME_LABELS[decision.finalOutcome ?? decision.outcome]}
+          {isSellerAccepted
+            ? (decision.finalOutcome ?? decision.outcome) === 'REQUIRE_RETURN'
+              ? 'Return & refund'
+              : 'Full refund'
+            : DISPUTE_OUTCOME_LABELS[decision.finalOutcome ?? decision.outcome]}
         </span>
       </div>
 
-      <dl className="grid gap-3 text-sm sm:grid-cols-3">
+      <dl
+        className={`grid gap-3 text-sm ${
+          isSellerAccepted ? 'sm:grid-cols-2' : 'sm:grid-cols-3'
+        }`}
+      >
         <div>
           <dt className="text-rewear-muted text-xs">Responsibility</dt>
           <dd className="mt-0.5 font-semibold">
@@ -45,19 +57,21 @@ export function BuyerDisputeRuling({
               : '0₫'}
           </dd>
         </div>
-        <div>
-          <dt className="text-rewear-muted text-xs">
-            Reconsideration deadline
-          </dt>
-          <dd className="mt-0.5 text-xs">
-            {formatIctDateTime(decision.appealUntil)}
-          </dd>
-        </div>
+        {!isSellerAccepted && (
+          <div>
+            <dt className="text-rewear-muted text-xs">
+              Reconsideration deadline
+            </dt>
+            <dd className="mt-0.5 text-xs">
+              {formatIctDateTime(decision.appealUntil)}
+            </dd>
+          </div>
+        )}
       </dl>
 
       <div className="space-y-1 text-sm">
         <p className="text-rewear-muted text-xs font-semibold">
-          Decision rationale
+          {isSellerAccepted ? 'Seller note' : 'Decision rationale'}
         </p>
         <p>{decision.finalReason ?? decision.reason}</p>
       </div>

@@ -82,6 +82,16 @@ export function SellerOrderShipmentCard({
                     Simulate ↗
                   </a>
                 )}
+              {!shipment.orderCode && order.status === 'preparing' && (
+                <a
+                  href={`/demo/shipper?rw=${encodeURIComponent(order.orderCode)}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-rewear-muted hover:text-rewear-text text-[11px] font-semibold underline"
+                >
+                  Simulate booking ↗
+                </a>
+              )}
             </div>
           </div>
 
@@ -127,14 +137,24 @@ export function SellerOrderShipmentCard({
             quoted parcel dimensions to generate a tracking code and A5 shipping
             label.
           </p>
-          <button
-            type="button"
-            disabled={busy}
-            onClick={onCreateShipment}
-            className="bg-rewear-accent text-rewear-text min-h-10 cursor-pointer px-4 text-xs font-semibold disabled:opacity-50"
-          >
-            {busy ? 'Creating shipment…' : 'Book carrier'}
-          </button>
+          <div className="flex flex-wrap items-center gap-3">
+            <button
+              type="button"
+              disabled={busy}
+              onClick={onCreateShipment}
+              className="bg-rewear-accent text-rewear-text min-h-10 cursor-pointer px-4 text-xs font-semibold disabled:opacity-50"
+            >
+              {busy ? 'Creating shipment…' : 'Book carrier'}
+            </button>
+            <a
+              href={`/demo/shipper?rw=${encodeURIComponent(order.orderCode)}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-rewear-muted hover:text-rewear-text text-xs font-semibold underline"
+            >
+              Simulate booking ↗
+            </a>
+          </div>
         </div>
       ) : (
         <p className="text-rewear-muted text-xs">

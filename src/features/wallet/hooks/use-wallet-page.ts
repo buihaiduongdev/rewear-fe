@@ -55,6 +55,14 @@ export function useWalletPage() {
   const coinBalance = coinBalanceQuery.data?.data;
   const coinHistory = coinHistoryQuery.data?.data;
 
+  const orderCodes = useMemo(
+    () => ({
+      ...(coinHistory?.orderCodes ?? {}),
+      ...(wallet?.orderCodes ?? {}),
+    }),
+    [coinHistory?.orderCodes, wallet?.orderCodes],
+  );
+
   const walletRows = useMemo(() => buildWalletRows(wallet), [wallet]);
   const coinRows = useMemo(() => buildCoinRows(coinHistory), [coinHistory]);
 
@@ -87,6 +95,7 @@ export function useWalletPage() {
     coinAvailableBalance: coinBalance?.balance ?? 0,
     walletRows,
     coinRows,
+    orderCodes,
     isLoading,
     hasError,
     isCoinHistoryPending: coinHistoryQuery.isPending,

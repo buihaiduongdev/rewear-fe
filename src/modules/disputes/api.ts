@@ -105,6 +105,7 @@ export interface ReturnView {
 export interface DisputeCaseView {
   id: string;
   orderId: string;
+  orderCode?: string;
   buyerId: string;
   shopId: string;
   state: DisputeCaseState;

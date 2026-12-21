@@ -1,5 +1,12 @@
 'use client';
 
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from '@/shared/components/ui/dialog';
 import { PrivateImageLightboxDialog } from '@/shared/components/ui/private-receipt-preview';
 
 import {
@@ -43,6 +50,13 @@ export function BuyerDisputePanel({
     setAppealTarget,
     labelTarget,
     setLabelTarget,
+    withdrawTarget,
+    setWithdrawTarget,
+    withdrawReason,
+    setWithdrawReason,
+    withdrawPending,
+    withdrawError,
+    confirmWithdraw,
     replyIssueId,
     setReplyIssueId,
     replyText,
@@ -64,8 +78,27 @@ export function BuyerDisputePanel({
 
   if (isHidden) return null;
 
+  const activeIssue =
+    detail?.issues.length === 1 && detail.issues[0]?.status === 'ACTIVE'
+      ? detail.issues[0]
+      : null;
+
   return (
-    <BuyerDisputeFrame state={detail?.state} downloadError={downloadError}>
+    <BuyerDisputeFrame
+      state={detail?.state}
+      downloadError={downloadError}
+      headerAction={
+        activeIssue ? (
+          <button
+            type="button"
+            onClick={() => setWithdrawTarget(activeIssue)}
+            className="h-8 cursor-pointer border border-red-200 bg-white px-3 text-xs font-semibold text-red-700 transition hover:border-red-400 hover:bg-red-50"
+          >
+            Withdraw dispute
+          </button>
+        ) : undefined
+      }
+    >
       {isPending ? (
         <p role="status" className="text-rewear-muted text-sm">
           Loading dispute details…
@@ -116,53 +149,84 @@ export function BuyerDisputePanel({
             return (
               <article
                 key={issue.id}
-                className="border-rewear-border space-y-5 border-t pt-5 first:border-t-0 first:pt-0"
+                className="border-rewear-border divide-rewear-border divide-y border-t pt-5 first:border-t-0 first:pt-0"
               >
-                <BuyerDisputeIssueSummary issue={issue} caseId={detail.id} />
-
-                <DisputeEvidenceList
-                  orderId={orderId}
-                  evidence={issueEvidence}
-                  onDownload={(mediaId) => void handleDownload(mediaId)}
-                />
+                <div className="flex flex-col gap-5 pb-5 sm:flex-row sm:items-start sm:justify-between">
+                  <div className="min-w-0 flex-1">
+                    <BuyerDisputeIssueSummary
+                      issue={issue}
+                      caseId={detail.id}
+                      action={
+                        !activeIssue && issue.status === 'ACTIVE' ? (
+                          <button
+                            type="button"
+                            onClick={() => setWithdrawTarget(issue)}
+                            className="h-7 cursor-pointer border border-red-200 bg-white px-2.5 text-xs font-semibold text-red-700 transition hover:border-red-400 hover:bg-red-50"
+                          >
+                            Withdraw dispute
+                          </button>
+                        ) : undefined
+                      }
+                    />
+                  </div>
+                  {issueEvidence.length > 0 && (
+                    <div className="shrink-0 sm:max-w-[260px]">
+                      <DisputeEvidenceList
+                        orderId={orderId}
+                        evidence={issueEvidence}
+                        title=""
+                        size="lg"
+                        onDownload={(mediaId) => void handleDownload(mediaId)}
+                      />
+                    </div>
+                  )}
+                </div>
 
                 {decision && (
-                  <BuyerDisputeRuling
-                    decision={decision}
-                    appeals={appeals}
-                    canAppeal={Boolean(canAppeal)}
-                    onAppeal={() => setAppealTarget(decision)}
-                  />
+                  <div className="py-5">
+                    <BuyerDisputeRuling
+                      decision={decision}
+                      appeals={appeals}
+                      canAppeal={Boolean(canAppeal)}
+                      onAppeal={() => setAppealTarget(decision)}
+                    />
+                  </div>
                 )}
 
                 {returnCase && (
-                  <BuyerDisputeReturn
-                    returnCase={returnCase}
-                    handoverPending={handoverPending}
-                    handoverError={handoverError}
-                    onViewLabel={() => setLabelTarget(returnCase)}
-                    onHandover={() => handoverReturn(returnCase.id)}
-                  />
+                  <div className="py-5">
+                    <BuyerDisputeReturn
+                      returnCase={returnCase}
+                      handoverPending={handoverPending}
+                      handoverError={handoverError}
+                      onViewLabel={() => setLabelTarget(returnCase)}
+                      onHandover={() => handoverReturn(returnCase.id)}
+                    />
+                  </div>
                 )}
 
-                <BuyerDisputeConversation
-                  orderId={orderId}
-                  issueMessages={issueMessages}
-                  evidence={detail.evidence}
-                  canReply={issue.status === 'ACTIVE'}
-                  replyOpen={replyIssueId === issue.id}
-                  replyText={replyText}
-                  replyFiles={replyFiles}
-                  replyError={replyError}
-                  replyPending={replyPending}
-                  onToggleReply={() =>
-                    setReplyIssueId(replyIssueId === issue.id ? null : issue.id)
-                  }
-                  onDownload={handleDownload}
-                  onSubmitReply={() => submitReply(issue.id)}
-                  onReplyTextChange={setReplyText}
-                  onReplyFilesChange={setReplyFiles}
-                />
+                <div className="pt-5">
+                  <BuyerDisputeConversation
+                    orderId={orderId}
+                    issueMessages={issueMessages}
+                    evidence={detail.evidence}
+                    canReply={issue.status === 'ACTIVE'}
+                    replyOpen={replyIssueId === issue.id}
+                    replyText={replyText}
+                    replyFiles={replyFiles}
+                    replyError={replyError}
+                    replyPending={replyPending}
+                    onToggleReply={() =>
+                      setReplyIssueId(
+                        replyIssueId === issue.id ? null : issue.id,
+                      )
+                    }
+                    onDownload={handleDownload}
+                    onSubmitReply={() => submitReply(issue.id)}
+                    onReplyTextChange={setReplyText}
+                    onReplyFilesChange={setReplyFiles}
+                  />
+                </div>
               </article>
             );
           })}
@@ -186,6 +250,71 @@ export function BuyerDisputePanel({
         shopName={shopName}
         onClose={() => setLabelTarget(null)}
       />
+
+      <Dialog
+        open={Boolean(withdrawTarget)}
+        onOpenChange={(open) => {
+          if (!open && !withdrawPending) {
+            setWithdrawTarget(null);
+            setWithdrawReason('');
+          }
+        }}
+      >
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Withdraw this dispute?</DialogTitle>
+            <DialogDescription>
+              This closes your dispute immediately and returns the order to its
+              previous status. Once withdrawn, it cannot be reopened.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4 pt-2">
+            <div className="space-y-1.5">
+              <label
+                htmlFor="withdraw-dispute-reason"
+                className="text-xs font-semibold"
+              >
+                Reason (optional)
+              </label>
+              <input
+                id="withdraw-dispute-reason"
+                type="text"
+                value={withdrawReason}
+                onChange={(e) => setWithdrawReason(e.target.value)}
+                placeholder="e.g. Opened by mistake, resolved with seller"
+                maxLength={1000}
+                className="border-rewear-border bg-rewear-surface focus:border-rewear-text min-h-10 w-full border px-3 text-sm outline-none"
+              />
+            </div>
+            {withdrawError && (
+              <p role="alert" className="text-xs text-[#BA1A1A]">
+                {withdrawError}
+              </p>
+            )}
+            <div className="flex justify-end gap-2">
+              <button
+                type="button"
+                disabled={withdrawPending}
+                onClick={() => {
+                  setWithdrawTarget(null);
+                  setWithdrawReason('');
+                }}
+                className="border-rewear-border min-h-10 cursor-pointer border px-4 text-xs font-semibold disabled:opacity-50"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={withdrawPending}
+                onClick={confirmWithdraw}
+                className="bg-rewear-text text-rewear-surface min-h-10 cursor-pointer px-4 text-xs font-semibold disabled:opacity-50"
+              >
+                {withdrawPending ? 'Withdrawing…' : 'Confirm withdraw'}
+              </button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
 
       <PrivateImageLightboxDialog
         url={evidencePreviewUrl}

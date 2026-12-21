@@ -35,6 +35,7 @@ export function SellerReturnRulingCard({
   onSubmitAppeal: (decisionId: string) => void;
 }) {
   const refundAmount = decision.finalRefundAmount ?? decision.refundAmount;
+  const isSellerAccepted = decision.decidedAt === decision.appealUntil;
   const canAppeal = canRequestDisputeAppeal(
     issueStatus,
     decision,
@@ -44,11 +45,14 @@ export function SellerReturnRulingCard({
   );
 
   return (
-    <div className="border-rewear-border space-y-3 rounded-lg border bg-[#F9F9FB] p-4 text-sm">
+    <div className="border-rewear-border space-y-3 border bg-[#F9F9FB] p-4 text-sm">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="font-semibold">
-          Admin ruling:{' '}
-          {DISPUTE_OUTCOME_LABELS[decision.finalOutcome ?? decision.outcome]}
+          {isSellerAccepted
+            ? (decision.finalOutcome ?? decision.outcome) === 'REQUIRE_RETURN'
+              ? 'Seller accepted · Return & refund'
+              : 'Seller accepted · Full refund'
+            : `Admin ruling: ${DISPUTE_OUTCOME_LABELS[decision.finalOutcome ?? decision.outcome]}`}
         </span>
         {refundAmount != null && (
           <span className="font-bold tabular-nums">

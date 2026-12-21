@@ -142,5 +142,6 @@ export const CoinControllerHistoryResponse = zod.object({
           .regex(coinControllerHistoryResponseDataRefundsItemCreatedAtRegExp),
       }),
     ),
+    orderCodes: zod.record(zod.string(), zod.string()).optional(),
   }),
 });

@@ -13,6 +13,7 @@ import {
   disputeControllerCaseDetail,
   disputeControllerConfirmReturnReceipt,
   disputeControllerReply,
+  disputeControllerSellerAccept,
   disputeControllerShop,
   disputeControllerSubmitAppeal,
 } from '@/shared/api/generated/disputes/disputes';
@@ -36,9 +37,15 @@ export function useSellerReturns({
   const [selectedCase, setSelectedCase] = useState<DisputeCaseView | null>(
     null,
   );
+  const [page, setPage] = useState(1);
+  const [limit, setLimitState] = useState(10);
+  const [search, setSearchState] = useState('');
   const [replyText, setReplyText] = useState('');
   const [replyFiles, setReplyFiles] = useState<File[]>([]);
   const [appealReason, setAppealReason] = useState('');
+  const [acceptTargetId, setAcceptTargetId] = useState<string | null>(null);
+  const [acceptReason, setAcceptReason] = useState('');
+  const [acceptRequireReturn, setAcceptRequireReturn] = useState(false);
   const [actionError, setActionError] = useState('');
   const [renderedAt] = useState(() => Date.now());
 
@@ -57,9 +64,41 @@ export function useSellerReturns({
   });
 
   const cases = (listQuery.data?.data ?? []) as unknown as DisputeCaseView[];
-  const filteredCases = cases.filter((c) =>
-    filter === 'ALL' ? true : c.state === filter,
+  const query = search.trim().toLowerCase();
+  const filteredCases = cases.filter((c) => {
+    if (filter !== 'ALL' && c.state !== filter) return false;
+    if (!query) return true;
+    const haystack = [
+      c.orderCode ?? '',
+      c.orderId,
+      c.id,
+      ...c.issues.map((i) => `${i.productTitle ?? ''} ${i.description}`),
+    ]
+      .join(' ')
+      .toLowerCase();
+    return haystack.includes(query);
+  });
+  const totalPages = Math.max(1, Math.ceil(filteredCases.length / limit));
+  const safePage = Math.min(page, totalPages);
+  const paginatedCases = filteredCases.slice(
+    (safePage - 1) * limit,
+    safePage * limit,
   );
+
+  const handleFilterChange = (next: (typeof RETURN_FILTER_TABS)[number]) => {
+    void setFilter(next);
+    setPage(1);
+  };
+
+  const setSearch = (next: string) => {
+    setSearchState(next);
+    setPage(1);
+  };
+
+  const setLimit = (nextLimit: number) => {
+    setLimitState(nextLimit);
+    setPage(1);
+  };
 
   const replyMutation = useMutation({
     mutationFn: async (input: {
@@ -115,6 +154,28 @@ export function useSellerReturns({
     },
   });
 
+  const sellerAcceptMutation = useMutation({
+    mutationFn: (input: {
+      issueId: string;
+      reason: string;
+      requireReturn: boolean;
+    }) =>
+      disputeControllerSellerAccept(input.issueId, {
+        ...(input.reason.trim() ? { reason: input.reason.trim() } : {}),
+        ...(input.requireReturn ? { requireReturn: true } : {}),
+      }),
+    onSuccess: async () => {
+      setAcceptTargetId(null);
+      setAcceptReason('');
+      setAcceptRequireReturn(false);
+      setActionError('');
+      await Promise.all([listQuery.refetch(), detailQuery.refetch()]);
+    },
+    onError: (err) => {
+      setActionError(getApiErrorMessage(err));
+    },
+  });
+
   const evidencePreview = usePrivateImageLightbox(
     (mediaId) =>
       getDisputeEvidenceUrl(
@@ -154,11 +215,19 @@ export function useSellerReturns({
 
   return {
     filter,
-    setFilter,
+    setFilter: handleFilterChange,
     selectedCase,
     selectCase,
     cases,
-    filteredCases,
+    filteredCases: paginatedCases,
+    totalFilteredCount: filteredCases.length,
+    page: safePage,
+    totalPages,
+    limit,
+    setPage,
+    setLimit,
+    search,
+    setSearch,
     isListPending: listQuery.isPending,
     isListError: listQuery.isError,
     refetchList: () => void listQuery.refetch(),
@@ -179,6 +248,21 @@ export function useSellerReturns({
     isConfirmingReceipt: confirmReceiptMutation.isPending,
     confirmReceipt: (returnId: string) =>
       confirmReceiptMutation.mutate(returnId),
+    acceptTargetId,
+    setAcceptTargetId,
+    acceptReason,
+    setAcceptReason,
+    acceptRequireReturn,
+    setAcceptRequireReturn,
+    isAcceptingDispute: sellerAcceptMutation.isPending,
+    confirmSellerAccept: () => {
+      if (!acceptTargetId) return;
+      sellerAcceptMutation.mutate({
+        issueId: acceptTargetId,
+        reason: acceptReason,
+        requireReturn: acceptRequireReturn,
+      });
+    },
     actionError,
     renderedAt,
     evidencePreviewUrl: evidencePreview.data,

@@ -35,12 +35,16 @@ import type {
   DisputeControllerRefundView200,
   DisputeControllerReply200,
   DisputeControllerReplyBody,
+  DisputeControllerSellerAccept200,
+  DisputeControllerSellerAcceptBody,
   DisputeControllerShop200,
   DisputeControllerShopParams,
   DisputeControllerSubmitAppeal200,
   DisputeControllerSubmitAppealBody,
   DisputeControllerUpdateReturnStatus200,
   DisputeControllerUpdateReturnStatusBody,
+  DisputeControllerWithdraw200,
+  DisputeControllerWithdrawBody,
 } from '../../models/index';
 import { orvalRequest } from '../../orval-request';
 
@@ -100,6 +104,38 @@ export const disputeControllerReply = (
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       data: disputeControllerReplyBody,
+    },
+    options,
+  );
+};
+export const disputeControllerWithdraw = (
+  id: string,
+  disputeControllerWithdrawBody: DisputeControllerWithdrawBody,
+  options?: SecondParameter<typeof orvalRequest<DisputeControllerWithdraw200>>,
+) => {
+  return orvalRequest<DisputeControllerWithdraw200>(
+    {
+      url: `/api/dispute-issues/${id}/withdraw`,
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      data: disputeControllerWithdrawBody,
+    },
+    options,
+  );
+};
+export const disputeControllerSellerAccept = (
+  id: string,
+  disputeControllerSellerAcceptBody: DisputeControllerSellerAcceptBody,
+  options?: SecondParameter<
+    typeof orvalRequest<DisputeControllerSellerAccept200>
+  >,
+) => {
+  return orvalRequest<DisputeControllerSellerAccept200>(
+    {
+      url: `/api/dispute-issues/${id}/seller-accept`,
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      data: disputeControllerSellerAcceptBody,
     },
     options,
   );
@@ -330,6 +366,12 @@ export type DisputeControllerOpenResult = NonNullable<
 >;
 export type DisputeControllerReplyResult = NonNullable<
   Awaited<ReturnType<typeof disputeControllerReply>>
+>;
+export type DisputeControllerWithdrawResult = NonNullable<
+  Awaited<ReturnType<typeof disputeControllerWithdraw>>
+>;
+export type DisputeControllerSellerAcceptResult = NonNullable<
+  Awaited<ReturnType<typeof disputeControllerSellerAccept>>
 >;
 export type DisputeControllerDetailResult = NonNullable<
   Awaited<ReturnType<typeof disputeControllerDetail>>
