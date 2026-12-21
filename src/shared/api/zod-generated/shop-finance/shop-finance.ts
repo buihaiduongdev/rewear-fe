@@ -352,6 +352,7 @@ export const ShopFinanceControllerViewFinanceResponse = zod.object({
           'PAYOS_FUNDED_HELD',
           'WALLET_FUNDED_HELD',
           'COD_SHIPPING_DEBIT',
+          'RETURN_SHIPPING_DEBIT',
         ]),
         amount: zod
           .int()

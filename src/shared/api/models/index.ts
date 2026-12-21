@@ -8712,6 +8712,182 @@ export type DisputeControllerReply200 = {
   data: DisputeControllerReply200Data;
 };
 
+export type DisputeControllerWithdrawBody = {
+  /**
+   * @minLength 1
+   * @maxLength 1000
+   */
+  reason?: string;
+  requireReturn?: boolean;
+};
+
+export type DisputeControllerWithdraw200StatusCode =
+  (typeof DisputeControllerWithdraw200StatusCode)[keyof typeof DisputeControllerWithdraw200StatusCode];
+
+export const DisputeControllerWithdraw200StatusCode = {
+  NUMBER_200: 200,
+} as const;
+
+export type DisputeControllerWithdraw200DataKind =
+  (typeof DisputeControllerWithdraw200DataKind)[keyof typeof DisputeControllerWithdraw200DataKind];
+
+export const DisputeControllerWithdraw200DataKind = {
+  WRONG_ITEM: 'WRONG_ITEM',
+  NOT_AS_DESCRIBED: 'NOT_AS_DESCRIBED',
+  MISSING_ITEM: 'MISSING_ITEM',
+  TRANSIT_DAMAGE: 'TRANSIT_DAMAGE',
+} as const;
+
+export type DisputeControllerWithdraw200DataStatus =
+  (typeof DisputeControllerWithdraw200DataStatus)[keyof typeof DisputeControllerWithdraw200DataStatus];
+
+export const DisputeControllerWithdraw200DataStatus = {
+  ACTIVE: 'ACTIVE',
+  AWAITING_APPEAL: 'AWAITING_APPEAL',
+  APPEAL_REVIEW: 'APPEAL_REVIEW',
+  AWAITING_EXECUTION: 'AWAITING_EXECUTION',
+  RESOLVED_NO_REFUND: 'RESOLVED_NO_REFUND',
+  RESOLVED_REFUND: 'RESOLVED_REFUND',
+} as const;
+
+export type DisputeControllerWithdraw200Data = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  caseId: string;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  productId: string;
+  productTitle?: string;
+  kind: DisputeControllerWithdraw200DataKind;
+  description: string;
+  /** @items.pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  mediaIds: string[];
+  status: DisputeControllerWithdraw200DataStatus;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
+  sellerRespondBy: string;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
+  reviewDueAt: string;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
+  maxReviewDueAt: string;
+  /**
+   * @nullable
+   * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
+   */
+  extendedAt: string | null;
+  /** @nullable */
+  extensionReason: string | null;
+  reviewOverdue: boolean;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
+  createdAt: string;
+};
+
+export type DisputeControllerWithdraw200 = {
+  statusCode: DisputeControllerWithdraw200StatusCode;
+  message: string;
+  data: DisputeControllerWithdraw200Data;
+};
+
+export type DisputeControllerSellerAcceptBody = {
+  /**
+   * @minLength 1
+   * @maxLength 1000
+   */
+  reason?: string;
+  requireReturn?: boolean;
+};
+
+export type DisputeControllerSellerAccept200StatusCode =
+  (typeof DisputeControllerSellerAccept200StatusCode)[keyof typeof DisputeControllerSellerAccept200StatusCode];
+
+export const DisputeControllerSellerAccept200StatusCode = {
+  NUMBER_200: 200,
+} as const;
+
+export type DisputeControllerSellerAccept200DataOutcome =
+  (typeof DisputeControllerSellerAccept200DataOutcome)[keyof typeof DisputeControllerSellerAccept200DataOutcome];
+
+export const DisputeControllerSellerAccept200DataOutcome = {
+  UPHOLD_CLAIM: 'UPHOLD_CLAIM',
+  REJECT_CLAIM: 'REJECT_CLAIM',
+  REQUIRE_RETURN: 'REQUIRE_RETURN',
+} as const;
+
+export type DisputeControllerSellerAccept200DataResponsibility =
+  (typeof DisputeControllerSellerAccept200DataResponsibility)[keyof typeof DisputeControllerSellerAccept200DataResponsibility];
+
+export const DisputeControllerSellerAccept200DataResponsibility = {
+  SELLER: 'SELLER',
+  BUYER: 'BUYER',
+  CARRIER: 'CARRIER',
+  UNDETERMINED: 'UNDETERMINED',
+} as const;
+
+/**
+ * @nullable
+ */
+export type DisputeControllerSellerAccept200DataFinalOutcome =
+  | (typeof DisputeControllerSellerAccept200DataFinalOutcome)[keyof typeof DisputeControllerSellerAccept200DataFinalOutcome]
+  | null;
+
+export const DisputeControllerSellerAccept200DataFinalOutcome = {
+  UPHOLD_CLAIM: 'UPHOLD_CLAIM',
+  REJECT_CLAIM: 'REJECT_CLAIM',
+  REQUIRE_RETURN: 'REQUIRE_RETURN',
+} as const;
+
+export type DisputeControllerSellerAccept200Data = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  issueId: string;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  actorId: string;
+  outcome: DisputeControllerSellerAccept200DataOutcome;
+  responsibility: DisputeControllerSellerAccept200DataResponsibility;
+  reason: string;
+  /**
+   * @minimum 0
+   * @maximum 9007199254740991
+   */
+  itemPrice: number;
+  /**
+   * @minimum 0
+   * @maximum 9007199254740991
+   * @nullable
+   */
+  refundAmount: number | null;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
+  decidedAt: string;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
+  appealUntil: string;
+  /**
+   * @nullable
+   * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
+   */
+  finalizedAt: string | null;
+  /** @nullable */
+  finalOutcome: DisputeControllerSellerAccept200DataFinalOutcome;
+  /**
+   * @minimum 0
+   * @maximum 9007199254740991
+   * @nullable
+   */
+  finalRefundAmount: number | null;
+  /** @nullable */
+  finalReason: string | null;
+  /**
+   * @nullable
+   * @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
+   */
+  finalActorId: string | null;
+};
+
+export type DisputeControllerSellerAccept200 = {
+  statusCode: DisputeControllerSellerAccept200StatusCode;
+  message: string;
+  data: DisputeControllerSellerAccept200Data;
+};
+
 export type DisputeControllerDetailParams = {
   /**
    * @minimum 0
@@ -8983,6 +9159,7 @@ export type DisputeControllerDetail200Data = {
   id: string;
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
   orderId: string;
+  orderCode?: string;
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
   buyerId: string;
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
@@ -9085,6 +9262,7 @@ export type DisputeControllerMine200DataItem = {
   id: string;
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
   orderId: string;
+  orderCode?: string;
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
   buyerId: string;
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
@@ -9372,6 +9550,7 @@ export type DisputeControllerCaseDetail200Data = {
   id: string;
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
   orderId: string;
+  orderCode?: string;
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
   buyerId: string;
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
@@ -9474,6 +9653,7 @@ export type DisputeControllerShop200DataItem = {
   id: string;
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
   orderId: string;
+  orderCode?: string;
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
   buyerId: string;
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
@@ -9571,6 +9751,7 @@ export type DisputeControllerAdminList200DataItem = {
   id: string;
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
   orderId: string;
+  orderCode?: string;
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
   buyerId: string;
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
@@ -9858,6 +10039,7 @@ export type DisputeControllerAdminDetail200Data = {
   id: string;
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
   orderId: string;
+  orderCode?: string;
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
   buyerId: string;
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
@@ -11811,6 +11993,7 @@ export const ShopFinanceControllerViewFinance200DataEntriesItemType = {
   PAYOS_FUNDED_HELD: 'PAYOS_FUNDED_HELD',
   WALLET_FUNDED_HELD: 'WALLET_FUNDED_HELD',
   COD_SHIPPING_DEBIT: 'COD_SHIPPING_DEBIT',
+  RETURN_SHIPPING_DEBIT: 'RETURN_SHIPPING_DEBIT',
 } as const;
 
 export type ShopFinanceControllerViewFinance200DataEntriesItem = {

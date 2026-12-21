@@ -37,7 +37,7 @@ import {
   getOrderStatusVariant,
 } from '@/shared/utils/order-status';
 import { formatPrice } from '@/shared/utils/product';
-import { ExternalLink } from 'lucide-react';
+import { ExternalLink, RefreshCw } from 'lucide-react';
 
 export interface WorkspaceOrdersViewProps {
   searchId: string;
@@ -343,9 +343,27 @@ export function WorkspaceOrdersView({
                     <span>Close</span>
                     <span aria-hidden="true">×</span>
                   </button>
-                  <Badge variant={getOrderStatusVariant(selectedOrder.status)}>
-                    {getSellerOrderStatusLabel(selectedOrder.status)}
-                  </Badge>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={onRetry}
+                      disabled={pagination?.isFetching}
+                      className="border-rewear-border text-rewear-muted hover:border-rewear-text hover:text-rewear-text inline-flex h-8 cursor-pointer items-center gap-1.5 border px-2.5 text-xs font-medium transition disabled:cursor-wait disabled:opacity-60"
+                      aria-label="Refresh order details"
+                    >
+                      <RefreshCw
+                        size={12}
+                        className={
+                          pagination?.isFetching ? 'animate-spin' : undefined
+                        }
+                        aria-hidden="true"
+                      />
+                      <span>Refresh</span>
+                    </button>
+                    <Badge variant={getOrderStatusVariant(selectedOrder.status)}>
+                      {getSellerOrderStatusLabel(selectedOrder.status)}
+                    </Badge>
+                  </div>
                 </div>
                 <DialogHeader className="gap-1">
                   <DialogTitle className="flex items-center gap-2 text-[24px] leading-[30px] font-semibold tracking-[-0.02em]">

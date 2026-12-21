@@ -117,28 +117,18 @@ export function BuyerOrderDetailContent({
           )}
         </section>
       )}
-      {address.length > 0 && (
-        <section className="bg-rewear-soft space-y-2 px-5 py-4">
-          <h2 className="font-semibold">Delivery address</h2>
-          {address.map((line) => (
-            <p key={line} className="text-sm sm:text-base">
-              {line}
-            </p>
-          ))}
-        </section>
-      )}
-
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(280px,416px)]">
         <BuyerOrderItems order={order} />
         <BuyerOrderSummary order={order} actions={actions} detail={detail} />
       </div>
-      {showShipment && (
-        <BuyerOrderShipment
-          shipment={actions.shipment}
-          label={order.deliveryObservedAt ? 'Delivered' : status.label}
-        />
-      )}
-      <DeliveryProofCard evidence={order.deliveryEvidence} />
+      <BuyerOrderShipment
+        addressLines={address}
+        showShipment={showShipment}
+        shipment={actions.shipment}
+        label={order.deliveryObservedAt ? 'Delivered' : status.label}
+        deliveryEvidence={order.deliveryEvidence}
+      />
+      {!showShipment && <DeliveryProofCard evidence={order.deliveryEvidence} />}
       {!hasActiveDispute && canHaveDisputeHistory && (
         <BuyerDisputePanel
           orderId={order.id}

@@ -4,20 +4,19 @@ import {
   type ReturnView,
 } from '@/modules/disputes/api';
 import { getApiErrorMessage } from '@/shared/api/api-error';
+import { CopyButton } from '@/shared/components/ui/copy-button';
 import { PackageCheck } from 'lucide-react';
 
 export function BuyerDisputeReturn({
   returnCase,
-  handoverPending,
   handoverError,
   onViewLabel,
-  onHandover,
 }: {
   returnCase: ReturnView;
-  handoverPending: boolean;
-  handoverError: Error | null;
+  handoverPending?: boolean;
+  handoverError?: Error | null;
   onViewLabel: () => void;
-  onHandover: () => void;
+  onHandover?: () => void;
 }) {
   return (
     <div className="border-rewear-border bg-rewear-surface space-y-4 border p-5">
@@ -44,8 +43,14 @@ export function BuyerDisputeReturn({
           <dt className="text-rewear-muted text-xs">
             Return waybill / tracking
           </dt>
-          <dd className="mt-0.5 text-xs font-bold">
-            {returnCase.labelCode ?? 'Pending admin carrier booking'}
+          <dd className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs font-bold">
+            <span>{returnCase.labelCode ?? 'Pending carrier booking'}</span>
+            {returnCase.labelCode && (
+              <CopyButton
+                value={returnCase.labelCode}
+                label="return tracking code"
+              />
+            )}
           </dd>
         </div>
         <div>
@@ -88,20 +93,10 @@ export function BuyerDisputeReturn({
         <button
           type="button"
           onClick={onViewLabel}
-          className="border-rewear-border hover:bg-rewear-soft min-h-11 border px-4 text-sm font-semibold"
+          className="border-rewear-border hover:bg-rewear-soft min-h-10 cursor-pointer border px-4 text-xs font-semibold"
         >
           View return shipping details
         </button>
-        {returnCase.state === 'AWAITING_HANDOVER' && (
-          <button
-            type="button"
-            disabled={handoverPending}
-            onClick={onHandover}
-            className="bg-rewear-accent text-rewear-text hover:bg-rewear-accent/90 min-h-11 px-4 text-sm font-semibold disabled:opacity-50"
-          >
-            {handoverPending ? 'Confirming…' : 'Confirm parcel handed over'}
-          </button>
-        )}
       </div>
     </div>
   );

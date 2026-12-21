@@ -1,8 +1,15 @@
 'use client';
 
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from '@/shared/components/ui/dialog';
 import { PrivateImageLightboxDialog } from '@/shared/components/ui/private-receipt-preview';
 
-import { formatIctDateTime, shortId } from '@/modules/disputes/api';
+import { shortId } from '@/modules/disputes/api';
 import { DisputeCaseDrawer } from '@/modules/disputes/components/DisputeCaseDrawer';
 import { DisputeCaseList } from '@/modules/disputes/components/DisputeCaseList';
 
@@ -44,6 +51,14 @@ export function SellerReturnsSection({
     submitAppeal,
     isConfirmingReceipt,
     confirmReceipt,
+    acceptTargetId,
+    setAcceptTargetId,
+    acceptReason,
+    setAcceptReason,
+    acceptRequireReturn,
+    setAcceptRequireReturn,
+    isAcceptingDispute,
+    confirmSellerAccept,
     actionError,
     renderedAt,
     evidencePreviewUrl,
@@ -115,11 +130,10 @@ export function SellerReturnsSection({
 
       <DisputeCaseDrawer
         open={Boolean(selectedCase)}
-        title={selectedCase ? `Case #${shortId(selectedCase.id)}` : ''}
-        subtitle={
+        title={
           selectedCase
-            ? `Opened ${formatIctDateTime(selectedCase.createdAt)}`
-            : undefined
+            ? `Order ${detail?.orderCode ?? selectedCase.orderCode ?? shortId(selectedCase.orderId)}`
+            : ''
         }
         onClose={() => selectCase(null)}
       >
@@ -167,6 +181,7 @@ export function SellerReturnsSection({
                 onSubmitAppeal={submitAppeal}
                 isConfirmingReceipt={isConfirmingReceipt}
                 onConfirmReceipt={confirmReceipt}
+                onOpenAcceptDispute={setAcceptTargetId}
                 onDownload={handleDownload}
               />
             ))}
@@ -180,6 +195,109 @@ export function SellerReturnsSection({
         description="Private dispute evidence image"
         onClose={closeEvidencePreview}
       />
+
+      <Dialog
+        open={Boolean(acceptTargetId)}
+        onOpenChange={(open) => {
+          if (!open && !isAcceptingDispute) {
+            setAcceptTargetId(null);
+            setAcceptReason('');
+            setAcceptRequireReturn(false);
+          }
+        }}
+      >
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Accept claim</DialogTitle>
+            <DialogDescription className="sr-only">
+              Choose how to resolve this dispute.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4 pt-2">
+            <fieldset className="space-y-2">
+              <label className="border-rewear-border flex cursor-pointer items-start gap-2.5 border p-3 text-xs">
+                <input
+                  type="radio"
+                  name="seller-accept-mode"
+                  checked={!acceptRequireReturn}
+                  onChange={() => setAcceptRequireReturn(false)}
+                  className="mt-0.5"
+                />
+                <span>
+                  <span className="block font-semibold">Refund now</span>
+                  <span className="text-rewear-muted">No return required</span>
+                </span>
+              </label>
+              <label
+                className={`border-rewear-border flex items-start gap-2.5 border p-3 text-xs ${
+                  detail?.issues.find((i) => i.id === acceptTargetId)?.kind ===
+                  'MISSING_ITEM'
+                    ? 'cursor-not-allowed opacity-50'
+                    : 'cursor-pointer'
+                }`}
+              >
+                <input
+                  type="radio"
+                  name="seller-accept-mode"
+                  disabled={
+                    detail?.issues.find((i) => i.id === acceptTargetId)
+                      ?.kind === 'MISSING_ITEM'
+                  }
+                  checked={acceptRequireReturn}
+                  onChange={() => setAcceptRequireReturn(true)}
+                  className="mt-0.5"
+                />
+                <span>
+                  <span className="block font-semibold">Return &amp; refund</span>
+                  <span className="text-rewear-muted">
+                    Refunds automatically once item returns
+                  </span>
+                </span>
+              </label>
+            </fieldset>
+
+            <div className="space-y-1.5">
+              <label
+                htmlFor="seller-accept-dispute-reason"
+                className="text-xs font-semibold"
+              >
+                Note (optional)
+              </label>
+              <input
+                id="seller-accept-dispute-reason"
+                type="text"
+                value={acceptReason}
+                onChange={(e) => setAcceptReason(e.target.value)}
+                placeholder="Optional note for buyer"
+                maxLength={1000}
+                className="border-rewear-border bg-rewear-surface focus:border-rewear-text min-h-10 w-full border px-3 text-sm outline-none"
+              />
+            </div>
+            <div className="flex justify-end gap-2">
+              <button
+                type="button"
+                disabled={isAcceptingDispute}
+                onClick={() => {
+                  setAcceptTargetId(null);
+                  setAcceptReason('');
+                  setAcceptRequireReturn(false);
+                }}
+                className="border-rewear-border min-h-10 cursor-pointer border px-4 text-xs font-semibold disabled:opacity-50"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={isAcceptingDispute}
+                onClick={confirmSellerAccept}
+                className="bg-rewear-text text-rewear-surface min-h-10 cursor-pointer px-4 text-xs font-semibold disabled:opacity-50"
+              >
+                {isAcceptingDispute ? 'Processing…' : 'Confirm'}
+              </button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
     </section>
   );
 }

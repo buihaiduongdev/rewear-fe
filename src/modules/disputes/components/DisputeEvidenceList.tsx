@@ -14,11 +14,13 @@ function DisputeEvidenceItem({
   orderId,
   evidence,
   isAdmin = false,
+  sizeClassName = 'size-20',
   onDownload,
 }: {
   orderId: string;
   evidence: DisputeEvidenceView;
   isAdmin?: boolean;
+  sizeClassName?: string;
   onDownload: (evidenceId: string) => void;
 }) {
   const isImage = evidence.mimeType?.startsWith('image/');
@@ -50,7 +52,7 @@ function DisputeEvidenceItem({
         type="button"
         onClick={() => onDownload(evidence.id)}
         title={`Open ${label}`}
-        className="border-rewear-border hover:border-rewear-text/50 group relative size-20 overflow-hidden rounded-lg border transition-colors"
+        className={`border-rewear-border hover:border-rewear-text/50 group relative ${sizeClassName} overflow-hidden border transition-colors`}
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
@@ -66,7 +68,7 @@ function DisputeEvidenceItem({
     <button
       type="button"
       onClick={() => onDownload(evidence.id)}
-      className="border-rewear-border hover:bg-rewear-soft inline-flex min-h-11 items-center gap-2 rounded-lg border px-3 text-xs font-semibold"
+      className="border-rewear-border hover:bg-rewear-soft inline-flex min-h-11 items-center gap-2 border px-3 text-xs font-semibold"
     >
       {isVideo ? <Film size={14} /> : <FileText size={14} />}
       <span>{label}</span>
@@ -79,15 +81,24 @@ export function DisputeEvidenceList({
   evidence,
   title = 'Submitted evidence',
   isAdmin = false,
+  size = 'md',
   onDownload,
 }: {
   orderId: string;
   evidence: DisputeEvidenceView[];
   title?: string;
   isAdmin?: boolean;
+  size?: 'md' | 'lg';
   onDownload: (evidenceId: string) => void;
 }) {
   if (evidence.length === 0) return null;
+
+  const sizeClassName =
+    size === 'lg'
+      ? evidence.length === 1
+        ? 'size-32 sm:size-36'
+        : 'size-24'
+      : 'size-20';
 
   return (
     <div className="space-y-2">
@@ -99,6 +110,7 @@ export function DisputeEvidenceList({
             orderId={orderId}
             evidence={ev}
             isAdmin={isAdmin}
+            sizeClassName={sizeClassName}
             onDownload={onDownload}
           />
         ))}

@@ -113,65 +113,102 @@ export function DemoShipperPage() {
               type="text"
               value={orderCode}
               onChange={(e) => setOrderCode(e.target.value)}
-              placeholder="e.g. SIM-... or GY3K..."
+              placeholder="e.g. SIM-..., GY3K..., or RET-... (dispute return)"
               className="border-rewear-border bg-rewear-soft/50 text-rewear-text placeholder:text-rewear-muted focus:border-rewear-text h-10 w-full border px-3.5 text-sm font-medium outline-none"
             />
           </div>
 
-          <div className="space-y-1.5">
-            <div className="flex items-center justify-between gap-2">
-              <label
-                htmlFor="shipper-pod-url"
-                className="block text-sm font-semibold"
-              >
-                Delivery proof URL
-              </label>
-              <button
-                type="button"
-                onClick={() => setEvidenceUrl(SAMPLE_POD_PHOTO_URL)}
-                className="text-rewear-muted hover:text-rewear-text cursor-pointer text-xs font-semibold underline"
-              >
-                Use sample
-              </button>
-            </div>
-            <input
-              id="shipper-pod-url"
-              type="url"
-              value={evidenceUrl}
-              onChange={(e) => setEvidenceUrl(e.target.value)}
-              placeholder="Optional (sent on Delivered)"
-              className="border-rewear-border bg-rewear-soft/50 text-rewear-text placeholder:text-rewear-muted focus:border-rewear-text h-10 w-full border px-3.5 text-sm outline-none"
-            />
-            {/^https?:\/\//i.test(evidenceUrl.trim()) && (
-              <div className="pt-1">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={evidenceUrl.trim()}
-                  alt="Delivery proof preview"
-                  className="border-rewear-border h-24 w-36 border object-cover"
-                />
-              </div>
-            )}
-          </div>
-
-          <div className="grid gap-2.5 sm:grid-cols-2">
-            {SHIPPER_STATUS_ACTIONS.map((action) => {
-              const isBusy = isPending && pendingStatus === action.status;
-              return (
+          {orderCode.trim().toUpperCase().startsWith('RET-') ? (
+            <div className="space-y-3">
+              <p className="text-rewear-muted text-xs">
+                Dispute return parcel detected. Simulating delivery to shop
+                automatically completes the return and refunds the buyer.
+              </p>
+              <div className="grid gap-2.5 sm:grid-cols-2">
                 <Button
-                  key={action.status}
                   type="button"
                   variant="outline"
                   size="lg"
                   disabled={!orderCode.trim() || isPending}
-                  onClick={() => triggerStatus(action.status)}
+                  onClick={() => triggerStatus('picked')}
                   className="w-full"
                 >
-                  {isBusy ? 'Sending…' : action.label}
+                  {isPending && pendingStatus === 'picked'
+                    ? 'Sending…'
+                    : '1. Return picked up'}
                 </Button>
-              );
-            })}
-          </div>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="lg"
+                  disabled={!orderCode.trim() || isPending}
+                  onClick={() => triggerStatus('delivered')}
+                  className="w-full"
+                >
+                  {isPending && pendingStatus === 'delivered'
+                    ? 'Sending…'
+                    : '2. Return received by shop (auto-refund)'}
+                </Button>
+              </div>
+            </div>
+          ) : (
+            <>
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-between gap-2">
+                  <label
+                    htmlFor="shipper-pod-url"
+                    className="block text-sm font-semibold"
+                  >
+                    Delivery proof URL
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() => setEvidenceUrl(SAMPLE_POD_PHOTO_URL)}
+                    className="text-rewear-muted hover:text-rewear-text cursor-pointer text-xs font-semibold underline"
+                  >
+                    Use sample
+                  </button>
+                </div>
+                <input
+                  id="shipper-pod-url"
+                  type="url"
+                  value={evidenceUrl}
+                  onChange={(e) => setEvidenceUrl(e.target.value)}
+                  placeholder="Optional (sent on Delivered)"
+                  className="border-rewear-border bg-rewear-soft/50 text-rewear-text placeholder:text-rewear-muted focus:border-rewear-text h-10 w-full border px-3.5 text-sm outline-none"
+                />
+                {/^https?:\/\//i.test(evidenceUrl.trim()) && (
+                  <div className="pt-1">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={evidenceUrl.trim()}
+                      alt="Delivery proof preview"
+                      className="border-rewear-border h-24 w-36 border object-cover"
+                    />
+                  </div>
+                )}
+              </div>
+
+              <div className="grid gap-2.5 sm:grid-cols-2">
+                {SHIPPER_STATUS_ACTIONS.map((action) => {
+                  const isBusy = isPending && pendingStatus === action.status;
+                  return (
+                    <Button
+                      key={action.status}
+                      type="button"
+                      variant="outline"
+                      size="lg"
+                      disabled={!orderCode.trim() || isPending}
+                      onClick={() => triggerStatus(action.status)}
+                      className="w-full"
+                    >
+                      {isBusy ? 'Sending…' : action.label}
+                    </Button>
+                  );
+                })}
+              </div>
+            </>
+          )}
 
           {errorMessage && (
             <p

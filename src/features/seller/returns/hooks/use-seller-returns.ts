@@ -13,6 +13,7 @@ import {
   disputeControllerCaseDetail,
   disputeControllerConfirmReturnReceipt,
   disputeControllerReply,
+  disputeControllerSellerAccept,
   disputeControllerShop,
   disputeControllerSubmitAppeal,
 } from '@/shared/api/generated/disputes/disputes';
@@ -39,6 +40,9 @@ export function useSellerReturns({
   const [replyText, setReplyText] = useState('');
   const [replyFiles, setReplyFiles] = useState<File[]>([]);
   const [appealReason, setAppealReason] = useState('');
+  const [acceptTargetId, setAcceptTargetId] = useState<string | null>(null);
+  const [acceptReason, setAcceptReason] = useState('');
+  const [acceptRequireReturn, setAcceptRequireReturn] = useState(false);
   const [actionError, setActionError] = useState('');
   const [renderedAt] = useState(() => Date.now());
 
@@ -115,6 +119,28 @@ export function useSellerReturns({
     },
   });
 
+  const sellerAcceptMutation = useMutation({
+    mutationFn: (input: {
+      issueId: string;
+      reason: string;
+      requireReturn: boolean;
+    }) =>
+      disputeControllerSellerAccept(input.issueId, {
+        ...(input.reason.trim() ? { reason: input.reason.trim() } : {}),
+        ...(input.requireReturn ? { requireReturn: true } : {}),
+      }),
+    onSuccess: async () => {
+      setAcceptTargetId(null);
+      setAcceptReason('');
+      setAcceptRequireReturn(false);
+      setActionError('');
+      await Promise.all([listQuery.refetch(), detailQuery.refetch()]);
+    },
+    onError: (err) => {
+      setActionError(getApiErrorMessage(err));
+    },
+  });
+
   const evidencePreview = usePrivateImageLightbox(
     (mediaId) =>
       getDisputeEvidenceUrl(
@@ -179,6 +205,21 @@ export function useSellerReturns({
     isConfirmingReceipt: confirmReceiptMutation.isPending,
     confirmReceipt: (returnId: string) =>
       confirmReceiptMutation.mutate(returnId),
+    acceptTargetId,
+    setAcceptTargetId,
+    acceptReason,
+    setAcceptReason,
+    acceptRequireReturn,
+    setAcceptRequireReturn,
+    isAcceptingDispute: sellerAcceptMutation.isPending,
+    confirmSellerAccept: () => {
+      if (!acceptTargetId) return;
+      sellerAcceptMutation.mutate({
+        issueId: acceptTargetId,
+        reason: acceptReason,
+        requireReturn: acceptRequireReturn,
+      });
+    },
     actionError,
     renderedAt,
     evidencePreviewUrl: evidencePreview.data,

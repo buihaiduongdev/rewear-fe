@@ -4,6 +4,7 @@ import { useState } from 'react';
 
 import {
   type DisputeDecisionView,
+  type DisputeIssueView,
   getDisputeEvidenceUrl,
   type ReturnView,
 } from '@/modules/disputes/api';
@@ -12,6 +13,7 @@ import {
   disputeControllerDetail,
   disputeControllerHandoverReturn,
   disputeControllerReply,
+  disputeControllerWithdraw,
 } from '@/shared/api/generated/disputes/disputes';
 import { uploadPrivateMedia } from '@/shared/api/private-media';
 import { usePrivateImageLightbox } from '@/shared/hooks/use-private-image-lightbox';
@@ -34,6 +36,10 @@ export function useBuyerDisputePanel({
     null,
   );
   const [labelTarget, setLabelTarget] = useState<ReturnView | null>(null);
+  const [withdrawTarget, setWithdrawTarget] = useState<DisputeIssueView | null>(
+    null,
+  );
+  const [withdrawReason, setWithdrawReason] = useState('');
   const [replyIssueId, setReplyIssueId] = useState<string | null>(null);
   const [replyText, setReplyText] = useState('');
   const [replyFiles, setReplyFiles] = useState<File[]>([]);
@@ -87,6 +93,19 @@ export function useBuyerDisputePanel({
     onSuccess: () => refreshDispute(),
   });
 
+  const withdrawMutation = useMutation({
+    mutationFn: (input: { issueId: string; reason: string }) =>
+      disputeControllerWithdraw(
+        input.issueId,
+        input.reason.trim() ? { reason: input.reason.trim() } : {},
+      ),
+    onSuccess: async () => {
+      setWithdrawTarget(null);
+      setWithdrawReason('');
+      await refreshDispute();
+    },
+  });
+
   const evidencePreview = usePrivateImageLightbox(
     (mediaId) => getDisputeEvidenceUrl(orderId, mediaId, false),
     (err) => setDownloadError(getApiErrorMessage(err)),
@@ -120,6 +139,21 @@ export function useBuyerDisputePanel({
     setAppealTarget,
     labelTarget,
     setLabelTarget,
+    withdrawTarget,
+    setWithdrawTarget,
+    withdrawReason,
+    setWithdrawReason,
+    withdrawPending: withdrawMutation.isPending,
+    withdrawError: withdrawMutation.error
+      ? getApiErrorMessage(withdrawMutation.error)
+      : '',
+    confirmWithdraw: () => {
+      if (!withdrawTarget) return;
+      withdrawMutation.mutate({
+        issueId: withdrawTarget.id,
+        reason: withdrawReason,
+      });
+    },
     replyIssueId,
     setReplyIssueId,
     replyText,

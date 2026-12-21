@@ -26,15 +26,14 @@ export function DisputeCaseDrawer({
   return (
     <Dialog
       open={open}
-      modal={false}
-      disablePointerDismissal
       onOpenChange={(nextOpen) => {
         if (!nextOpen) onClose();
       }}
     >
       <DialogContent
+        side="left"
         showCloseButton={false}
-        className="bg-rewear-surface text-rewear-text border-rewear-border data-open:slide-in-from-left data-closed:slide-out-to-left data-open:zoom-in-100 data-closed:zoom-out-100 top-0 left-0 flex h-dvh max-h-dvh w-full max-w-[600px] translate-x-0 translate-y-0 flex-col gap-0 rounded-none border-0 border-r p-0 shadow-2xl duration-200 outline-none sm:max-w-[600px]"
+        className="max-w-[600px] sm:max-w-[600px]"
       >
         {open && (
           <>

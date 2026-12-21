@@ -51,7 +51,10 @@ function orderActivities({ settlements, refunds, entries }: FinanceHistory) {
     rowFor(refund).refundDebit += refund.sellerDebit;
   }
   for (const entry of entries) {
-    if (entry.type === 'COD_SHIPPING_DEBIT') {
+    if (
+      entry.type === 'COD_SHIPPING_DEBIT' ||
+      entry.type === 'RETURN_SHIPPING_DEBIT'
+    ) {
       rowFor(entry).shippingDebit += entry.amount;
     }
   }

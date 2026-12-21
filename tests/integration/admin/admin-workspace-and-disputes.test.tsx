@@ -220,15 +220,6 @@ describe('Admin workspace, disputes, KYC & COD reconciliation', () => {
     ).toBeInTheDocument();
 
     fireEvent.click(
-      screen.getByRole('button', { name: 'Confirm parcel handed over' }),
-    );
-    await waitFor(() =>
-      expect(mocks.handoverReturn).toHaveBeenCalledWith(
-        '99999999-9999-4999-8999-999999999999',
-      ),
-    );
-
-    fireEvent.click(
       screen.getByRole('button', { name: /Request reconsideration/i }),
     );
     fireEvent.change(screen.getByPlaceholderText(/reconsidered/i), {
@@ -314,10 +305,13 @@ describe('Admin workspace, disputes, KYC & COD reconciliation', () => {
     fireEvent.click(
       await screen.findByRole('button', { name: /CASE #11111111/ }),
     );
-    await screen.findByRole('heading', { name: 'Case #11111111' });
-    fireEvent.click(screen.getByRole('tab', { name: 'Appeals' }));
+    await screen.findByRole('heading', { name: /Order 22222222/i });
+    fireEvent.click(screen.getByRole('tab', { name: 'Appeals', hidden: true }));
     expect(
-      await screen.findByRole('button', { name: /CASE #11111111/ }),
+      await screen.findByRole('button', {
+        name: /CASE #11111111/,
+        hidden: true,
+      }),
     ).toBeInTheDocument();
     expect(
       (await screen.findAllByText('Appeal under review')).length,
@@ -353,11 +347,11 @@ describe('Admin workspace, disputes, KYC & COD reconciliation', () => {
     fireEvent.click(
       await screen.findByRole('button', { name: /CASE #11111111/ }),
     );
-    await screen.findByRole('heading', { name: 'Case #11111111' });
+    await screen.findByRole('heading', { name: /Order 22222222/i });
     expect(
       screen.queryByRole('button', { name: 'Execute refund' }),
     ).not.toBeInTheDocument();
-    fireEvent.click(screen.getByRole('tab', { name: 'All' }));
+    fireEvent.click(screen.getByRole('tab', { name: 'All', hidden: true }));
     fireEvent.click(
       await screen.findByRole('button', { name: 'Execute refund' }),
     );
