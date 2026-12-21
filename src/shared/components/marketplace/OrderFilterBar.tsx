@@ -58,7 +58,7 @@ export function OrderFilterBar({
           value={search}
           onChange={(e) => onSearchChange(e.target.value)}
           placeholder={searchPlaceholder}
-          className="text-rewear-text placeholder:text-rewear-muted w-full bg-transparent text-sm outline-none"
+          className="text-rewear-text placeholder:text-rewear-muted w-full bg-transparent text-sm outline-none [&::-webkit-search-cancel-button]:hidden"
         />
         {search && (
           <button
