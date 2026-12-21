@@ -19,6 +19,9 @@ export function DemoShipperPage() {
     simulateBook,
     isSimulatingBook,
     simulateBookError,
+    simulateSettle,
+    isSimulatingSettle,
+    simulateSettleError,
     orderCode,
     setOrderCode,
     evidenceUrl,
@@ -64,7 +67,7 @@ export function DemoShipperPage() {
             htmlFor="shipper-rw-order-code"
             className="block text-sm font-semibold"
           >
-            Simulate booking
+            Order actions (booking &amp; 72h settlement)
           </label>
           <form
             onSubmit={(e) => {
@@ -89,13 +92,22 @@ export function DemoShipperPage() {
             >
               {isSimulatingBook ? 'Booking…' : 'Simulate booking'}
             </Button>
+            <Button
+              type="button"
+              variant="outline"
+              disabled={!rwOrderCode.trim() || isSimulatingSettle}
+              onClick={simulateSettle}
+              className="shrink-0"
+            >
+              {isSimulatingSettle ? 'Settling…' : 'Settle (+72h)'}
+            </Button>
           </form>
-          {simulateBookError && (
+          {(simulateBookError || simulateSettleError) && (
             <p
               role="alert"
               className="border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs text-red-700"
             >
-              {simulateBookError}
+              {simulateBookError ?? simulateSettleError}
             </p>
           )}
         </section>

@@ -6,7 +6,7 @@ import type { ShopFinanceControllerViewFinance200Data as ShopFinanceSummary } fr
 import { ListPagination } from '@/shared/components/marketplace/ListPagination';
 import { formatVietnamDateTime } from '@/shared/utils/date';
 import { formatPrice } from '@/shared/utils/product';
-import { Search } from 'lucide-react';
+import { RefreshCw, Search } from 'lucide-react';
 
 type FinanceHistory = Pick<
   ShopFinanceSummary,
@@ -81,7 +81,14 @@ function orderActivities({ settlements, refunds, entries }: FinanceHistory) {
   );
 }
 
-export function SellerOrderFundHistory(props: FinanceHistory) {
+export function SellerOrderFundHistory({
+  onRefresh,
+  isRefreshing = false,
+  ...props
+}: FinanceHistory & {
+  onRefresh?: () => void;
+  isRefreshing?: boolean;
+}) {
   const [page, setPage] = useState(1);
   const [limit, setLimitState] = useState(10);
   const [search, setSearchState] = useState('');
@@ -112,35 +119,56 @@ export function SellerOrderFundHistory(props: FinanceHistory) {
         Order settlements &amp; deductions
       </h2>
 
-      {allRows.length > 0 && (
-        <div className="bg-rewear-soft border-rewear-border focus-within:border-rewear-text flex h-10 w-full items-center gap-2.5 border px-3.5 transition-colors sm:max-w-[300px]">
-          <Search
-            aria-hidden="true"
-            className="text-rewear-muted size-4 shrink-0"
-          />
-          <label htmlFor="seller-funds-search" className="sr-only">
-            Search order settlements
-          </label>
-          <input
-            id="seller-funds-search"
-            type="search"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search order code…"
-            className="text-rewear-text placeholder:text-rewear-muted w-full bg-transparent text-sm outline-none [&::-webkit-search-cancel-button]:hidden"
-          />
-          {search && (
-            <button
-              type="button"
-              onClick={() => setSearch('')}
-              aria-label="Clear search"
-              className="text-rewear-muted hover:text-rewear-text cursor-pointer text-xs"
-            >
-              ✕
-            </button>
-          )}
-        </div>
-      )}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        {allRows.length > 0 ? (
+          <div className="bg-rewear-soft border-rewear-border focus-within:border-rewear-text flex h-10 w-full items-center gap-2.5 border px-3.5 transition-colors sm:max-w-[300px]">
+            <Search
+              aria-hidden="true"
+              className="text-rewear-muted size-4 shrink-0"
+            />
+            <label htmlFor="seller-funds-search" className="sr-only">
+              Search order settlements
+            </label>
+            <input
+              id="seller-funds-search"
+              type="search"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search order code…"
+              className="text-rewear-text placeholder:text-rewear-muted w-full bg-transparent text-sm outline-none [&::-webkit-search-cancel-button]:hidden"
+            />
+            {search && (
+              <button
+                type="button"
+                onClick={() => setSearch('')}
+                aria-label="Clear search"
+                className="text-rewear-muted hover:text-rewear-text cursor-pointer text-xs"
+              >
+                ✕
+              </button>
+            )}
+          </div>
+        ) : (
+          <div />
+        )}
+
+        {onRefresh && (
+          <button
+            type="button"
+            onClick={onRefresh}
+            disabled={isRefreshing}
+            className="border-rewear-border text-rewear-muted hover:border-rewear-text hover:text-rewear-text inline-flex h-10 cursor-pointer items-center gap-1.5 border bg-white px-3.5 text-xs font-medium transition disabled:cursor-wait disabled:opacity-60"
+            aria-label="Refresh order funds"
+          >
+            <RefreshCw
+              size={14}
+              className={isRefreshing ? 'animate-spin' : undefined}
+              aria-hidden="true"
+            />
+            <span>Refresh</span>
+          </button>
+        )}
+      </div>
       {rows.length === 0 ? (
         <p className="border-rewear-border text-rewear-muted border bg-white p-6 text-sm">
           {query

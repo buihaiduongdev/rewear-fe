@@ -147,6 +147,7 @@ export function useSellerFunds({
 
   return {
     isPending: financeQuery.isPending || payoutsQuery.isPending,
+    isRefreshing: financeQuery.isFetching || payoutsQuery.isFetching,
     isError: financeQuery.isError || payoutsQuery.isError,
     retryAll,
     finance,

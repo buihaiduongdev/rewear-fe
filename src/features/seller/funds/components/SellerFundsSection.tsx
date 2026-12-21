@@ -22,6 +22,7 @@ export function SellerFundsSection({
 }) {
   const {
     isPending,
+    isRefreshing,
     isError,
     retryAll,
     finance,
@@ -243,6 +244,8 @@ export function SellerFundsSection({
           settlements={finance?.settlements ?? []}
           refunds={finance?.refunds ?? []}
           entries={finance?.entries ?? []}
+          onRefresh={retryAll}
+          isRefreshing={isRefreshing}
         />
       )}
 
@@ -252,6 +255,8 @@ export function SellerFundsSection({
           payouts={payouts}
           cancelling={isCancellingPayout}
           onCancel={cancelPayout}
+          onRefresh={retryAll}
+          isRefreshing={isRefreshing}
         />
       )}
 
