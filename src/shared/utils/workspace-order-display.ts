@@ -129,13 +129,6 @@ export function getEscrowSummary(
   detail: string;
   tone: 'active' | 'settled' | 'hold';
 } | null {
-  if (order.status === 'completed') {
-    return {
-      badge: 'Settled',
-      detail: 'Funds released to your shop balance.',
-      tone: 'settled',
-    };
-  }
   if (order.status === 'dispute') {
     return {
       badge: 'Escrow on hold',
@@ -143,7 +136,7 @@ export function getEscrowSummary(
       tone: 'hold',
     };
   }
-  if (order.status !== 'delivered') return null;
+  if (order.status !== 'delivered' && order.status !== 'completed') return null;
 
   const countdown = formatDeadlineCountdown(order.disputeDeadlineAt, nowMs);
   if (countdown && !countdown.overdue) {
@@ -153,6 +146,14 @@ export function getEscrowSummary(
         ? 'Buyer confirmed receipt. 72h protection window remains open until settlement.'
         : '72h buyer protection window is active before automatic settlement.',
       tone: 'active',
+    };
+  }
+
+  if (order.status === 'completed') {
+    return {
+      badge: 'Settled',
+      detail: 'Funds released to your shop balance.',
+      tone: 'settled',
     };
   }
 
