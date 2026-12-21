@@ -83,9 +83,7 @@ export function SellerPendingOrders({
                   <td className="px-4 py-4">{formatPrice(order.total)}</td>
                   <td className="px-4 py-4">
                     <time dateTime={order.sellerConfirmBy}>
-                      {formatVietnamDateTime(order.sellerConfirmBy, {
-                        suffix: 'ICT',
-                      })}
+                      {formatVietnamDateTime(order.sellerConfirmBy)}
                     </time>
                   </td>
                   <td className="px-4 py-4">

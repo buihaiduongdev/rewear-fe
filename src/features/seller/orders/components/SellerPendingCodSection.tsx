@@ -53,7 +53,7 @@ export function SellerPendingCodSection({
                     dateTime={disputeDeadlineAt}
                     className="text-rewear-muted text-xs"
                   >
-                    Ends {formatVietnamDateTime(disputeDeadlineAt)} ICT
+                    Ends {formatVietnamDateTime(disputeDeadlineAt)}
                   </time>
                 )}
               </div>
