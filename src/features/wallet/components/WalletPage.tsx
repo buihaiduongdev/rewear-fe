@@ -33,6 +33,7 @@ export function WalletPage() {
     coinAvailableBalance,
     walletRows,
     coinRows,
+    orderCodes,
     isLoading,
     hasError,
     isCoinHistoryPending,
@@ -211,7 +212,8 @@ export function WalletPage() {
                                       href={`/orders/${orderId}`}
                                       className="underline underline-offset-4"
                                     >
-                                      {orderId.slice(0, 8)}
+                                      {orderCodes[orderId] ??
+                                        orderId.slice(0, 8)}
                                     </Link>
                                   ))}
                                 </div>
@@ -298,7 +300,8 @@ export function WalletPage() {
                                 href={`/orders/${row.orderId}`}
                                 className="underline underline-offset-4"
                               >
-                                {row.orderId.slice(0, 8)}
+                                {orderCodes[row.orderId] ??
+                                  row.orderId.slice(0, 8)}
                               </Link>
                             ) : (
                               <span className="text-rewear-muted">—</span>

@@ -5605,6 +5605,8 @@ export type WalletControllerMine200DataDebitsItem = {
   createdAt: string;
 };
 
+export type WalletControllerMine200DataOrderCodes = { [key: string]: string };
+
 export type WalletControllerMine200Data = {
   /**
    * @minimum 0
@@ -5615,6 +5617,7 @@ export type WalletControllerMine200Data = {
   currency: WalletControllerMine200DataCurrency;
   credits: WalletControllerMine200DataCreditsItem[];
   debits: WalletControllerMine200DataDebitsItem[];
+  orderCodes?: WalletControllerMine200DataOrderCodes;
 };
 
 export type WalletControllerMine200 = {
@@ -13180,10 +13183,13 @@ export type CoinControllerHistory200DataRefundsItem = {
   createdAt: string;
 };
 
+export type CoinControllerHistory200DataOrderCodes = { [key: string]: string };
+
 export type CoinControllerHistory200Data = {
   rewards: CoinControllerHistory200DataRewardsItem[];
   debits: CoinControllerHistory200DataDebitsItem[];
   refunds: CoinControllerHistory200DataRefundsItem[];
+  orderCodes?: CoinControllerHistory200DataOrderCodes;
 };
 
 export type CoinControllerHistory200 = {

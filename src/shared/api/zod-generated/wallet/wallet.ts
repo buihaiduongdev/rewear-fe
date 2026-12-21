@@ -197,6 +197,7 @@ export const WalletControllerMineResponse = zod.object({
           .regex(walletControllerMineResponseDataDebitsItemCreatedAtRegExp),
       }),
     ),
+    orderCodes: zod.record(zod.string(), zod.string()).optional(),
   }),
 });
 
