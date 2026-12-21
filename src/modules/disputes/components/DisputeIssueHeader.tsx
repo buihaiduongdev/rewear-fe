@@ -1,13 +1,14 @@
 import Link from 'next/link';
 
 import {
+  DISPUTE_ISSUE_STATUS_DESCRIPTIONS,
   DISPUTE_ISSUE_STATUS_LABELS,
   DISPUTE_KIND_LABELS,
   type DisputeIssueView,
   getDisputeIssueStatusVariant,
 } from '@/modules/disputes/api';
 import { Badge } from '@/shared/components/ui/badge';
-import { ArrowUpRight } from 'lucide-react';
+import { ArrowUpRight, Info } from 'lucide-react';
 
 export function DisputeIssueHeader({
   issue,
@@ -75,14 +76,28 @@ export function DisputeIssueHeader({
             )}
           </div>
         </div>
-        <Badge
-          variant={getDisputeIssueStatusVariant(
-            issue.status,
-            issue.reviewOverdue,
+        <span className="group relative inline-flex items-center">
+          <Badge
+            variant={getDisputeIssueStatusVariant(
+              issue.status,
+              issue.reviewOverdue,
+            )}
+            className="cursor-help gap-1"
+          >
+            {DISPUTE_ISSUE_STATUS_LABELS[issue.status] ?? issue.status}
+            {DISPUTE_ISSUE_STATUS_DESCRIPTIONS[issue.status] && (
+              <Info className="size-3" aria-hidden="true" />
+            )}
+          </Badge>
+          {DISPUTE_ISSUE_STATUS_DESCRIPTIONS[issue.status] && (
+            <span
+              role="tooltip"
+              className="bg-rewear-text pointer-events-none invisible absolute top-full right-0 z-50 mt-2 w-64 p-3 text-xs leading-5 font-normal text-white opacity-0 shadow-lg transition-opacity group-hover:visible group-hover:opacity-100"
+            >
+              {DISPUTE_ISSUE_STATUS_DESCRIPTIONS[issue.status]}
+            </span>
           )}
-        >
-          {DISPUTE_ISSUE_STATUS_LABELS[issue.status] ?? issue.status}
-        </Badge>
+        </span>
       </div>
 
       <div className="border-rewear-border bg-rewear-soft/50 space-y-1 border p-3.5">

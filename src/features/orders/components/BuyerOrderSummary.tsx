@@ -83,6 +83,12 @@ export function BuyerOrderSummary({
           <dt>Shipping</dt>
           <dd>{formatPrice(order.shippingFee)}</dd>
         </div>
+        {(order.coinDiscount ?? 0) > 0 && (
+          <div className="flex justify-between gap-4 text-emerald-700">
+            <dt>Reward coins</dt>
+            <dd>-{formatPrice(order.coinDiscount ?? 0)}</dd>
+          </div>
+        )}
         <div className="flex flex-wrap justify-between gap-4 pt-2 text-xl font-semibold sm:text-[28px]">
           <dt>Total</dt>
           <dd>{formatPrice(order.total)}</dd>
@@ -92,8 +98,8 @@ export function BuyerOrderSummary({
         <CancelOrderDialog
           confirmed={order.status === 'preparing'}
           paymentMethod={paymentMethod}
-          cancel={(onSuccess) =>
-            actions.cancel.mutate(paymentMethod, { onSuccess })
+          cancel={(reason, onSuccess) =>
+            actions.cancel.mutate({ paymentMethod, reason }, { onSuccess })
           }
           pending={actions.cancel.isPending}
           error={actions.cancel.error}

@@ -40,7 +40,11 @@ export function useSellerDashboard() {
   ] = useQueryStates(sellerDashboardSearchParams);
 
   const [productsLimit, setProductsLimitState] = useState(20);
-  const setActiveTab = (tab: SellerNavKey) => setQueryState({ tab });
+  const [selectedOrderId, setSelectedOrderId] = useState('');
+  const setActiveTab = (tab: SellerNavKey) => {
+    if (tab !== 'orders') setSelectedOrderId('');
+    return setQueryState({ tab });
+  };
   const setProductsPage = (nextPage: number) =>
     setQueryState({ productsPage: nextPage });
   const setProductsLimit = (nextLimit: number) => {
@@ -168,6 +172,8 @@ export function useSellerDashboard() {
     setProductsLimit,
     orderFilter,
     setOrderFilter,
+    selectedOrderId,
+    setSelectedOrderId,
     productSearch,
     setProductSearch,
     productStatus,

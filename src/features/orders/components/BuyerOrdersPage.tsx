@@ -116,6 +116,8 @@ export function BuyerOrdersPage() {
           onPaymentFilterChange={setPaymentFilter}
           sortBy={sortBy}
           onSortChange={setSortBy}
+          onRefresh={() => void orders.refetch()}
+          isRefreshing={orders.isFetching}
           searchPlaceholder="Order code, tracking code, shop or item"
         />
         {authLoading ? (

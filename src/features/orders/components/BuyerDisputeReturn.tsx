@@ -20,14 +20,14 @@ export function BuyerDisputeReturn({
   onHandover: () => void;
 }) {
   return (
-    <div className="border-rewear-border bg-rewear-surface space-y-4 rounded-lg border p-5">
+    <div className="border-rewear-border bg-rewear-surface space-y-4 border p-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
           <PackageCheck size={18} />
           <h4 className="text-base font-semibold">Return shipping</h4>
         </div>
         <span
-          className={`rounded-lg px-2.5 py-1 text-xs font-semibold ${
+          className={`px-2.5 py-1 text-xs font-semibold ${
             returnCase.state === 'EXPIRED'
               ? 'bg-[#BA1A1A]/10 text-[#BA1A1A]'
               : returnCase.state === 'READY'
@@ -88,7 +88,7 @@ export function BuyerDisputeReturn({
         <button
           type="button"
           onClick={onViewLabel}
-          className="border-rewear-border hover:bg-rewear-soft min-h-11 rounded-lg border px-4 text-sm font-semibold"
+          className="border-rewear-border hover:bg-rewear-soft min-h-11 border px-4 text-sm font-semibold"
         >
           View return shipping details
         </button>
@@ -97,7 +97,7 @@ export function BuyerDisputeReturn({
             type="button"
             disabled={handoverPending}
             onClick={onHandover}
-            className="bg-rewear-accent text-rewear-text hover:bg-rewear-accent/90 min-h-11 rounded-lg px-4 text-sm font-semibold disabled:opacity-50"
+            className="bg-rewear-accent text-rewear-text hover:bg-rewear-accent/90 min-h-11 px-4 text-sm font-semibold disabled:opacity-50"
           >
             {handoverPending ? 'Confirming…' : 'Confirm parcel handed over'}
           </button>

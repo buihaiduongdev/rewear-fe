@@ -34,6 +34,7 @@ export function useSellerOrders(
   shopId: string,
   enabled: boolean,
   initialFilter: SellerOrderFilter = 'all',
+  initialOrderId = '',
 ) {
   const queryClient = useQueryClient();
   const searchParams = useMemo(
@@ -44,10 +45,10 @@ export function useSellerOrders(
     { orderStatus: statusFilter, orderSearch: search, orderOffset: offset },
     setQueryState,
   ] = useQueryStates(searchParams);
-  const [expandedId, setExpandedId] = useState<string>('');
+  const [expandedId, setExpandedId] = useState<string>(initialOrderId);
   const [limit, setLimitState] = useState(SELLER_ORDERS_PAGE_SIZE);
   const [paymentFilter, setPaymentFilter] = useState<OrderPaymentFilter>('all');
-  const [sortBy, setSortBy] = useState<OrderSort>('newest');
+  const [sortBy, setSortBy] = useState<OrderSort>('updated');
   const [busyId, setBusyId] = useState('');
   const [error, setError] = useState('');
   const [labelLinks, setLabelLinks] = useState<Record<string, string>>({});
@@ -62,7 +63,7 @@ export function useSellerOrders(
   const hasClientFilter =
     Boolean(search.trim()) ||
     paymentFilter !== 'all' ||
-    sortBy !== 'newest';
+    sortBy !== 'updated';
 
   const ordersQuery = useOrderControllerShopList(
     shopId,

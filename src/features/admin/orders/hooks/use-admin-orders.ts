@@ -18,7 +18,7 @@ export function useAdminOrders() {
   const [statusFilter, setStatusFilter] = useState<SellerOrderFilter>('all');
   const [search, setSearch] = useState('');
   const [paymentFilter, setPaymentFilter] = useState<OrderPaymentFilter>('all');
-  const [sortBy, setSortBy] = useState<OrderSort>('newest');
+  const [sortBy, setSortBy] = useState<OrderSort>('updated');
   const [limit, setLimit] = useState(DEFAULT_LIMIT);
   const [offset, setOffset] = useState(0);
   const [expandedId, setExpandedId] = useState('');

@@ -177,7 +177,7 @@ describe('buyer orders', () => {
         expect.objectContaining({
           method: 'POST',
           url: `/api/orders/${order.id}/cod/cancel`,
-          data: { reason: 'CHANGE_OF_MIND' },
+          data: { reason: 'Changed my mind' },
         }),
         undefined,
       );
@@ -208,7 +208,7 @@ describe('buyer orders', () => {
           expect.objectContaining({
             method: 'POST',
             url: `/api/orders/${order.id}/${paymentMethod.toLowerCase()}/cancel`,
-            data: {},
+            data: { reason: 'Changed my mind' },
           }),
           undefined,
         );

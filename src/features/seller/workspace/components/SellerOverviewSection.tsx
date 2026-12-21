@@ -25,7 +25,11 @@ export function SellerOverviewSection({
   shopId: string;
   shopName?: string;
   enabled: boolean;
-  onNavigate: (tab: SellerNavKey, orderFilter?: SellerOrderFilter) => void;
+  onNavigate: (
+    tab: SellerNavKey,
+    orderFilter?: SellerOrderFilter,
+    orderId?: string,
+  ) => void;
 }) {
   const ordersQuery = useOrderControllerShopList(
     shopId,
@@ -190,7 +194,9 @@ export function SellerOverviewSection({
                     </span>
                     <button
                       type="button"
-                      onClick={() => onNavigate('orders', order.status)}
+                      onClick={() =>
+                        onNavigate('orders', order.status, order.id)
+                      }
                       className="text-rewear-text cursor-pointer text-xs font-semibold underline"
                     >
                       Open

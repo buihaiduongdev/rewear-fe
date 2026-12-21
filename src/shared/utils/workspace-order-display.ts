@@ -166,3 +166,30 @@ export function getEscrowSummary(
 export function formatVietnamDateTime(iso: string): string {
   return formatSharedVietnamDateTime(iso);
 }
+
+const CANCEL_ACTION_LABELS: Record<string, string> = {
+  BUYER_CANCELLED: 'Cancelled by buyer',
+  CANCEL_APPROVED: 'Cancelled by buyer (approved before pickup)',
+  REJECTED: 'Declined by seller',
+  EXPIRED: 'Cancelled automatically (seller confirmation timed out)',
+  RETURNING: 'Returned to shop by carrier',
+};
+
+export function getOrderCancellationDetails(
+  order: Pick<
+    OrderControllerShopList200DataItem,
+    'status' | 'cancellationNote' | 'cancelledAt' | 'events'
+  >,
+) {
+  if (order.status !== 'cancelled' && !order.cancellationNote) return null;
+  const cancelEvent = order.events?.find(
+    (event) => event.action in CANCEL_ACTION_LABELS,
+  );
+  return {
+    actorLabel: cancelEvent
+      ? CANCEL_ACTION_LABELS[cancelEvent.action]
+      : 'Order cancelled',
+    reason: cancelEvent?.reason ?? order.cancellationNote ?? null,
+    cancelledAt: cancelEvent?.createdAt ?? order.cancelledAt ?? null,
+  };
+}

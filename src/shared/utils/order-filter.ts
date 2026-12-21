@@ -1,4 +1,9 @@
-export type OrderSort = 'newest' | 'oldest' | 'total_desc' | 'total_asc';
+export type OrderSort =
+  | 'newest'
+  | 'updated'
+  | 'oldest'
+  | 'total_desc'
+  | 'total_asc';
 export type OrderPaymentFilter = 'all' | 'COD' | 'PAYOS' | 'WALLET';
 
 interface FilterableOrder {
@@ -8,6 +13,7 @@ interface FilterableOrder {
   shopName?: string | null;
   paymentMethod: string;
   total: number;
+  updatedAt?: string | null;
   address?: Record<string, unknown>;
   items: Record<string, unknown>[];
 }
@@ -53,6 +59,13 @@ export function filterAndSortOrders<T extends FilterableOrder>(
   });
 
   if (sortBy === 'newest') return [...filtered];
+  if (sortBy === 'updated') {
+    return [...filtered].sort((a, b) => {
+      const timeA = a.updatedAt ? Date.parse(a.updatedAt) : 0;
+      const timeB = b.updatedAt ? Date.parse(b.updatedAt) : 0;
+      return timeB - timeA;
+    });
+  }
   if (sortBy === 'oldest') return [...filtered].reverse();
   return [...filtered].sort((a, b) =>
     sortBy === 'total_desc' ? b.total - a.total : a.total - b.total,
