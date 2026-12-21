@@ -5,15 +5,13 @@ import { useState } from 'react';
 import { ShopBankAccountDialog } from '@/modules/shop';
 import { UnderlineTabs } from '@/shared/components/marketplace/UnderlineTabs';
 import { formatPrice } from '@/shared/utils/product';
-import { Building2, HelpCircle, Plus, Trash2 } from 'lucide-react';
+import { Building2, Plus, Trash2 } from 'lucide-react';
 
 import { SellerOrderFundHistory } from '../../orders/components/SellerOrderFundHistory';
-import { SellerPendingCodSection } from '../../orders/components/SellerPendingCodSection';
 import { useSellerFunds } from '../hooks/use-seller-funds';
 import { maskAccountNumber } from '../utils/seller-funds.util';
 import { RequestWithdrawalModal } from './RequestWithdrawalModal';
 import { SellerWithdrawalHistory } from './SellerWithdrawalHistory';
-import { SettlementInfoModal } from './SettlementInfoModal';
 
 export function SellerFundsSection({
   shopId,
@@ -34,14 +32,11 @@ export function SellerFundsSection({
     held,
     payoutLocked,
     paidOut,
-    pendingCod,
     withdrawalBlockedReason,
     withdrawOpen,
     setWithdrawOpen,
     bankOpen,
     setBankOpen,
-    settlementOpen,
-    setSettlementOpen,
     confirmRemoveId,
     setConfirmRemoveId,
     isCancellingPayout,
@@ -94,13 +89,7 @@ export function SellerFundsSection({
         tabs={[
           { key: 'overview', label: 'Overview' },
           { key: 'orders', label: 'Order funds' },
-          {
-            key: 'withdrawals',
-            label:
-              payouts.length > 0
-                ? `Withdrawals (${payouts.length})`
-                : 'Withdrawals',
-          },
+          { key: 'withdrawals', label: 'Withdrawals' },
         ]}
       />
 
@@ -246,19 +235,6 @@ export function SellerFundsSection({
               </div>
             )}
           </section>
-
-          <SellerPendingCodSection pendingCod={pendingCod} />
-
-          <div>
-            <button
-              type="button"
-              onClick={() => setSettlementOpen(true)}
-              className="text-rewear-text inline-flex min-h-11 items-center gap-2 text-sm font-semibold underline underline-offset-4"
-            >
-              <HelpCircle size={16} aria-hidden="true" />
-              How settlement works
-            </button>
-          </div>
         </>
       )}
 
@@ -296,10 +272,6 @@ export function SellerFundsSection({
           onClose={() => setBankOpen(false)}
           onSuccess={handleBankSaved}
         />
-      )}
-
-      {settlementOpen && (
-        <SettlementInfoModal onClose={() => setSettlementOpen(false)} />
       )}
     </div>
   );

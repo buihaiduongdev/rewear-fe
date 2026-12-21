@@ -1,9 +1,15 @@
+'use client';
+
+import { useState } from 'react';
+
 import { PayoutStatusBadge } from '@/modules/shop';
 import { shopFinanceControllerOwnerPayoutReceipt } from '@/shared/api/generated/shop-finance/shop-finance';
 import type { ShopFinanceControllerViewPayouts200DataPayoutsItem as ShopPayout } from '@/shared/api/models';
+import { ListPagination } from '@/shared/components/marketplace/ListPagination';
 import { PrivateReceiptPreview } from '@/shared/components/ui/private-receipt-preview';
 import { formatVietnamDateTime } from '@/shared/utils/date';
 import { formatPrice } from '@/shared/utils/product';
+import { Search } from 'lucide-react';
 
 import { maskAccountNumber } from '../utils/seller-funds.util';
 
@@ -22,15 +28,80 @@ export function SellerWithdrawalHistory({
   cancelling: boolean;
   onCancel: (id: string) => void;
 }) {
+  const [page, setPage] = useState(1);
+  const [limit, setLimitState] = useState(10);
+  const [search, setSearchState] = useState('');
+
+  const query = search.trim().toLowerCase();
+  const rows = query
+    ? payouts.filter((payout) =>
+        [
+          payout.requestId,
+          payout.bankReference ?? '',
+          payout.recipientSnapshot.bankCode,
+          payout.recipientSnapshot.accountName,
+          payout.status,
+        ]
+          .join(' ')
+          .toLowerCase()
+          .includes(query),
+      )
+    : payouts;
+  const totalPages = Math.max(1, Math.ceil(rows.length / limit));
+  const safePage = Math.min(page, totalPages);
+  const visibleRows = rows.slice((safePage - 1) * limit, safePage * limit);
+
+  const setSearch = (next: string) => {
+    setSearchState(next);
+    setPage(1);
+  };
+
+  const setLimit = (nextLimit: number) => {
+    setLimitState(nextLimit);
+    setPage(1);
+  };
+
   return (
-    <section className="space-y-4">
-      <h2 className="text-2xl font-semibold tracking-[-0.02em]">
+    <section className="space-y-4" aria-labelledby="withdrawal-history-heading">
+      <h2 id="withdrawal-history-heading" className="sr-only">
         Withdrawal history
       </h2>
 
-      {payouts.length === 0 ? (
+      {payouts.length > 0 && (
+        <div className="bg-rewear-soft border-rewear-border focus-within:border-rewear-text flex h-10 w-full items-center gap-2.5 border px-3.5 transition-colors sm:max-w-[300px]">
+          <Search
+            aria-hidden="true"
+            className="text-rewear-muted size-4 shrink-0"
+          />
+          <label htmlFor="seller-withdrawals-search" className="sr-only">
+            Search withdrawals
+          </label>
+          <input
+            id="seller-withdrawals-search"
+            type="search"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Request ID, bank or status…"
+            className="text-rewear-text placeholder:text-rewear-muted w-full bg-transparent text-sm outline-none [&::-webkit-search-cancel-button]:hidden"
+          />
+          {search && (
+            <button
+              type="button"
+              onClick={() => setSearch('')}
+              aria-label="Clear search"
+              className="text-rewear-muted hover:text-rewear-text cursor-pointer text-xs"
+            >
+              ✕
+            </button>
+          )}
+        </div>
+      )}
+
+      {rows.length === 0 ? (
         <p className="border-rewear-border text-rewear-muted border bg-white p-6 text-sm">
-          No withdrawal requests yet.
+          {query
+            ? 'No matching withdrawals found.'
+            : 'No withdrawal requests yet.'}
         </p>
       ) : (
         <div className="border-rewear-border overflow-x-auto border bg-white">
@@ -46,7 +117,7 @@ export function SellerWithdrawalHistory({
               </tr>
             </thead>
             <tbody className="divide-rewear-border divide-y">
-              {payouts.map((payout) => (
+              {visibleRows.map((payout) => (
                 <tr key={payout.id}>
                   <td className="px-4 py-3.5">
                     <p className="text-xs font-semibold">{payout.requestId}</p>
@@ -114,6 +185,14 @@ export function SellerWithdrawalHistory({
               ))}
             </tbody>
           </table>
+          <ListPagination
+            page={safePage}
+            totalPages={totalPages}
+            limit={limit}
+            onPageChange={setPage}
+            onLimitChange={setLimit}
+            className="border-rewear-border border-t px-4 py-3"
+          />
         </div>
       )}
     </section>

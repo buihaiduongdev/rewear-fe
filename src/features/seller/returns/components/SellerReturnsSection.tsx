@@ -12,6 +12,8 @@ import { PrivateImageLightboxDialog } from '@/shared/components/ui/private-recei
 import { shortId } from '@/modules/disputes/api';
 import { DisputeCaseDrawer } from '@/modules/disputes/components/DisputeCaseDrawer';
 import { DisputeCaseList } from '@/modules/disputes/components/DisputeCaseList';
+import { ListPagination } from '@/shared/components/marketplace/ListPagination';
+import { Search } from 'lucide-react';
 
 import { useSellerReturns } from '../hooks/use-seller-returns';
 import { SellerReturnIssueCard } from './SellerReturnIssueCard';
@@ -32,6 +34,14 @@ export function SellerReturnsSection({
     selectCase,
     cases,
     filteredCases,
+    totalFilteredCount,
+    page,
+    totalPages,
+    limit,
+    setPage,
+    setLimit,
+    search,
+    setSearch,
     isListPending,
     isListError,
     refetchList,
@@ -72,31 +82,61 @@ export function SellerReturnsSection({
         Returns &amp; disputes
       </h1>
 
-      <div
-        className="border-rewear-border flex gap-1 overflow-x-auto border-b"
-        role="tablist"
-        aria-label="Filter returns"
-      >
-        {(['ALL', 'OPEN', 'CLOSED'] as const).map((tab) => (
-          <button
-            key={tab}
-            type="button"
-            role="tab"
-            aria-selected={filter === tab}
-            onClick={() => setFilter(tab)}
-            className={`min-h-11 shrink-0 cursor-pointer border-b-2 px-4 text-sm font-semibold transition-colors ${
-              filter === tab
-                ? 'border-rewear-text text-rewear-text'
-                : 'text-rewear-muted hover:text-rewear-text border-transparent'
-            }`}
-          >
-            {tab === 'ALL'
-              ? `All (${cases.length})`
-              : tab === 'OPEN'
-                ? 'Open'
-                : 'Closed'}
-          </button>
-        ))}
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div
+          className="border-rewear-border flex gap-1 overflow-x-auto border-b"
+          role="tablist"
+          aria-label="Filter returns"
+        >
+          {(['ALL', 'OPEN', 'CLOSED'] as const).map((tab) => (
+            <button
+              key={tab}
+              type="button"
+              role="tab"
+              aria-selected={filter === tab}
+              onClick={() => setFilter(tab)}
+              className={`min-h-11 shrink-0 cursor-pointer border-b-2 px-4 text-sm font-semibold transition-colors ${
+                filter === tab
+                  ? 'border-rewear-text text-rewear-text'
+                  : 'text-rewear-muted hover:text-rewear-text border-transparent'
+              }`}
+            >
+              {tab === 'ALL'
+                ? `All (${cases.length})`
+                : tab === 'OPEN'
+                  ? 'Open'
+                  : 'Closed'}
+            </button>
+          ))}
+        </div>
+
+        <div className="bg-rewear-soft border-rewear-border focus-within:border-rewear-text flex h-10 w-full items-center gap-2.5 border px-3.5 transition-colors sm:max-w-[300px]">
+          <Search
+            aria-hidden="true"
+            className="text-rewear-muted size-4 shrink-0"
+          />
+          <label htmlFor="seller-returns-search" className="sr-only">
+            Search returns and disputes
+          </label>
+          <input
+            id="seller-returns-search"
+            type="search"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Order code, case ID or item…"
+            className="text-rewear-text placeholder:text-rewear-muted w-full bg-transparent text-sm outline-none [&::-webkit-search-cancel-button]:hidden"
+          />
+          {search && (
+            <button
+              type="button"
+              onClick={() => setSearch('')}
+              aria-label="Clear search"
+              className="text-rewear-muted hover:text-rewear-text cursor-pointer text-xs"
+            >
+              ✕
+            </button>
+          )}
+        </div>
       </div>
 
       {isListPending ? (
@@ -118,14 +158,25 @@ export function SellerReturnsSection({
           </button>
         </div>
       ) : (
-        <DisputeCaseList
-          cases={filteredCases}
-          selectedCaseId={selectedCase?.id}
-          dueField="sellerRespondBy"
-          duePrefix="Due"
-          emptyTitle="No returns or disputes found"
-          onSelect={selectCase}
-        />
+        <div className="space-y-2">
+          <DisputeCaseList
+            cases={filteredCases}
+            selectedCaseId={selectedCase?.id}
+            dueField="sellerRespondBy"
+            duePrefix="Due"
+            emptyTitle="No returns or disputes found"
+            onSelect={selectCase}
+          />
+          {totalFilteredCount > 0 && (
+            <ListPagination
+              page={page}
+              totalPages={totalPages}
+              limit={limit}
+              onPageChange={setPage}
+              onLimitChange={setLimit}
+            />
+          )}
+        </div>
       )}
 
       <DisputeCaseDrawer

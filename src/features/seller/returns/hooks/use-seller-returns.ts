@@ -37,6 +37,9 @@ export function useSellerReturns({
   const [selectedCase, setSelectedCase] = useState<DisputeCaseView | null>(
     null,
   );
+  const [page, setPage] = useState(1);
+  const [limit, setLimitState] = useState(10);
+  const [search, setSearchState] = useState('');
   const [replyText, setReplyText] = useState('');
   const [replyFiles, setReplyFiles] = useState<File[]>([]);
   const [appealReason, setAppealReason] = useState('');
@@ -61,9 +64,41 @@ export function useSellerReturns({
   });
 
   const cases = (listQuery.data?.data ?? []) as unknown as DisputeCaseView[];
-  const filteredCases = cases.filter((c) =>
-    filter === 'ALL' ? true : c.state === filter,
+  const query = search.trim().toLowerCase();
+  const filteredCases = cases.filter((c) => {
+    if (filter !== 'ALL' && c.state !== filter) return false;
+    if (!query) return true;
+    const haystack = [
+      c.orderCode ?? '',
+      c.orderId,
+      c.id,
+      ...c.issues.map((i) => `${i.productTitle ?? ''} ${i.description}`),
+    ]
+      .join(' ')
+      .toLowerCase();
+    return haystack.includes(query);
+  });
+  const totalPages = Math.max(1, Math.ceil(filteredCases.length / limit));
+  const safePage = Math.min(page, totalPages);
+  const paginatedCases = filteredCases.slice(
+    (safePage - 1) * limit,
+    safePage * limit,
   );
+
+  const handleFilterChange = (next: (typeof RETURN_FILTER_TABS)[number]) => {
+    void setFilter(next);
+    setPage(1);
+  };
+
+  const setSearch = (next: string) => {
+    setSearchState(next);
+    setPage(1);
+  };
+
+  const setLimit = (nextLimit: number) => {
+    setLimitState(nextLimit);
+    setPage(1);
+  };
 
   const replyMutation = useMutation({
     mutationFn: async (input: {
@@ -180,11 +215,19 @@ export function useSellerReturns({
 
   return {
     filter,
-    setFilter,
+    setFilter: handleFilterChange,
     selectedCase,
     selectCase,
     cases,
-    filteredCases,
+    filteredCases: paginatedCases,
+    totalFilteredCount: filteredCases.length,
+    page: safePage,
+    totalPages,
+    limit,
+    setPage,
+    setLimit,
+    search,
+    setSearch,
     isListPending: listQuery.isPending,
     isListError: listQuery.isError,
     refetchList: () => void listQuery.refetch(),

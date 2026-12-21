@@ -75,7 +75,9 @@ function subscribeLogs(callback: () => void) {
 
 export function useDemoShipper() {
   const searchParams = useSearchParams();
-  const [rwOrderCode, setRwOrderCode] = useState('');
+  const [rwOrderCode, setRwOrderCode] = useState(
+    () => searchParams.get('rw') ?? '',
+  );
   const [orderCode, setOrderCode] = useState(
     () => searchParams.get('code') ?? '',
   );
