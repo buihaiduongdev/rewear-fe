@@ -1,12 +1,12 @@
 // Uses the local seeded backend; no API mocks or external carrier calls.
 describe('Shop pickup address', () => {
   const api = Cypress.expose('apiUrl') as string;
-  const email = 'little-wardrobe.demo@seed.rewear.test';
+  const email = 'shop-3@demo.dev';
 
   const login = () => {
     cy.visit('/login');
     cy.get('input[name="email"]').type(email);
-    cy.get('input[name="password"]').type('RewearSeed123!', { log: false });
+    cy.get('input[name="password"]').type('Password123@', { log: false });
     cy.get('form').contains('button', 'Sign in').click();
     cy.location('pathname', { timeout: 60000 }).should('not.eq', '/login');
     cy.visit('/selling/pickup');
@@ -53,7 +53,7 @@ describe('Shop pickup address', () => {
     cy.request({
       method: 'POST',
       url: `${api}/auth/login`,
-      body: { email, password: 'RewearSeed123!' },
+      body: { email, password: 'Password123@' },
       log: false,
     }).then(({ body }) => {
       token = body.data.accessToken;

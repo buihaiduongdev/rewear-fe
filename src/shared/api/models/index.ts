@@ -4428,6 +4428,210 @@ export type CheckoutControllerCreate200 = {
   data: CheckoutControllerCreate200Data;
 };
 
+export type CheckoutControllerFindActive200StatusCode =
+  (typeof CheckoutControllerFindActive200StatusCode)[keyof typeof CheckoutControllerFindActive200StatusCode];
+
+export const CheckoutControllerFindActive200StatusCode = {
+  NUMBER_200: 200,
+} as const;
+
+export type CheckoutControllerFindActive200DataStatus =
+  (typeof CheckoutControllerFindActive200DataStatus)[keyof typeof CheckoutControllerFindActive200DataStatus];
+
+export const CheckoutControllerFindActive200DataStatus = {
+  HELD: 'HELD',
+  COMPLETED: 'COMPLETED',
+  CANCELLED: 'CANCELLED',
+  EXPIRED: 'EXPIRED',
+} as const;
+
+export type CheckoutControllerFindActive200DataRemovedItemsItem = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  productId: string;
+  reason: string;
+};
+
+export type CheckoutControllerFindActive200DataAddress = {
+  recipientName: string;
+  phone: string;
+  addressLine1: string;
+  /** @nullable */
+  addressLine2: string | null;
+  countryCode: string;
+  /**
+   * @maximum 9007199254740991
+   * @exclusiveMinimum 0
+   */
+  provinceId: number;
+  provinceName: string;
+  /**
+   * @maximum 9007199254740991
+   * @exclusiveMinimum 0
+   */
+  districtId: number;
+  districtName: string;
+  wardCode: string;
+  wardName: string;
+  /** @nullable */
+  postalCode: string | null;
+  /** @nullable */
+  deliveryInstructions: string | null;
+};
+
+export type CheckoutControllerFindActive200DataOrdersItemAddress = {
+  recipientName: string;
+  phone: string;
+  addressLine1: string;
+  /** @nullable */
+  addressLine2: string | null;
+  countryCode: string;
+  /**
+   * @maximum 9007199254740991
+   * @exclusiveMinimum 0
+   */
+  provinceId: number;
+  provinceName: string;
+  /**
+   * @maximum 9007199254740991
+   * @exclusiveMinimum 0
+   */
+  districtId: number;
+  districtName: string;
+  wardCode: string;
+  wardName: string;
+  /** @nullable */
+  postalCode: string | null;
+  /** @nullable */
+  deliveryInstructions: string | null;
+};
+
+/**
+ * @nullable
+ */
+export type CheckoutControllerFindActive200DataOrdersItemItemsItemShippingPackage =
+  {
+    /**
+     * @maximum 9007199254740991
+     * @exclusiveMinimum 0
+     */
+    weightGrams: number;
+    /**
+     * @maximum 9007199254740991
+     * @exclusiveMinimum 0
+     */
+    lengthCm: number;
+    /**
+     * @maximum 9007199254740991
+     * @exclusiveMinimum 0
+     */
+    widthCm: number;
+    /**
+     * @maximum 9007199254740991
+     * @exclusiveMinimum 0
+     */
+    heightCm: number;
+  } | null;
+
+export type CheckoutControllerFindActive200DataOrdersItemItemsItem = {
+  /** @nullable */
+  shippingPackage: CheckoutControllerFindActive200DataOrdersItemItemsItemShippingPackage;
+  /**
+   * @minimum 0
+   * @maximum 9007199254740991
+   */
+  coinDiscount: number;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  productId: string;
+  title: string;
+  /**
+   * @minimum -9007199254740991
+   * @maximum 9007199254740991
+   */
+  price: number;
+  /** @nullable */
+  size: string | null;
+  /** @nullable */
+  color?: string | null;
+  condition: string;
+  /** @nullable */
+  coverUrl: string | null;
+};
+
+export type CheckoutControllerFindActive200DataOrdersItem = {
+  /**
+   * @minimum 0
+   * @maximum 9007199254740991
+   */
+  coinDiscount: number;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  shopId: string;
+  shopName: string;
+  address: CheckoutControllerFindActive200DataOrdersItemAddress;
+  items: CheckoutControllerFindActive200DataOrdersItemItemsItem[];
+  /**
+   * @minimum -9007199254740991
+   * @maximum 9007199254740991
+   */
+  subtotal: number;
+  /**
+   * @minimum -9007199254740991
+   * @maximum 9007199254740991
+   * @nullable
+   */
+  shippingFee: number | null;
+};
+
+export type CheckoutControllerFindActive200DataCurrency =
+  (typeof CheckoutControllerFindActive200DataCurrency)[keyof typeof CheckoutControllerFindActive200DataCurrency];
+
+export const CheckoutControllerFindActive200DataCurrency = {
+  VND: 'VND',
+} as const;
+
+/**
+ * @nullable
+ */
+export type CheckoutControllerFindActive200Data = {
+  /**
+   * @minimum 0
+   * @maximum 9007199254740991
+   */
+  coinDiscount: number;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  deliveryAddressId: string;
+  status: CheckoutControllerFindActive200DataStatus;
+  /**
+   * @nullable
+   * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
+   */
+  expiresAt: string | null;
+  /**
+   * @minimum -9007199254740991
+   * @maximum 9007199254740991
+   */
+  holdSeconds: number;
+  removedItems: CheckoutControllerFindActive200DataRemovedItemsItem[];
+  address: CheckoutControllerFindActive200DataAddress;
+  orders: CheckoutControllerFindActive200DataOrdersItem[];
+  /**
+   * @minimum -9007199254740991
+   * @maximum 9007199254740991
+   */
+  subtotal: number;
+  currency: CheckoutControllerFindActive200DataCurrency;
+} | null;
+
+export type CheckoutControllerFindActive200 = {
+  statusCode: CheckoutControllerFindActive200StatusCode;
+  message: string;
+  /** @nullable */
+  data: CheckoutControllerFindActive200Data;
+};
+
 export type CheckoutControllerFind200StatusCode =
   (typeof CheckoutControllerFind200StatusCode)[keyof typeof CheckoutControllerFind200StatusCode];
 
@@ -5382,6 +5586,25 @@ export type WalletControllerMine200DataCreditsItem = {
   createdAt: string;
 };
 
+export type WalletControllerMine200DataDebitsItem = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  /**
+   * @nullable
+   * @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
+   */
+  checkoutId: string | null;
+  /** @items.pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  orderIds: string[];
+  /**
+   * @maximum 9007199254740991
+   * @exclusiveMinimum 0
+   */
+  amount: number;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
+  createdAt: string;
+};
+
 export type WalletControllerMine200Data = {
   /**
    * @minimum 0
@@ -5391,6 +5614,7 @@ export type WalletControllerMine200Data = {
   disputeRefunds: WalletControllerMine200DataDisputeRefundsItem[];
   currency: WalletControllerMine200DataCurrency;
   credits: WalletControllerMine200DataCreditsItem[];
+  debits: WalletControllerMine200DataDebitsItem[];
 };
 
 export type WalletControllerMine200 = {

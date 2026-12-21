@@ -10,16 +10,16 @@ import type { ProductControllerFindOne200Data } from '@/shared/api/models';
 import { cartControllerAdd } from '@/shared/api/query-generated/cart/cart';
 import {
   checkoutControllerCreate,
-  checkoutControllerFind,
+  checkoutControllerFindActive,
 } from '@/shared/api/query-generated/checkout/checkout';
 import { useUserAddressControllerFindAll } from '@/shared/api/query-generated/user-addresses/user-addresses';
 import { TOAST_DURATION_MS } from '@/shared/constants/toast';
 import { useAddToCartAction } from '@/shared/hooks/use-product-card-cart';
 import { useToastStore } from '@/shared/stores/toast.store';
 import {
+  activeCheckoutQueryKey,
   getCheckoutRequest,
   resumeCheckoutFromConflict,
-  storeActiveCheckout,
 } from '@/shared/utils/checkout-session';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useSession } from 'next-auth/react';
@@ -58,19 +58,17 @@ export function useProductPurchase(
       productId: string;
       selectedAddressId?: string;
     }) => {
-      const activeId = sessionStorage.getItem('activeCheckoutId');
-      if (activeId) {
-        const { data: active } = await checkoutControllerFind(activeId);
-        if (
-          active.status === 'HELD' &&
-          active.expiresAt &&
-          Date.parse(active.expiresAt) > Date.now()
-        ) {
-          const items = active.orders.flatMap((order) => order.items);
-          const matchesItem =
-            items.length === 1 && items[0].productId === productId;
-          return { checkoutId: activeId, resumeExisting: !matchesItem };
-        }
+      const { data: active } = await checkoutControllerFindActive();
+      if (
+        active &&
+        active.status === 'HELD' &&
+        active.expiresAt &&
+        Date.parse(active.expiresAt) > Date.now()
+      ) {
+        const items = active.orders.flatMap((order) => order.items);
+        const matchesItem =
+          items.length === 1 && items[0].productId === productId;
+        return { checkoutId: active.id, resumeExisting: !matchesItem };
       }
       let addressId = selectedAddressId;
       if (!addressId) {
@@ -94,7 +92,9 @@ export function useProductPurchase(
       sessionStorage.removeItem(key);
       if (checkout.status !== 'HELD')
         throw new Error('This item could not be reserved.');
-      storeActiveCheckout(checkout.id);
+      void client.invalidateQueries({
+        queryKey: activeCheckoutQueryKey(userId),
+      });
       return { checkoutId: checkout.id, resumeExisting: false };
     },
     meta: { skipSuccessToast: true, skipErrorToast: true },

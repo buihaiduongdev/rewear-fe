@@ -12,6 +12,7 @@ import type {
   CheckoutControllerCreate200,
   CheckoutControllerCreateBody,
   CheckoutControllerFind200,
+  CheckoutControllerFindActive200,
   CheckoutControllerQuote200,
   CheckoutControllerSelectCoins200,
   CheckoutControllerSelectCoinsBody,
@@ -60,6 +61,16 @@ export const checkoutControllerCreate = (
     options,
   );
 };
+export const checkoutControllerFindActive = (
+  options?: SecondParameter<
+    typeof orvalRequest<CheckoutControllerFindActive200>
+  >,
+) => {
+  return orvalRequest<CheckoutControllerFindActive200>(
+    { url: `/api/checkouts/active`, method: 'GET' },
+    options,
+  );
+};
 export const checkoutControllerFind = (
   id: string,
   options?: SecondParameter<typeof orvalRequest<CheckoutControllerFind200>>,
@@ -103,6 +114,9 @@ export type CheckoutControllerSelectCoinsResult = NonNullable<
 >;
 export type CheckoutControllerCreateResult = NonNullable<
   Awaited<ReturnType<typeof checkoutControllerCreate>>
+>;
+export type CheckoutControllerFindActiveResult = NonNullable<
+  Awaited<ReturnType<typeof checkoutControllerFindActive>>
 >;
 export type CheckoutControllerFindResult = NonNullable<
   Awaited<ReturnType<typeof checkoutControllerFind>>

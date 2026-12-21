@@ -33,20 +33,14 @@ beforeEach(() => {
   find.mockReturnValue({ data: undefined, refetch: vi.fn() });
   reconcileHook.mockReturnValue({ mutate: vi.fn() });
 });
-function mount(
-  paymentId = '11111111-1111-4111-8111-111111111111',
-  cancellationReturn = false,
-) {
-  return renderHook(() => usePaymentStatus(paymentId, cancellationReturn), {
+function mount(paymentId = '11111111-1111-4111-8111-111111111111') {
+  return renderHook(() => usePaymentStatus(paymentId), {
     wrapper: createQueryWrapper(client),
   });
 }
-it('reconciles on the cancellation return while regular returns keep the status-only query', async () => {
+it('reconciles payment status automatically on return', async () => {
   const id = '11111111-1111-4111-8111-111111111111';
-  const regular = mount(id);
-  expect(find.mock.lastCall?.[1].query.queryFn).toBeUndefined();
-  regular.unmount();
-  mount(id, true);
+  mount(id);
   const signal = new AbortController().signal;
   await find.mock.lastCall?.[1].query.queryFn({ signal });
   expect(reconcilePayment).toHaveBeenCalledWith(id, undefined, signal);
@@ -100,7 +94,6 @@ it('bounds pending polling at 24 checks, five seconds apart', () => {
   ).toBe(false);
 });
 it('invalidates buyer orders, cart, checkout and balances on verified paid', async () => {
-  sessionStorage.setItem('activeCheckoutId', 'chk-1');
   const invalidate = vi.spyOn(client, 'invalidateQueries');
   find.mockReturnValue({
     data: {
@@ -119,6 +112,9 @@ it('invalidates buyer orders, cart, checkout and balances on verified paid', asy
     }),
   );
   expect(invalidate).toHaveBeenCalledWith({
+    queryKey: ['/api/checkouts/active', 'buyer-1'],
+  });
+  expect(invalidate).toHaveBeenCalledWith({
     queryKey: ['/api/cart', 'buyer-1'],
   });
   expect(invalidate).toHaveBeenCalledWith({
@@ -127,22 +123,17 @@ it('invalidates buyer orders, cart, checkout and balances on verified paid', asy
   expect(invalidate).toHaveBeenCalledWith({
     queryKey: ['coins', 'balance', 'buyer-1'],
   });
-  expect(sessionStorage.getItem('activeCheckoutId')).toBeNull();
 });
 
-it.each([
-  ['PAID', 'new-checkout'],
-  ['FAILED', 'chk-1'],
-  ['PENDING', 'chk-1'],
-])(
-  'preserves the active reservation when a %s response does not complete it',
-  (state, activeId) => {
-    sessionStorage.setItem('activeCheckoutId', activeId);
+it.each(['FAILED', 'PENDING'])(
+  'does not invalidate active checkout when payment state is %s',
+  (state) => {
+    const invalidate = vi.spyOn(client, 'invalidateQueries');
     find.mockReturnValue({
       data: { data: { state, checkoutId: 'chk-1' } },
       refetch: vi.fn(),
     });
     mount();
-    expect(sessionStorage.getItem('activeCheckoutId')).toBe(activeId);
+    expect(invalidate).not.toHaveBeenCalled();
   },
 );

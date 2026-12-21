@@ -24,7 +24,7 @@ export function MessageContext({
   if (!productContext && !orderContext) return null;
 
   return (
-    <div className="border-rewear-border bg-rewear-soft mt-3 space-y-2 border p-3">
+    <div className="border-rewear-border bg-rewear-soft mx-5 mt-3 shrink-0 space-y-2 border p-3">
       {productContext && (
         <div className="flex items-center justify-between gap-3">
           <Link

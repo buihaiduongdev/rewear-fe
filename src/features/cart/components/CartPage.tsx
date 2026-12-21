@@ -10,7 +10,6 @@ import { getApiErrorMessage } from '@/shared/api/api-error';
 import { MarketplaceHeader } from '@/shared/components/marketplace/MarketplaceHeader';
 import { MobileNavigation } from '@/shared/components/marketplace/MobileNavigation';
 import { OrderItemRow } from '@/shared/components/marketplace/OrderItemRow';
-import { clearActiveCheckout } from '@/shared/utils/checkout-session';
 import { formatPrice } from '@/shared/utils/product';
 
 import { useCartPage } from '../hooks/use-cart-page';
@@ -97,16 +96,6 @@ export function CartPage() {
                   >
                     Resume checkout
                   </Link>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      clearActiveCheckout(activeCheckoutId);
-                      void cart.refetch();
-                    }}
-                    className="text-rewear-muted hover:text-rewear-text cursor-pointer text-xs font-semibold underline"
-                  >
-                    Dismiss
-                  </button>
                 </div>
               </div>
             )}

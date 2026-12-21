@@ -6,8 +6,8 @@ describe('Cart with the real backend', () => {
       method: 'POST',
       url: `${api}/auth/login`,
       body: {
-        email: 'buyer.demo@seed.rewear.test',
-        password: 'RewearSeed123!',
+        email: 'buyer@demo.dev',
+        password: 'Password123@',
       },
       log: false,
     }).then(({ body }) => {
@@ -30,8 +30,8 @@ describe('Cart with the real backend', () => {
     });
 
     cy.visit('/login');
-    cy.get('input[name="email"]').type('buyer.demo@seed.rewear.test');
-    cy.get('input[name="password"]').type('RewearSeed123!', { log: false });
+    cy.get('input[name="email"]').type('buyer@demo.dev');
+    cy.get('input[name="password"]').type('Password123@', { log: false });
     cy.get('form').contains('button', 'Sign in').click();
     cy.location('pathname', { timeout: 30000 }).should('eq', '/');
     cy.get('#new-arrivals article a[href^="/products/"]', {

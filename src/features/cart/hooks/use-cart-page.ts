@@ -14,9 +14,9 @@ import { getApiErrorMessage } from '@/shared/api/api-error';
 import { useCheckoutControllerCreate } from '@/shared/api/query-generated/checkout/checkout';
 import { useUserAddressControllerFindAll } from '@/shared/api/query-generated/user-addresses/user-addresses';
 import {
+  activeCheckoutQueryKey,
   getCheckoutRequest,
   resumeCheckoutFromConflict,
-  storeActiveCheckout,
 } from '@/shared/utils/checkout-session';
 import { useQueryClient } from '@tanstack/react-query';
 import { useSession } from 'next-auth/react';
@@ -107,10 +107,12 @@ export function useCartPage() {
       { data },
       {
         onSuccess: (response: { data: { id: string } }) => {
-          storeActiveCheckout(response.data.id);
           sessionStorage.removeItem(key);
           void client.invalidateQueries({
             queryKey: cartQueryKey(session?.user.id),
+          });
+          void client.invalidateQueries({
+            queryKey: activeCheckoutQueryKey(session?.user.id),
           });
           router.push(`/checkout?id=${response.data.id}`);
         },

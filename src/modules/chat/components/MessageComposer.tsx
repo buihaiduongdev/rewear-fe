@@ -16,7 +16,10 @@ export function MessageComposer({
   onSubmit: (event: React.FormEvent) => void;
 }) {
   return (
-    <form onSubmit={onSubmit} className="border-rewear-border border-t pt-4">
+    <form
+      onSubmit={onSubmit}
+      className="border-rewear-border shrink-0 border-t px-5 py-3.5"
+    >
       <div className="flex gap-3">
         <label className="sr-only" htmlFor="message-text">
           Message

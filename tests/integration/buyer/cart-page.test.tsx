@@ -28,7 +28,7 @@ vi.mock('@/modules/wishlist/hooks/use-wishlist', () => ({
   useAddToWishlist: () => ({ mutate: mocks.save }),
 }));
 vi.mock('@/shared/api/query-generated/checkout/checkout', () => ({
-  useCheckoutControllerFind: mocks.checkout,
+  useCheckoutControllerFindActive: mocks.checkout,
   useCheckoutControllerCreate: () => ({ mutate: mocks.create }),
 }));
 vi.mock('@/shared/api/query-generated/user-addresses/user-addresses', () => ({
@@ -93,23 +93,15 @@ describe('CartPage', () => {
       within(summary).getByRole('button', { name: 'Continue to checkout' }),
     ).toBeDisabled();
   });
-  it.each(['PAID', 'EXPIRED', 'CANCELLED'])(
-    'clears a %s checkout saved in this tab',
-    (status) => {
-      sessionStorage.setItem('activeCheckoutId', 'old-checkout');
-      mocks.checkout.mockReturnValue({
-        data: { data: { id: 'old-checkout', status } },
-      });
-      render(<CartPage />);
-      expect(
-        screen.queryByRole('link', { name: 'Resume checkout' }),
-      ).not.toBeInTheDocument();
-      expect(sessionStorage.getItem('activeCheckoutId')).toBeNull();
-    },
-  );
+  it('hides the resume link when there is no active checkout in the database', () => {
+    mocks.checkout.mockReturnValue({ data: { data: null } });
+    render(<CartPage />);
+    expect(
+      screen.queryByRole('link', { name: 'Resume checkout' }),
+    ).not.toBeInTheDocument();
+  });
 
-  it('keeps the resume link for a held checkout', () => {
-    sessionStorage.setItem('activeCheckoutId', 'held-checkout');
+  it('shows the resume link when the server returns a held checkout', () => {
     mocks.checkout.mockReturnValue({
       data: { data: { id: 'held-checkout', status: 'HELD' } },
     });

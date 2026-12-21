@@ -28,6 +28,7 @@ import type {
   CheckoutControllerCreate200,
   CheckoutControllerCreateBody,
   CheckoutControllerFind200,
+  CheckoutControllerFindActive200,
   CheckoutControllerQuote200,
   CheckoutControllerSelectCoins200,
   CheckoutControllerSelectCoinsBody,
@@ -325,6 +326,153 @@ export const useCheckoutControllerCreate = <
     queryClient,
   );
 };
+export const checkoutControllerFindActive = (
+  options?: SecondParameter<typeof orvalRequest>,
+  signal?: AbortSignal,
+) => {
+  return orvalRequest<CheckoutControllerFindActive200>(
+    { url: `/api/checkouts/active`, method: 'GET', signal },
+    options,
+  );
+};
+
+export const getCheckoutControllerFindActiveQueryKey = () => {
+  return [`/api/checkouts/active`] as const;
+};
+
+export const getCheckoutControllerFindActiveQueryOptions = <
+  TData = Awaited<ReturnType<typeof checkoutControllerFindActive>>,
+  TError = unknown,
+>(options?: {
+  query?: Partial<
+    UseQueryOptions<
+      Awaited<ReturnType<typeof checkoutControllerFindActive>>,
+      TError,
+      TData
+    >
+  >;
+  request?: SecondParameter<typeof orvalRequest>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getCheckoutControllerFindActiveQueryKey();
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof checkoutControllerFindActive>>
+  > = ({ signal }) => checkoutControllerFindActive(requestOptions, signal);
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof checkoutControllerFindActive>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type CheckoutControllerFindActiveQueryResult = NonNullable<
+  Awaited<ReturnType<typeof checkoutControllerFindActive>>
+>;
+export type CheckoutControllerFindActiveQueryError = unknown;
+
+export function useCheckoutControllerFindActive<
+  TData = Awaited<ReturnType<typeof checkoutControllerFindActive>>,
+  TError = unknown,
+>(
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof checkoutControllerFindActive>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof checkoutControllerFindActive>>,
+          TError,
+          Awaited<ReturnType<typeof checkoutControllerFindActive>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof orvalRequest>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useCheckoutControllerFindActive<
+  TData = Awaited<ReturnType<typeof checkoutControllerFindActive>>,
+  TError = unknown,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof checkoutControllerFindActive>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof checkoutControllerFindActive>>,
+          TError,
+          Awaited<ReturnType<typeof checkoutControllerFindActive>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof orvalRequest>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useCheckoutControllerFindActive<
+  TData = Awaited<ReturnType<typeof checkoutControllerFindActive>>,
+  TError = unknown,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof checkoutControllerFindActive>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof orvalRequest>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+
+export function useCheckoutControllerFindActive<
+  TData = Awaited<ReturnType<typeof checkoutControllerFindActive>>,
+  TError = unknown,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof checkoutControllerFindActive>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof orvalRequest>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+} {
+  const queryOptions = getCheckoutControllerFindActiveQueryOptions(options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
 export const checkoutControllerFind = (
   id: string,
   options?: SecondParameter<typeof orvalRequest>,
