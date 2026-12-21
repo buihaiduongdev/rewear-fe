@@ -203,24 +203,38 @@ export function WalletPage() {
                               {row.label}
                             </td>
                             <td className="px-4 py-3.5 text-xs">
-                              {row.orderId ? (
-                                <Link
-                                  href={`/orders/${row.orderId}`}
-                                  className="underline underline-offset-4"
-                                >
-                                  {row.orderId.slice(0, 8)}
-                                </Link>
-                              ) : (
+                              {row.orderIds.length > 0 ? (
+                                <div className="flex flex-wrap gap-2">
+                                  {row.orderIds.map((orderId) => (
+                                    <Link
+                                      key={orderId}
+                                      href={`/orders/${orderId}`}
+                                      className="underline underline-offset-4"
+                                    >
+                                      {orderId.slice(0, 8)}
+                                    </Link>
+                                  ))}
+                                </div>
+                              ) : row.isLatePaymentRefund ? (
                                 <span className="bg-rewear-soft text-rewear-muted inline-block px-2 py-0.5 font-sans text-xs font-medium">
                                   Late payment refund
                                 </span>
+                              ) : (
+                                <span className="text-rewear-muted">—</span>
                               )}
                             </td>
                             <td className="text-rewear-muted px-4 py-3.5 text-xs">
                               {formatVietnamDateTime(row.createdAt)}
                             </td>
-                            <td className="px-4 py-3.5 text-right font-semibold text-emerald-700 tabular-nums">
-                              +{formatPrice(row.amount)}
+                            <td
+                              className={`px-4 py-3.5 text-right font-semibold tabular-nums ${
+                                row.amount >= 0
+                                  ? 'text-emerald-700'
+                                  : 'text-red-700'
+                              }`}
+                            >
+                              {row.amount >= 0 ? '+' : '-'}
+                              {formatPrice(Math.abs(row.amount))}
                               {row.coinAmount > 0 && (
                                 <div className="text-xs font-normal">
                                   +{formatCoins(row.coinAmount)} returned

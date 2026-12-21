@@ -9,7 +9,7 @@ import { getApiErrorMessage } from '@/shared/api/api-error';
 import { checkoutControllerSelectCoins } from '@/shared/api/generated/checkout/checkout';
 import { walletControllerPay } from '@/shared/api/generated/wallet/wallet';
 import { codControllerPlace } from '@/shared/api/query-generated/cod/cod';
-import { clearActiveCheckout } from '@/shared/utils/checkout-session';
+import { activeCheckoutQueryKey } from '@/shared/utils/checkout-session';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import type { CheckoutWithCoinsData, PaymentMethodId } from '../types';
@@ -175,8 +175,10 @@ export function useCheckoutPlacement({
       return amount;
     },
     meta: { skipSuccessToast: true, skipErrorToast: true },
-    onSuccess: (amount, { checkoutId, wallet }) => {
-      clearActiveCheckout(checkoutId);
+    onSuccess: (amount, { wallet }) => {
+      void client.invalidateQueries({
+        queryKey: activeCheckoutQueryKey(userId),
+      });
       void client.invalidateQueries({ queryKey: cartQueryKey(userId) });
       if (wallet)
         void client.invalidateQueries({

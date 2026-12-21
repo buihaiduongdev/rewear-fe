@@ -42,7 +42,7 @@ export function usePaymentReturn(cancellationReturn: boolean) {
     : resolvePaymentReturnId(params.get('paymentId'), stored?.paymentId);
 
   const { payment, query, reconcile, authenticated, authLoading } =
-    usePaymentStatus(paymentId, cancellationReturn);
+    usePaymentStatus(paymentId);
 
   useEffect(() => {
     if (!cancellationReturn || !authenticated || !userId || !paymentId) return;

@@ -170,6 +170,23 @@ export function useMessageWorkspace({
     sendMutation.mutate({ conversationId: selectedId, text: trimmed });
   };
 
+  const rawProduct = dismissedProduct
+    ? undefined
+    : productContextQuery.data?.data;
+  const rawOrder = dismissedOrder ? undefined : orderContextQuery.data?.data;
+  const productContext =
+    rawProduct &&
+    activeConversation &&
+    rawProduct.shopId === activeConversation.shopId
+      ? rawProduct
+      : undefined;
+  const orderContext =
+    rawOrder &&
+    activeConversation &&
+    rawOrder.shopId === activeConversation.shopId
+      ? rawOrder
+      : undefined;
+
   return {
     isSessionLoading: status === 'loading',
     enabled,
@@ -189,10 +206,8 @@ export function useMessageWorkspace({
     isSending: sendMutation.isPending,
     sendError: sendMutation.isError ? sendMutation.error : null,
     openFailed: openMutation.isError,
-    productContext: dismissedProduct
-      ? undefined
-      : productContextQuery.data?.data,
-    orderContext: dismissedOrder ? undefined : orderContextQuery.data?.data,
+    productContext,
+    orderContext,
     dismissProduct: () => setDismissedProduct(true),
     dismissOrder: () => setDismissedOrder(true),
   };

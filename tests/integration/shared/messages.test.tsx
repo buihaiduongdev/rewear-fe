@@ -95,6 +95,7 @@ describe('MessageWorkspace', () => {
     api.getProductContext.mockResolvedValue({
       data: {
         id: 'prod-1',
+        shopId: 'shop-1',
         title: 'Lemaire wool coat',
         price: 580000,
         status: 'ACTIVE',
@@ -103,6 +104,7 @@ describe('MessageWorkspace', () => {
     api.getOrderContext.mockResolvedValue({
       data: {
         id: 'order-1',
+        shopId: 'shop-1',
         orderCode: 'RW-009911',
         status: 'shipping',
         total: 610000,
@@ -167,6 +169,7 @@ describe('MessageWorkspace', () => {
     api.getProductContext.mockResolvedValue({
       data: {
         id: 'prod-1',
+        shopId: 'shop-1',
         title: 'Lemaire wool coat',
         price: 580000,
         status: 'ACTIVE',

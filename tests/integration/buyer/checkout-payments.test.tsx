@@ -104,6 +104,10 @@ vi.mock('@/shared/api/query-generated/cod/cod', () => ({
 }));
 
 vi.mock('@/shared/api/query-generated/checkout/checkout', () => ({
+  useCheckoutControllerFindActive: () => ({
+    data: undefined,
+    isPending: false,
+  }),
   useCheckoutControllerFind: () => ({
     isPending: false,
     refetch: checkoutRefetch,

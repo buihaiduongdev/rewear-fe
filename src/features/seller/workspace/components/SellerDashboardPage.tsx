@@ -222,7 +222,9 @@ export function SellerDashboardPage() {
       ) : activeTab === 'reviews' ? (
         <SellerReviewsSection shopId={shopId} enabled={enabled} />
       ) : activeTab === 'messages' ? (
-        <MessageWorkspace side="SHOP" shopId={shopId} />
+        <div className="flex h-[calc(100dvh-11rem)] min-h-[520px] flex-col">
+          <MessageWorkspace side="SHOP" shopId={shopId} />
+        </div>
       ) : activeTab === 'settings' ? (
         <SellerSettingsSection
           key={shopId}

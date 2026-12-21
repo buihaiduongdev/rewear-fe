@@ -1,5 +1,8 @@
 import { isAxiosError } from 'axios';
 
+export const activeCheckoutQueryKey = (userId?: string) =>
+  ['/api/checkouts/active', userId] as const;
+
 export function getCheckoutRequest(
   userId: string | undefined,
   addressId: string,
@@ -9,24 +12,6 @@ export function getCheckoutRequest(
   const requestId = window.sessionStorage.getItem(key) ?? crypto.randomUUID();
   window.sessionStorage.setItem(key, requestId);
   return { key, data: { requestId, addressId, productIds } };
-}
-
-export function storeActiveCheckout(checkoutId: string) {
-  window.sessionStorage.setItem('activeCheckoutId', checkoutId);
-  window.dispatchEvent(new Event('storage'));
-}
-
-export function clearActiveCheckout(checkoutId: string): void {
-  if (
-    typeof window === 'undefined' ||
-    !checkoutId ||
-    window.sessionStorage.getItem('activeCheckoutId') !== checkoutId
-  ) {
-    return;
-  }
-
-  window.sessionStorage.removeItem('activeCheckoutId');
-  window.dispatchEvent(new Event('storage'));
 }
 
 export function resumeCheckoutFromConflict(error: unknown): string | null {
@@ -40,6 +25,5 @@ export function resumeCheckoutFromConflict(error: unknown): string | null {
     !checkoutId
   )
     return null;
-  storeActiveCheckout(checkoutId);
   return `/checkout?id=${encodeURIComponent(checkoutId)}`;
 }

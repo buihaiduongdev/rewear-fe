@@ -59,8 +59,7 @@ export function BuyerOrderDetailContent({
               hour: '2-digit',
               minute: '2-digit',
               timeZone: 'Asia/Ho_Chi_Minh',
-            }).format(new Date(order.deliveryObservedAt))}{' '}
-            ICT
+            }).format(new Date(order.deliveryObservedAt))}
           </p>
         )}
       </div>

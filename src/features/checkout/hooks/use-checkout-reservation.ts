@@ -10,17 +10,15 @@ import type {
   useCheckoutControllerCreate,
 } from '@/shared/api/query-generated/checkout/checkout';
 import {
-  clearActiveCheckout,
+  activeCheckoutQueryKey,
   getCheckoutRequest,
   resumeCheckoutFromConflict,
-  storeActiveCheckout,
 } from '@/shared/utils/checkout-session';
 import { useQueryClient } from '@tanstack/react-query';
 
 import type { CheckoutWithCoinsData } from '../types';
 
 export function useCheckoutReservation({
-  id,
   data,
   userId,
   selectedAddress,
@@ -31,7 +29,6 @@ export function useCheckoutReservation({
   create,
   refresh,
 }: {
-  id: string;
   data?: CheckoutWithCoinsData;
   userId?: string;
   selectedAddress: string;
@@ -54,9 +51,11 @@ export function useCheckoutReservation({
           placementRef.current = false;
         },
         onSuccess: () => {
-          clearActiveCheckout(checkoutId);
           onSuccess();
           void client.invalidateQueries({ queryKey: cartQueryKey(userId) });
+          void client.invalidateQueries({
+            queryKey: activeCheckoutQueryKey(userId),
+          });
         },
       },
     );
@@ -68,7 +67,7 @@ export function useCheckoutReservation({
       cancelReservation(data.id, () => router.push('/cart'));
       return;
     }
-    clearActiveCheckout(data?.id ?? id);
+    void client.invalidateQueries({ queryKey: activeCheckoutQueryKey(userId) });
     router.push('/cart');
   };
 
@@ -92,10 +91,12 @@ export function useCheckoutReservation({
       { data },
       {
         onSuccess: (response) => {
-          storeActiveCheckout(response.data.id);
           sessionStorage.removeItem(key);
           void client.invalidateQueries({
             queryKey: cartQueryKey(userId),
+          });
+          void client.invalidateQueries({
+            queryKey: activeCheckoutQueryKey(userId),
           });
           router.replace(`/checkout?id=${response.data.id}`);
         },

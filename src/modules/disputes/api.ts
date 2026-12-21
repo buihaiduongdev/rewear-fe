@@ -188,7 +188,7 @@ export const RETURN_STATE_LABELS: Record<ReturnState, string> = {
 };
 
 export function formatIctDateTime(iso: string | null | undefined): string {
-  return formatVietnamDateTime(iso, { suffix: 'ICT' });
+  return formatVietnamDateTime(iso);
 }
 
 export function shortId(id: string): string {

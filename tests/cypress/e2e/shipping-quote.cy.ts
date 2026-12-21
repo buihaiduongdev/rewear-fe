@@ -18,7 +18,7 @@ describe('One seller, one sandbox shipping estimate', () => {
       .request({
         method: 'POST',
         url: `${api}/auth/login`,
-        body: { email, password: 'RewearSeed123!' },
+        body: { email, password: 'Password123@' },
         log: false,
       })
       .then(({ body }) => body.data.accessToken as string);
@@ -38,7 +38,7 @@ describe('One seller, one sandbox shipping estimate', () => {
       currency: 'VND',
       maximumFractionDigits: 0,
     });
-    loginApi('second-story.demo@seed.rewear.test').then((token) => {
+    loginApi('shop@demo.dev').then((token) => {
       seller = token;
       cy.request({
         url: `${api}/shops/me`,
@@ -48,7 +48,7 @@ describe('One seller, one sandbox shipping estimate', () => {
         shopId = body.data.shopId;
       });
     });
-    loginApi('buyer.demo@seed.rewear.test').then((token) => {
+    loginApi('buyer@demo.dev').then((token) => {
       buyer = token;
       buyerToken = token;
     });
@@ -136,8 +136,8 @@ describe('One seller, one sandbox shipping estimate', () => {
       });
     });
     cy.visit('/login');
-    cy.get('input[name="email"]').type('buyer.demo@seed.rewear.test');
-    cy.get('input[name="password"]').type('RewearSeed123!', { log: false });
+    cy.get('input[name="email"]').type('buyer@demo.dev');
+    cy.get('input[name="password"]').type('Password123@', { log: false });
     cy.get('form').contains('button', 'Sign in').click();
     cy.location('pathname', { timeout: 60000 }).should('eq', '/');
     cy.visit('/checkout');

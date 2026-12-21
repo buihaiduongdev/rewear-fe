@@ -25,7 +25,7 @@ describe('Delivery address from checkout', () => {
 
   it('validates, resets the ward after changing province, saves, and snapshots the new address', () => {
     const api = Cypress.expose('apiUrl') as string;
-    const email = 'second-story-staff.demo@seed.rewear.test';
+    const email = 'staff@demo.dev';
     const name = `QA recipient ${Date.now()}`;
     let token = '';
     cy.request({
@@ -33,7 +33,7 @@ describe('Delivery address from checkout', () => {
       url: `${api}/auth/login`,
       body: {
         email,
-        password: 'RewearSeed123!',
+        password: 'Password123@',
       },
       log: false,
     }).then(({ body }) => {
@@ -65,7 +65,7 @@ describe('Delivery address from checkout', () => {
     });
     cy.visit('/login');
     cy.get('input[name="email"]').type(email);
-    cy.get('input[name="password"]').type('RewearSeed123!', { log: false });
+    cy.get('input[name="password"]').type('Password123@', { log: false });
     cy.get('form').contains('button', 'Sign in').click();
     cy.location('pathname', { timeout: 30000 }).should('not.eq', '/login');
     cy.visit('/checkout');

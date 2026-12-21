@@ -18,6 +18,12 @@ import { CancelOrderDialog } from './CancelOrderDialog';
 import { ConfirmReceiptDialog } from './ConfirmReceiptDialog';
 import { ReportIssueDialog } from './ReportIssueDialog';
 
+const PAYMENT_METHOD_LABELS: Record<string, string> = {
+  COD: 'Cash on Delivery (COD)',
+  PAYOS: 'PayOS (VietQR)',
+  WALLET: 'Re.wear Wallet',
+};
+
 export function BuyerOrderSummary({
   order,
   actions,
@@ -58,8 +64,18 @@ export function BuyerOrderSummary({
       {status?.awaitingReview && (
         <p className="text-rewear-muted text-sm">Awaiting admin review</p>
       )}
-      <dl className="space-y-6 text-sm">
+      <dl className="space-y-4 text-sm">
         <div className="flex justify-between gap-4">
+          <dt className="text-rewear-muted">Payment method</dt>
+          <dd className="font-medium">
+            {PAYMENT_METHOD_LABELS[order.paymentMethod] ?? order.paymentMethod}
+          </dd>
+        </div>
+        <div className="flex justify-between gap-4">
+          <dt className="text-rewear-muted">Shipping carrier</dt>
+          <dd className="font-medium">GHN Express</dd>
+        </div>
+        <div className="border-rewear-border flex justify-between gap-4 border-t pt-4">
           <dt>Items · {order.items.length}</dt>
           <dd>{formatPrice(order.subtotal)}</dd>
         </div>
@@ -67,7 +83,7 @@ export function BuyerOrderSummary({
           <dt>Shipping</dt>
           <dd>{formatPrice(order.shippingFee)}</dd>
         </div>
-        <div className="flex flex-wrap justify-between gap-4 text-xl font-semibold sm:text-[28px]">
+        <div className="flex flex-wrap justify-between gap-4 pt-2 text-xl font-semibold sm:text-[28px]">
           <dt>Total</dt>
           <dd>{formatPrice(order.total)}</dd>
         </div>
@@ -91,7 +107,7 @@ export function BuyerOrderSummary({
       {order.disputeDeadlineAt && availableReportItems.length > 0 && (
         <p className="text-sm">
           Report an issue by{' '}
-          {formatVietnamDateTime(order.disputeDeadlineAt, { suffix: 'ICT' })}
+          {formatVietnamDateTime(order.disputeDeadlineAt)}
         </p>
       )}
       {order.status === 'delivered' && !order.receiptConfirmedAt && (

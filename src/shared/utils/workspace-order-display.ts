@@ -164,5 +164,5 @@ export function getEscrowSummary(
 }
 
 export function formatVietnamDateTime(iso: string): string {
-  return formatSharedVietnamDateTime(iso, { suffix: 'ICT' });
+  return formatSharedVietnamDateTime(iso);
 }

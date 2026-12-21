@@ -743,6 +743,296 @@ export const CheckoutControllerCreateResponse = zod.object({
   }),
 });
 
+export const checkoutControllerFindActiveResponseDataCoinDiscountDefault = 0;
+export const checkoutControllerFindActiveResponseDataCoinDiscountMin = 0;
+export const checkoutControllerFindActiveResponseDataCoinDiscountMax = 9007199254740991;
+
+export const checkoutControllerFindActiveResponseDataIdRegExp = new RegExp(
+  '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+);
+export const checkoutControllerFindActiveResponseDataDeliveryAddressIdRegExp =
+  new RegExp(
+    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+  );
+export const checkoutControllerFindActiveResponseDataExpiresAtRegExp =
+  new RegExp(
+    '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$',
+  );
+export const checkoutControllerFindActiveResponseDataHoldSecondsMin =
+  -9007199254740991;
+export const checkoutControllerFindActiveResponseDataHoldSecondsMax = 9007199254740991;
+
+export const checkoutControllerFindActiveResponseDataRemovedItemsItemProductIdRegExp =
+  new RegExp(
+    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+  );
+export const checkoutControllerFindActiveResponseDataAddressProvinceIdExclusiveMin = 0;
+export const checkoutControllerFindActiveResponseDataAddressProvinceIdMax = 9007199254740991;
+
+export const checkoutControllerFindActiveResponseDataAddressDistrictIdExclusiveMin = 0;
+export const checkoutControllerFindActiveResponseDataAddressDistrictIdMax = 9007199254740991;
+
+export const checkoutControllerFindActiveResponseDataOrdersItemCoinDiscountDefault = 0;
+export const checkoutControllerFindActiveResponseDataOrdersItemCoinDiscountMin = 0;
+export const checkoutControllerFindActiveResponseDataOrdersItemCoinDiscountMax = 9007199254740991;
+
+export const checkoutControllerFindActiveResponseDataOrdersItemIdRegExp =
+  new RegExp(
+    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+  );
+export const checkoutControllerFindActiveResponseDataOrdersItemShopIdRegExp =
+  new RegExp(
+    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+  );
+export const checkoutControllerFindActiveResponseDataOrdersItemAddressProvinceIdExclusiveMin = 0;
+export const checkoutControllerFindActiveResponseDataOrdersItemAddressProvinceIdMax = 9007199254740991;
+
+export const checkoutControllerFindActiveResponseDataOrdersItemAddressDistrictIdExclusiveMin = 0;
+export const checkoutControllerFindActiveResponseDataOrdersItemAddressDistrictIdMax = 9007199254740991;
+
+export const checkoutControllerFindActiveResponseDataOrdersItemItemsItemShippingPackageWeightGramsExclusiveMin = 0;
+export const checkoutControllerFindActiveResponseDataOrdersItemItemsItemShippingPackageWeightGramsMax = 9007199254740991;
+
+export const checkoutControllerFindActiveResponseDataOrdersItemItemsItemShippingPackageLengthCmExclusiveMin = 0;
+export const checkoutControllerFindActiveResponseDataOrdersItemItemsItemShippingPackageLengthCmMax = 9007199254740991;
+
+export const checkoutControllerFindActiveResponseDataOrdersItemItemsItemShippingPackageWidthCmExclusiveMin = 0;
+export const checkoutControllerFindActiveResponseDataOrdersItemItemsItemShippingPackageWidthCmMax = 9007199254740991;
+
+export const checkoutControllerFindActiveResponseDataOrdersItemItemsItemShippingPackageHeightCmExclusiveMin = 0;
+export const checkoutControllerFindActiveResponseDataOrdersItemItemsItemShippingPackageHeightCmMax = 9007199254740991;
+
+export const checkoutControllerFindActiveResponseDataOrdersItemItemsItemShippingPackageDefault =
+  null;
+export const checkoutControllerFindActiveResponseDataOrdersItemItemsItemCoinDiscountDefault = 0;
+export const checkoutControllerFindActiveResponseDataOrdersItemItemsItemCoinDiscountMin = 0;
+export const checkoutControllerFindActiveResponseDataOrdersItemItemsItemCoinDiscountMax = 9007199254740991;
+
+export const checkoutControllerFindActiveResponseDataOrdersItemItemsItemProductIdRegExp =
+  new RegExp(
+    '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+  );
+export const checkoutControllerFindActiveResponseDataOrdersItemItemsItemPriceMin =
+  -9007199254740991;
+export const checkoutControllerFindActiveResponseDataOrdersItemItemsItemPriceMax = 9007199254740991;
+
+export const checkoutControllerFindActiveResponseDataOrdersItemSubtotalMin =
+  -9007199254740991;
+export const checkoutControllerFindActiveResponseDataOrdersItemSubtotalMax = 9007199254740991;
+
+export const checkoutControllerFindActiveResponseDataOrdersItemShippingFeeMin =
+  -9007199254740991;
+export const checkoutControllerFindActiveResponseDataOrdersItemShippingFeeMax = 9007199254740991;
+
+export const checkoutControllerFindActiveResponseDataSubtotalMin =
+  -9007199254740991;
+export const checkoutControllerFindActiveResponseDataSubtotalMax = 9007199254740991;
+
+export const CheckoutControllerFindActiveResponse = zod.object({
+  statusCode: zod.literal(200),
+  message: zod.string(),
+  data: zod
+    .object({
+      coinDiscount: zod
+        .int()
+        .min(checkoutControllerFindActiveResponseDataCoinDiscountMin)
+        .max(checkoutControllerFindActiveResponseDataCoinDiscountMax)
+        .default(checkoutControllerFindActiveResponseDataCoinDiscountDefault),
+      id: zod.uuid().regex(checkoutControllerFindActiveResponseDataIdRegExp),
+      deliveryAddressId: zod
+        .uuid()
+        .regex(checkoutControllerFindActiveResponseDataDeliveryAddressIdRegExp),
+      status: zod.enum(['HELD', 'COMPLETED', 'CANCELLED', 'EXPIRED']),
+      expiresAt: zod.iso
+        .datetime({ offset: true })
+        .regex(checkoutControllerFindActiveResponseDataExpiresAtRegExp)
+        .nullable(),
+      holdSeconds: zod
+        .int()
+        .min(checkoutControllerFindActiveResponseDataHoldSecondsMin)
+        .max(checkoutControllerFindActiveResponseDataHoldSecondsMax),
+      removedItems: zod.array(
+        zod.object({
+          productId: zod
+            .uuid()
+            .regex(
+              checkoutControllerFindActiveResponseDataRemovedItemsItemProductIdRegExp,
+            ),
+          reason: zod.string(),
+        }),
+      ),
+      address: zod.object({
+        recipientName: zod.string(),
+        phone: zod.string(),
+        addressLine1: zod.string(),
+        addressLine2: zod.string().nullable(),
+        countryCode: zod.string(),
+        provinceId: zod
+          .int()
+          .gt(
+            checkoutControllerFindActiveResponseDataAddressProvinceIdExclusiveMin,
+          )
+          .max(checkoutControllerFindActiveResponseDataAddressProvinceIdMax),
+        provinceName: zod.string(),
+        districtId: zod
+          .int()
+          .gt(
+            checkoutControllerFindActiveResponseDataAddressDistrictIdExclusiveMin,
+          )
+          .max(checkoutControllerFindActiveResponseDataAddressDistrictIdMax),
+        districtName: zod.string(),
+        wardCode: zod.string(),
+        wardName: zod.string(),
+        postalCode: zod.string().nullable(),
+        deliveryInstructions: zod.string().nullable(),
+      }),
+      orders: zod.array(
+        zod.object({
+          coinDiscount: zod
+            .int()
+            .min(
+              checkoutControllerFindActiveResponseDataOrdersItemCoinDiscountMin,
+            )
+            .max(
+              checkoutControllerFindActiveResponseDataOrdersItemCoinDiscountMax,
+            )
+            .default(
+              checkoutControllerFindActiveResponseDataOrdersItemCoinDiscountDefault,
+            ),
+          id: zod
+            .uuid()
+            .regex(checkoutControllerFindActiveResponseDataOrdersItemIdRegExp),
+          shopId: zod
+            .uuid()
+            .regex(
+              checkoutControllerFindActiveResponseDataOrdersItemShopIdRegExp,
+            ),
+          shopName: zod.string(),
+          address: zod.object({
+            recipientName: zod.string(),
+            phone: zod.string(),
+            addressLine1: zod.string(),
+            addressLine2: zod.string().nullable(),
+            countryCode: zod.string(),
+            provinceId: zod
+              .int()
+              .gt(
+                checkoutControllerFindActiveResponseDataOrdersItemAddressProvinceIdExclusiveMin,
+              )
+              .max(
+                checkoutControllerFindActiveResponseDataOrdersItemAddressProvinceIdMax,
+              ),
+            provinceName: zod.string(),
+            districtId: zod
+              .int()
+              .gt(
+                checkoutControllerFindActiveResponseDataOrdersItemAddressDistrictIdExclusiveMin,
+              )
+              .max(
+                checkoutControllerFindActiveResponseDataOrdersItemAddressDistrictIdMax,
+              ),
+            districtName: zod.string(),
+            wardCode: zod.string(),
+            wardName: zod.string(),
+            postalCode: zod.string().nullable(),
+            deliveryInstructions: zod.string().nullable(),
+          }),
+          items: zod.array(
+            zod.object({
+              shippingPackage: zod
+                .object({
+                  weightGrams: zod
+                    .int()
+                    .gt(
+                      checkoutControllerFindActiveResponseDataOrdersItemItemsItemShippingPackageWeightGramsExclusiveMin,
+                    )
+                    .max(
+                      checkoutControllerFindActiveResponseDataOrdersItemItemsItemShippingPackageWeightGramsMax,
+                    ),
+                  lengthCm: zod
+                    .int()
+                    .gt(
+                      checkoutControllerFindActiveResponseDataOrdersItemItemsItemShippingPackageLengthCmExclusiveMin,
+                    )
+                    .max(
+                      checkoutControllerFindActiveResponseDataOrdersItemItemsItemShippingPackageLengthCmMax,
+                    ),
+                  widthCm: zod
+                    .int()
+                    .gt(
+                      checkoutControllerFindActiveResponseDataOrdersItemItemsItemShippingPackageWidthCmExclusiveMin,
+                    )
+                    .max(
+                      checkoutControllerFindActiveResponseDataOrdersItemItemsItemShippingPackageWidthCmMax,
+                    ),
+                  heightCm: zod
+                    .int()
+                    .gt(
+                      checkoutControllerFindActiveResponseDataOrdersItemItemsItemShippingPackageHeightCmExclusiveMin,
+                    )
+                    .max(
+                      checkoutControllerFindActiveResponseDataOrdersItemItemsItemShippingPackageHeightCmMax,
+                    ),
+                })
+                .nullable()
+                .default(
+                  checkoutControllerFindActiveResponseDataOrdersItemItemsItemShippingPackageDefault,
+                ),
+              coinDiscount: zod
+                .int()
+                .min(
+                  checkoutControllerFindActiveResponseDataOrdersItemItemsItemCoinDiscountMin,
+                )
+                .max(
+                  checkoutControllerFindActiveResponseDataOrdersItemItemsItemCoinDiscountMax,
+                )
+                .default(
+                  checkoutControllerFindActiveResponseDataOrdersItemItemsItemCoinDiscountDefault,
+                ),
+              productId: zod
+                .uuid()
+                .regex(
+                  checkoutControllerFindActiveResponseDataOrdersItemItemsItemProductIdRegExp,
+                ),
+              title: zod.string(),
+              price: zod
+                .int()
+                .min(
+                  checkoutControllerFindActiveResponseDataOrdersItemItemsItemPriceMin,
+                )
+                .max(
+                  checkoutControllerFindActiveResponseDataOrdersItemItemsItemPriceMax,
+                ),
+              size: zod.string().nullable(),
+              color: zod.string().nullish(),
+              condition: zod.string(),
+              coverUrl: zod.string().nullable(),
+            }),
+          ),
+          subtotal: zod
+            .int()
+            .min(checkoutControllerFindActiveResponseDataOrdersItemSubtotalMin)
+            .max(checkoutControllerFindActiveResponseDataOrdersItemSubtotalMax),
+          shippingFee: zod
+            .int()
+            .min(
+              checkoutControllerFindActiveResponseDataOrdersItemShippingFeeMin,
+            )
+            .max(
+              checkoutControllerFindActiveResponseDataOrdersItemShippingFeeMax,
+            )
+            .nullable(),
+        }),
+      ),
+      subtotal: zod
+        .int()
+        .min(checkoutControllerFindActiveResponseDataSubtotalMin)
+        .max(checkoutControllerFindActiveResponseDataSubtotalMax),
+      currency: zod.enum(['VND']),
+    })
+    .nullable(),
+});
+
 export const checkoutControllerFindPathIdRegExp = new RegExp(
   '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
 );

@@ -8,7 +8,7 @@ import {
   usePaymentControllerFind,
   usePaymentControllerReconcile,
 } from '@/shared/api/query-generated/payments/payments';
-import { clearActiveCheckout } from '@/shared/utils/checkout-session';
+import { activeCheckoutQueryKey } from '@/shared/utils/checkout-session';
 import { useQueryClient } from '@tanstack/react-query';
 import { useSession } from 'next-auth/react';
 
@@ -19,10 +19,7 @@ import {
   PAYMENT_POLL_LIMIT,
 } from '../payment-session';
 
-export function usePaymentStatus(
-  paymentId: string,
-  cancellationReturn = false,
-) {
+export function usePaymentStatus(paymentId: string) {
   const { data: session, status } = useSession();
   const userId = session?.user?.id;
   const authenticated =
@@ -35,12 +32,8 @@ export function usePaymentStatus(
       enabled: authenticated && Boolean(internalId),
       retry: false,
       placeholderData: undefined,
-      ...(cancellationReturn
-        ? {
-            queryFn: ({ signal }) =>
-              paymentControllerReconcile(internalId, undefined, signal),
-          }
-        : {}),
+      queryFn: ({ signal }) =>
+        paymentControllerReconcile(internalId, undefined, signal),
       refetchInterval: (current) => {
         const state = current.state.data?.data?.state;
         return authenticated &&
@@ -64,8 +57,8 @@ export function usePaymentStatus(
   const payment = authenticated && internalId ? query.data?.data : undefined;
   useEffect(() => {
     if (!authenticated || !userId || payment?.state !== 'PAID') return;
-    clearActiveCheckout(payment.checkoutId);
     const keys = [
+      activeCheckoutQueryKey(userId),
       ['buyer-orders', userId],
       [...getCartControllerFindMineQueryKey(), userId],
       ['/api/checkouts', payment.checkoutId, userId],

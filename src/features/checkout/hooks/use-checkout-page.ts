@@ -44,7 +44,7 @@ export function useCheckoutPage() {
   const placementRef = useRef(false);
   const [paymentError, setPaymentError] = useState('');
 
-  useCheckoutNavigation(id, data);
+  useCheckoutNavigation(id, data, enabled, userId);
   const address = useCheckoutAddress({
     id,
     userId,
@@ -72,7 +72,6 @@ export function useCheckoutPage() {
   });
   const { canChangeAddress } = placement;
   const reservation = useCheckoutReservation({
-    id,
     data,
     userId,
     selectedAddress,

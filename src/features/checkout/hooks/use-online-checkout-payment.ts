@@ -27,7 +27,7 @@ import {
   paymentControllerFind,
   paymentControllerReconcile,
 } from '@/shared/api/query-generated/payments/payments';
-import { clearActiveCheckout } from '@/shared/utils/checkout-session';
+import { activeCheckoutQueryKey } from '@/shared/utils/checkout-session';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import ms from 'ms';
 
@@ -113,7 +113,9 @@ export function useOnlineCheckoutPayment({
 
   useEffect(() => {
     if (attempt?.state !== 'PAID' || !userId) return;
-    clearActiveCheckout(attempt.checkoutId);
+    void client.invalidateQueries({
+      queryKey: activeCheckoutQueryKey(userId),
+    });
     void client.invalidateQueries({
       queryKey: [...getCartControllerFindMineQueryKey(), userId],
     });

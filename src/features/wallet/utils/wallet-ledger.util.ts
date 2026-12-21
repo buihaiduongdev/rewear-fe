@@ -7,10 +7,11 @@ export type ActiveLedgerTab = 'wallet' | 'coins';
 
 export type WalletLedgerRow = {
   id: string;
-  orderId: string | null;
+  orderIds: string[];
   label: string;
   amount: number;
   coinAmount: number;
+  isLatePaymentRefund?: boolean;
   createdAt: string;
 };
 
@@ -46,23 +47,33 @@ export function buildWalletRows(
 
   const credits: WalletLedgerRow[] = wallet.credits.map((entry) => ({
     id: `credit-${entry.id}`,
-    orderId: entry.orderId,
+    orderIds: entry.orderId ? [entry.orderId] : [],
     label: formatWalletCreditLabel(entry.reason),
     amount: entry.amount,
     coinAmount: entry.coinAmount ?? 0,
+    isLatePaymentRefund: entry.reason === 'LATE_PAYMENT_REFUND',
+    createdAt: entry.createdAt,
+  }));
+
+  const debits: WalletLedgerRow[] = (wallet.debits ?? []).map((entry) => ({
+    id: `debit-${entry.id}`,
+    orderIds: entry.orderIds ?? [],
+    label: 'Order payment',
+    amount: -entry.amount,
+    coinAmount: 0,
     createdAt: entry.createdAt,
   }));
 
   const refunds: WalletLedgerRow[] = wallet.disputeRefunds.map((entry) => ({
     id: `dispute-${entry.id}`,
-    orderId: entry.orderId,
+    orderIds: entry.orderId ? [entry.orderId] : [],
     label: 'Dispute refund credit',
     amount: entry.amount - (entry.coinAmount ?? 0),
     coinAmount: entry.coinAmount ?? 0,
     createdAt: entry.createdAt,
   }));
 
-  return [...credits, ...refunds].sort(
+  return [...credits, ...debits, ...refunds].sort(
     (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
   );
 }
