@@ -33,11 +33,13 @@ export function SellerOrdersSection({
   shopId,
   enabled,
   initialFilter = 'all',
+  initialOrderId = '',
   onFilterChange,
 }: {
   shopId: string;
   enabled: boolean;
   initialFilter?: SellerOrderFilter;
+  initialOrderId?: string;
   onFilterChange?: (next: SellerOrderFilter) => void;
 }) {
   const {
@@ -68,7 +70,7 @@ export function SellerOrdersSection({
     rejectOrder,
     createShipment,
     printShippingLabel,
-  } = useSellerOrders(shopId, enabled, initialFilter);
+  } = useSellerOrders(shopId, enabled, initialFilter, initialOrderId);
 
   const onStatusFilterChange = (next: SellerOrderFilter) => {
     handleFilterChange(next);

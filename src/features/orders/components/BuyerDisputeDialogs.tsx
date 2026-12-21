@@ -28,7 +28,7 @@ export function BuyerReturnLabelDialog({
         if (!open) onClose();
       }}
     >
-      <DialogContent className="border-rewear-border max-w-[520px] rounded-lg border p-8">
+      <DialogContent className="border-rewear-border max-w-[520px] border p-8">
         <DialogTitle>Return shipping</DialogTitle>
         <DialogDescription>
           {labelTarget

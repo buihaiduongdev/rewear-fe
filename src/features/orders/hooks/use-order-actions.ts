@@ -26,19 +26,28 @@ export function useOrderActions(
     query: { enabled: showShipment, retry: false },
   });
   const cancel = useMutation({
-    mutationFn: async (paymentMethod: 'COD' | 'WALLET' | 'PAYOS') => {
+    mutationFn: async ({
+      paymentMethod,
+      reason,
+    }: {
+      paymentMethod: 'COD' | 'WALLET' | 'PAYOS';
+      reason?: string;
+    }) => {
+      const payload = reason?.trim() ? { reason: reason.trim() } : {};
       if (paymentMethod === 'COD') {
-        await codControllerCancel(id, { reason: 'CHANGE_OF_MIND' });
+        await codControllerCancel(id, {
+          reason: reason?.trim() || 'CHANGE_OF_MIND',
+        });
         return;
       }
       if (paymentMethod === 'WALLET') {
-        await orderControllerCancelWalletOrder(id, {});
+        await orderControllerCancelWalletOrder(id, payload);
         return;
       }
-      await orderControllerCancelPayosOrder(id, {});
+      await orderControllerCancelPayosOrder(id, payload);
     },
     meta: { skipSuccessToast: true, skipErrorToast: true },
-    onSuccess: async (_, paymentMethod) => {
+    onSuccess: async (_, { paymentMethod }) => {
       await refreshAll();
       if (paymentMethod !== 'COD') {
         await Promise.all([

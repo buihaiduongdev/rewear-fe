@@ -12,6 +12,7 @@ import {
   getSellerAddressLines,
   getSellerItemText,
   getSellerOrderStatusLabel,
+  getOrderCancellationDetails,
   SELLER_ORDER_FILTER_GROUPS,
   type SellerOrderFilter,
 } from '@/shared/utils/workspace-order-display';
@@ -126,6 +127,8 @@ export function WorkspaceOrdersView({
         onPaymentFilterChange={onPaymentFilterChange}
         sortBy={sortBy}
         onSortChange={onSortChange}
+        onRefresh={onRetry}
+        isRefreshing={isLoading}
       />
 
       {error && (
@@ -593,14 +596,28 @@ export function WorkspaceOrdersView({
                     </section>
                   )}
 
-                  {selectedOrder.cancellationNote && (
-                    <section className="border-rewear-border space-y-1 border bg-white p-4 text-xs">
-                      <p className="font-semibold">Cancellation note</p>
-                      <p className="text-rewear-muted leading-5">
-                        {selectedOrder.cancellationNote}
-                      </p>
-                    </section>
-                  )}
+                  {(() => {
+                    const cancelDetails =
+                      getOrderCancellationDetails(selectedOrder);
+                    if (!cancelDetails) return null;
+                    return (
+                      <section className="space-y-1 border border-red-200 bg-red-50/70 p-4 text-xs">
+                        <p className="font-semibold text-red-800">
+                          {cancelDetails.actorLabel}
+                        </p>
+                        {cancelDetails.reason && (
+                          <p className="leading-5 text-red-900">
+                            Reason: {cancelDetails.reason}
+                          </p>
+                        )}
+                        {cancelDetails.cancelledAt && (
+                          <p className="text-red-700">
+                            {formatVietnamDateTime(cancelDetails.cancelledAt)}
+                          </p>
+                        )}
+                      </section>
+                    );
+                  })()}
                 </div>
               </div>
 

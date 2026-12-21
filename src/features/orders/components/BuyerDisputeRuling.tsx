@@ -20,10 +20,10 @@ export function BuyerDisputeRuling({
   onAppeal: () => void;
 }) {
   return (
-    <div className="border-rewear-border space-y-4 rounded-lg border bg-[#F9F9FB] p-5">
+    <div className="border-rewear-border space-y-4 border bg-[#F9F9FB] p-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h4 className="text-base font-semibold">Admin ruling</h4>
-        <span className="bg-rewear-text text-rewear-surface rounded-lg px-2.5 py-1 text-xs font-semibold">
+        <span className="bg-rewear-text text-rewear-surface px-2.5 py-1 text-xs font-semibold">
           {DISPUTE_OUTCOME_LABELS[decision.finalOutcome ?? decision.outcome]}
         </span>
       </div>
@@ -65,7 +65,7 @@ export function BuyerDisputeRuling({
       {appeals.map((appeal) => (
         <div
           key={appeal.id}
-          className="border-rewear-border bg-rewear-surface space-y-1.5 rounded-lg border p-4 text-sm"
+          className="border-rewear-border bg-rewear-surface space-y-1.5 border p-4 text-sm"
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
             <p className="font-semibold">
@@ -90,7 +90,7 @@ export function BuyerDisputeRuling({
           <button
             type="button"
             onClick={onAppeal}
-            className="border-rewear-text hover:bg-rewear-text inline-flex min-h-11 items-center gap-2 rounded-lg border px-4 text-sm font-semibold transition-colors hover:text-white"
+            className="border-rewear-text hover:bg-rewear-text inline-flex min-h-11 items-center gap-2 border px-4 text-sm font-semibold transition-colors hover:text-white"
           >
             <RotateCcw size={15} />
             Request reconsideration

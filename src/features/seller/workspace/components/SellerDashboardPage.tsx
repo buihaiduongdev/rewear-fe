@@ -38,6 +38,8 @@ export function SellerDashboardPage() {
     setProductsLimit,
     orderFilter,
     setOrderFilter,
+    selectedOrderId,
+    setSelectedOrderId,
     productSearch,
     setProductSearch,
     productStatus,
@@ -161,8 +163,9 @@ export function SellerDashboardPage() {
             shopId={shopId}
             shopName={shopName}
             enabled={enabled}
-            onNavigate={(tab, nextFilter) => {
+            onNavigate={(tab, nextFilter, orderId) => {
               if (nextFilter) setOrderFilter(nextFilter);
+              setSelectedOrderId(orderId ?? '');
               setActiveTab(tab);
             }}
           />
@@ -210,10 +213,11 @@ export function SellerDashboardPage() {
         )
       ) : activeTab === 'orders' ? (
         <SellerOrdersSection
-          key={`${shopId}-${orderFilter}`}
+          key={`${shopId}-${orderFilter}-${selectedOrderId}`}
           shopId={shopId}
           enabled={enabled}
           initialFilter={orderFilter}
+          initialOrderId={selectedOrderId}
         />
       ) : activeTab === 'returns' ? (
         <SellerReturnsSection shopId={shopId} enabled={enabled} />

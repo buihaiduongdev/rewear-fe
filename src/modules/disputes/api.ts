@@ -143,6 +143,24 @@ export const DISPUTE_ISSUE_STATUS_LABELS: Record<DisputeIssueState, string> = {
   RESOLVED_REFUND: 'Resolved · Refunded',
 };
 
+export const DISPUTE_ISSUE_STATUS_DESCRIPTIONS: Record<
+  DisputeIssueState,
+  string
+> = {
+  ACTIVE:
+    'The seller is responding to your report and an admin is reviewing the submitted evidence.',
+  AWAITING_APPEAL:
+    'An initial ruling has been issued. Either party can submit an appeal within 2 business days before it becomes final.',
+  APPEAL_REVIEW:
+    'An appeal has been submitted and an admin is conducting the final review.',
+  AWAITING_EXECUTION:
+    'The ruling is final. Complete the return handover (if required) or wait for the refund to be processed.',
+  RESOLVED_NO_REFUND:
+    'The dispute is closed with no refund issued and the order funds are released to the seller.',
+  RESOLVED_REFUND:
+    'The dispute is resolved and the approved refund has been credited to your Rewear wallet and coins.',
+};
+
 export function getDisputeIssueStatusVariant(
   status: DisputeIssueState,
   overdue?: boolean,

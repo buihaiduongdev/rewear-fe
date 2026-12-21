@@ -13,6 +13,7 @@ import {
   QueryClientProvider,
 } from '@tanstack/react-query';
 import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
+import { isAxiosError } from 'axios';
 
 function showErrorToast(
   error: unknown,
@@ -43,9 +44,12 @@ export function QueryProvider({ children }: { children: React.ReactNode }) {
       }),
       new QueryCache({
         onError: (error, query) => {
+          const status = isAxiosError(error) ? error.response?.status : null;
           if (
             query.options.meta?.skipErrorToast ||
-            query.state.data !== undefined
+            query.state.data !== undefined ||
+            status === 401 ||
+            status === 404
           ) {
             return;
           }

@@ -5,7 +5,12 @@ import type {
   OrderPaymentFilter,
   OrderSort,
 } from '@/shared/utils/order-filter';
-import { ArrowUpDown, Search, SlidersHorizontal } from 'lucide-react';
+import {
+  ArrowUpDown,
+  RefreshCw,
+  Search,
+  SlidersHorizontal,
+} from 'lucide-react';
 
 interface OrderFilterBarProps {
   search: string;
@@ -14,6 +19,8 @@ interface OrderFilterBarProps {
   onPaymentFilterChange: (value: OrderPaymentFilter) => void;
   sortBy: OrderSort;
   onSortChange: (value: OrderSort) => void;
+  onRefresh?: () => void;
+  isRefreshing?: boolean;
   searchPlaceholder?: string;
   searchId?: string;
   className?: string;
@@ -27,6 +34,8 @@ export function OrderFilterBar({
   onPaymentFilterChange,
   sortBy,
   onSortChange,
+  onRefresh,
+  isRefreshing = false,
   searchPlaceholder = 'Order code, tracking code, item, recipient or phone',
   searchId = 'order-search',
   className = '',
@@ -86,11 +95,30 @@ export function OrderFilterBar({
           icon={<ArrowUpDown size={14} aria-hidden="true" />}
           wrapperClassName="w-auto"
         >
+          <option value="updated">Sort: Recently updated</option>
           <option value="newest">Sort: Newest</option>
           <option value="oldest">Sort: Oldest</option>
           <option value="total_desc">Sort: Total high to low</option>
           <option value="total_asc">Sort: Total low to high</option>
         </Select>
+
+        {onRefresh && (
+          <button
+            type="button"
+            onClick={onRefresh}
+            disabled={isRefreshing}
+            aria-label="Refresh orders"
+            title="Refresh"
+            className="border-rewear-border bg-rewear-surface hover:bg-rewear-soft inline-flex h-11 cursor-pointer items-center gap-2 border px-3 text-sm font-medium transition-colors disabled:opacity-50"
+          >
+            <RefreshCw
+              size={15}
+              aria-hidden="true"
+              className={isRefreshing ? 'animate-spin' : ''}
+            />
+            <span className="hidden sm:inline">Refresh</span>
+          </button>
+        )}
       </div>
     </div>
   );
