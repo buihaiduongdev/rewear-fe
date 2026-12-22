@@ -136,9 +136,7 @@ export function MediaPickerField({
                 className="border-rewear-border bg-rewear-soft text-rewear-muted flex h-16 items-center gap-1.5 border px-2.5 text-xs"
               >
                 <Film size={14} aria-hidden="true" />
-                <span className="max-w-28 truncate">
-                  Saved video {idx + 1}
-                </span>
+                <span className="max-w-28 truncate">Saved video {idx + 1}</span>
                 {onRemoveSaved && (
                   <button
                     type="button"

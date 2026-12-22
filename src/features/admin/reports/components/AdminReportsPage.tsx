@@ -301,7 +301,9 @@ export function AdminReportsPage() {
                     Resolution: {detail.resolution.outcome} (
                     {formatReason(detail.resolution.action)})
                   </p>
-                  <p className="text-rewear-muted">{detail.resolution.reason}</p>
+                  <p className="text-rewear-muted">
+                    {detail.resolution.reason}
+                  </p>
                   {detail.adminNote && (
                     <p className="text-rewear-muted">
                       Admin note: {detail.adminNote}

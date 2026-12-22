@@ -2,13 +2,12 @@
 
 import { useEffect, useState } from 'react';
 
-import { Banknote, QrCode } from 'lucide-react';
-
 import { getApiErrorMessage } from '@/shared/api/api-error';
 import type { CheckoutControllerFind200 } from '@/shared/api/models';
 import { useCheckoutControllerQuote } from '@/shared/api/query-generated/checkout/checkout';
 import { formatPrice } from '@/shared/utils/product';
 import { cn } from 'cn';
+import { Banknote, QrCode } from 'lucide-react';
 
 import type { PaymentMethodId } from '../types';
 import {
@@ -22,9 +21,7 @@ const PAYMENT_METHODS: { id: PaymentMethodId; name: string }[] = [
 ];
 
 export function getPaymentMethodLabel(method: PaymentMethodId): string {
-  return (
-    PAYMENT_METHODS.find((item) => item.id === method)?.name ?? 'VietQR'
-  );
+  return PAYMENT_METHODS.find((item) => item.id === method)?.name ?? 'VietQR';
 }
 
 type Checkout = CheckoutControllerFind200['data'];

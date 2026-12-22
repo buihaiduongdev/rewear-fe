@@ -1,10 +1,9 @@
-import { z } from 'zod';
-
 import type {
   ShopFinanceControllerViewFinance200DataPendingCodItem as PendingCodHold,
   ShopFinanceControllerViewPayouts200DataAccountsItem as ShopBankAccount,
   ShopFinanceControllerViewPayouts200DataPayoutsItem as ShopPayout,
 } from '@/shared/api/models';
+import { z } from 'zod';
 
 export function createWithdrawalSchema(available: number) {
   return z

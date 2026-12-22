@@ -55,6 +55,23 @@ const disputeDecisionSchema = z
 
 type DisputeDecisionFormValues = z.input<typeof disputeDecisionSchema>;
 
+const DEFAULT_REASON_BY_OUTCOME: Record<DisputeDecisionOutcome, string> = {
+  UPHOLD_CLAIM: 'Evidence supports the claim; full refund approved.',
+  REQUIRE_RETURN:
+    'Evidence supports the claim; item must be returned for a full refund.',
+  REJECT_CLAIM:
+    'Evidence does not support the claim; order funds remain with the shop.',
+};
+
+const DEFAULT_FAULT_BY_OUTCOME: Record<
+  DisputeDecisionOutcome,
+  DisputeResponsibility
+> = {
+  UPHOLD_CLAIM: 'SELLER',
+  REQUIRE_RETURN: 'SELLER',
+  REJECT_CLAIM: 'BUYER',
+};
+
 export function useDisputeDecisionDialog({
   target,
   onDone,
@@ -62,12 +79,14 @@ export function useDisputeDecisionDialog({
   target: DisputeRulingTarget;
   onDone: () => Promise<void>;
 }) {
+  const initialOutcome = target.decision?.outcome ?? 'UPHOLD_CLAIM';
   const {
     register,
     control,
+    setValue,
     clearErrors,
     handleSubmit,
-    formState: { errors },
+    formState: { errors, dirtyFields },
   } = useForm<
     DisputeDecisionFormValues,
     unknown,
@@ -76,17 +95,34 @@ export function useDisputeDecisionDialog({
     mode: 'onTouched',
     resolver: zodResolver(disputeDecisionSchema),
     defaultValues: {
-      outcome: target.decision?.outcome ?? 'UPHOLD_CLAIM',
-      responsibility: target.decision?.responsibility ?? 'SELLER',
+      outcome: initialOutcome,
+      responsibility:
+        target.decision?.responsibility ??
+        DEFAULT_FAULT_BY_OUTCOME[initialOutcome],
       refundAmount: target.decision?.refundAmount
         ? String(target.decision.refundAmount)
         : '',
-      reason: '',
+      reason: DEFAULT_REASON_BY_OUTCOME[initialOutcome],
     },
   });
 
   const outcome = useWatch({ control, name: 'outcome' });
   const reasonValue = useWatch({ control, name: 'reason' }) ?? '';
+
+  const selectOutcome = (next: DisputeDecisionOutcome) => {
+    setValue('outcome', next, { shouldValidate: true });
+    setValue('responsibility', DEFAULT_FAULT_BY_OUTCOME[next]);
+    if (next !== 'UPHOLD_CLAIM') {
+      setValue('refundAmount', '');
+      clearErrors('refundAmount');
+    }
+    if (!dirtyFields.reason) {
+      setValue('reason', DEFAULT_REASON_BY_OUTCOME[next], {
+        shouldValidate: true,
+      });
+    }
+    mutation.reset();
+  };
 
   const mutation = useMutation({
     mutationFn: (values: z.output<typeof disputeDecisionSchema>) => {
@@ -96,11 +132,7 @@ export function useDisputeDecisionDialog({
         responsibility: values.responsibility,
         reason: values.reason,
         refundAmount:
-          values.outcome === 'REJECT_CLAIM'
-            ? null
-            : amount
-              ? Number(amount)
-              : null,
+          values.outcome === 'UPHOLD_CLAIM' && amount ? Number(amount) : null,
       };
       return target.mode === 'APPEAL' && target.decision
         ? disputeControllerConcludeAppeal(target.decision.id, payload)
@@ -126,6 +158,7 @@ export function useDisputeDecisionDialog({
   return {
     register,
     outcome,
+    selectOutcome,
     isSubmitDisabled: mutation.isPending || !reasonValue.trim(),
     isPending: mutation.isPending,
     error,

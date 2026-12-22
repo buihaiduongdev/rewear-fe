@@ -2,12 +2,12 @@
 
 import { type ChangeEvent, useState } from 'react';
 
+import { uploadShopLogo } from '@/modules/shop/api/shop-logo';
+import { shopMembershipsQueryKey } from '@/modules/shop/hooks/use-shop-memberships';
 import {
   type ShopProfileFormValues,
   shopProfileSchema,
 } from '@/modules/shop/utils/shop-profile-schema';
-import { uploadShopLogo } from '@/modules/shop/api/shop-logo';
-import { shopMembershipsQueryKey } from '@/modules/shop/hooks/use-shop-memberships';
 import { getApiErrorMessage } from '@/shared/api/api-error';
 import { shopControllerUpdate } from '@/shared/api/generated/shops/shops';
 import {

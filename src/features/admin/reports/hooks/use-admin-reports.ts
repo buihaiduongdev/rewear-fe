@@ -18,8 +18,7 @@ import { useToastStore } from '@/shared/stores/toast.store';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 export type AdminReportTab =
-  | 'ALL'
-  | NonNullable<ReportControllerQueueParams['status']>;
+  'ALL' | NonNullable<ReportControllerQueueParams['status']>;
 
 const DEFAULT_LIMIT = 20;
 

@@ -110,60 +110,58 @@ export function AdminCategoriesPage() {
         }
       >
         {filteredCategories.map((category) => (
-                  <tr
-                    key={category.id}
-                    onClick={() => handleOpenEdit(category)}
-                    className="hover:bg-rewear-soft/40 cursor-pointer transition"
-                  >
-                    <td className="text-rewear-text px-4 py-3.5 font-semibold">
-                      {category.name}
-                    </td>
-                    <td className="text-rewear-muted px-4 py-3.5 text-xs">
-                      {category.slug}
-                    </td>
-                    <td className="text-rewear-muted px-4 py-3.5 text-xs capitalize">
-                      {category.requiredMeasurements.length > 0
-                        ? category.requiredMeasurements.join(', ')
-                        : 'None'}
-                    </td>
-                    <td className="px-4 py-3.5">
-                      <Badge
-                        variant={category.isActive ? 'success' : 'secondary'}
-                      >
-                        {category.isActive ? 'Active' : 'Inactive'}
-                      </Badge>
-                    </td>
-                    <td
-                      className="px-4 py-3.5 text-right"
-                      onClick={(e) => e.stopPropagation()}
-                    >
-                      <div className="inline-flex items-center gap-2">
-                        <Button
-                          type="button"
-                          variant="outline"
-                          size="xs"
-                          onClick={() => handleOpenEdit(category)}
-                        >
-                          Edit
-                        </Button>
-                        <Button
-                          type="button"
-                          variant="outline"
-                          size="xs"
-                          disabled={updateMutation.isPending}
-                          onClick={() => void handleToggleActive(category)}
-                          className={
-                            category.isActive
-                              ? 'text-rewear-muted hover:text-destructive'
-                              : ''
-                          }
-                        >
-                          {category.isActive ? 'Deactivate' : 'Activate'}
-                        </Button>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
+          <tr
+            key={category.id}
+            onClick={() => handleOpenEdit(category)}
+            className="hover:bg-rewear-soft/40 cursor-pointer transition"
+          >
+            <td className="text-rewear-text px-4 py-3.5 font-semibold">
+              {category.name}
+            </td>
+            <td className="text-rewear-muted px-4 py-3.5 text-xs">
+              {category.slug}
+            </td>
+            <td className="text-rewear-muted px-4 py-3.5 text-xs capitalize">
+              {category.requiredMeasurements.length > 0
+                ? category.requiredMeasurements.join(', ')
+                : 'None'}
+            </td>
+            <td className="px-4 py-3.5">
+              <Badge variant={category.isActive ? 'success' : 'secondary'}>
+                {category.isActive ? 'Active' : 'Inactive'}
+              </Badge>
+            </td>
+            <td
+              className="px-4 py-3.5 text-right"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="inline-flex items-center gap-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="xs"
+                  onClick={() => handleOpenEdit(category)}
+                >
+                  Edit
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="xs"
+                  disabled={updateMutation.isPending}
+                  onClick={() => void handleToggleActive(category)}
+                  className={
+                    category.isActive
+                      ? 'text-rewear-muted hover:text-destructive'
+                      : ''
+                  }
+                >
+                  {category.isActive ? 'Deactivate' : 'Activate'}
+                </Button>
+              </div>
+            </td>
+          </tr>
+        ))}
       </WorkspaceTableShell>
 
       <AdminCategoryModal

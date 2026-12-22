@@ -1,6 +1,7 @@
 'use client';
 
 import type { ReactNode } from 'react';
+
 import Image from 'next/image';
 
 import { getApiErrorMessage } from '@/shared/api/api-error';

@@ -1,8 +1,6 @@
 'use client';
 
-import {
-  type DisputeEvidenceView,
-} from '@/modules/disputes/api';
+import { type DisputeEvidenceView } from '@/modules/disputes/api';
 import {
   disputeControllerAdminDownload,
   disputeControllerDownload,

@@ -7,13 +7,13 @@ import {
   BarChart3,
   ClipboardList,
   LayoutDashboard,
+  type LucideIcon,
   MessageSquare,
   RotateCcw,
   Settings,
   Shirt,
   Star,
   Wallet,
-  type LucideIcon,
 } from 'lucide-react';
 
 import type { SellerNavKey } from '../types';

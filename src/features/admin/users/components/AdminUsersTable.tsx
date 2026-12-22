@@ -11,6 +11,11 @@ const USER_STATUS_LABELS: Record<string, string> = {
   SUSPENDED: 'Suspended',
 };
 
+type AdminUserRow = UserControllerFindAll200DataDataItem & {
+  codReturnCount?: number;
+  disputeCount?: number;
+};
+
 export function AdminUsersTable({
   users,
   totalUsers,
@@ -22,7 +27,7 @@ export function AdminUsersTable({
   onSelectUser,
   onPageChange,
 }: {
-  users: UserControllerFindAll200DataDataItem[];
+  users: AdminUserRow[];
   totalUsers: number;
   userPage: number;
   hasNextUsers: boolean;
@@ -38,6 +43,7 @@ export function AdminUsersTable({
         'Account',
         'Role',
         'Status',
+        'Risk / Activity',
         'Joined',
         { label: 'Action', className: 'text-right' },
       ]}
@@ -64,39 +70,63 @@ export function AdminUsersTable({
       }
     >
       {users.map((user) => (
-                  <tr
-                    key={user.id}
-                    onClick={() => onSelectUser(user)}
-                    className="hover:bg-rewear-soft/40 cursor-pointer transition"
+        <tr
+          key={user.id}
+          onClick={() => onSelectUser(user)}
+          className="hover:bg-rewear-soft/40 cursor-pointer transition"
+        >
+          <td className="px-4 py-3.5">
+            <p className="font-semibold">{user.fullName}</p>
+            <p className="text-rewear-muted text-xs">{user.email}</p>
+          </td>
+          <td className="px-4 py-3.5 text-xs">{user.role}</td>
+          <td className="px-4 py-3.5">
+            <Badge
+              variant={user.status === 'ACTIVE' ? 'success' : 'destructive'}
+            >
+              {USER_STATUS_LABELS[user.status] ?? user.status}
+            </Badge>
+          </td>
+          <td className="px-4 py-3.5">
+            {(user.codReturnCount ?? 0) > 0 || (user.disputeCount ?? 0) > 0 ? (
+              <div className="flex flex-wrap gap-1.5">
+                {(user.codReturnCount ?? 0) > 0 ? (
+                  <Badge
+                    variant={
+                      (user.codReturnCount ?? 0) >= 3
+                        ? 'destructive'
+                        : 'warning'
+                    }
                   >
-                    <td className="px-4 py-3.5">
-                      <p className="font-semibold">{user.fullName}</p>
-                      <p className="text-rewear-muted text-xs">{user.email}</p>
-                    </td>
-                    <td className="px-4 py-3.5 text-xs">{user.role}</td>
-                    <td className="px-4 py-3.5">
-                      <Badge
-                        variant={
-                          user.status === 'ACTIVE' ? 'success' : 'destructive'
-                        }
-                      >
-                        {USER_STATUS_LABELS[user.status] ?? user.status}
-                      </Badge>
-                    </td>
-                    <td className="text-rewear-muted px-4 py-3.5 text-xs">
-                      {formatIctDateTime(user.createdAt)}
-                    </td>
-                    <td className="px-4 py-3.5 text-right">
-                      <button
-                        type="button"
-                        onClick={() => onSelectUser(user)}
-                        className="text-rewear-text hover:text-rewear-muted cursor-pointer text-sm font-semibold underline-offset-4 hover:underline"
-                      >
-                        Manage
-                      </button>
-                    </td>
-                  </tr>
-                ))}
+                    {user.codReturnCount} COD{' '}
+                    {user.codReturnCount === 1 ? 'return' : 'returns'}
+                  </Badge>
+                ) : null}
+                {(user.disputeCount ?? 0) > 0 ? (
+                  <Badge variant="secondary">
+                    {user.disputeCount}{' '}
+                    {user.disputeCount === 1 ? 'dispute' : 'disputes'}
+                  </Badge>
+                ) : null}
+              </div>
+            ) : (
+              <span className="text-rewear-muted text-xs">—</span>
+            )}
+          </td>
+          <td className="text-rewear-muted px-4 py-3.5 text-xs">
+            {formatIctDateTime(user.createdAt)}
+          </td>
+          <td className="px-4 py-3.5 text-right">
+            <button
+              type="button"
+              onClick={() => onSelectUser(user)}
+              className="text-rewear-text hover:text-rewear-muted cursor-pointer text-sm font-semibold underline-offset-4 hover:underline"
+            >
+              Manage
+            </button>
+          </td>
+        </tr>
+      ))}
     </WorkspaceTableShell>
   );
 }

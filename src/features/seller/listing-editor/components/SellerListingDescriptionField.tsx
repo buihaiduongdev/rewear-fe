@@ -1,7 +1,7 @@
 'use client';
 
-import type { UseFormRegister } from 'react-hook-form';
 import { Loader2, Sparkles } from 'lucide-react';
+import type { UseFormRegister } from 'react-hook-form';
 
 import type { ListingFormValues } from '../utils/listing-form';
 

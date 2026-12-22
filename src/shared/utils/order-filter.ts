@@ -1,9 +1,5 @@
 export type OrderSort =
-  | 'newest'
-  | 'updated'
-  | 'oldest'
-  | 'total_desc'
-  | 'total_asc';
+  'newest' | 'updated' | 'oldest' | 'total_desc' | 'total_asc';
 export type OrderPaymentFilter = 'all' | 'COD' | 'PAYOS' | 'WALLET';
 
 interface FilterableOrder {

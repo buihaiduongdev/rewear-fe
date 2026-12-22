@@ -61,7 +61,6 @@ export function RateShopDialog({
         closeDisabled={isPending}
       >
         <form onSubmit={handleSubmit} noValidate className="space-y-5">
-
           <fieldset className="space-y-2">
             <legend className="sr-only">Rating (1 to 5 stars)</legend>
             <StarRow count={stars} size={24} onSelect={setStars} />

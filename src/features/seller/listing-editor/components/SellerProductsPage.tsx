@@ -202,145 +202,136 @@ export function SellerProductsPage({
         }
       >
         {filteredProducts.map((item) => (
-                <tr
-                  key={item.id}
-                  className="hover:bg-rewear-soft/30 transition"
+          <tr key={item.id} className="hover:bg-rewear-soft/30 transition">
+            {/* Product info: thumbnail + title + size/condition */}
+            <td className="px-4 py-3">
+              <Link
+                href={
+                  item.status === 'Active'
+                    ? `/products/${encodeURIComponent(item.id)}`
+                    : `/selling/new?id=${encodeURIComponent(item.id)}`
+                }
+                className="group flex items-center gap-4"
+              >
+                <div className="bg-rewear-soft relative h-20 w-16 shrink-0 overflow-hidden">
+                  <ProductPhoto url={item.image} title={item.title} />
+                </div>
+                <div className="space-y-1">
+                  <p className="text-rewear-text text-base font-semibold group-hover:underline">
+                    {item.title}
+                  </p>
+                  <p className="text-rewear-muted text-sm">
+                    {item.size} · {item.condition}
+                  </p>
+                </div>
+              </Link>
+            </td>
+
+            {/* Price */}
+            <td className="px-4 py-3 text-base font-semibold">{item.price}</td>
+
+            {/* Status */}
+            <td className="px-4 py-3 text-base">
+              {item.status === 'Held' ? (
+                <div className="space-y-0.5">
+                  <Badge variant={PRODUCT_STATUS_VARIANTS[item.status]}>
+                    Held
+                  </Badge>
+                  <p className="text-rewear-muted text-xs">Editing locked</p>
+                </div>
+              ) : (
+                <Badge variant={PRODUCT_STATUS_VARIANTS[item.status]}>
+                  {item.status}
+                </Badge>
+              )}
+            </td>
+
+            {/* Action */}
+            <td className="px-4 py-3 text-right">
+              {item.isLocked ? (
+                <span className="text-rewear-muted cursor-not-allowed text-sm font-semibold">
+                  Locked
+                </span>
+              ) : (
+                <div
+                  ref={openMenuId === item.id ? menuContainerRef : undefined}
+                  className="relative inline-block text-left"
                 >
-                  {/* Product info: thumbnail + title + size/condition */}
-                  <td className="px-4 py-3">
-                    <Link
-                      href={
-                        item.status === 'Active'
-                          ? `/products/${encodeURIComponent(item.id)}`
-                          : `/selling/new?id=${encodeURIComponent(item.id)}`
-                      }
-                      className="group flex items-center gap-4"
+                  <button
+                    type="button"
+                    aria-label={`Actions for ${item.title}`}
+                    aria-expanded={openMenuId === item.id}
+                    aria-haspopup="menu"
+                    disabled={pendingProductId === item.id}
+                    onClick={() =>
+                      setOpenMenuId((prev) =>
+                        prev === item.id ? null : item.id,
+                      )
+                    }
+                    className="text-rewear-muted hover:bg-rewear-soft hover:text-rewear-text inline-flex size-9 cursor-pointer items-center justify-center transition disabled:opacity-50"
+                  >
+                    <MoreHorizontal size={16} aria-hidden="true" />
+                  </button>
+
+                  {openMenuId === item.id && (
+                    <div
+                      role="menu"
+                      className="border-rewear-border bg-rewear-surface absolute right-0 z-30 mt-1 w-44 border p-1 shadow-lg"
                     >
-                      <div className="bg-rewear-soft relative h-20 w-16 shrink-0 overflow-hidden">
-                        <ProductPhoto url={item.image} title={item.title} />
-                      </div>
-                      <div className="space-y-1">
-                        <p className="text-rewear-text text-base font-semibold group-hover:underline">
-                          {item.title}
-                        </p>
-                        <p className="text-rewear-muted text-sm">
-                          {item.size} · {item.condition}
-                        </p>
-                      </div>
-                    </Link>
-                  </td>
-
-                  {/* Price */}
-                  <td className="px-4 py-3 text-base font-semibold">
-                    {item.price}
-                  </td>
-
-                  {/* Status */}
-                  <td className="px-4 py-3 text-base">
-                    {item.status === 'Held' ? (
-                      <div className="space-y-0.5">
-                        <Badge variant={PRODUCT_STATUS_VARIANTS[item.status]}>
-                          Held
-                        </Badge>
-                        <p className="text-rewear-muted text-xs">
-                          Editing locked
-                        </p>
-                      </div>
-                    ) : (
-                      <Badge variant={PRODUCT_STATUS_VARIANTS[item.status]}>
-                        {item.status}
-                      </Badge>
-                    )}
-                  </td>
-
-                  {/* Action */}
-                  <td className="px-4 py-3 text-right">
-                    {item.isLocked ? (
-                      <span className="text-rewear-muted cursor-not-allowed text-sm font-semibold">
-                        Locked
-                      </span>
-                    ) : (
-                      <div
-                        ref={
-                          openMenuId === item.id ? menuContainerRef : undefined
-                        }
-                        className="relative inline-block text-left"
+                      <Link
+                        role="menuitem"
+                        href={`/selling/new?id=${encodeURIComponent(item.id)}`}
+                        onClick={() => setOpenMenuId(null)}
+                        className="text-rewear-text hover:bg-rewear-soft block w-full px-3 py-2 text-left text-sm font-medium"
                       >
+                        Edit
+                      </Link>
+                      {onProductAction && item.status === 'Active' && (
                         <button
                           type="button"
-                          aria-label={`Actions for ${item.title}`}
-                          aria-expanded={openMenuId === item.id}
-                          aria-haspopup="menu"
-                          disabled={pendingProductId === item.id}
-                          onClick={() =>
-                            setOpenMenuId((prev) =>
-                              prev === item.id ? null : item.id,
-                            )
-                          }
-                          className="text-rewear-muted hover:bg-rewear-soft hover:text-rewear-text inline-flex size-9 cursor-pointer items-center justify-center transition disabled:opacity-50"
+                          role="menuitem"
+                          onClick={() => {
+                            setOpenMenuId(null);
+                            onProductAction(item.id, 'hide');
+                          }}
+                          className="text-rewear-text hover:bg-rewear-soft block w-full cursor-pointer px-3 py-2 text-left text-sm font-medium"
                         >
-                          <MoreHorizontal size={16} aria-hidden="true" />
+                          Hide
                         </button>
-
-                        {openMenuId === item.id && (
-                          <div
-                            role="menu"
-                            className="border-rewear-border bg-rewear-surface absolute right-0 z-30 mt-1 w-44 border p-1 shadow-lg"
-                          >
-                            <Link
-                              role="menuitem"
-                              href={`/selling/new?id=${encodeURIComponent(item.id)}`}
-                              onClick={() => setOpenMenuId(null)}
-                              className="text-rewear-text hover:bg-rewear-soft block w-full px-3 py-2 text-left text-sm font-medium"
-                            >
-                              Edit
-                            </Link>
-                            {onProductAction && item.status === 'Active' && (
-                              <button
-                                type="button"
-                                role="menuitem"
-                                onClick={() => {
-                                  setOpenMenuId(null);
-                                  onProductAction(item.id, 'hide');
-                                }}
-                                className="text-rewear-text hover:bg-rewear-soft block w-full cursor-pointer px-3 py-2 text-left text-sm font-medium"
-                              >
-                                Hide
-                              </button>
-                            )}
-                            {onProductAction && item.status === 'Draft' && (
-                              <button
-                                type="button"
-                                role="menuitem"
-                                onClick={() => {
-                                  setOpenMenuId(null);
-                                  onProductAction(item.id, 'submit');
-                                }}
-                                className="text-rewear-text hover:bg-rewear-soft block w-full cursor-pointer px-3 py-2 text-left text-sm font-medium"
-                              >
-                                Submit for review
-                              </button>
-                            )}
-                            {onProductAction && item.status === 'In review' && (
-                              <button
-                                type="button"
-                                role="menuitem"
-                                onClick={() => {
-                                  setOpenMenuId(null);
-                                  onProductAction(item.id, 'cancel');
-                                }}
-                                className="text-rewear-text hover:bg-rewear-soft block w-full cursor-pointer px-3 py-2 text-left text-sm font-medium"
-                              >
-                                Cancel submission
-                              </button>
-                            )}
-                          </div>
-                        )}
-                      </div>
-                    )}
-                  </td>
-                </tr>
-              ))}
+                      )}
+                      {onProductAction && item.status === 'Draft' && (
+                        <button
+                          type="button"
+                          role="menuitem"
+                          onClick={() => {
+                            setOpenMenuId(null);
+                            onProductAction(item.id, 'submit');
+                          }}
+                          className="text-rewear-text hover:bg-rewear-soft block w-full cursor-pointer px-3 py-2 text-left text-sm font-medium"
+                        >
+                          Submit for review
+                        </button>
+                      )}
+                      {onProductAction && item.status === 'In review' && (
+                        <button
+                          type="button"
+                          role="menuitem"
+                          onClick={() => {
+                            setOpenMenuId(null);
+                            onProductAction(item.id, 'cancel');
+                          }}
+                          className="text-rewear-text hover:bg-rewear-soft block w-full cursor-pointer px-3 py-2 text-left text-sm font-medium"
+                        >
+                          Cancel submission
+                        </button>
+                      )}
+                    </div>
+                  )}
+                </div>
+              )}
+            </td>
+          </tr>
+        ))}
       </WorkspaceTableShell>
     </div>
   );

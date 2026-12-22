@@ -215,53 +215,53 @@ export function CheckoutPage() {
                   </p>
                 )}
                 <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_416px] lg:gap-10">
-              <CheckoutOrdersColumn
-                data={data}
-                quote={quote}
-                shippingState={shippingState}
-                canChangeAddress={canChangeAddress}
-                onOpenAddressModal={() => setAddressModalOpen(true)}
-              />
-              <CheckoutOrderSummary
-                data={data}
-                quoteRevision={quoteRevision}
-                shippingState={shippingState}
-                quote={quote}
-                onQuote={handleQuote}
-                paymentMethod={paymentMethod}
-                onSelectPaymentMethod={(next) => {
-                  setPaymentMethod(next);
-                  if (useWallet) handleToggleWallet(false);
-                }}
-                coinDiscount={coinDiscount}
-                useWallet={useWallet}
-                onToggleWallet={handleToggleWallet}
-                availableWalletBalance={availableWalletBalance}
-                canCoverWithWallet={canCoverWithWallet}
-                useCoins={useCoins}
-                onToggleCoins={handleToggleCoins}
-                coinPending={coinPending}
-                availableCoinBalance={availableCoinBalance}
-                maxApplicableCoins={maxApplicableCoins}
-                payableTotal={payableTotal}
-                addressPending={addressPending}
-                paymentError={paymentError}
-                paymentNotice={paymentNotice}
-                canPlaceOrder={canPlaceOrder}
-                placingPayment={placingPayment}
-                placeOrderLabel={placeOrderLabel}
-                onPlaceOrder={handlePlaceOrder}
-                paymentSelectionLocked={paymentSelectionLocked}
-                onCancelAndReturnToCart={handleCancelAndReturnToCart}
-                cancelPending={cancel.isPending}
-                cancelError={cancel.error}
-                cancelOpen={cancelOpen}
-                setCancelOpen={setCancelOpen}
-                onCancelCheckout={handleCancelCheckout}
-                isCypress={isCypress}
-                actionClass={actionClass}
-              />
-            </div>
+                  <CheckoutOrdersColumn
+                    data={data}
+                    quote={quote}
+                    shippingState={shippingState}
+                    canChangeAddress={canChangeAddress}
+                    onOpenAddressModal={() => setAddressModalOpen(true)}
+                  />
+                  <CheckoutOrderSummary
+                    data={data}
+                    quoteRevision={quoteRevision}
+                    shippingState={shippingState}
+                    quote={quote}
+                    onQuote={handleQuote}
+                    paymentMethod={paymentMethod}
+                    onSelectPaymentMethod={(next) => {
+                      setPaymentMethod(next);
+                      if (useWallet) handleToggleWallet(false);
+                    }}
+                    coinDiscount={coinDiscount}
+                    useWallet={useWallet}
+                    onToggleWallet={handleToggleWallet}
+                    availableWalletBalance={availableWalletBalance}
+                    canCoverWithWallet={canCoverWithWallet}
+                    useCoins={useCoins}
+                    onToggleCoins={handleToggleCoins}
+                    coinPending={coinPending}
+                    availableCoinBalance={availableCoinBalance}
+                    maxApplicableCoins={maxApplicableCoins}
+                    payableTotal={payableTotal}
+                    addressPending={addressPending}
+                    paymentError={paymentError}
+                    paymentNotice={paymentNotice}
+                    canPlaceOrder={canPlaceOrder}
+                    placingPayment={placingPayment}
+                    placeOrderLabel={placeOrderLabel}
+                    onPlaceOrder={handlePlaceOrder}
+                    paymentSelectionLocked={paymentSelectionLocked}
+                    onCancelAndReturnToCart={handleCancelAndReturnToCart}
+                    cancelPending={cancel.isPending}
+                    cancelError={cancel.error}
+                    cancelOpen={cancelOpen}
+                    setCancelOpen={setCancelOpen}
+                    onCancelCheckout={handleCancelCheckout}
+                    isCypress={isCypress}
+                    actionClass={actionClass}
+                  />
+                </div>
               </>
             )}
           </>

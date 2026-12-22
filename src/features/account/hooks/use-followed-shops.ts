@@ -2,8 +2,6 @@
 
 import { useRouter } from 'next/navigation';
 
-import { useQueryState } from 'nuqs';
-
 import {
   followedShopsQueryKey,
   shopFollowQueryKey,
@@ -14,6 +12,7 @@ import {
 } from '@/shared/api/generated/shops/shops';
 import { parseAsPage } from '@/shared/utils/search-params.util';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQueryState } from 'nuqs';
 
 const PAGE_SIZE = 20;
 

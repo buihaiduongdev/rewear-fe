@@ -969,6 +969,7 @@ Ghi một mục cho mỗi task có dùng AI. Cập nhật liên kết PR/commit 
 - **Cách kiểm chứng:** Quét lại `slop-lint` giữ vững 0 lỗi `knip` và 0 lỗi `jscpd`, `pnpm check` pass 100%, `pnpm test` pass 48/48 files (244/244 tests).
 - **Lỗi hoặc đề xuất sai của AI đã phát hiện:** Không phát hiện.
 - **Minh chứng:** PR #74, branch `refactor/unify-shared-modules`, commit `d4705d2`.
+
 ### 2026-12-14 — Gỡ bỏ giao diện và lời gọi duyệt huỷ đơn COD không tồn tại ở backend
 
 - **Người thực hiện:** Bùi Hải Dương
@@ -1040,6 +1041,7 @@ Ghi một mục cho mỗi task có dùng AI. Cập nhật liên kết PR/commit 
 - **Cách kiểm chứng:** `pnpm check` pass 100% (0 lỗi, 0 cảnh báo); bộ kiểm thử ban đầu pass 46/46 files (243/243 tests) và `pnpm build` pass 39/39 routes; sau bước tinh gọn bổ sung đã chạy `tsc --noEmit` 0 lỗi và kiểm thử mục tiêu (59 + 16 tests) pass 100%, đầy đủ CI chạy tiếp trên GitHub Actions.
 - **Lỗi hoặc đề xuất sai của AI đã phát hiện:** Phát hiện ban đầu còn tách rời nhiều `useQueryState` ở một số hook nhiều tham số và lặp cấu hình `debounce(300)` ở 5 nơi; đã yêu cầu gom về `useQueryStates` và tách helper dùng chung trước khi mở PR.
 - **Minh chứng:** PR #80, branch `buihaiduongdev/nuqs-url-state`, commits `ca3bb13`, `aac89d2`, `8134662`.
+
 ### 2026-12-14 — Chuẩn hoá các form nhiều trường sang React Hook Form và Zod
 
 - **Người thực hiện:** Bùi Hải Dương
@@ -1137,7 +1139,6 @@ Ghi một mục cho mỗi task có dùng AI. Cập nhật liên kết PR/commit 
 - **Lỗi hoặc đề xuất sai của AI đã phát hiện:** Phát hiện còn sót tệp cũ không dùng, 21 dòng lặp thanh tab giữa hai màn hình và cảnh báo độ phức tạp ở khung KYC; đã tách thành phần dùng chung và xoá tệp thừa trước khi mở PR.
 - **Minh chứng:** PR #91, branch `feat/seller-ux-cleanup-and-coin-sync`, commit `e7ab34c`.
 
-
 ### 2026-12-18 — Đồng bộ API bằng chứng khiếu nại theo mediaIds và bỏ cơ chế gắn nhãn giả
 
 - **Người thực hiện:** Bùi Hải Dương
@@ -1149,7 +1150,6 @@ Ghi một mục cho mỗi task có dùng AI. Cập nhật liên kết PR/commit 
 - **Cách kiểm chứng:** `pnpm check` pass 100% (TypeScript và ESLint, 0 lỗi); `pnpm test` pass 45/45 test files (270/270 tests).
 - **Lỗi hoặc đề xuất sai của AI đã phát hiện:** Không phát hiện.
 - **Minh chứng:** PR #92, branch `refactor/drop-dispute-evidence`, commit `8312ef6`.
-
 
 ### 2026-12-18 — Sửa chế độ validate sớm trên các form khiếu nại và tự điều hướng Admin/Seller sau đăng nhập
 
@@ -1186,3 +1186,16 @@ Ghi một mục cho mỗi task có dùng AI. Cập nhật liên kết PR/commit 
 - **Cách kiểm chứng:** Đã chạy kiểm tra tĩnh `pnpm check` và kiểm tra trạng thái cây thư mục sạch.
 - **Lỗi hoặc đề xuất sai của AI đã phát hiện:** Không phát hiện.
 - **Minh chứng:** PR #96, branch `docs/cleanup-stale-notes`.
+
+
+### 2026-12-22 — Bổ sung cảnh báo rủi ro Users/Shops, nút khóa cửa hàng và thu gọn hộp thoại phân xử Admin
+
+- **Người thực hiện:** Bùi Hải Dương
+- **Công cụ:** Antigravity
+- **Mục đích và phạm vi:** Hỗ trợ quản trị viên phát hiện nhanh tài khoản người mua có nhiều đơn COD hoàn và cửa hàng có nhiều khiếu nại ngay trên trang quản lý Users & Shops, bổ sung thao tác khóa/mở cửa hàng trực tiếp và rút gọn thao tác ra phán quyết khiếu nại phía Admin.
+- **Prompt chính:** Hiển thị số đơn hoàn COD và số khiếu nại trên bảng Users & Shops của Admin, bổ sung nút tạm khóa/mở lại cửa hàng trong ngăn kéo chi tiết cửa hàng và thu gọn hộp thoại ghi nhận phán quyết khiếu nại thành ba thẻ chọn nhanh tự điền trách nhiệm và lý do mặc định.
+- **Đầu ra AI được sử dụng:** Cập nhật `AdminUsersTable`, `AdminShopsTable`, `AdminUsersShopsPage`, `use-admin-users-shops`, `DisputeDecisionDialog`, `use-dispute-decision-dialog` và cập nhật bộ kiểm thử tích hợp `admin-workspace-and-disputes.test.tsx`.
+- **Phần tự làm hoặc đã chỉnh sửa:** Trực tiếp kiểm thử hiển thị trên `/admin/users` và `/admin/disputes`, xác nhận bố cục và nghiệm thu kết quả kiểm thử tự động trước khi mở PR.
+- **Cách kiểm chứng:** `pnpm check` đạt 0 lỗi (TypeScript và ESLint); `pnpm test` pass 45/45 suites (266/266 tests).
+- **Lỗi hoặc đề xuất sai của AI đã phát hiện:** Không phát hiện.
+- **Minh chứng:** PR #TBD, branch `feat/admin-risk-and-ruling-ui`.

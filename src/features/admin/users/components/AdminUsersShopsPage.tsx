@@ -70,6 +70,8 @@ export function AdminUsersShopsPage() {
     handleUserSaved,
     handleKycStale,
     handleKycDecided,
+    handleToggleShopStatus,
+    isUpdatingShopStatus,
   } = useAdminUsersShops();
 
   return (
@@ -93,9 +95,7 @@ export function AdminUsersShopsPage() {
               value={search}
               onChange={(e) => handleSearchChange(e.target.value)}
               placeholder={
-                tab === 'users'
-                  ? 'Search name or email…'
-                  : 'Search shop name…'
+                tab === 'users' ? 'Search name or email…' : 'Search shop name…'
               }
               aria-label="Search accounts"
             />
@@ -225,9 +225,25 @@ export function AdminUsersShopsPage() {
                 </div>
               </div>
 
-              <div className="border-rewear-border flex items-center justify-end gap-3 border-t px-6 py-4">
+              <div className="border-rewear-border flex items-center justify-between gap-3 border-t px-6 py-4">
+                <Button
+                  type="button"
+                  size="lg"
+                  variant={
+                    selectedShop.status === 'ACTIVE' ? 'destructive' : 'outline'
+                  }
+                  disabled={isUpdatingShopStatus}
+                  onClick={() => handleToggleShopStatus(selectedShop)}
+                >
+                  {isUpdatingShopStatus
+                    ? 'Saving…'
+                    : selectedShop.status === 'ACTIVE'
+                      ? 'Suspend shop'
+                      : 'Reactivate shop'}
+                </Button>
                 <Button
                   size="lg"
+                  variant="outline"
                   render={
                     <Link
                       href={`/shops/${selectedShop.id}`}

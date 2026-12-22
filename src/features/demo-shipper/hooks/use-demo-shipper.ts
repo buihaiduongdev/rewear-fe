@@ -45,7 +45,9 @@ function readLogsSnapshot(): ShipperLogEntry[] {
     const raw = window.localStorage.getItem(LOG_STORAGE_KEY);
     if (raw === cachedRawLogs) return cachedParsedLogs;
     cachedRawLogs = raw;
-    cachedParsedLogs = raw ? (JSON.parse(raw) as ShipperLogEntry[]) : EMPTY_LOGS;
+    cachedParsedLogs = raw
+      ? (JSON.parse(raw) as ShipperLogEntry[])
+      : EMPTY_LOGS;
     return cachedParsedLogs;
   } catch {
     return EMPTY_LOGS;
@@ -120,10 +122,12 @@ export function useDemoShipper() {
       }),
     onSuccess: (res, vars) => {
       const synced = Boolean(
-        (res as unknown as { data?: { synced?: boolean }; synced?: boolean } | undefined)
-          ?.data?.synced ??
-          (res as unknown as { synced?: boolean } | undefined)?.synced ??
-          true,
+        (
+          res as unknown as
+            { data?: { synced?: boolean }; synced?: boolean } | undefined
+        )?.data?.synced ??
+        (res as unknown as { synced?: boolean } | undefined)?.synced ??
+        true,
       );
       const nextEntry: ShipperLogEntry = {
         id: `${Date.now()}-${vars.status}`,

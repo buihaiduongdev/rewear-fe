@@ -1,11 +1,9 @@
-import { createSerializer, parseAsInteger, parseAsString } from 'nuqs';
-
-import { parseAsPage } from '@/shared/utils/search-params.util';
-
 import {
   type ProductControllerFindAllParams,
   ProductControllerFindAllSortByItem,
 } from '@/shared/api/models';
+import { parseAsPage } from '@/shared/utils/search-params.util';
+import { createSerializer, parseAsInteger, parseAsString } from 'nuqs';
 
 export function createCatalogParsers(defaultLimit: number) {
   return {

@@ -180,7 +180,9 @@ export function DisputeIssueHeader({
         <p className="text-rewear-muted text-[11px] font-semibold tracking-wide uppercase">
           Buyer&apos;s note
         </p>
-        <p className="text-rewear-text text-sm leading-6">{issue.description}</p>
+        <p className="text-rewear-text text-sm leading-6">
+          {issue.description}
+        </p>
       </div>
     </div>
   );

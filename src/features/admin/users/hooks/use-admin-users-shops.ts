@@ -2,19 +2,18 @@
 
 import { useState } from 'react';
 
-import { useQueryStates } from 'nuqs';
-
 import { getPublicShopListItems } from '@/modules/shop/api/public-shop-list';
 import { shopKycControllerQueue } from '@/shared/api/generated/shop-kyc/shop-kyc';
 import type {
   ShopControllerFindAll200DataDataItem,
   UserControllerFindAll200DataDataItem,
 } from '@/shared/api/models';
-import { useShopControllerFindAll } from '@/shared/api/query-generated/shops/shops';
+import { orvalRequest } from '@/shared/api/orval-request';
 import { useUserControllerFindAll } from '@/shared/api/query-generated/users/users';
 import { useToastStore } from '@/shared/stores/toast.store';
 import { searchUrlUpdateOptions } from '@/shared/utils/search-params.util';
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
+import { useQueryStates } from 'nuqs';
 
 import {
   adminUsersSearchParams,
@@ -46,8 +45,34 @@ export function useAdminUsersShops() {
     { query: { enabled: tab === 'users', retry: false } },
   );
 
-  const shopsQuery = useShopControllerFindAll(undefined, {
-    query: { enabled: tab === 'shops', retry: false },
+  const shopsQuery = useQuery({
+    queryKey: ['admin-shops'],
+    queryFn: ({ signal }) =>
+      orvalRequest<{
+        data: {
+          data: (ShopControllerFindAll200DataDataItem & {
+            disputeCount?: number;
+          })[];
+        };
+      }>({ url: '/api/shops/admin', method: 'GET', signal }),
+    enabled: tab === 'shops',
+    retry: false,
+  });
+
+  const shopStatusMutation = useMutation({
+    mutationFn: ({
+      shopId,
+      status,
+    }: {
+      shopId: string;
+      status: 'ACTIVE' | 'INACTIVE';
+    }) =>
+      orvalRequest<{ data: ShopControllerFindAll200DataDataItem }>({
+        url: `/api/shops/admin/${shopId}/status`,
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        data: { status },
+      }),
   });
 
   const kycQuery = useQuery({
@@ -106,6 +131,38 @@ export function useAdminUsersShops() {
     await kycQuery.refetch();
   };
 
+  const handleToggleShopStatus = (
+    shop: ShopControllerFindAll200DataDataItem,
+  ) => {
+    const nextStatus = shop.status === 'ACTIVE' ? 'INACTIVE' : 'ACTIVE';
+    shopStatusMutation.mutate(
+      { shopId: shop.id, status: nextStatus },
+      {
+        onSuccess: async () => {
+          setSelectedShop((current) =>
+            current?.id === shop.id
+              ? { ...current, status: nextStatus }
+              : current,
+          );
+          useToastStore.getState().addToast({
+            type: 'success',
+            title:
+              nextStatus === 'INACTIVE'
+                ? 'Shop deactivated.'
+                : 'Shop reactivated.',
+          });
+          await shopsQuery.refetch();
+        },
+        onError: () => {
+          useToastStore.getState().addToast({
+            type: 'error',
+            title: 'Could not update shop status.',
+          });
+        },
+      },
+    );
+  };
+
   return {
     tab,
     handleTabChange,
@@ -140,5 +197,7 @@ export function useAdminUsersShops() {
     handleUserSaved,
     handleKycStale,
     handleKycDecided,
+    handleToggleShopStatus,
+    isUpdatingShopStatus: shopStatusMutation.isPending,
   };
 }

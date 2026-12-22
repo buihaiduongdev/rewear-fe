@@ -5,13 +5,13 @@ import { UnderlineTabs } from '@/shared/components/marketplace/UnderlineTabs';
 import { WorkspaceTableShell } from '@/shared/components/marketplace/WorkspaceTableShell';
 import { Button } from '@/shared/components/ui/button';
 import { CopyButton } from '@/shared/components/ui/copy-button';
-import { SearchInput } from '@/shared/components/ui/search-input';
 import {
   Dialog,
   DialogContent,
   DialogDescription,
   DialogTitle,
 } from '@/shared/components/ui/dialog';
+import { SearchInput } from '@/shared/components/ui/search-input';
 import { formatPrice } from '@/shared/utils/product';
 
 import { useCodReceiptWorkspace } from '../hooks/use-cod-receipt-workspace';

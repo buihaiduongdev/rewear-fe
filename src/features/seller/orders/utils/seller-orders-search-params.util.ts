@@ -1,6 +1,5 @@
-import { parseAsString, parseAsStringLiteral } from 'nuqs';
-
 import { parseAsOffset } from '@/shared/utils/search-params.util';
+import { parseAsString, parseAsStringLiteral } from 'nuqs';
 
 import {
   SELLER_ORDER_FILTERS,

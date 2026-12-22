@@ -112,8 +112,7 @@ export function BuyerOrderSummary({
       )}
       {order.disputeDeadlineAt && availableReportItems.length > 0 && (
         <p className="text-sm">
-          Report an issue by{' '}
-          {formatVietnamDateTime(order.disputeDeadlineAt)}
+          Report an issue by {formatVietnamDateTime(order.disputeDeadlineAt)}
         </p>
       )}
       {order.status === 'delivered' && !order.receiptConfirmedAt && (

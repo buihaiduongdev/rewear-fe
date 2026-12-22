@@ -2,8 +2,6 @@
 
 import { useState } from 'react';
 
-import { parseAsStringLiteral, useQueryState } from 'nuqs';
-
 import {
   type DisputeCaseView,
   getDisputeEvidenceUrl,
@@ -20,6 +18,7 @@ import {
 import { uploadPrivateMedia } from '@/shared/api/private-media';
 import { usePrivateImageLightbox } from '@/shared/hooks/use-private-image-lightbox';
 import { useMutation, useQuery } from '@tanstack/react-query';
+import { parseAsStringLiteral, useQueryState } from 'nuqs';
 
 const RETURN_FILTER_TABS = ['ALL', 'OPEN', 'CLOSED'] as const;
 

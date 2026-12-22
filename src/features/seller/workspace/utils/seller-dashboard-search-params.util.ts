@@ -1,6 +1,5 @@
-import { parseAsString, parseAsStringLiteral } from 'nuqs';
-
 import { parseAsPage } from '@/shared/utils/search-params.util';
+import { parseAsString, parseAsStringLiteral } from 'nuqs';
 
 import { SELLER_ORDER_FILTERS } from '../../orders/utils/seller-order-display';
 import {
@@ -13,7 +12,7 @@ export const sellerDashboardSearchParams = {
   productsPage: parseAsPage,
   orderStatus: parseAsStringLiteral(SELLER_ORDER_FILTERS).withDefault('all'),
   productSearch: parseAsString.withDefault(''),
-  productStatus: parseAsStringLiteral(SELLER_PRODUCT_STATUS_FILTERS).withDefault(
-    'All',
-  ),
+  productStatus: parseAsStringLiteral(
+    SELLER_PRODUCT_STATUS_FILTERS,
+  ).withDefault('All'),
 };

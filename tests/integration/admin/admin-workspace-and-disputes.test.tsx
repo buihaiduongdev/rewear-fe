@@ -32,6 +32,11 @@ const mocks = vi.hoisted(() => ({
   useUserFindAll: vi.fn(),
   useUserUpdate: vi.fn(),
   useShopFindAll: vi.fn(),
+  orvalRequest: vi.fn(),
+}));
+
+vi.mock('@/shared/api/orval-request', () => ({
+  orvalRequest: mocks.orvalRequest,
 }));
 
 vi.mock('next-auth/react', () => ({
@@ -442,15 +447,12 @@ describe('Admin workspace, disputes, KYC & COD reconciliation', () => {
     fireEvent.click(ruleBtn);
 
     const refundAmount = screen.getByRole('textbox', {
-      name: /Refund amount in VND/i,
+      name: /Partial refund in VND/i,
     });
 
-    fireEvent.change(
-      screen.getByPlaceholderText(/Document evidence findings/i),
-      {
-        target: { value: 'Confirmed undisclosed cuff tear from buyer photos.' },
-      },
-    );
+    fireEvent.change(screen.getByLabelText(/Ruling note/i), {
+      target: { value: 'Confirmed undisclosed cuff tear from buyer photos.' },
+    });
     fireEvent.change(refundAmount, { target: { value: '40.000' } });
     fireEvent.click(screen.getByRole('button', { name: 'Confirm ruling' }));
     expect(await screen.findByRole('alert')).toHaveTextContent(
@@ -494,6 +496,18 @@ describe('Admin workspace, disputes, KYC & COD reconciliation', () => {
             meta: { totalItems: 1 },
             links: { next: null },
           },
+        },
+      });
+      mocks.orvalRequest.mockResolvedValue({
+        data: {
+          data: [
+            {
+              id: 'shop-fixture',
+              name: 'Fixture shop',
+              status: 'ACTIVE',
+              createdAt: '2026-11-20T08:00:00.000Z',
+            },
+          ],
         },
       });
       mocks.useShopFindAll.mockReturnValue({
@@ -556,7 +570,7 @@ describe('Admin workspace, disputes, KYC & COD reconciliation', () => {
 
       expect(screen.getByText('Nguyen Thuy Linh')).toBeInTheDocument();
       fireEvent.click(screen.getByRole('tab', { name: 'Shops' }));
-      expect(screen.getByText('Fixture shop')).toBeInTheDocument();
+      expect(await screen.findByText('Fixture shop')).toBeInTheDocument();
       fireEvent.click(screen.getByRole('tab', { name: 'Owner KYC' }));
 
       const reviewBtn = await screen.findByRole('button', {

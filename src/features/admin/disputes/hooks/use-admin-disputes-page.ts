@@ -2,8 +2,6 @@
 
 import { useState } from 'react';
 
-import { parseAsStringLiteral, useQueryState } from 'nuqs';
-
 import {
   type DisputeCaseView,
   type DisputeIssueView,
@@ -21,6 +19,7 @@ import { shopControllerFindOne } from '@/shared/api/generated/shops/shops';
 import { usePrivateImageLightbox } from '@/shared/hooks/use-private-image-lightbox';
 import { useToastStore } from '@/shared/stores/toast.store';
 import { useMutation, useQuery } from '@tanstack/react-query';
+import { parseAsStringLiteral, useQueryState } from 'nuqs';
 
 import type { DisputeRulingTarget } from './use-dispute-decision-dialog';
 
