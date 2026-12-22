@@ -2,8 +2,6 @@
 
 import { useMemo, useState } from 'react';
 
-import { parseAsInteger, parseAsStringLiteral, useQueryStates } from 'nuqs';
-
 import type { OrderControllerBuyerListStatus } from '@/shared/api/models';
 import { useOrderControllerBuyerList } from '@/shared/api/query-generated/orders/orders';
 import {
@@ -13,6 +11,7 @@ import {
 } from '@/shared/utils/order-filter';
 import { parseAsOffset } from '@/shared/utils/search-params.util';
 import { useSession } from 'next-auth/react';
+import { parseAsInteger, parseAsStringLiteral, useQueryStates } from 'nuqs';
 
 export const BUYER_ORDERS_PAGE_SIZE = 20;
 
@@ -36,9 +35,8 @@ const BUYER_ORDERS_SEARCH_PARAMS = {
 
 export function useBuyerOrders() {
   const { data: session, status } = useSession();
-  const [{ offset, limit: rawLimit, status: filter }, setQuery] = useQueryStates(
-    BUYER_ORDERS_SEARCH_PARAMS,
-  );
+  const [{ offset, limit: rawLimit, status: filter }, setQuery] =
+    useQueryStates(BUYER_ORDERS_SEARCH_PARAMS);
   const [search, setSearch] = useState('');
   const [paymentFilter, setPaymentFilter] = useState<OrderPaymentFilter>('all');
   const [sortBy, setSortBy] = useState<OrderSort>('updated');
@@ -52,9 +50,7 @@ export function useBuyerOrders() {
   };
   const enabled = status === 'authenticated' && !session?.error;
   const hasClientFilter =
-    Boolean(search.trim()) ||
-    paymentFilter !== 'all' ||
-    sortBy !== 'updated';
+    Boolean(search.trim()) || paymentFilter !== 'all' || sortBy !== 'updated';
   const params = {
     limit: hasClientFilter ? 100 : limit + 1,
     offset: hasClientFilter ? 0 : offset,

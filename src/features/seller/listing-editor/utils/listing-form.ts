@@ -48,7 +48,10 @@ export const listingEditorSchema = z
     const supplied = SHIPPING_PACKAGE_FIELDS.filter(
       (field) => data[field].trim() !== '',
     );
-    if (supplied.length > 0 && supplied.length !== SHIPPING_PACKAGE_FIELDS.length) {
+    if (
+      supplied.length > 0 &&
+      supplied.length !== SHIPPING_PACKAGE_FIELDS.length
+    ) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         path: ['weightGrams'],
@@ -93,7 +96,10 @@ export function toListingFormValues(
     ...texts,
     price: numStr(current?.price),
     ...mapFields(listingMeasurementFields, current?.measurements),
-    ...mapFields(SHIPPING_PACKAGE_FIELDS, current?.shippingPackage ?? undefined),
+    ...mapFields(
+      SHIPPING_PACKAGE_FIELDS,
+      current?.shippingPackage ?? undefined,
+    ),
   };
 }
 

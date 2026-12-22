@@ -126,7 +126,10 @@ export function AccountMessageWorkspace(props: MessageWorkspaceProps) {
               />
 
               {workspace.sendError && (
-                <p role="alert" className="shrink-0 px-5 pb-3 text-sm text-red-700">
+                <p
+                  role="alert"
+                  className="shrink-0 px-5 pb-3 text-sm text-red-700"
+                >
                   {getApiErrorMessage(workspace.sendError)}
                 </p>
               )}

@@ -2,10 +2,9 @@
 
 import { useState } from 'react';
 
-import { ChevronDown, Coins, Wallet } from 'lucide-react';
-
 import type { CheckoutControllerFind200 } from '@/shared/api/models';
 import { formatPrice } from '@/shared/utils/product';
+import { ChevronDown, Coins, Wallet } from 'lucide-react';
 
 import type { PaymentMethodId } from '../types';
 import type {

@@ -9,8 +9,7 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default:
-          'bg-rewear-accent text-rewear-text hover:bg-rewear-accent/90',
+        default: 'bg-rewear-accent text-rewear-text hover:bg-rewear-accent/90',
         outline:
           'border-rewear-border bg-rewear-surface text-rewear-text hover:bg-rewear-soft aria-expanded:bg-muted aria-expanded:text-foreground',
         secondary:

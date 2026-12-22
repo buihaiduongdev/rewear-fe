@@ -1,18 +1,18 @@
 'use client';
 
 import { useCallback, useMemo } from 'react';
-import { useRouter } from 'next/navigation';
 
-import { useQueryStates } from 'nuqs';
+import { useRouter } from 'next/navigation';
 
 import { useCategoryControllerFindAll } from '@/shared/api/query-generated/categories/categories';
 import { useProductControllerFindAll } from '@/shared/api/query-generated/products/products';
 import { useShopControllerFindAll } from '@/shared/api/query-generated/shops/shops';
 import { keepPreviousData } from '@tanstack/react-query';
+import { useQueryStates } from 'nuqs';
 
 import {
-  type CatalogQueryValues,
   buildCatalogFindAllParams,
+  type CatalogQueryValues,
   createCatalogParsers,
   parseOptionalPositiveInt,
   serializeCatalogPath,
@@ -37,7 +37,10 @@ export function useHomeCatalog(catalog = false) {
     }),
     [defaultLimit, queryValues],
   );
-  const findAllParams = buildCatalogFindAllParams(normalizedQuery, defaultLimit);
+  const findAllParams = buildCatalogFindAllParams(
+    normalizedQuery,
+    defaultLimit,
+  );
 
   const categories = useCategoryControllerFindAll({
     query: { meta: { skipErrorToast: true } },
@@ -66,8 +69,9 @@ export function useHomeCatalog(catalog = false) {
         if (key === 'page' || key === 'limit') {
           nextPatch[key] = parseOptionalPositiveInt(value);
         } else if (key in parsers) {
-          nextPatch[key as Exclude<keyof CatalogQueryValues, 'page' | 'limit'>] =
-            value || null;
+          nextPatch[
+            key as Exclude<keyof CatalogQueryValues, 'page' | 'limit'>
+          ] = value || null;
         }
       }
 

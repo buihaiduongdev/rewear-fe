@@ -2,10 +2,10 @@
 
 import type { DisputeCaseView } from '@/modules/disputes/api';
 import { disputeControllerShop } from '@/shared/api/generated/disputes/disputes';
-import { Badge } from '@/shared/components/ui/badge';
-import { getOrderStatusVariant } from '@/shared/utils/order-status';
 import { useOrderControllerShopList } from '@/shared/api/query-generated/orders/orders';
 import { useShopFinanceControllerViewFinance } from '@/shared/api/query-generated/shop-finance/shop-finance';
+import { Badge } from '@/shared/components/ui/badge';
+import { getOrderStatusVariant } from '@/shared/utils/order-status';
 import { formatPrice } from '@/shared/utils/product';
 import { useQuery } from '@tanstack/react-query';
 import { Clock, RotateCcw, Truck, Wallet } from 'lucide-react';

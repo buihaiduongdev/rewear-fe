@@ -8,6 +8,7 @@ import { WorkspaceShell } from '@/shared/components/marketplace/WorkspaceShell';
 import {
   BarChart3,
   Flag,
+  type LucideIcon,
   Package,
   Receipt,
   RotateCcw,
@@ -17,7 +18,6 @@ import {
   Tags,
   Users,
   Wallet,
-  type LucideIcon,
 } from 'lucide-react';
 import { useSession } from 'next-auth/react';
 

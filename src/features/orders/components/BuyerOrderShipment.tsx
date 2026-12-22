@@ -41,7 +41,7 @@ export function BuyerOrderShipment({
       >
         {addressLines.length > 0 && (
           <div className="space-y-1.5">
-            <h3 className="text-rewear-muted text-xs font-semibold uppercase tracking-wide">
+            <h3 className="text-rewear-muted text-xs font-semibold tracking-wide uppercase">
               Address
             </h3>
             <div className="space-y-0.5 text-sm leading-6">
@@ -55,7 +55,7 @@ export function BuyerOrderShipment({
         {showShipment && (
           <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
             <div className="min-w-0 flex-1 space-y-1.5">
-              <h3 className="text-rewear-muted text-xs font-semibold uppercase tracking-wide">
+              <h3 className="text-rewear-muted text-xs font-semibold tracking-wide uppercase">
                 Shipment
               </h3>
               {shipment.isPending ? (

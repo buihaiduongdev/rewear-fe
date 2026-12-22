@@ -37,7 +37,7 @@ export function BuyerDisputeIssueSummary({
             className="transition-transform group-open:rotate-180"
           />
         </summary>
-        <dl className="text-rewear-muted mt-2 space-y-1.5 border-l border-rewear-border pl-3">
+        <dl className="text-rewear-muted border-rewear-border mt-2 space-y-1.5 border-l pl-3">
           <div className="flex flex-wrap gap-x-2">
             <dt className="w-28 shrink-0">Case ID</dt>
             <dd className="text-rewear-text font-mono">

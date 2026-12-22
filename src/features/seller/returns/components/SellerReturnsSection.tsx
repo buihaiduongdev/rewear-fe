@@ -1,5 +1,9 @@
 'use client';
 
+import { shortId } from '@/modules/disputes/api';
+import { DisputeCaseDrawer } from '@/modules/disputes/components/DisputeCaseDrawer';
+import { DisputeCaseList } from '@/modules/disputes/components/DisputeCaseList';
+import { ListPagination } from '@/shared/components/marketplace/ListPagination';
 import {
   Dialog,
   DialogContent,
@@ -8,11 +12,6 @@ import {
   DialogTitle,
 } from '@/shared/components/ui/dialog';
 import { PrivateImageLightboxDialog } from '@/shared/components/ui/private-receipt-preview';
-
-import { shortId } from '@/modules/disputes/api';
-import { DisputeCaseDrawer } from '@/modules/disputes/components/DisputeCaseDrawer';
-import { DisputeCaseList } from '@/modules/disputes/components/DisputeCaseList';
-import { ListPagination } from '@/shared/components/marketplace/ListPagination';
 import { Search } from 'lucide-react';
 
 import { useSellerReturns } from '../hooks/use-seller-returns';
@@ -299,7 +298,9 @@ export function SellerReturnsSection({
                   className="mt-0.5"
                 />
                 <span>
-                  <span className="block font-semibold">Return &amp; refund</span>
+                  <span className="block font-semibold">
+                    Return &amp; refund
+                  </span>
                   <span className="text-rewear-muted">
                     Refunds automatically once item returns
                   </span>

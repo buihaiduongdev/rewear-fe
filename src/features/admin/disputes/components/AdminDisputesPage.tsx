@@ -17,13 +17,14 @@ import { DisputeDecisionDialog } from './DisputeDecisionDialog';
 import { ExtendSlaDialog } from './ExtendSlaDialog';
 import { ReturnLabelDialog } from './ReturnLabelDialog';
 
-const QUEUE_FILTER_TABS: readonly { key: DisputeQueueFilter; label: string }[] = [
-  { key: 'OPEN', label: 'Open' },
-  { key: 'OVERDUE', label: 'Overdue' },
-  { key: 'APPEALS', label: 'Appeals' },
-  { key: 'CLOSED', label: 'Closed' },
-  { key: 'ALL', label: 'All' },
-];
+const QUEUE_FILTER_TABS: readonly { key: DisputeQueueFilter; label: string }[] =
+  [
+    { key: 'OPEN', label: 'Open' },
+    { key: 'OVERDUE', label: 'Overdue' },
+    { key: 'APPEALS', label: 'Appeals' },
+    { key: 'CLOSED', label: 'Closed' },
+    { key: 'ALL', label: 'All' },
+  ];
 
 export function AdminDisputesPage() {
   const {

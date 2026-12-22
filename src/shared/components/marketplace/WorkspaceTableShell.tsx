@@ -59,7 +59,10 @@ export function WorkspaceTableShell({
 
       <div className="border-rewear-border overflow-hidden border bg-white">
         {isLoading ? (
-          <p role="status" className="text-rewear-muted py-12 text-center text-sm">
+          <p
+            role="status"
+            className="text-rewear-muted py-12 text-center text-sm"
+          >
             {loadingText}
           </p>
         ) : error ? (
@@ -72,11 +75,11 @@ export function WorkspaceTableShell({
             )}
           </div>
         ) : isEmpty ? (
-          emptyState ?? (
+          (emptyState ?? (
             <p className="text-rewear-muted py-12 text-center text-sm">
               {emptyText}
             </p>
-          )
+          ))
         ) : (
           <div className="overflow-x-auto">
             <table className={tableClassName}>
@@ -104,7 +107,9 @@ export function WorkspaceTableShell({
                   })}
                 </tr>
               </thead>
-              <tbody className="divide-rewear-border divide-y">{children}</tbody>
+              <tbody className="divide-rewear-border divide-y">
+                {children}
+              </tbody>
             </table>
           </div>
         )}

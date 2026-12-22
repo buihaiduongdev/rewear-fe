@@ -61,14 +61,9 @@ export function SellerOrderShipmentCard({
           <div className="flex items-center justify-between gap-2">
             <span className="text-rewear-muted">Tracking code</span>
             <div className="flex items-center gap-1.5">
-              <span className="font-semibold">
-                {shipment.orderCode ?? '—'}
-              </span>
+              <span className="font-semibold">{shipment.orderCode ?? '—'}</span>
               {shipment.orderCode && (
-                <CopyButton
-                  value={shipment.orderCode}
-                  label="tracking code"
-                />
+                <CopyButton value={shipment.orderCode} label="tracking code" />
               )}
               {shipment.orderCode &&
                 (order.status === 'preparing' ||
@@ -133,9 +128,9 @@ export function SellerOrderShipmentCard({
       ) : order.status === 'preparing' ? (
         <div className="space-y-3 text-xs">
           <p className="text-rewear-muted leading-5">
-            No carrier shipment booked yet. Create a shipment using the order&apos;s
-            quoted parcel dimensions to generate a tracking code and A5 shipping
-            label.
+            No carrier shipment booked yet. Create a shipment using the
+            order&apos;s quoted parcel dimensions to generate a tracking code
+            and A5 shipping label.
           </p>
           <div className="flex flex-wrap items-center gap-3">
             <button

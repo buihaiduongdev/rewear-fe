@@ -2,7 +2,6 @@
 
 import { useEffect, useMemo, useState } from 'react';
 
-import type { SellerOrderFilter } from '@/shared/utils/workspace-order-display';
 import { orderControllerAdminList } from '@/shared/api/generated/orders/orders';
 import { useDebounce } from '@/shared/hooks/use-debounce';
 import {
@@ -10,6 +9,7 @@ import {
   type OrderPaymentFilter,
   type OrderSort,
 } from '@/shared/utils/order-filter';
+import type { SellerOrderFilter } from '@/shared/utils/workspace-order-display';
 import { useQuery } from '@tanstack/react-query';
 
 const DEFAULT_LIMIT = 20;

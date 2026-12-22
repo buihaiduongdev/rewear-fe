@@ -1,6 +1,5 @@
-import { parseAsString, parseAsStringLiteral } from 'nuqs';
-
 import { parseAsPage } from '@/shared/utils/search-params.util';
+import { parseAsString, parseAsStringLiteral } from 'nuqs';
 
 const MODERATION_STATUS_TABS = [
   'PENDING_REVIEW',

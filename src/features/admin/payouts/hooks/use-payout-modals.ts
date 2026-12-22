@@ -181,17 +181,15 @@ export function useFailPayoutModal({
     register,
     handleSubmit,
     formState: { errors },
-  } = useForm<
-    FailPayoutFormValues,
-    unknown,
-    z.output<typeof failPayoutSchema>
-  >({
-    resolver: zodResolver(failPayoutSchema),
-    defaultValues: {
-      reason: '',
-      evidence: '',
+  } = useForm<FailPayoutFormValues, unknown, z.output<typeof failPayoutSchema>>(
+    {
+      resolver: zodResolver(failPayoutSchema),
+      defaultValues: {
+        reason: '',
+        evidence: '',
+      },
     },
-  });
+  );
 
   const mutation = useMutation({
     mutationFn: (values: z.output<typeof failPayoutSchema>) =>

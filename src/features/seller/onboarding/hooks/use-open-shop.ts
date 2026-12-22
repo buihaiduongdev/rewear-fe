@@ -12,12 +12,12 @@ import {
 
 import { useRouter } from 'next/navigation';
 
-import { shopProfileSchema } from '@/modules/shop/utils/shop-profile-schema';
 import { uploadShopLogo } from '@/modules/shop/api/shop-logo';
 import {
   shopMembershipsQueryKey,
   useShopMemberships,
 } from '@/modules/shop/hooks/use-shop-memberships';
+import { shopProfileSchema } from '@/modules/shop/utils/shop-profile-schema';
 import { getApiErrorMessage } from '@/shared/api/api-error';
 import { shopControllerCreate } from '@/shared/api/generated/shops/shops';
 import {
@@ -61,11 +61,7 @@ export function useOpenShop() {
     clearErrors,
     handleSubmit,
     formState: { errors },
-  } = useForm<
-    OpenShopFormValues,
-    unknown,
-    z.output<typeof openShopSchema>
-  >({
+  } = useForm<OpenShopFormValues, unknown, z.output<typeof openShopSchema>>({
     mode: 'onChange',
     resolver: zodResolver(openShopSchema),
     defaultValues: {

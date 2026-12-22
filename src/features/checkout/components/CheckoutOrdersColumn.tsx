@@ -1,11 +1,10 @@
 'use client';
 
-import { ChevronDown, MapPin } from 'lucide-react';
-
 import Link from 'next/link';
 
 import type { CheckoutControllerFind200 } from '@/shared/api/models';
 import { OrderItemRow } from '@/shared/components/marketplace/OrderItemRow';
+import { ChevronDown, MapPin } from 'lucide-react';
 
 import type {
   getShippingEstimateState,

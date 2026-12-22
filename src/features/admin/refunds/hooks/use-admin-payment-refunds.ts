@@ -1,11 +1,10 @@
 ﻿'use client';
 
-import { parseAsStringLiteral, useQueryState } from 'nuqs';
-
 import { paymentControllerListRefunds } from '@/shared/api/generated/payments/payments';
 import type { PaymentControllerListRefundsState } from '@/shared/api/models';
 import { useQuery } from '@tanstack/react-query';
 import { useSession } from 'next-auth/react';
+import { parseAsStringLiteral, useQueryState } from 'nuqs';
 
 const REFUND_FILTERS = [
   'ALL',

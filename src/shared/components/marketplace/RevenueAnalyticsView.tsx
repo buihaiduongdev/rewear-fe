@@ -243,12 +243,12 @@ export function RevenueAnalyticsView({
                   })}
                 </div>
                 <div className="text-rewear-muted flex justify-between px-1 text-[11px] tabular-nums">
-                  <span>
-                    {daily[0] ? formatShortDate(daily[0].date) : ''}
-                  </span>
+                  <span>{daily[0] ? formatShortDate(daily[0].date) : ''}</span>
                   <span>
                     {daily[Math.floor(daily.length / 2)]
-                      ? formatShortDate(daily[Math.floor(daily.length / 2)].date)
+                      ? formatShortDate(
+                          daily[Math.floor(daily.length / 2)].date,
+                        )
                       : ''}
                   </span>
                   <span>

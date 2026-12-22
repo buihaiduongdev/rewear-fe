@@ -4,18 +4,6 @@ import type { ReactNode } from 'react';
 
 import Link from 'next/link';
 
-import {
-  formatDeadlineCountdown,
-  formatVietnamDateTime,
-  getEscrowSummary,
-  getOrderDisplayCode,
-  getSellerAddressLines,
-  getSellerItemText,
-  getSellerOrderStatusLabel,
-  getOrderCancellationDetails,
-  SELLER_ORDER_FILTER_GROUPS,
-  type SellerOrderFilter,
-} from '@/shared/utils/workspace-order-display';
 import type { OrderControllerShopList200DataItem } from '@/shared/api/models';
 import { DeliveryProofCard } from '@/shared/components/marketplace/DeliveryProofCard';
 import { ListPagination } from '@/shared/components/marketplace/ListPagination';
@@ -31,12 +19,27 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/shared/components/ui/dialog';
-import type { OrderPaymentFilter, OrderSort } from '@/shared/utils/order-filter';
+import type {
+  OrderPaymentFilter,
+  OrderSort,
+} from '@/shared/utils/order-filter';
 import {
   formatPaymentMethodLabel,
   getOrderStatusVariant,
 } from '@/shared/utils/order-status';
 import { formatPrice } from '@/shared/utils/product';
+import {
+  formatDeadlineCountdown,
+  formatVietnamDateTime,
+  getEscrowSummary,
+  getOrderCancellationDetails,
+  getOrderDisplayCode,
+  getSellerAddressLines,
+  getSellerItemText,
+  getSellerOrderStatusLabel,
+  SELLER_ORDER_FILTER_GROUPS,
+  type SellerOrderFilter,
+} from '@/shared/utils/workspace-order-display';
 import { ExternalLink, RefreshCw } from 'lucide-react';
 
 export interface WorkspaceOrdersViewProps {
@@ -360,7 +363,9 @@ export function WorkspaceOrdersView({
                       />
                       <span>Refresh</span>
                     </button>
-                    <Badge variant={getOrderStatusVariant(selectedOrder.status)}>
+                    <Badge
+                      variant={getOrderStatusVariant(selectedOrder.status)}
+                    >
                       {getSellerOrderStatusLabel(selectedOrder.status)}
                     </Badge>
                   </div>
@@ -519,11 +524,10 @@ export function WorkspaceOrdersView({
                           : null;
                         const price =
                           typeof item.price === 'number' ? item.price : null;
-                        const href = productId ? `/products/${productId}` : null;
-                        const meta = [
-                          size ? `Size ${size}` : null,
-                          condition,
-                        ]
+                        const href = productId
+                          ? `/products/${productId}`
+                          : null;
+                        const meta = [size ? `Size ${size}` : null, condition]
                           .filter(Boolean)
                           .join(' · ');
                         return (
@@ -596,7 +600,9 @@ export function WorkspaceOrdersView({
 
                   {renderShipmentSection?.(selectedOrder)}
 
-                  <DeliveryProofCard evidence={selectedOrder.deliveryEvidence} />
+                  <DeliveryProofCard
+                    evidence={selectedOrder.deliveryEvidence}
+                  />
 
                   {selectedEscrow && (
                     <section className="border-rewear-border space-y-1.5 border bg-white p-4 text-xs">

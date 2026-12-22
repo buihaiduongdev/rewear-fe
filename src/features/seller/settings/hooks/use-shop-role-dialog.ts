@@ -48,11 +48,7 @@ export function useShopRoleDialog({
     clearErrors,
     handleSubmit,
     formState: { errors },
-  } = useForm<
-    ShopRoleFormValues,
-    unknown,
-    z.output<typeof shopRoleSchema>
-  >({
+  } = useForm<ShopRoleFormValues, unknown, z.output<typeof shopRoleSchema>>({
     mode: 'onChange',
     resolver: zodResolver(shopRoleSchema),
     defaultValues: {

@@ -2,8 +2,6 @@
 
 import { useEffect, useMemo, useState } from 'react';
 
-import { useQueryStates } from 'nuqs';
-
 import { getApiErrorMessage } from '@/shared/api/api-error';
 import {
   orderControllerAccept,
@@ -16,14 +14,14 @@ import {
   shipmentControllerLabel,
 } from '@/shared/api/query-generated/shipments/shipments';
 import { useToastStore } from '@/shared/stores/toast.store';
-import { useQueryClient } from '@tanstack/react-query';
-
 import {
   filterAndSortOrders,
   type OrderPaymentFilter,
   type OrderSort,
 } from '@/shared/utils/order-filter';
 import { searchUrlUpdateOptions } from '@/shared/utils/search-params.util';
+import { useQueryClient } from '@tanstack/react-query';
+import { useQueryStates } from 'nuqs';
 
 import { type SellerOrderFilter } from '../utils/seller-order-display';
 import { createSellerOrdersSearchParams } from '../utils/seller-orders-search-params.util';
@@ -61,9 +59,7 @@ export function useSellerOrders(
   }, []);
 
   const hasClientFilter =
-    Boolean(search.trim()) ||
-    paymentFilter !== 'all' ||
-    sortBy !== 'updated';
+    Boolean(search.trim()) || paymentFilter !== 'all' || sortBy !== 'updated';
 
   const ordersQuery = useOrderControllerShopList(
     shopId,

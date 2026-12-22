@@ -27,9 +27,7 @@ export function DisputeMessageList({
   return (
     <div className="space-y-2.5">
       {messages.map((msg) => {
-        const msgEvidence = evidence.filter((e) =>
-          msg.mediaIds.includes(e.id),
-        );
+        const msgEvidence = evidence.filter((e) => msg.mediaIds.includes(e.id));
         const isSeller = msg.party === 'SELLER';
         return (
           <div

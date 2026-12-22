@@ -175,15 +175,15 @@ export function BuyerOrdersPage() {
         {!hasClientFilter &&
           !orders.isError &&
           (offset > 0 || items.length > limit) && (
-          <ListPagination
-            page={Math.floor(offset / limit) + 1}
-            limit={limit}
-            hasNext={items.length > limit}
-            isFetching={orders.isFetching}
-            onPageChange={(nextPage) => setOffset((nextPage - 1) * limit)}
-            onLimitChange={setLimit}
-          />
-        )}
+            <ListPagination
+              page={Math.floor(offset / limit) + 1}
+              limit={limit}
+              hasNext={items.length > limit}
+              isFetching={orders.isFetching}
+              onPageChange={(nextPage) => setOffset((nextPage - 1) * limit)}
+              onLimitChange={setLimit}
+            />
+          )}
       </main>
       <MarketplaceFooter />
       <MobileNavigation

@@ -35,8 +35,7 @@ export function buildSuggestDescriptionPayload({
   const categoryId = readText('categoryId');
   const categoryName = categories?.find((cat) => cat.id === categoryId)?.name;
   const condition = readText('condition') as
-    | SuggestDescriptionInput['condition']
-    | '';
+    SuggestDescriptionInput['condition'] | '';
   const brand = readText('brand');
   const size = readText('size');
   const color = readText('color');

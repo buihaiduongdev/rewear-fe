@@ -10,7 +10,7 @@ import {
   type PolicyModalType,
 } from '@/shared/components/marketplace/PolicyModals';
 import { ShopAvatar } from '@/shared/components/marketplace/ShopAvatar';
-import { Menu, X, type LucideIcon } from 'lucide-react';
+import { type LucideIcon, Menu, X } from 'lucide-react';
 import { signOut } from 'next-auth/react';
 
 export interface WorkspaceNavItem {

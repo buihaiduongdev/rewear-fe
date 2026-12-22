@@ -2,10 +2,7 @@
 
 import { useMemo, useState } from 'react';
 
-import { parseAsString, parseAsStringLiteral, useQueryStates } from 'nuqs';
-
 import { getApiErrorMessage } from '@/shared/api/api-error';
-import { searchUrlUpdateOptions } from '@/shared/utils/search-params.util';
 import type { CategoryControllerFindAll200DataItem } from '@/shared/api/models';
 import {
   getCategoryControllerFindAllAdminQueryKey,
@@ -13,7 +10,9 @@ import {
   useCategoryControllerFindAllAdmin,
   useCategoryControllerUpdate,
 } from '@/shared/api/query-generated/categories/categories';
+import { searchUrlUpdateOptions } from '@/shared/utils/search-params.util';
 import { useQueryClient } from '@tanstack/react-query';
+import { parseAsString, parseAsStringLiteral, useQueryStates } from 'nuqs';
 
 import {
   type ActiveFilter,
@@ -38,8 +37,7 @@ export function useAdminCategories() {
   );
   const setSearch = (value: string) =>
     setQueryState({ search: value || null }, searchUrlUpdateOptions(value));
-  const setStatusFilter = (status: ActiveFilter) =>
-    setQueryState({ status });
+  const setStatusFilter = (status: ActiveFilter) => setQueryState({ status });
   const [modalOpen, setModalOpen] = useState(false);
   const [editingCategory, setEditingCategory] =
     useState<CategoryControllerFindAll200DataItem | null>(null);

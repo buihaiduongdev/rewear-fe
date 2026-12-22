@@ -54,31 +54,31 @@ export function AdminKycQueueTable({
       }
     >
       {kycItems.map((app) => (
-                <tr
-                  key={app.id}
-                  onClick={() => onSelectKyc(app.id)}
-                  className="hover:bg-rewear-soft/40 cursor-pointer transition"
-                >
-                  <td className="px-4 py-3.5">
-                    <p className="text-xs font-bold">APP #{shortId(app.id)}</p>
-                    <p className="text-rewear-muted text-xs">
-                      Shop #{shortId(app.shopId)}
-                    </p>
-                  </td>
-                  <td className="text-rewear-muted px-4 py-3.5 text-xs">
-                    {formatIctDateTime(app.submittedAt)}
-                  </td>
-                  <td className="px-4 py-3.5 text-right">
-                    <button
-                      type="button"
-                      onClick={() => onSelectKyc(app.id)}
-                      className="text-rewear-text hover:text-rewear-muted cursor-pointer text-sm font-semibold underline-offset-4 hover:underline"
-                    >
-                      Review KYC
-                    </button>
-                  </td>
-                </tr>
-              ))}
+        <tr
+          key={app.id}
+          onClick={() => onSelectKyc(app.id)}
+          className="hover:bg-rewear-soft/40 cursor-pointer transition"
+        >
+          <td className="px-4 py-3.5">
+            <p className="text-xs font-bold">APP #{shortId(app.id)}</p>
+            <p className="text-rewear-muted text-xs">
+              Shop #{shortId(app.shopId)}
+            </p>
+          </td>
+          <td className="text-rewear-muted px-4 py-3.5 text-xs">
+            {formatIctDateTime(app.submittedAt)}
+          </td>
+          <td className="px-4 py-3.5 text-right">
+            <button
+              type="button"
+              onClick={() => onSelectKyc(app.id)}
+              className="text-rewear-text hover:text-rewear-muted cursor-pointer text-sm font-semibold underline-offset-4 hover:underline"
+            >
+              Review KYC
+            </button>
+          </td>
+        </tr>
+      ))}
     </WorkspaceTableShell>
   );
 }

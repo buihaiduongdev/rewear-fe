@@ -166,7 +166,9 @@ export function CartPage() {
                                   addToWishlist.isPending || remove.isPending
                                 }
                                 className="text-rewear-muted hover:text-rewear-text cursor-pointer text-sm font-semibold transition-colors hover:underline disabled:opacity-50"
-                                onClick={() => handleSaveForLater(item.productId)}
+                                onClick={() =>
+                                  handleSaveForLater(item.productId)
+                                }
                               >
                                 {addToWishlist.isPending &&
                                 addToWishlist.variables?.productId ===

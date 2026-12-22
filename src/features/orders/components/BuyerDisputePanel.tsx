@@ -1,6 +1,11 @@
 'use client';
 
 import {
+  canRequestDisputeAppeal,
+  type DisputeIssueView,
+} from '@/modules/disputes/api';
+import { DisputeEvidenceList } from '@/modules/disputes/components/DisputeEvidenceList';
+import {
   Dialog,
   DialogContent,
   DialogDescription,
@@ -8,12 +13,6 @@ import {
   DialogTitle,
 } from '@/shared/components/ui/dialog';
 import { PrivateImageLightboxDialog } from '@/shared/components/ui/private-receipt-preview';
-
-import {
-  canRequestDisputeAppeal,
-  type DisputeIssueView,
-} from '@/modules/disputes/api';
-import { DisputeEvidenceList } from '@/modules/disputes/components/DisputeEvidenceList';
 
 import { useBuyerDisputePanel } from '../hooks/use-buyer-dispute-panel';
 import { AppealDecisionDialog } from './AppealDecisionDialog';

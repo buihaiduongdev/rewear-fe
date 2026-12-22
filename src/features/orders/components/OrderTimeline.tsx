@@ -95,7 +95,9 @@ export function OrderTimeline({
   return (
     <ol
       aria-label="Order progress"
-      style={{ gridTemplateColumns: `repeat(${milestones.length}, minmax(0, 1fr))` }}
+      style={{
+        gridTemplateColumns: `repeat(${milestones.length}, minmax(0, 1fr))`,
+      }}
       className="hidden gap-2 py-2 md:grid"
     >
       {milestones.map((step, index) => (

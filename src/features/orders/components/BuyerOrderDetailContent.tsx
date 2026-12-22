@@ -101,7 +101,7 @@ export function BuyerOrderDetailContent({
         />
       )}
       {order.status === 'cancelled' && (
-        <section className="border-red-200 bg-red-50/70 space-y-1 border px-5 py-4 text-sm">
+        <section className="space-y-1 border border-red-200 bg-red-50/70 px-5 py-4 text-sm">
           <h2 className="font-semibold text-red-800">
             {cancelEvent
               ? (CANCEL_ACTOR_LABELS[cancelEvent.action] ?? 'Order cancelled')

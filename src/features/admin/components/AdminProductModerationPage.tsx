@@ -123,56 +123,54 @@ export function AdminProductModerationPage() {
         }
       >
         {items.map((item) => (
-                  <tr
-                    key={item.id}
-                    onClick={() => setSelectedListing(item)}
-                    className="hover:bg-rewear-soft/40 cursor-pointer transition"
-                  >
-                    <td className="px-4 py-3.5">
-                      <div className="flex items-center gap-3.5">
-                        <div className="bg-rewear-soft relative h-16 w-12 shrink-0 overflow-hidden">
-                          <ProductPhoto
-                            url={item.coverUrl}
-                            title={item.title}
-                            sizes="48px"
-                          />
-                        </div>
-                        <div className="min-w-0 space-y-0.5">
-                          <p className="text-rewear-text truncate font-semibold">
-                            {item.title ?? 'Untitled listing'}
-                          </p>
-                          <p className="text-rewear-muted text-xs">
-                            {item.category?.name ?? 'No category'} ·{' '}
-                            {formatCondition(item.condition) ?? 'Unknown'} ·{' '}
-                            {item.mediaCount} photos
-                          </p>
-                        </div>
-                      </div>
-                    </td>
-                    <td className="text-rewear-text px-4 py-3.5 font-medium">
-                      {item.shop.name}
-                    </td>
-                    <td className="text-rewear-text px-4 py-3.5 font-semibold tabular-nums">
-                      {formatPrice(item.price)}
-                    </td>
-                    <td className="px-4 py-3.5">
-                      <Badge variant={STATUS_VARIANTS[item.status] ?? 'secondary'}>
-                        {STATUS_LABELS[item.status] ?? item.status}
-                      </Badge>
-                    </td>
-                    <td className="px-4 py-3.5 text-right">
-                      <button
-                        type="button"
-                        onClick={() => setSelectedListing(item)}
-                        className="text-rewear-text hover:text-rewear-muted cursor-pointer text-sm font-semibold underline-offset-4 hover:underline"
-                      >
-                        {item.status === 'PENDING_REVIEW'
-                          ? 'Review'
-                          : 'View snapshot'}
-                      </button>
-                    </td>
-                  </tr>
-                ))}
+          <tr
+            key={item.id}
+            onClick={() => setSelectedListing(item)}
+            className="hover:bg-rewear-soft/40 cursor-pointer transition"
+          >
+            <td className="px-4 py-3.5">
+              <div className="flex items-center gap-3.5">
+                <div className="bg-rewear-soft relative h-16 w-12 shrink-0 overflow-hidden">
+                  <ProductPhoto
+                    url={item.coverUrl}
+                    title={item.title}
+                    sizes="48px"
+                  />
+                </div>
+                <div className="min-w-0 space-y-0.5">
+                  <p className="text-rewear-text truncate font-semibold">
+                    {item.title ?? 'Untitled listing'}
+                  </p>
+                  <p className="text-rewear-muted text-xs">
+                    {item.category?.name ?? 'No category'} ·{' '}
+                    {formatCondition(item.condition) ?? 'Unknown'} ·{' '}
+                    {item.mediaCount} photos
+                  </p>
+                </div>
+              </div>
+            </td>
+            <td className="text-rewear-text px-4 py-3.5 font-medium">
+              {item.shop.name}
+            </td>
+            <td className="text-rewear-text px-4 py-3.5 font-semibold tabular-nums">
+              {formatPrice(item.price)}
+            </td>
+            <td className="px-4 py-3.5">
+              <Badge variant={STATUS_VARIANTS[item.status] ?? 'secondary'}>
+                {STATUS_LABELS[item.status] ?? item.status}
+              </Badge>
+            </td>
+            <td className="px-4 py-3.5 text-right">
+              <button
+                type="button"
+                onClick={() => setSelectedListing(item)}
+                className="text-rewear-text hover:text-rewear-muted cursor-pointer text-sm font-semibold underline-offset-4 hover:underline"
+              >
+                {item.status === 'PENDING_REVIEW' ? 'Review' : 'View snapshot'}
+              </button>
+            </td>
+          </tr>
+        ))}
       </WorkspaceTableShell>
 
       <AdminReviewListingModal

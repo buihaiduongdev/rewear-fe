@@ -42,11 +42,7 @@ export function useKycReviewModal({
     control,
     handleSubmit,
     formState: { errors },
-  } = useForm<
-    KycReviewFormValues,
-    unknown,
-    z.output<typeof kycReviewSchema>
-  >({
+  } = useForm<KycReviewFormValues, unknown, z.output<typeof kycReviewSchema>>({
     resolver: zodResolver(kycReviewSchema),
     defaultValues: {
       outcome: 'APPROVED',

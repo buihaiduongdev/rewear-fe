@@ -2,8 +2,6 @@
 
 import { useState } from 'react';
 
-import { Banknote, QrCode } from 'lucide-react';
-
 import {
   Dialog,
   DialogContent,
@@ -12,6 +10,7 @@ import {
   DialogTitle,
 } from '@/shared/components/ui/dialog';
 import { cn } from 'cn';
+import { Banknote, QrCode } from 'lucide-react';
 
 import type { PaymentMethodId } from '../types';
 
