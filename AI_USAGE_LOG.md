@@ -1198,4 +1198,4 @@ Ghi một mục cho mỗi task có dùng AI. Cập nhật liên kết PR/commit 
 - **Phần tự làm hoặc đã chỉnh sửa:** Trực tiếp kiểm thử hiển thị trên `/admin/users` và `/admin/disputes`, xác nhận bố cục và nghiệm thu kết quả kiểm thử tự động trước khi mở PR.
 - **Cách kiểm chứng:** `pnpm check` đạt 0 lỗi (TypeScript và ESLint); `pnpm test` pass 45/45 suites (266/266 tests).
 - **Lỗi hoặc đề xuất sai của AI đã phát hiện:** Không phát hiện.
-- **Minh chứng:** PR #TBD, branch `feat/admin-risk-and-ruling-ui`.
+- **Minh chứng:** PR #100 (FE), PR #146 (BE), branch `feat/admin-risk-and-ruling-ui`.
