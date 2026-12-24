@@ -30,12 +30,19 @@ export function BuyerOrderDetailPage({ id }: { id: string }) {
         id="main-content"
         className="mx-auto w-full max-w-[1280px] flex-1 space-y-6 px-4 py-8 md:px-12 md:py-12"
       >
-        <Link
-          href="/orders"
-          className="inline-block text-sm font-semibold hover:underline"
+        <button
+          type="button"
+          onClick={() => {
+            if (window.history.length > 1) {
+              router.back();
+            } else {
+              router.push('/orders');
+            }
+          }}
+          className="inline-block cursor-pointer text-sm font-semibold hover:underline"
         >
           ← Back to orders
-        </Link>
+        </button>
         {authLoading ? (
           <OrderDetailSkeleton />
         ) : !enabled ? (

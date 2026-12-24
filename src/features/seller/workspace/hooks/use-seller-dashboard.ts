@@ -12,6 +12,7 @@ import {
   productControllerUpdate,
   useProductControllerFindMine,
 } from '@/shared/api/query-generated/products/products';
+import { useShopRoleControllerMyPermissions } from '@/shared/api/query-generated/shop-roles/shop-roles';
 import { useToastStore } from '@/shared/stores/toast.store';
 import { formatCondition, formatPrice } from '@/shared/utils/product';
 import { searchUrlUpdateOptions } from '@/shared/utils/search-params.util';
@@ -22,6 +23,7 @@ import { useQueryStates } from 'nuqs';
 import { type SellerOrderFilter } from '../../orders/utils/seller-order-display';
 import type { SellerNavKey, SellerProductItem } from '../types';
 import { sellerDashboardSearchParams } from '../utils/seller-dashboard-search-params.util';
+import { hasSellerTabAccess } from '../utils/seller-permissions.util';
 import { SELLER_PRODUCT_STATUS_FILTERS } from '../utils/seller-tab.util';
 
 export function useSellerDashboard() {
@@ -33,6 +35,7 @@ export function useSellerDashboard() {
       tab: activeTab,
       productsPage,
       orderStatus: orderFilter,
+      orderId: selectedOrderId,
       productSearch,
       productStatus,
     },
@@ -40,11 +43,10 @@ export function useSellerDashboard() {
   ] = useQueryStates(sellerDashboardSearchParams);
 
   const [productsLimit, setProductsLimitState] = useState(20);
-  const [selectedOrderId, setSelectedOrderId] = useState('');
-  const setActiveTab = (tab: SellerNavKey) => {
-    if (tab !== 'orders') setSelectedOrderId('');
-    return setQueryState({ tab });
-  };
+  const setSelectedOrderId = (orderId: string) =>
+    void setQueryState({ orderId: orderId || null });
+  const setActiveTab = (tab: SellerNavKey) =>
+    setQueryState({ tab, ...(tab !== 'orders' ? { orderId: null } : {}) });
   const setProductsPage = (nextPage: number) =>
     setQueryState({ productsPage: nextPage });
   const setProductsLimit = (nextLimit: number) => {
@@ -77,13 +79,37 @@ export function useSellerDashboard() {
     (activeShop?.shop as { logoUrl?: string | null } | undefined)?.logoUrl ??
     null;
 
-  // Query seller products if shopId is present
+  const myPermissionsQuery = useShopRoleControllerMyPermissions(shopId, {
+    query: {
+      enabled: Boolean(enabled && shopId && !isOwner),
+      staleTime: 60_000,
+    },
+  });
+  const permissions: string[] = useMemo(
+    () =>
+      isOwner
+        ? []
+        : ((myPermissionsQuery.data?.data as { permissions?: string[] } | undefined)
+            ?.permissions ?? []),
+    [isOwner, myPermissionsQuery.data],
+  );
+  const permissionsPending =
+    Boolean(enabled && shopId && !isOwner) && myPermissionsQuery.isPending;
+  const canAccessTab = (tab: SellerNavKey) =>
+    isOwner || (!permissionsPending && hasSellerTabAccess(tab, permissions, false));
+
+  // Query seller products only when user is on products tab and has permission
   const myProductsQuery = useProductControllerFindMine(
     { page: productsPage, limit: productsLimit },
     {
       request: { headers: { 'X-Shop-Id': shopId } },
       query: {
-        enabled: Boolean(enabled && shopId),
+        enabled: Boolean(
+          enabled &&
+            shopId &&
+            activeTab === 'products' &&
+            canAccessTab('products'),
+        ),
         queryKey: ['seller-my-products', shopId, productsPage, productsLimit],
       },
     },
@@ -162,6 +188,9 @@ export function useSellerDashboard() {
     shopDescription,
     shopId,
     shopLogo,
+    permissions,
+    permissionsPending,
+    canAccessTab,
     myProductsQuery,
     sellerProducts,
     activeTab,

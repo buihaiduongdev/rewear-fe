@@ -2,6 +2,7 @@ import Link from 'next/link';
 
 import type { OrderControllerBuyerList200DataItem } from '@/shared/api/models';
 import { ProductPhoto } from '@/shared/components/marketplace/ProductPhoto';
+import { ShopAvatar } from '@/shared/components/marketplace/ShopAvatar';
 import { Badge } from '@/shared/components/ui/badge';
 import { getOrderStatusVariant } from '@/shared/utils/order-status';
 import { formatPrice } from '@/shared/utils/product';
@@ -32,7 +33,16 @@ export function BuyerOrderCard({
         className="border-rewear-border hover:border-rewear-text/40 hover:bg-rewear-soft/30 block space-y-5 rounded-lg border p-4 transition-colors sm:p-6"
       >
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <p className="font-semibold">{order.shopName}</p>
+          <div className="flex min-w-0 items-center gap-2.5">
+            <ShopAvatar
+              name={order.shopName}
+              logoUrl={
+                (order as { shopLogoUrl?: string | null }).shopLogoUrl ?? null
+              }
+              size="sm"
+            />
+            <p className="truncate font-semibold">{order.shopName}</p>
+          </div>
           <div className="flex flex-col items-end gap-1 text-sm">
             <Badge variant={getOrderStatusVariant(order.status)}>
               {status.label}

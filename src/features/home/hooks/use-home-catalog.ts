@@ -45,9 +45,12 @@ export function useHomeCatalog(catalog = false) {
   const categories = useCategoryControllerFindAll({
     query: { meta: { skipErrorToast: true } },
   });
-  const shops = useShopControllerFindAll(undefined, {
-    query: { meta: { skipErrorToast: true } },
-  });
+  const shops = useShopControllerFindAll(
+    catalog ? undefined : { limit: 2 },
+    {
+      query: { meta: { skipErrorToast: true } },
+    },
+  );
   const products = useProductControllerFindAll(findAllParams, {
     query: {
       placeholderData: keepPreviousData,

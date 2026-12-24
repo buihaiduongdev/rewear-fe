@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 
+import { playSound } from '@/shared/utils/sound.util';
 import { cn } from 'cn';
 import { Check, Copy } from 'lucide-react';
 
@@ -24,7 +25,10 @@ export function CopyButton({
 
   const handleCopy = (e: React.MouseEvent<HTMLButtonElement>) => {
     e.stopPropagation();
-    void navigator.clipboard?.writeText(value).then(() => setCopied(true));
+    void navigator.clipboard?.writeText(value).then(() => {
+      playSound('copy');
+      setCopied(true);
+    });
   };
 
   return (

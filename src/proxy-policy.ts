@@ -9,6 +9,7 @@ const isAuthRoute = (pathname: string) =>
 
 const isPublicMarketplaceRoute = (pathname: string) =>
   pathname === '/' ||
+  pathname === '/cart' ||
   pathname === '/products' ||
   pathname.startsWith('/products/') ||
   pathname === '/shops' ||

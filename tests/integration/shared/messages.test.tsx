@@ -221,14 +221,12 @@ describe('MessageWorkspace', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Send' }));
     await waitFor(() =>
       expect(api.sendMessage).toHaveBeenCalledWith('thread-1', {
-        text: 'Is this still available?',
+        text: '[Order RW-009911:order-1]\n[Product prod-1|Lemaire wool coat]\nIs this still available?',
       }),
     );
-    expect(screen.getByText('Lemaire wool coat')).toBeInTheDocument();
-    fireEvent.click(
-      screen.getByRole('button', { name: 'Dismiss product context' }),
-    );
-    expect(screen.queryByText('Lemaire wool coat')).not.toBeInTheDocument();
-    expect(screen.getByText('Order RW-009911')).toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.queryByText('Lemaire wool coat')).not.toBeInTheDocument();
+      expect(screen.queryByText('Order RW-009911')).not.toBeInTheDocument();
+    });
   });
 });

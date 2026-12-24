@@ -1,7 +1,9 @@
 'use client';
 
+import Link from 'next/link';
+
 import { useNotificationBell } from '@/shared/hooks/use-notification-bell';
-import { Bell, CheckCheck } from 'lucide-react';
+import { Bell, CheckCheck, Volume2, VolumeX } from 'lucide-react';
 
 export function NotificationBell() {
   const {
@@ -16,6 +18,8 @@ export function NotificationBell() {
     refetchList,
     isMarkingAll,
     markAllRead,
+    soundMuted,
+    toggleSound,
     handleSelectItem,
   } = useNotificationBell();
 
@@ -51,17 +55,32 @@ export function NotificationBell() {
         >
           <div className="border-rewear-border flex items-center justify-between border-b px-4 py-3">
             <h2 className="text-sm font-semibold">Notifications</h2>
-            {unreadCount > 0 && (
+            <div className="flex items-center gap-2.5">
               <button
                 type="button"
-                disabled={isMarkingAll}
-                onClick={markAllRead}
-                className="text-rewear-muted hover:text-rewear-text inline-flex items-center gap-1 text-xs font-semibold disabled:opacity-50"
+                onClick={toggleSound}
+                aria-label={soundMuted ? 'Unmute sounds' : 'Mute sounds'}
+                title={soundMuted ? 'Unmute sounds' : 'Mute sounds'}
+                className="text-rewear-muted hover:text-rewear-text cursor-pointer"
               >
-                <CheckCheck size={14} aria-hidden="true" />
-                Mark all read
+                {soundMuted ? (
+                  <VolumeX size={15} aria-hidden="true" />
+                ) : (
+                  <Volume2 size={15} aria-hidden="true" />
+                )}
               </button>
-            )}
+              {unreadCount > 0 && (
+                <button
+                  type="button"
+                  disabled={isMarkingAll}
+                  onClick={markAllRead}
+                  className="text-rewear-muted hover:text-rewear-text inline-flex cursor-pointer items-center gap-1 text-xs font-semibold disabled:opacity-50"
+                >
+                  <CheckCheck size={14} aria-hidden="true" />
+                  Mark all read
+                </button>
+              )}
+            </div>
           </div>
 
           <div className="max-h-96 overflow-y-auto">
@@ -105,7 +124,7 @@ export function NotificationBell() {
                         <p className="text-xs leading-4 font-semibold">
                           {item.title}
                         </p>
-                        <p className="text-rewear-muted line-clamp-2 text-xs leading-4 font-normal">
+                        <p className="text-rewear-muted text-xs leading-4 font-normal whitespace-pre-line">
                           {item.body}
                         </p>
                         <time className="text-rewear-muted block text-[11px] font-normal">
@@ -117,6 +136,15 @@ export function NotificationBell() {
                 ))}
               </ul>
             )}
+          </div>
+          <div className="border-rewear-border border-t px-4 py-2.5 text-center">
+            <Link
+              href="/notifications"
+              onClick={() => setOpen(false)}
+              className="text-rewear-text text-xs font-semibold hover:underline"
+            >
+              View all notifications
+            </Link>
           </div>
         </div>
       )}

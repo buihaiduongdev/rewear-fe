@@ -115,6 +115,7 @@ export function AccountMessageWorkspace(props: MessageWorkspaceProps) {
                 messages={workspace.messages}
                 currentUserId={workspace.currentUserId}
                 bottomRef={workspace.bottomRef}
+                side={side}
               />
 
               <MessageComposer

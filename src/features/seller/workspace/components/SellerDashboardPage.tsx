@@ -4,6 +4,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 
 import { MessageWorkspace } from '@/modules/chat/components/MessageWorkspace';
+import { PermissionDeniedPanel } from '@/shared/components/ui/request-state';
 import { isAxiosError } from 'axios';
 import { Store } from 'lucide-react';
 
@@ -15,6 +16,11 @@ import { SellerReturnsSection } from '../../returns/components/SellerReturnsSect
 import { SellerReviewsSection } from '../../reviews/components/SellerReviewsSection';
 import { SellerSettingsSection } from '../../settings/components/SellerSettingsSection';
 import { useSellerDashboard } from '../hooks/use-seller-dashboard';
+import {
+  getSellerTabPermissionLabel,
+  SELLER_TAB_PERMISSIONS,
+} from '../utils/seller-permissions.util';
+import type { SellerNavKey } from '../types';
 import { SellerOverviewSection } from './SellerOverviewSection';
 import { SellerWorkspaceLayout } from './SellerWorkspaceLayout';
 
@@ -28,6 +34,8 @@ export function SellerDashboardPage() {
     shopDescription,
     shopId,
     shopLogo,
+    permissionsPending,
+    canAccessTab,
     myProductsQuery,
     sellerProducts,
     activeTab,
@@ -50,6 +58,19 @@ export function SellerDashboardPage() {
   const productAccessDenied =
     isAxiosError(myProductsQuery.error) &&
     myProductsQuery.error.response?.status === 403;
+  const lockedNavs: Partial<Record<SellerNavKey, boolean>> = permissionsPending
+    ? {}
+    : Object.fromEntries(
+        (Object.keys(SELLER_TAB_PERMISSIONS) as SellerNavKey[]).map((key) => [
+          key,
+          !canAccessTab(key),
+        ]),
+      );
+  const activeTabRestricted =
+    activeTab !== 'overview' &&
+    Boolean(SELLER_TAB_PERMISSIONS[activeTab]) &&
+    !permissionsPending &&
+    !canAccessTab(activeTab);
 
   if (enabled && memberships.isPending) {
     return (
@@ -137,8 +158,21 @@ export function SellerDashboardPage() {
       shopId={shopId}
       shopName={shopName}
       shopLogo={shopLogo}
+      lockedNavs={lockedNavs}
     >
-      {activeTab === 'overview' ? (
+      {permissionsPending && SELLER_TAB_PERMISSIONS[activeTab] ? (
+        <p className="text-rewear-muted" role="status">
+          Checking permissions…
+        </p>
+      ) : activeTabRestricted ? (
+        <PermissionDeniedPanel
+          title="You don't have access to this section"
+          description="Your current shop role does not include permission to open this area. Contact the shop owner if you need access."
+          permissionLabel={getSellerTabPermissionLabel(activeTab)}
+          actionLabel="Back to Overview"
+          onAction={() => void setActiveTab('overview')}
+        />
+      ) : activeTab === 'overview' ? (
         <>
           {activeShop && activeShop.shop.status !== 'ACTIVE' && (
             <div className="border-rewear-border bg-rewear-soft/60 mb-6 flex flex-wrap items-center justify-between gap-4 border px-5 py-4">
@@ -163,6 +197,8 @@ export function SellerDashboardPage() {
             shopId={shopId}
             shopName={shopName}
             enabled={enabled}
+            canViewOrders={canAccessTab('orders')}
+            canViewFunds={canAccessTab('funds')}
             onNavigate={(tab, nextFilter, orderId) => {
               if (nextFilter) setOrderFilter(nextFilter);
               setSelectedOrderId(orderId ?? '');
@@ -180,20 +216,26 @@ export function SellerDashboardPage() {
             Loading products…
           </p>
         ) : myProductsQuery.isError ? (
-          <div role="alert">
-            <p>
-              {productAccessDenied
-                ? 'You do not have permission to view products in this shop.'
-                : 'Could not load products.'}
-            </p>
-            <button
-              type="button"
-              className="mt-2 underline"
-              onClick={() => void myProductsQuery.refetch()}
-            >
-              Retry
-            </button>
-          </div>
+          productAccessDenied ? (
+            <PermissionDeniedPanel
+              title="You don't have access to products"
+              description="Ask the shop owner to grant the product view permission to manage listings."
+              permissionLabel={getSellerTabPermissionLabel('products')}
+              actionLabel="Back to Overview"
+              onAction={() => void setActiveTab('overview')}
+            />
+          ) : (
+            <div role="alert">
+              <p>Could not load products.</p>
+              <button
+                type="button"
+                className="mt-2 underline"
+                onClick={() => void myProductsQuery.refetch()}
+              >
+                Retry
+              </button>
+            </div>
+          )
         ) : (
           <SellerProductsPage
             products={sellerProducts}

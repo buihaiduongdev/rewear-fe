@@ -1199,3 +1199,16 @@ Ghi một mục cho mỗi task có dùng AI. Cập nhật liên kết PR/commit 
 - **Cách kiểm chứng:** `pnpm check` đạt 0 lỗi (TypeScript và ESLint); `pnpm test` pass 45/45 suites (266/266 tests).
 - **Lỗi hoặc đề xuất sai của AI đã phát hiện:** Không phát hiện.
 - **Minh chứng:** PR #100 (FE), PR #146 (BE), branch `feat/admin-risk-and-ruling-ui`.
+
+
+### 2026-12-24 — Hoàn thiện RBAC Seller, giỏ hàng guest tự đồng bộ, trang thông báo SSE real-time, tag đơn hàng/sản phẩm trong chat và âm thanh UI
+
+- **Người thực hiện:** Bùi Hải Dương
+- **Công cụ:** Antigravity
+- **Mục đích và phạm vi:** Cải thiện trải nghiệm thực tế trên các luồng Seller, giỏ hàng cho khách vãng lai, quản lý đơn hàng, thông báo real-time, nhắn tin Buyer–Shop và phản hồi âm thanh tương tác trên toàn giao diện.
+- **Prompt chính:** Chặn truy cập tab không có quyền cho nhân viên cửa hàng thay vì báo lỗi chung; cho phép khách vãng lai thêm và xem giỏ hàng bằng `localStorage` rồi tự động gộp vào giỏ DB khi đăng nhập kèm toast thông báo; cải thiện trang đơn hàng (lọc theo nhóm Before/After delivery, hiển thị logo cửa hàng, quay lại giữ nguyên filter); bổ sung trang `/notifications`, bỏ cắt dòng text ở chuông thông báo và nối SSE real-time; tự gắn chip đơn hàng/sản phẩm vào tin nhắn chat và mở sẵn ngăn kéo đơn hàng phía người bán; thêm bộ âm thanh UI gọn nhẹ bằng `zzfx` kèm nút bật/tắt tiếng; hiển thị tên người dùng trên header và gọn lại header trang đăng nhập.
+- **Đầu ra AI được sử dụng:** Cập nhật các module `seller`, `cart`, `orders`, `notifications`, `chat`, `wishlist`, `home`, `access-account`, `query-provider`, `NotificationBell`, `MarketplaceHeader`, `OrderStatusFilter`, `CopyButton`, thêm `guest-cart.store.ts`, `sound.util.ts` và cập nhật các bài kiểm thử tích hợp tương ứng.
+- **Phần tự làm hoặc đã chỉnh sửa:** Trực tiếp kiểm thử các luồng trên trình duyệt local (guest cart, đăng nhập gộp giỏ, lọc đơn hàng, chat hai phía Buyer–Shop, chuông real-time và âm thanh), gửi phản hồi chỉnh sửa UI và duyệt toàn bộ thay đổi trước khi mở PR.
+- **Cách kiểm chứng:** `pnpm check` đạt 0 lỗi (TypeScript và ESLint); `pnpm test` pass 45/45 suites (266/266 tests).
+- **Lỗi hoặc đề xuất sai của AI đã phát hiện:** Phát hiện và sửa lỗi `GuestCartSync` xóa `localStorage` trước khi `window.location.assign` hoàn tất; phát hiện `proxy-policy.ts` chặn khách vào `/cart`; phát hiện `zzfx` khởi tạo `AudioContext` ở mức module gây lỗi SSR/Vitest và chuyển sang dynamic lazy import.
+- **Minh chứng:** Pending PR, branch `feat/rbac-permission-denied-ui`.

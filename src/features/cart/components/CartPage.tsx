@@ -26,6 +26,7 @@ export function CartPage() {
   const {
     cart,
     remove,
+    removeItem,
     addToWishlist,
     data,
     activeCheckoutId,
@@ -179,9 +180,7 @@ export function CartPage() {
                               <button
                                 type="button"
                                 disabled={remove.isPending}
-                                onClick={() =>
-                                  remove.mutate({ productId: item.productId })
-                                }
+                                onClick={() => removeItem(item.productId)}
                                 className="hover:text-rewear-text text-rewear-muted cursor-pointer text-sm font-semibold transition-colors hover:underline disabled:opacity-50"
                               >
                                 {remove.isPending &&

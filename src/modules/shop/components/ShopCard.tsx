@@ -3,6 +3,7 @@
 import type { ShopControllerFindAll200DataDataItem } from '@/shared/api/models';
 import { useProductControllerFindAll } from '@/shared/api/query-generated/products/products';
 import { ProductPhoto } from '@/shared/components/marketplace/ProductPhoto';
+import { Star } from 'lucide-react';
 
 export type ShopCardProps = {
   shop: ShopControllerFindAll200DataDataItem;
@@ -46,9 +47,29 @@ export function ShopCard({ shop, onExplore }: ShopCardProps) {
       </div>
       <div className="flex flex-col gap-3 md:flex-row md:justify-between md:gap-6">
         <div className="min-w-0 space-y-2">
-          <h3 className="text-[28px] leading-[34px] font-semibold tracking-[-0.02em]">
-            {shop.name}
-          </h3>
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <h3 className="text-[28px] leading-[34px] font-semibold tracking-[-0.02em]">
+              {shop.name}
+            </h3>
+            {(() => {
+              const ratingAverage = (
+                shop as { ratingAverage?: number | null }
+              ).ratingAverage;
+              const reviewCount =
+                (shop as { reviewCount?: number }).reviewCount ?? 0;
+              if (ratingAverage == null || reviewCount <= 0) return null;
+              return (
+                <span className="text-rewear-muted inline-flex items-center gap-1 text-sm font-semibold tabular-nums">
+                  <Star
+                    size={14}
+                    aria-hidden="true"
+                    className="fill-current text-amber-500"
+                  />
+                  {ratingAverage.toFixed(1)} ({reviewCount})
+                </span>
+              );
+            })()}
+          </div>
           {shop.description && (
             <p className="line-clamp-2 text-base leading-6">
               {shop.description}

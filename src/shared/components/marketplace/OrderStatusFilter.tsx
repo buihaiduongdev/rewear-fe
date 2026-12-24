@@ -5,6 +5,7 @@ import { useState } from 'react';
 export interface OrderStatusFilterGroup<T extends string> {
   key: string;
   label: string;
+  value?: T;
   items: readonly (readonly [T, string])[];
 }
 
@@ -29,8 +30,11 @@ export function OrderStatusFilter<T extends string>({
   className = '',
 }: OrderStatusFilterProps<T>) {
   const matchedGroup =
-    groups.find((g) => g.items.some(([itemValue]) => itemValue === value))
-      ?.key ?? null;
+    groups.find(
+      (g) =>
+        (g.value !== undefined && g.value === value) ||
+        g.items.some(([itemValue]) => itemValue === value),
+    )?.key ?? null;
   const [manualGroup, setManualGroup] = useState<{
     forValue: T;
     group: string | null;
@@ -61,6 +65,10 @@ export function OrderStatusFilter<T extends string>({
 
       {groups.map((group) => {
         const isOpen = expandedGroup === group.key;
+        const isGroupSelected =
+          group.value !== undefined
+            ? value === group.value
+            : isOpen;
         return (
           <div
             key={group.key}
@@ -69,15 +77,25 @@ export function OrderStatusFilter<T extends string>({
             <button
               type="button"
               aria-expanded={isOpen}
-              aria-pressed={isOpen}
-              onClick={() =>
+              aria-pressed={isGroupSelected}
+              onClick={() => {
+                if (group.value !== undefined) {
+                  if (value === group.value) {
+                    setManualGroup({ forValue: allValue, group: null });
+                    onChange(allValue);
+                  } else {
+                    setManualGroup({ forValue: group.value, group: group.key });
+                    onChange(group.value);
+                  }
+                  return;
+                }
                 setManualGroup({
                   forValue: value,
                   group: expandedGroup === group.key ? null : group.key,
-                })
-              }
+                });
+              }}
               className={`min-h-8 shrink-0 cursor-pointer rounded px-3 text-sm font-semibold transition-colors ${
-                isOpen
+                isGroupSelected
                   ? 'bg-rewear-text text-white'
                   : 'text-rewear-text hover:bg-rewear-soft'
               }`}

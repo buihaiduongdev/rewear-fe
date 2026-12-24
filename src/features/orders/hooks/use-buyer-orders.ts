@@ -15,8 +15,24 @@ import { parseAsInteger, parseAsStringLiteral, useQueryStates } from 'nuqs';
 
 export const BUYER_ORDERS_PAGE_SIZE = 20;
 
+const BEFORE_DELIVERY_STATUSES = new Set<string>([
+  'pending',
+  'preparing',
+  'shipping',
+]);
+
+const AFTER_DELIVERY_STATUSES = new Set<string>([
+  'delivered',
+  'completed',
+  'dispute',
+  'returns',
+  'cancelled',
+]);
+
 const BUYER_ORDER_FILTERS = [
   'all',
+  'before',
+  'after',
   'pending',
   'preparing',
   'shipping',
@@ -25,7 +41,12 @@ const BUYER_ORDER_FILTERS = [
   'dispute',
   'returns',
   'cancelled',
-] as const satisfies readonly (OrderControllerBuyerListStatus | 'all')[];
+] as const satisfies readonly (
+  | OrderControllerBuyerListStatus
+  | 'all'
+  | 'before'
+  | 'after'
+)[];
 
 const BUYER_ORDERS_SEARCH_PARAMS = {
   offset: parseAsOffset,
@@ -49,26 +70,35 @@ export function useBuyerOrders() {
     setQuery({ status: nextFilter, offset: 0 });
   };
   const enabled = status === 'authenticated' && !session?.error;
+  const isGroupFilter = filter === 'before' || filter === 'after';
   const hasClientFilter =
-    Boolean(search.trim()) || paymentFilter !== 'all' || sortBy !== 'updated';
+    isGroupFilter ||
+    Boolean(search.trim()) ||
+    paymentFilter !== 'all' ||
+    sortBy !== 'updated';
   const params = {
     limit: hasClientFilter ? 100 : limit + 1,
     offset: hasClientFilter ? 0 : offset,
-    ...(filter !== 'all' ? { status: filter } : {}),
+    ...(filter !== 'all' && !isGroupFilter ? { status: filter } : {}),
   };
   const orders = useOrderControllerBuyerList(params, {
     query: { enabled, queryKey: ['buyer-orders', session?.user.id, params] },
   });
   const items = orders.data?.data ?? [];
-  const filtered = useMemo(
-    () =>
-      filterAndSortOrders(orders.data?.data ?? [], {
-        search,
-        paymentFilter,
-        sortBy,
-      }),
-    [orders.data?.data, search, paymentFilter, sortBy],
-  );
+  const filtered = useMemo(() => {
+    const base = orders.data?.data ?? [];
+    const byGroup =
+      filter === 'before'
+        ? base.filter((order) => BEFORE_DELIVERY_STATUSES.has(order.status))
+        : filter === 'after'
+          ? base.filter((order) => AFTER_DELIVERY_STATUSES.has(order.status))
+          : base;
+    return filterAndSortOrders(byGroup, {
+      search,
+      paymentFilter,
+      sortBy,
+    });
+  }, [orders.data?.data, filter, search, paymentFilter, sortBy]);
   const visible = hasClientFilter ? filtered : filtered.slice(0, limit);
 
   return {

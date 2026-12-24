@@ -11,27 +11,158 @@ import {
 } from '@/modules/cart/hooks/use-cart';
 import { useAddToWishlist } from '@/modules/wishlist/hooks/use-wishlist';
 import { getApiErrorMessage } from '@/shared/api/api-error';
+import { productControllerFindOne } from '@/shared/api/generated/products/products';
+import type {
+  CartControllerFindMine200Data,
+  CartControllerFindMine200DataGroupsItem,
+  CartControllerFindMine200DataGroupsItemItemsItemAvailability,
+  ProductControllerFindOne200Data,
+} from '@/shared/api/models';
 import { useCheckoutControllerCreate } from '@/shared/api/query-generated/checkout/checkout';
 import { useUserAddressControllerFindAll } from '@/shared/api/query-generated/user-addresses/user-addresses';
+import { useGuestCartStore } from '@/shared/stores/guest-cart.store';
 import {
   activeCheckoutQueryKey,
   getCheckoutRequest,
   resumeCheckoutFromConflict,
 } from '@/shared/utils/checkout-session';
-import { useQueryClient } from '@tanstack/react-query';
+import { playSound } from '@/shared/utils/sound.util';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useSession } from 'next-auth/react';
 
 import { useActiveCartCheckout } from './use-active-cart-checkout';
+
+function getGuestItemAvailability(
+  product: ProductControllerFindOne200Data,
+): CartControllerFindMine200DataGroupsItemItemsItemAvailability {
+  if (product.soldAt || product.status === 'SOLD') return 'SOLD';
+  if (product.heldUntil && Date.parse(product.heldUntil) > Date.now()) {
+    return 'HELD';
+  }
+  if (product.status !== 'ACTIVE') return 'UNAVAILABLE';
+  return 'AVAILABLE';
+}
+
+function buildGuestCartData(
+  products: ProductControllerFindOne200Data[],
+): CartControllerFindMine200Data {
+  const groupMap = new Map<string, CartControllerFindMine200DataGroupsItem>();
+  let availableItemCount = 0;
+  let totalPrice = 0;
+
+  for (const product of products) {
+    const hasDetails =
+      product.title !== null &&
+      product.price !== null &&
+      product.condition !== null;
+    const availability = hasDetails
+      ? getGuestItemAvailability(product)
+      : 'UNAVAILABLE';
+    if (availability === 'AVAILABLE' && product.price !== null) {
+      availableItemCount += 1;
+      totalPrice += product.price;
+    }
+
+    const shopId = product.shop?.id ?? 'unavailable';
+    const existing = groupMap.get(shopId);
+    const item = {
+      productId: product.id,
+      addedAt: new Date().toISOString(),
+      availability,
+      product:
+        hasDetails &&
+        product.title !== null &&
+        product.price !== null &&
+        product.condition !== null
+          ? {
+              id: product.id,
+              title: product.title,
+              price: product.price,
+              condition: product.condition,
+              size: product.size,
+              color: product.color,
+              coverUrl: product.coverUrl,
+            }
+          : null,
+    };
+
+    if (existing) {
+      existing.items.push(item);
+    } else {
+      groupMap.set(shopId, {
+        shop: product.shop
+          ? { id: product.shop.id, name: product.shop.name }
+          : null,
+        items: [item],
+      });
+    }
+  }
+
+  return {
+    groups: [...groupMap.values()],
+    summary: {
+      itemCount: products.length,
+      availableItemCount,
+      totalPrice,
+      currency: 'VND',
+    },
+  };
+}
 
 export function useCartPage() {
   const router = useRouter();
   const cart = useCart();
   const remove = useRemoveCartItem();
   const addToWishlist = useAddToWishlist();
-  const data = cart.data?.data;
   const { data: session, status } = useSession();
   const enabled = status === 'authenticated' && !session?.error;
   const userId = session?.user.id;
+  const guestProductIds = useGuestCartStore((s) => s.productIds);
+  const guestHydrated = useGuestCartStore((s) => s.hydrated);
+  const removeGuestItem = useGuestCartStore((s) => s.remove);
+  const guestCartQuery = useQuery({
+    queryKey: ['guest-cart', guestProductIds],
+    enabled: !enabled && status !== 'loading' && guestHydrated && guestProductIds.length > 0,
+    queryFn: async () => {
+      const results = await Promise.allSettled(
+        guestProductIds.map((id) => productControllerFindOne(id)),
+      );
+      const products = results.flatMap((result) =>
+        result.status === 'fulfilled' && result.value.data
+          ? [result.value.data]
+          : [],
+      );
+      return buildGuestCartData(products);
+    },
+    meta: { skipErrorToast: true },
+  });
+
+  const emptyGuestData: CartControllerFindMine200Data = {
+    groups: [],
+    summary: {
+      itemCount: 0,
+      availableItemCount: 0,
+      totalPrice: 0,
+      currency: 'VND',
+    },
+  };
+
+  const data = enabled
+    ? cart.data?.data
+    : guestProductIds.length === 0
+      ? emptyGuestData
+      : guestCartQuery.data;
+
+  const activeCart = enabled
+    ? cart
+    : {
+        ...guestCartQuery,
+        isPending:
+          status === 'loading' ||
+          !guestHydrated ||
+          (guestProductIds.length > 0 && guestCartQuery.isPending),
+      };
+
   const activeCheckoutId = useActiveCartCheckout(enabled, userId);
   const client = useQueryClient();
   const [addressModalOpen, setAddressModalOpen] = useState(false);
@@ -139,9 +270,19 @@ export function useCartPage() {
     );
   };
 
+  const removeItem = (productId: string) => {
+    playSound('remove');
+    if (!enabled) {
+      removeGuestItem(productId);
+      return;
+    }
+    remove.mutate({ productId });
+  };
+
   return {
-    cart,
+    cart: activeCart,
     remove,
+    removeItem,
     addToWishlist,
     data,
     activeCheckoutId,

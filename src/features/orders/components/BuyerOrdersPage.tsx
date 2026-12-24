@@ -88,6 +88,7 @@ export function BuyerOrdersPage() {
             {
               key: 'before',
               label: 'Before delivery',
+              value: 'before',
               items: [
                 ['pending', 'Awaiting confirmation'],
                 ['preparing', 'Preparing'],
@@ -97,6 +98,7 @@ export function BuyerOrdersPage() {
             {
               key: 'after',
               label: 'After delivery',
+              value: 'after',
               items: [
                 ['delivered', 'Delivered'],
                 ['completed', 'Completed'],

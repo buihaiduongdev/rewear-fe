@@ -189,7 +189,8 @@ describe('ProductCard', () => {
     );
   });
 
-  it('redirects unauthenticated users to login when clicking Add to cart', () => {
+  it('saves item to guest cart in localStorage for unauthenticated users', () => {
+    window.localStorage.clear();
     sessionState.status = 'unauthenticated';
     sessionState.data = null;
 
@@ -197,10 +198,11 @@ describe('ProductCard', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Add to cart' }));
 
-    expect(pushMock).toHaveBeenCalledWith(
-      '/login?callbackUrl=%2Fproducts%2Fprod-1',
-    );
+    expect(pushMock).not.toHaveBeenCalled();
     expect(cartAddMock).not.toHaveBeenCalled();
+    expect(JSON.parse(window.localStorage.getItem('rewear_guest_cart') ?? '[]')).toEqual([
+      'prod-1',
+    ]);
   });
 
   it('shows In cart disabled state from shared cart query cache', () => {

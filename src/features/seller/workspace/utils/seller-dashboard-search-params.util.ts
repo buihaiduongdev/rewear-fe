@@ -11,6 +11,7 @@ export const sellerDashboardSearchParams = {
   tab: parseAsStringLiteral(VALID_SELLER_TABS).withDefault('overview'),
   productsPage: parseAsPage,
   orderStatus: parseAsStringLiteral(SELLER_ORDER_FILTERS).withDefault('all'),
+  orderId: parseAsString.withDefault(''),
   productSearch: parseAsString.withDefault(''),
   productStatus: parseAsStringLiteral(
     SELLER_PRODUCT_STATUS_FILTERS,
