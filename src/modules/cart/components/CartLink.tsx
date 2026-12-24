@@ -3,7 +3,9 @@
 import Link from 'next/link';
 
 import { headerActionClass } from '@/shared/components/marketplace/HeaderAction';
+import { useGuestCartStore } from '@/shared/stores/guest-cart.store';
 import { ShoppingBag } from 'lucide-react';
+import { useSession } from 'next-auth/react';
 
 import { useCart } from '../hooks/use-cart';
 
@@ -16,8 +18,13 @@ export function CartLink({
   active?: boolean;
   variant?: 'header' | 'tile';
 }) {
+  const { data: session, status } = useSession();
+  const isAuthenticated = status === 'authenticated' && !session?.error;
+  const guestCount = useGuestCartStore((s) => s.productIds.length);
   const cart = useCart();
-  const count = cart.data?.data.summary.itemCount;
+  const count = isAuthenticated
+    ? cart.data?.data.summary.itemCount
+    : guestCount;
   const isTile = variant === 'tile' || Boolean(className);
 
   return (

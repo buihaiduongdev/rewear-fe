@@ -33,7 +33,7 @@ export function HomePage() {
   const { data: session, status: sessionStatus } = useSession();
   const isAuthenticated = sessionStatus === 'authenticated' && !session?.error;
   const items = products.data?.data.data ?? [];
-  const shopItems = getPublicShopListItems(shops.data?.data).slice(0, 2);
+  const shopItems = getPublicShopListItems(shops.data?.data);
   const hasFilters = Boolean(search || categoryId || shopId);
 
   return (
@@ -151,8 +151,8 @@ export function HomePage() {
             id="shops-title"
             className="text-[28px] leading-[34px] font-semibold tracking-[-0.02em] md:text-[40px] md:leading-[46px]"
           >
-            <span className="md:hidden">Independent shops</span>
-            <span className="hidden md:inline">Find your kind of shop.</span>
+            <span className="md:hidden">Top-rated shops</span>
+            <span className="hidden md:inline">Top-rated shops.</span>
           </h2>
           <div>
             {shops.isError || shops.isPending || shopItems.length === 0 ? (

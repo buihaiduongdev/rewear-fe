@@ -6,6 +6,7 @@ import { TOAST_DURATION_MS } from '@/shared/constants/toast';
 import { useToastStore } from '@/shared/stores/toast.store';
 import { InboxIcon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
+import { Lock } from 'lucide-react';
 
 export function ErrorNotice({ message }: { message: string }) {
   const addToast = useToastStore((state) => state.addToast);
@@ -40,6 +41,47 @@ export function EmptyPanel({
       <p className="text-muted-foreground mt-1 max-w-sm text-xs">
         {description}
       </p>
+    </div>
+  );
+}
+
+export function PermissionDeniedPanel({
+  title = 'Access restricted',
+  description = 'You do not have permission to view this section. Ask the shop owner to grant access if you need it.',
+  permissionLabel,
+  actionLabel,
+  onAction,
+}: {
+  title?: string;
+  description?: string;
+  permissionLabel?: string;
+  actionLabel?: string;
+  onAction?: () => void;
+}) {
+  return (
+    <div
+      role="alert"
+      className="border-rewear-border bg-rewear-surface flex min-h-64 flex-col items-center justify-center border px-6 py-12 text-center"
+    >
+      <div className="bg-rewear-soft text-rewear-muted flex size-12 items-center justify-center rounded-full">
+        <Lock size={20} aria-hidden="true" />
+      </div>
+      <h2 className="text-rewear-text mt-4 text-lg font-semibold">{title}</h2>
+      <p className="text-rewear-muted mt-1.5 max-w-md text-sm">{description}</p>
+      {permissionLabel && (
+        <span className="border-rewear-border bg-rewear-soft text-rewear-muted mt-3 inline-flex items-center border px-2.5 py-1 text-xs font-medium">
+          Required: {permissionLabel}
+        </span>
+      )}
+      {actionLabel && onAction && (
+        <button
+          type="button"
+          onClick={onAction}
+          className="border-rewear-border text-rewear-text hover:bg-rewear-soft mt-5 inline-flex min-h-10 cursor-pointer items-center border px-4 text-sm font-semibold transition"
+        >
+          {actionLabel}
+        </button>
+      )}
     </div>
   );
 }

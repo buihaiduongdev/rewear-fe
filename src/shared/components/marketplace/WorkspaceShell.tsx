@@ -10,7 +10,7 @@ import {
   type PolicyModalType,
 } from '@/shared/components/marketplace/PolicyModals';
 import { ShopAvatar } from '@/shared/components/marketplace/ShopAvatar';
-import { type LucideIcon, Menu, X } from 'lucide-react';
+import { type LucideIcon, Lock, Menu, X } from 'lucide-react';
 import { signOut } from 'next-auth/react';
 
 export interface WorkspaceNavItem {
@@ -19,6 +19,7 @@ export interface WorkspaceNavItem {
   icon: LucideIcon;
   href?: string;
   onSelect?: () => void;
+  locked?: boolean;
 }
 
 export interface WorkspaceIdentity {
@@ -147,8 +148,23 @@ export function WorkspaceShell({
               const itemClasses = `flex h-10 w-full cursor-pointer items-center gap-2.5 px-3.5 text-left text-sm font-semibold transition ${
                 isActive
                   ? 'bg-rewear-accent text-rewear-text'
-                  : 'text-rewear-text hover:bg-rewear-soft'
+                  : item.locked
+                    ? 'text-rewear-muted hover:bg-rewear-soft/60'
+                    : 'text-rewear-text hover:bg-rewear-soft'
               }`;
+              const content = (
+                <>
+                  <Icon size={16} aria-hidden="true" className="shrink-0" />
+                  <span className="min-w-0 flex-1 truncate">{item.label}</span>
+                  {item.locked && (
+                    <Lock
+                      size={13}
+                      aria-label="Restricted"
+                      className="shrink-0 opacity-70"
+                    />
+                  )}
+                </>
+              );
               if (item.href && !item.onSelect) {
                 return (
                   <Link
@@ -158,8 +174,7 @@ export function WorkspaceShell({
                     aria-current={isActive ? 'page' : undefined}
                     className={itemClasses}
                   >
-                    <Icon size={16} aria-hidden="true" className="shrink-0" />
-                    {item.label}
+                    {content}
                   </Link>
                 );
               }
@@ -174,8 +189,7 @@ export function WorkspaceShell({
                   aria-current={isActive ? 'page' : undefined}
                   className={itemClasses}
                 >
-                  <Icon size={16} aria-hidden="true" className="shrink-0" />
-                  {item.label}
+                  {content}
                 </button>
               );
             })}

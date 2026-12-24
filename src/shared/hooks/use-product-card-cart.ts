@@ -2,8 +2,6 @@
 
 import type { MouseEvent } from 'react';
 
-import { useRouter } from 'next/navigation';
-
 import { getApiErrorMessage } from '@/shared/api/api-error';
 import type { ShopControllerFindMine200 } from '@/shared/api/models';
 import {
@@ -12,8 +10,10 @@ import {
   useCartControllerFindMine,
 } from '@/shared/api/query-generated/cart/cart';
 import { TOAST_DURATION_MS } from '@/shared/constants/toast';
+import { useGuestCartStore } from '@/shared/stores/guest-cart.store';
 import { useToastStore } from '@/shared/stores/toast.store';
 import type { Product } from '@/shared/utils/product';
+import { playSound } from '@/shared/utils/sound.util';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useSession } from 'next-auth/react';
 
@@ -24,9 +24,9 @@ type AddToCartItem = {
 };
 
 export function useAddToCartAction() {
-  const router = useRouter();
   const { data: session, status: authStatus } = useSession();
   const addToast = useToastStore((s) => s.addToast);
+  const addGuestItem = useGuestCartStore((s) => s.add);
   const client = useQueryClient();
   const queryKey = [
     ...getCartControllerFindMineQueryKey(),
@@ -37,16 +37,17 @@ export function useAddToCartAction() {
     mutation: {
       meta: { skipSuccessToast: true, skipErrorToast: true },
       onMutate: () => client.cancelQueries({ queryKey }),
-      onSuccess: (response) => client.setQueryData(queryKey, response),
+      onSuccess: (response) => {
+        playSound('cart');
+        client.setQueryData(queryKey, response);
+      },
       onSettled: () => client.invalidateQueries({ queryKey }),
     },
   });
 
   function addItemToCart(item: AddToCartItem) {
     if (authStatus !== 'authenticated' || session?.error) {
-      router.push(
-        `/login?callbackUrl=${encodeURIComponent(`/products/${item.id}`)}`,
-      );
+      if (addGuestItem(item.id)) playSound('cart');
       return;
     }
 
@@ -72,8 +73,10 @@ export function useAddToCartAction() {
 }
 
 export function useProductCardCart(product: Product) {
-  const { data: session } = useSession();
+  const { data: session, status: authStatus } = useSession();
+  const isAuthenticated = authStatus === 'authenticated' && !session?.error;
   const userId = session?.user.id;
+  const guestProductIds = useGuestCartStore((s) => s.productIds);
   const cart = useCartControllerFindMine({
     query: {
       queryKey: [...getCartControllerFindMineQueryKey(), userId ?? 'guest'],
@@ -97,11 +100,13 @@ export function useProductCardCart(product: Product) {
     !product.heldUntil &&
     !isOwnShop;
 
-  const isInCart = Boolean(
-    cart.data?.data.groups.some((group) =>
-      group.items.some((item) => item.productId === product.id),
-    ),
-  );
+  const isInCart = isAuthenticated
+    ? Boolean(
+        cart.data?.data.groups.some((group) =>
+          group.items.some((item) => item.productId === product.id),
+        ),
+      )
+    : guestProductIds.includes(product.id);
 
   function handleAddToCart(event: MouseEvent<HTMLButtonElement>) {
     event.preventDefault();

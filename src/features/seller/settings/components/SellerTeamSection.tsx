@@ -199,10 +199,6 @@ export function SellerTeamSection({
             </div>
           </div>
         )}
-
-        <p className="text-rewear-muted text-xs">
-          Only the shop owner can manage team access.
-        </p>
       </section>
 
       <SellerRolesSection

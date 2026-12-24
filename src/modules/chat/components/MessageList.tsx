@@ -1,19 +1,55 @@
 'use client';
 
+import Link from 'next/link';
+
+import type { ChatControllerList200DataItemsItemSide as ChatSide } from '@/shared/api/models';
+import { ReceiptText, ShoppingBag } from 'lucide-react';
+
 import type { useMessageWorkspace } from '../hooks/use-message-workspace';
 
 type Workspace = ReturnType<typeof useMessageWorkspace>;
+
+const ORDER_TAG_REGEX =
+  /^\[Order\s+(RW-[0-9A-F]{10})(?::([0-9a-f-]{36}))?\]\s*/i;
+const PRODUCT_TAG_REGEX =
+  /^\[Product\s+([0-9a-f-]{36})\|([^\]]+)\]\s*/i;
+
+function parseMessageTags(text: string) {
+  let remaining = text;
+  let order: { code: string; id: string | null } | null = null;
+  let product: { id: string; title: string } | null = null;
+
+  while (remaining.length > 0) {
+    const orderMatch = ORDER_TAG_REGEX.exec(remaining);
+    if (orderMatch && !order) {
+      order = { code: orderMatch[1].toUpperCase(), id: orderMatch[2] ?? null };
+      remaining = remaining.slice(orderMatch[0].length);
+      continue;
+    }
+    const productMatch = PRODUCT_TAG_REGEX.exec(remaining);
+    if (productMatch && !product) {
+      product = { id: productMatch[1], title: productMatch[2].trim() };
+      remaining = remaining.slice(productMatch[0].length);
+      continue;
+    }
+    break;
+  }
+
+  return { order, product, body: remaining };
+}
 
 export function MessageList({
   query,
   messages,
   currentUserId,
   bottomRef,
+  side,
 }: {
   query: Workspace['messagesQuery'];
   messages: Workspace['messages'];
   currentUserId?: string;
   bottomRef: Workspace['bottomRef'];
+  side?: ChatSide;
 }) {
   return (
     <div
@@ -45,6 +81,15 @@ export function MessageList({
 
       {messages.map((message) => {
         const isMine = message.senderId === currentUserId;
+        const parsed = message.text ? parseMessageTags(message.text) : null;
+        const orderHref =
+          parsed?.order && side === 'SHOP'
+            ? parsed.order.id
+              ? `/selling?tab=orders&orderId=${encodeURIComponent(parsed.order.id)}`
+              : '/selling?tab=orders'
+            : parsed?.order?.id
+              ? `/orders/${encodeURIComponent(parsed.order.id)}`
+              : '/orders';
         return (
           <div
             key={message.id}
@@ -57,9 +102,41 @@ export function MessageList({
                   : 'bg-rewear-soft text-rewear-text'
               }`}
             >
-              {message.text && (
+              {(parsed?.order || parsed?.product) && (
+                <div className="flex flex-wrap gap-1.5">
+                  {parsed.order && (
+                    <Link
+                      href={orderHref}
+                      className={`inline-flex items-center gap-1.5 rounded px-2.5 py-1 text-xs font-semibold hover:underline ${
+                        isMine
+                          ? 'bg-white/15 text-white'
+                          : 'bg-rewear-surface text-rewear-text border-rewear-border border'
+                      }`}
+                    >
+                      <ReceiptText size={13} aria-hidden="true" />
+                      Order {parsed.order.code}
+                    </Link>
+                  )}
+                  {parsed.product && (
+                    <Link
+                      href={`/products/${encodeURIComponent(parsed.product.id)}`}
+                      className={`inline-flex items-center gap-1.5 rounded px-2.5 py-1 text-xs font-semibold hover:underline ${
+                        isMine
+                          ? 'bg-white/15 text-white'
+                          : 'bg-rewear-surface text-rewear-text border-rewear-border border'
+                      }`}
+                    >
+                      <ShoppingBag size={13} aria-hidden="true" />
+                      <span className="max-w-52 truncate">
+                        {parsed.product.title}
+                      </span>
+                    </Link>
+                  )}
+                </div>
+              )}
+              {parsed?.body && (
                 <p className="text-sm leading-6 break-words whitespace-pre-wrap">
-                  {message.text}
+                  {parsed.body}
                 </p>
               )}
 

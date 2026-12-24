@@ -156,7 +156,9 @@ export function MarketplaceHeader({
                 })}
               >
                 <User size={15} strokeWidth={1.75} aria-hidden="true" />
-                <span>Account</span>
+                <span className="max-w-32 truncate">
+                  {session.user.fullName || 'Account'}
+                </span>
                 <ChevronDown
                   size={14}
                   strokeWidth={2}

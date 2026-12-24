@@ -25,6 +25,7 @@ interface SellerWorkspaceLayoutProps {
   shopId?: string;
   shopName?: string;
   shopLogo?: string | null;
+  lockedNavs?: Partial<Record<SellerNavKey, boolean>>;
 }
 
 const NAV_ITEMS: { key: SellerNavKey; label: string; icon: LucideIcon }[] = [
@@ -46,6 +47,7 @@ export function SellerWorkspaceLayout({
   shopId,
   shopName = 'My shop',
   shopLogo,
+  lockedNavs,
 }: SellerWorkspaceLayoutProps) {
   return (
     <WorkspaceShell
@@ -54,6 +56,7 @@ export function SellerWorkspaceLayout({
       mobileSubtitle={shopName}
       navItems={NAV_ITEMS.map((item) => ({
         ...item,
+        locked: lockedNavs?.[item.key],
         href: onSelectNav ? undefined : `/selling?tab=${item.key}`,
         onSelect: onSelectNav ? () => onSelectNav(item.key) : undefined,
       }))}

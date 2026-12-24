@@ -15,6 +15,7 @@ import {
 import { useUserAddressControllerFindAll } from '@/shared/api/query-generated/user-addresses/user-addresses';
 import { TOAST_DURATION_MS } from '@/shared/constants/toast';
 import { useAddToCartAction } from '@/shared/hooks/use-product-card-cart';
+import { useGuestCartStore } from '@/shared/stores/guest-cart.store';
 import { useToastStore } from '@/shared/stores/toast.store';
 import {
   activeCheckoutQueryKey,
@@ -42,9 +43,13 @@ export function useProductPurchase(
   const savedAddresses = addresses.data?.data ?? [];
   const preferredAddress =
     savedAddresses.find((address) => address.isDefault) ?? savedAddresses[0];
-  const alreadyInCart = cart.data?.data.groups.some((group) =>
-    group.items.some((item) => item.productId === product?.id),
-  );
+  const isAuthenticated = authStatus === 'authenticated' && !session?.error;
+  const guestProductIds = useGuestCartStore((s) => s.productIds);
+  const alreadyInCart = isAuthenticated
+    ? cart.data?.data.groups.some((group) =>
+        group.items.some((item) => item.productId === product?.id),
+      )
+    : Boolean(product?.id && guestProductIds.includes(product.id));
   const handleAddToCart = () => {
     if (!product) return;
     addItemToCart(product);

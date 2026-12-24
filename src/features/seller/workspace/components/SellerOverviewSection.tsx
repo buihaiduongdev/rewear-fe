@@ -20,11 +20,15 @@ import type { SellerNavKey } from '../types';
 export function SellerOverviewSection({
   shopId,
   enabled,
+  canViewOrders = true,
+  canViewFunds = true,
   onNavigate,
 }: {
   shopId: string;
   shopName?: string;
   enabled: boolean;
+  canViewOrders?: boolean;
+  canViewFunds?: boolean;
   onNavigate: (
     tab: SellerNavKey,
     orderFilter?: SellerOrderFilter,
@@ -34,17 +38,17 @@ export function SellerOverviewSection({
   const ordersQuery = useOrderControllerShopList(
     shopId,
     { limit: 50, offset: 0 },
-    { query: { enabled: enabled && Boolean(shopId) } },
+    { query: { enabled: enabled && Boolean(shopId) && canViewOrders } },
   );
   const disputesQuery = useQuery({
     queryKey: ['seller-shop-disputes', shopId],
     queryFn: () => disputeControllerShop(shopId),
-    enabled: enabled && Boolean(shopId),
+    enabled: enabled && Boolean(shopId) && canViewOrders,
     retry: false,
   });
   const financeQuery = useShopFinanceControllerViewFinance(shopId, undefined, {
     query: {
-      enabled: enabled && Boolean(shopId),
+      enabled: enabled && Boolean(shopId) && canViewFunds,
       queryKey: ['seller-finance', shopId],
       retry: false,
     },

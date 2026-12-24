@@ -6,6 +6,7 @@ import {
   useWishlistControllerFindMine,
   useWishlistControllerRemove,
 } from '@/shared/api/query-generated/wishlist/wishlist';
+import { playSound } from '@/shared/utils/sound.util';
 import { useQueryClient } from '@tanstack/react-query';
 import { useSession } from 'next-auth/react';
 
@@ -36,6 +37,7 @@ export function useAddToWishlist() {
     mutation: {
       meta: { skipSuccessToast: true, skipErrorToast: true },
       onMutate: () => client.cancelQueries({ queryKey }),
+      onSuccess: () => playSound('wishlist'),
       onSettled: () => client.invalidateQueries({ queryKey }),
     },
   });
@@ -50,6 +52,7 @@ export function useRemoveFromWishlist() {
     mutation: {
       meta: { skipSuccessToast: true, skipErrorToast: true },
       onMutate: () => client.cancelQueries({ queryKey }),
+      onSuccess: () => playSound('remove'),
       onSettled: () => client.invalidateQueries({ queryKey }),
     },
   });

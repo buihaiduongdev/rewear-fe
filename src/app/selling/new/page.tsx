@@ -2,6 +2,8 @@
 
 import { Suspense } from 'react';
 
+import { useSearchParams } from 'next/navigation';
+
 import { SellerListingEditorPage } from '@/features/seller/listing-editor/components/SellerListingEditorPage';
 import { SellerWorkspaceLayout } from '@/features/seller/workspace/components/SellerWorkspaceLayout';
 import { useShopMemberships } from '@/modules/shop/hooks/use-shop-memberships';
@@ -62,9 +64,15 @@ export default function NewListingPage() {
             </div>
           }
         >
-          <SellerListingEditorPage shopId={shopId} />
+          <SellerListingEditorKeyed shopId={shopId} />
         </Suspense>
       )}
     </SellerWorkspaceLayout>
   );
+}
+
+function SellerListingEditorKeyed({ shopId }: { shopId: string }) {
+  const searchParams = useSearchParams();
+  const key = searchParams.get('id') ?? 'new';
+  return <SellerListingEditorPage key={key} shopId={shopId} />;
 }

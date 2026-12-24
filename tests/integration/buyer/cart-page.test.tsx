@@ -17,6 +17,7 @@ vi.mock('next-auth/react', () => ({
   }),
 }));
 vi.mock('@tanstack/react-query', () => ({
+  useQuery: () => ({ data: undefined, isPending: false, isError: false }),
   useQueryClient: () => ({ invalidateQueries: vi.fn() }),
 }));
 vi.mock('@/modules/cart/hooks/use-cart', () => ({

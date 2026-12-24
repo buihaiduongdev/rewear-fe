@@ -15,6 +15,7 @@ import type {
   ChatControllerList200DataItemsItem as ChatConversation,
   ChatControllerList200DataItemsItemSide as ChatSide,
 } from '@/shared/api/models';
+import { playSound } from '@/shared/utils/sound.util';
 import {
   useInfiniteQuery,
   useMutation,
@@ -153,22 +154,22 @@ export function useMessageWorkspace({
   }, [selectedId, activeConversation?.unreadCount, queryClient]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const sendMutation = useMutation({
-    mutationFn: (payload: { conversationId: string; text: string }) =>
-      chatControllerSend(payload.conversationId, { text: payload.text }),
-    onSuccess: () => {
+    mutationFn: (payload: {
+      conversationId: string;
+      text: string;
+      attachedOrder?: boolean;
+      attachedProduct?: boolean;
+    }) => chatControllerSend(payload.conversationId, { text: payload.text }),
+    onSuccess: (_data, variables) => {
+      playSound('message');
       setText('');
+      if (variables.attachedOrder) setDismissedOrder(true);
+      if (variables.attachedProduct) setDismissedProduct(true);
       void queryClient.invalidateQueries({ queryKey: ['chat'] });
     },
   });
   const canSend =
     Boolean(selectedId) && !sendMutation.isPending && Boolean(text.trim());
-
-  const handleSubmit = (event: React.FormEvent) => {
-    event.preventDefault();
-    const trimmed = text.trim();
-    if (!canSend || !selectedId || !trimmed) return;
-    sendMutation.mutate({ conversationId: selectedId, text: trimmed });
-  };
 
   const rawProduct = dismissedProduct
     ? undefined
@@ -186,6 +187,27 @@ export function useMessageWorkspace({
     rawOrder.shopId === activeConversation.shopId
       ? rawOrder
       : undefined;
+
+  const handleSubmit = (event: React.FormEvent) => {
+    event.preventDefault();
+    const trimmed = text.trim();
+    if (!canSend || !selectedId || !trimmed) return;
+    const tags: string[] = [];
+    if (orderContext) {
+      tags.push(`[Order ${orderContext.orderCode}:${orderContext.id}]`);
+    }
+    if (productContext) {
+      const safeTitle = (productContext.title ?? 'Item').replace(/[\[\]]/g, '');
+      tags.push(`[Product ${productContext.id}|${safeTitle}]`);
+    }
+    const messageText = tags.length > 0 ? `${tags.join('\n')}\n${trimmed}` : trimmed;
+    sendMutation.mutate({
+      conversationId: selectedId,
+      text: messageText,
+      attachedOrder: Boolean(orderContext),
+      attachedProduct: Boolean(productContext),
+    });
+  };
 
   return {
     isSessionLoading: status === 'loading',

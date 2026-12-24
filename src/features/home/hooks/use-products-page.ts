@@ -136,9 +136,9 @@ export function useProductsPage() {
       onRemove: () =>
         updateFilters({ minPrice: undefined, maxPrice: undefined }),
     },
-    activeShop && {
+    shopId && {
       key: 'shop',
-      label: `Shop: ${activeShop.name}`,
+      label: `Shop: ${activeShop?.name ?? items.find((p) => p.shop.id === shopId)?.shop.name ?? 'Selected shop'}`,
       ariaLabel: 'Remove shop filter',
       onRemove: () => updateFilters({ shopId: undefined }),
     },
