@@ -1211,4 +1211,4 @@ Ghi một mục cho mỗi task có dùng AI. Cập nhật liên kết PR/commit 
 - **Phần tự làm hoặc đã chỉnh sửa:** Trực tiếp kiểm thử các luồng trên trình duyệt local (guest cart, đăng nhập gộp giỏ, lọc đơn hàng, chat hai phía Buyer–Shop, chuông real-time và âm thanh), gửi phản hồi chỉnh sửa UI và duyệt toàn bộ thay đổi trước khi mở PR.
 - **Cách kiểm chứng:** `pnpm check` đạt 0 lỗi (TypeScript và ESLint); `pnpm test` pass 45/45 suites (266/266 tests).
 - **Lỗi hoặc đề xuất sai của AI đã phát hiện:** Phát hiện và sửa lỗi `GuestCartSync` xóa `localStorage` trước khi `window.location.assign` hoàn tất; phát hiện `proxy-policy.ts` chặn khách vào `/cart`; phát hiện `zzfx` khởi tạo `AudioContext` ở mức module gây lỗi SSR/Vitest và chuyển sang dynamic lazy import.
-- **Minh chứng:** Pending PR, branch `feat/rbac-permission-denied-ui`.
+- **Minh chứng:** PR #102, branch `feat/rbac-permission-denied-ui`.
