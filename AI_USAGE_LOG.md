@@ -1212,3 +1212,16 @@ Ghi một mục cho mỗi task có dùng AI. Cập nhật liên kết PR/commit 
 - **Cách kiểm chứng:** `pnpm check` đạt 0 lỗi (TypeScript và ESLint); `pnpm test` pass 45/45 suites (266/266 tests).
 - **Lỗi hoặc đề xuất sai của AI đã phát hiện:** Phát hiện và sửa lỗi `GuestCartSync` xóa `localStorage` trước khi `window.location.assign` hoàn tất; phát hiện `proxy-policy.ts` chặn khách vào `/cart`; phát hiện `zzfx` khởi tạo `AudioContext` ở mức module gây lỗi SSR/Vitest và chuyển sang dynamic lazy import.
 - **Minh chứng:** PR #102, branch `feat/rbac-permission-denied-ui`.
+
+
+### 2026-12-27 — Cấu hình và xuất báo cáo độ phủ kiểm thử Frontend (Vitest V8 Coverage)
+
+- **Người thực hiện:** Bùi Hải Dương
+- **Công cụ:** Antigravity
+- **Mục đích và phạm vi:** Bổ sung báo cáo độ phủ mã nguồn phía Frontend theo góp ý trong phiếu nhận xét để hoàn thiện hồ sơ kiểm thử `TC2.5`.
+- **Prompt chính:** Cài `@vitest/coverage-v8` khớp phiên bản Vitest hiện tại, cấu hình loại trừ các tệp tự sinh của Orval và `.d.ts`, chạy kiểm thử xuất báo cáo độ phủ và lưu bản tóm tắt vào `docs/submission_docs/quality_reports/` phía backend.
+- **Đầu ra AI được sử dụng:** Cài `@vitest/coverage-v8@5.0.5` và cập nhật cấu hình `coverage` trong `vitest.config.mts`.
+- **Phần tự làm hoặc đã chỉnh sửa:** Đối chiếu kết quả độ phủ thực tế và ghi chú rõ trong Phụ lục F báo cáo rằng ngưỡng `KPI-04` (≥ 70%) chủ yếu xem xét ở backend.
+- **Cách kiểm chứng:** `pnpm check` đạt 0 lỗi (TypeScript, ESLint); `pnpm vitest run --coverage` pass 45/45 suites (266/266 tests), đạt `59.93%` Lines (`59.10%` Statements, `53.92%` Branches, `48.99%` Functions).
+- **Lỗi hoặc đề xuất sai của AI đã phát hiện:** Không phát hiện.
+- **Minh chứng:** PR #103, branch `feat/vitest-coverage-report`.
