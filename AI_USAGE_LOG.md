@@ -1224,4 +1224,4 @@ Ghi một mục cho mỗi task có dùng AI. Cập nhật liên kết PR/commit 
 - **Phần tự làm hoặc đã chỉnh sửa:** Đối chiếu kết quả độ phủ thực tế và ghi chú rõ trong Phụ lục F báo cáo rằng ngưỡng `KPI-04` (≥ 70%) chủ yếu xem xét ở backend.
 - **Cách kiểm chứng:** `pnpm check` đạt 0 lỗi (TypeScript, ESLint); `pnpm vitest run --coverage` pass 45/45 suites (266/266 tests), đạt `59.93%` Lines (`59.10%` Statements, `53.92%` Branches, `48.99%` Functions).
 - **Lỗi hoặc đề xuất sai của AI đã phát hiện:** Không phát hiện.
-- **Minh chứng:** Pending PR, branch `feat/vitest-coverage-report`.
+- **Minh chứng:** PR #103, branch `feat/vitest-coverage-report`.
