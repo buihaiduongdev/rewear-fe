@@ -1225,3 +1225,16 @@ Ghi một mục cho mỗi task có dùng AI. Cập nhật liên kết PR/commit 
 - **Cách kiểm chứng:** `pnpm check` đạt 0 lỗi (TypeScript, ESLint); `pnpm vitest run --coverage` pass 45/45 suites (266/266 tests), đạt `59.93%` Lines (`59.10%` Statements, `53.92%` Branches, `48.99%` Functions).
 - **Lỗi hoặc đề xuất sai của AI đã phát hiện:** Không phát hiện.
 - **Minh chứng:** PR #103, branch `feat/vitest-coverage-report`.
+
+
+### 2026-12-29 — Hoàn thiện kiểm soát RBAC và tinh chỉnh UX trên không gian làm việc Seller
+
+- **Người thực hiện:** Bùi Hải Dương
+- **Công cụ:** Antigravity
+- **Mục đích và phạm vi:** Đồng bộ hóa kiểm soát quyền truy cập RBAC trên toàn bộ luồng `/selling`, `/selling/new`, `/selling/pickup`, khắc phục các trạng thái kẹt loading/403 giả cho tài khoản nhân viên, chuẩn hóa nhãn/nhóm quyền và tinh chỉnh các chi tiết UX khi kiểm thử thực tế.
+- **Prompt chính:** Rà soát và sửa các lỗi RBAC cùng trải nghiệm người dùng trên Seller workspace gồm màn Overview, ẩn mục/tab chỉ dành cho chủ cửa hàng, nhóm và gắn icon cho danh sách quyền, hiển thị role và email trên thanh bên, validate form địa chỉ lấy hàng bằng `react-hook-form` + `zodResolver`, sửa chặn nhầm nhân viên ở `/selling/new`, ẩn nút thao tác đơn/trả lời đánh giá/AI gợi ý mô tả khi thiếu quyền, sửa bố cục và hiệu ứng xoay nút làm mới đơn hàng, chuyển nút hủy gửi duyệt xuống thanh thao tác dưới và đổi các thông báo trạng thái thành tooltip hiện ngay khi di chuột.
+- **Đầu ra AI được sử dụng:** Cập nhật các thành phần và hook trong `src/app/selling/new/`, `src/features/seller/` (`workspace`, `settings`, `pickup`, `orders`, `reviews`, `listing-editor`), `src/modules/orders/components/WorkspaceOrdersView.tsx`, `src/shared/components/marketplace/OrderFilterBar.tsx` và `WorkspaceShell.tsx`.
+- **Phần tự làm hoặc đã chỉnh sửa:** Trực tiếp kiểm thử từng quyền RBAC với tài khoản `owner@demo.dev` và `staff@demo.dev` trên trình duyệt local, góp ý tinh chỉnh giao diện từng màn hình, quyết định ẩn `Returns`/`Funds`/`Team & roles` với non-owner và duyệt toàn bộ thay đổi trước khi mở PR.
+- **Cách kiểm chứng:** `pnpm check` đạt 0 lỗi (TypeScript, ESLint); `pnpm test` pass 45/45 suites (266/266 tests); `git diff --check` pass 0 lỗi.
+- **Lỗi hoặc đề xuất sai của AI đã phát hiện:** Phát hiện lỗi `SellerOverviewSection` kẹt chữ loading do query bị tắt vẫn có `isPending = true` trong TanStack Query v5, và lỗi `/selling/new` hardcode `memberRole === 'OWNER'` chặn nhầm nhân viên có quyền tạo/sửa bài đăng.
+- **Minh chứng:** PR #104, branch `fix/seller-rbac-and-ux-polish`.

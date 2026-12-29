@@ -24,6 +24,7 @@ export interface WorkspaceNavItem {
 
 export interface WorkspaceIdentity {
   name: string;
+  subtitle?: string;
   logoUrl?: string | null;
   href?: string;
 }
@@ -120,8 +121,21 @@ export function WorkspaceShell({
                       size="md"
                       className="border-rewear-border shrink-0 border"
                     />
-                    <span className="text-rewear-text min-w-0 truncate text-sm font-semibold">
-                      {identity.name}
+                    <span className="min-w-0 flex-1">
+                      <span
+                        title={identity.name}
+                        className="text-rewear-text block truncate text-sm font-semibold"
+                      >
+                        {identity.name}
+                      </span>
+                      {identity.subtitle && (
+                        <span
+                          title={identity.subtitle}
+                          className="text-rewear-muted block whitespace-pre-line break-words text-xs leading-4"
+                        >
+                          {identity.subtitle}
+                        </span>
+                      )}
                     </span>
                   </Link>
                 ) : (
@@ -132,8 +146,21 @@ export function WorkspaceShell({
                       size="md"
                       className="border-rewear-border shrink-0 border"
                     />
-                    <span className="text-rewear-text min-w-0 truncate text-sm font-semibold">
-                      {identity.name}
+                    <span className="min-w-0 flex-1">
+                      <span
+                        title={identity.name}
+                        className="text-rewear-text block truncate text-sm font-semibold"
+                      >
+                        {identity.name}
+                      </span>
+                      {identity.subtitle && (
+                        <span
+                          title={identity.subtitle}
+                          className="text-rewear-muted block whitespace-pre-line break-words text-xs leading-4"
+                        >
+                          {identity.subtitle}
+                        </span>
+                      )}
                     </span>
                   </div>
                 )}

@@ -4,7 +4,7 @@ export const SELLER_TAB_PERMISSIONS: Partial<Record<SellerNavKey, string[]>> = {
   analytics: ['order.view'],
   products: ['product.view'],
   orders: ['order.view'],
-  returns: ['order.view'],
+  returns: ['shop.owner'],
   funds: ['shop.owner'],
   messages: ['chat.manage'],
   settings: ['shop.update', 'shop.owner'],
@@ -12,15 +12,15 @@ export const SELLER_TAB_PERMISSIONS: Partial<Record<SellerNavKey, string[]>> = {
 
 export const SELLER_PERMISSION_LABELS: Record<string, string> = {
   'order.view': 'View orders',
-  'order.update': 'Manage orders',
-  'product.view': 'View products',
-  'product.create': 'Create products',
-  'product.update': 'Edit products',
+  'order.update': 'Confirm & process orders',
+  'product.view': 'View listings',
+  'product.create': 'Create listings',
+  'product.update': 'Edit & manage listings',
   'pickup.view': 'View pickup address',
-  'pickup.update': 'Update pickup address',
-  'chat.manage': 'Manage shop messages',
+  'pickup.update': 'Edit pickup address',
+  'chat.manage': 'Manage buyer messages',
   'rating.reply': 'Reply to reviews',
-  'shop.update': 'Update shop settings',
+  'shop.update': 'Edit shop profile',
   'shop.owner': 'Shop owner',
 };
 

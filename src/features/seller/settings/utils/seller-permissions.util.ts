@@ -1,16 +1,9 @@
 import type { ShopRoleControllerCreateBodyPermissionsItem } from '@/shared/api/models';
 
-export const PERMISSION_LABELS: Record<string, string> = {
-  'shop.update': 'Edit shop profile',
-  'product.view': 'View listings',
-  'product.create': 'Create listings',
-  'product.update': 'Edit & manage listings',
-  'order.view': 'View orders',
-  'order.update': 'Confirm & process orders',
-  'pickup.view': 'View pickup address',
-  'pickup.update': 'Edit pickup address',
-  'chat.manage': 'Manage buyer messages',
-};
+import { SELLER_PERMISSION_LABELS } from '../../workspace/utils/seller-permissions.util';
+
+export const PERMISSION_LABELS: Record<string, string> =
+  SELLER_PERMISSION_LABELS;
 
 export const FALLBACK_PERMISSIONS: ShopRoleControllerCreateBodyPermissionsItem[] =
   [
@@ -23,7 +16,40 @@ export const FALLBACK_PERMISSIONS: ShopRoleControllerCreateBodyPermissionsItem[]
     'pickup.view',
     'pickup.update',
     'chat.manage',
+    'rating.reply',
   ];
+
+const PERMISSION_GROUPS: { label: string; keys: string[] }[] = [
+  {
+    label: 'Listings',
+    keys: ['product.view', 'product.create', 'product.update'],
+  },
+  {
+    label: 'Orders',
+    keys: ['order.view', 'order.update'],
+  },
+  {
+    label: 'Shop & pickup',
+    keys: ['shop.update', 'pickup.view', 'pickup.update'],
+  },
+  {
+    label: 'Messages & reviews',
+    keys: ['chat.manage', 'rating.reply'],
+  },
+];
+
+export function groupPermissions(
+  permissions: string[],
+): { label: string; keys: string[] }[] {
+  const known = new Set(PERMISSION_GROUPS.flatMap((g) => g.keys));
+  const groups = PERMISSION_GROUPS.map((group) => ({
+    label: group.label,
+    keys: group.keys.filter((key) => permissions.includes(key)),
+  })).filter((group) => group.keys.length > 0);
+  const other = permissions.filter((key) => !known.has(key));
+  if (other.length > 0) groups.push({ label: 'Other', keys: other });
+  return groups;
+}
 
 export function toggleStringId(list: string[], id: string): string[] {
   return list.includes(id) ? list.filter((item) => item !== id) : [...list, id];

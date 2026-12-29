@@ -15,6 +15,7 @@ type Props = {
   initial?: PickupLocationControllerSaveShop200['data']['location'] | null;
   shopId: string;
   isEditing?: boolean;
+  readOnly?: boolean;
   onBeforeSave: () => Promise<void>;
   onSaving: (saving: boolean) => void;
   onSaved: (response: PickupLocationControllerSaveShop200) => void;
@@ -24,6 +25,7 @@ export function PickupAddressForm({
   initial,
   shopId,
   isEditing = false,
+  readOnly = false,
   onBeforeSave,
   onSaving,
   onSaved,
@@ -91,7 +93,7 @@ export function PickupAddressForm({
     >
       {/* Left Column: Form Fields (7 cols) */}
       <fieldset
-        disabled={saving}
+        disabled={saving || readOnly}
         className="min-w-0 space-y-6 lg:col-span-7 xl:col-span-7"
       >
         <BaseInputField
@@ -231,7 +233,7 @@ export function PickupAddressForm({
           <div className="border-rewear-border border-t pt-4">
             <button
               type="submit"
-              disabled={saving || !addressNeedsSave}
+              disabled={saving || readOnly || !addressNeedsSave}
               className="bg-rewear-accent text-rewear-text hover:bg-rewear-accent/90 disabled:bg-rewear-border disabled:text-rewear-muted flex min-h-12 w-full items-center justify-center text-sm font-semibold transition disabled:cursor-not-allowed"
             >
               {saving
@@ -247,7 +249,7 @@ export function PickupAddressForm({
               href={isEditing ? '/selling' : '/selling/open'}
               className="text-rewear-muted hover:text-rewear-text text-xs underline"
             >
-              {isEditing ? 'Back to shop settings' : 'Back to shop details'}
+              {isEditing ? 'Back to workspace' : 'Back to shop details'}
             </Link>
           </div>
         </div>

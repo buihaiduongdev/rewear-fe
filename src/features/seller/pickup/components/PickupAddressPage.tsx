@@ -27,6 +27,8 @@ export function PickupAddressPage() {
     activeAddress,
     hasExistingLocation,
     isSettingsMode,
+    canUpdatePickup,
+    permissionsPending,
     openSettings,
     handleSaved,
     handleBeforeSave,
@@ -56,12 +58,16 @@ export function PickupAddressPage() {
         <span className="text-rewear-muted hidden sm:block">
           {showWorkspaceLink ? 'Seller workspace' : 'Shop setup'}
         </span>
-        <Link
-          href={showWorkspaceLink ? '/selling' : '/'}
-          className="inline-flex min-h-11 items-center"
-        >
-          {showWorkspaceLink ? 'Back to workspace' : 'Back to marketplace'}
-        </Link>
+        {!isSettingsMode ? (
+          <Link
+            href={showWorkspaceLink ? '/selling' : '/'}
+            className="inline-flex min-h-11 items-center"
+          >
+            {showWorkspaceLink ? 'Back to workspace' : 'Back to marketplace'}
+          </Link>
+        ) : (
+          <span className="hidden sm:block" />
+        )}
       </header>
 
       <main
@@ -143,6 +149,21 @@ export function PickupAddressPage() {
               </p>
             )}
 
+            {/* Read-only notice */}
+            {enabled &&
+              !!shopId &&
+              !selected.error &&
+              !permissionsPending &&
+              !canUpdatePickup && (
+                <p
+                  role="status"
+                  className="border-rewear-border bg-rewear-soft text-rewear-muted border px-4 py-3 text-sm"
+                >
+                  You have view-only access to the pickup address. Contact the
+                  shop owner if you need to make changes.
+                </p>
+              )}
+
             {/* Main Form + Preview Grid (Figma 63:2256 / 63:2315) */}
             {enabled && !!shopId && !selected.error && (
               <PickupAddressForm
@@ -150,6 +171,7 @@ export function PickupAddressPage() {
                 initial={selected.data?.data.location}
                 shopId={shopId}
                 isEditing={isSettingsMode}
+                readOnly={!canUpdatePickup}
                 onBeforeSave={handleBeforeSave}
                 onSaving={setSaving}
                 onSaved={handleSaved}

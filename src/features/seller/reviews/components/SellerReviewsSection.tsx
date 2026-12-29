@@ -13,9 +13,11 @@ import { useSellerReviews } from '../hooks/use-seller-reviews';
 export function SellerReviewsSection({
   shopId,
   enabled,
+  canReply = true,
 }: {
   shopId?: string;
   enabled: boolean;
+  canReply?: boolean;
 }) {
   const {
     query,
@@ -156,17 +158,19 @@ export function SellerReviewsSection({
                 {item.reply && !isEditing && (
                   <div className="border-rewear-text bg-rewear-soft/70 flex items-start justify-between gap-4 border-l-2 py-2.5 pr-3 pl-3.5 text-xs leading-5">
                     <p className="text-rewear-muted">{item.reply}</p>
-                    <button
-                      type="button"
-                      onClick={() => startReply(item.id, item.reply)}
-                      className="text-rewear-text shrink-0 cursor-pointer font-semibold hover:underline"
-                    >
-                      Edit
-                    </button>
+                    {canReply && (
+                      <button
+                        type="button"
+                        onClick={() => startReply(item.id, item.reply)}
+                        className="text-rewear-text shrink-0 cursor-pointer font-semibold hover:underline"
+                      >
+                        Edit
+                      </button>
+                    )}
                   </div>
                 )}
 
-                {!item.reply && !isEditing && (
+                {canReply && !item.reply && !isEditing && (
                   <button
                     type="button"
                     onClick={() => startReply(item.id, null)}
@@ -176,7 +180,7 @@ export function SellerReviewsSection({
                   </button>
                 )}
 
-                {isEditing && (
+                {canReply && isEditing && (
                   <div className="space-y-2 pt-1">
                     <textarea
                       rows={3}

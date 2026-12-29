@@ -85,6 +85,18 @@ export function useSellerDashboard() {
       staleTime: 60_000,
     },
   });
+  const roleNames: string[] = isOwner
+    ? ['Owner']
+    : (myPermissionsQuery.data?.data?.roles ?? []);
+  const roleLabel =
+    roleNames.length > 0
+      ? roleNames.join(', ')
+      : activeShop?.memberRole === 'STAFF'
+        ? 'Staff'
+        : '';
+  const accountSubtitle = [roleLabel, session?.user.email]
+    .filter(Boolean)
+    .join('\n');
   const permissions: string[] = useMemo(
     () =>
       isOwner
@@ -188,6 +200,7 @@ export function useSellerDashboard() {
     shopDescription,
     shopId,
     shopLogo,
+    accountSubtitle,
     permissions,
     permissionsPending,
     canAccessTab,

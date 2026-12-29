@@ -22,7 +22,7 @@ export function TeamAccessDialogShell({
   children,
 }: {
   title: string;
-  description: string;
+  description?: string;
   error: unknown;
   isPending: boolean;
   pendingLabel: string;
@@ -41,6 +41,7 @@ export function TeamAccessDialogShell({
     >
       <DialogContent
         showCloseButton={false}
+        {...(!description ? { 'aria-describedby': undefined } : {})}
         className="border-rewear-border bg-rewear-surface max-w-[520px] rounded-none border p-6 sm:max-w-[520px] sm:p-8"
       >
         <div className="flex items-center justify-between">
@@ -56,9 +57,11 @@ export function TeamAccessDialogShell({
           <DialogTitle className="text-[28px] leading-[34px] font-semibold tracking-[-0.02em]">
             {title}
           </DialogTitle>
-          <DialogDescription className="text-rewear-muted text-sm leading-5">
-            {description}
-          </DialogDescription>
+          {description && (
+            <DialogDescription className="text-rewear-muted text-sm leading-5">
+              {description}
+            </DialogDescription>
+          )}
         </DialogHeader>
 
         <form

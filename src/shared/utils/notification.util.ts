@@ -1,6 +1,7 @@
 import type { NotificationControllerFindAll200DataDataItem as NotificationItem } from '@/shared/api/models';
 
 const NOTIFICATION_ROUTES: Array<[string, (id: string) => string]> = [
+  ['SHOP_INVITATION', () => '/account'],
   ['SELLER_DISPUTE', () => '/selling?tab=returns'],
   ['SELLER_ORDER', () => '/selling?tab=orders'],
   ['DISPUTE_CASE', (id) => `/admin/disputes/${id}`],

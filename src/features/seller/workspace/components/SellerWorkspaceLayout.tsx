@@ -25,7 +25,9 @@ interface SellerWorkspaceLayoutProps {
   shopId?: string;
   shopName?: string;
   shopLogo?: string | null;
+  accountSubtitle?: string;
   lockedNavs?: Partial<Record<SellerNavKey, boolean>>;
+  hiddenNavs?: SellerNavKey[];
 }
 
 const NAV_ITEMS: { key: SellerNavKey; label: string; icon: LucideIcon }[] = [
@@ -47,21 +49,26 @@ export function SellerWorkspaceLayout({
   shopId,
   shopName = 'My shop',
   shopLogo,
+  accountSubtitle,
   lockedNavs,
+  hiddenNavs = [],
 }: SellerWorkspaceLayoutProps) {
   return (
     <WorkspaceShell
       navLabel="Seller workspace"
       activeNav={activeNav}
       mobileSubtitle={shopName}
-      navItems={NAV_ITEMS.map((item) => ({
-        ...item,
-        locked: lockedNavs?.[item.key],
-        href: onSelectNav ? undefined : `/selling?tab=${item.key}`,
-        onSelect: onSelectNav ? () => onSelectNav(item.key) : undefined,
-      }))}
+      navItems={NAV_ITEMS.filter((item) => !hiddenNavs.includes(item.key)).map(
+        (item) => ({
+          ...item,
+          locked: lockedNavs?.[item.key],
+          href: onSelectNav ? undefined : `/selling?tab=${item.key}`,
+          onSelect: onSelectNav ? () => onSelectNav(item.key) : undefined,
+        }),
+      )}
       identity={{
         name: shopName,
+        subtitle: accountSubtitle,
         logoUrl: shopLogo,
         href: shopId ? `/shops/${shopId}` : '/account',
       }}

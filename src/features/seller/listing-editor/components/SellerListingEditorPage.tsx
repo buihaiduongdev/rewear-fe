@@ -6,7 +6,7 @@ import Link from 'next/link';
 
 import { Badge } from '@/shared/components/ui/badge';
 import { Select } from '@/shared/components/ui/select';
-import { ArrowLeft, CheckCircle2, Tag } from 'lucide-react';
+import { ArrowLeft, CheckCircle2, Info, Tag } from 'lucide-react';
 
 import { useSellerListingEditorView } from '../hooks/use-seller-listing-editor-view';
 import { SellerListingDescriptionField } from './SellerListingDescriptionField';
@@ -44,7 +44,13 @@ const ATTRIBUTE_FIELDS = [
 const FIELD_CLASS_NAME =
   'border-rewear-border bg-rewear-soft text-rewear-text placeholder:text-rewear-muted focus:border-rewear-text focus:bg-rewear-surface mt-1.5 block min-h-11 w-full rounded-[8px] border px-3.5 py-2.5 text-sm outline-none transition';
 
-export function SellerListingEditorPage({ shopId }: { shopId: string }) {
+export function SellerListingEditorPage({
+  shopId,
+  canSuggestAi = true,
+}: {
+  shopId: string;
+  canSuggestAi?: boolean;
+}) {
   const [activeTab, setActiveTab] = useState<
     'basic' | 'details' | 'specs' | 'photos'
   >('basic');
@@ -55,7 +61,6 @@ export function SellerListingEditorPage({ shopId }: { shopId: string }) {
     error,
     aiSuggesting,
     aiError,
-    aiModel,
     angle,
     setAngle,
     product,
@@ -127,7 +132,7 @@ export function SellerListingEditorPage({ shopId }: { shopId: string }) {
   return (
     <div className="max-w-4xl space-y-8">
       {/* Page Header */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div className="space-y-2">
           <Link
             href="/selling?tab=products"
@@ -136,28 +141,45 @@ export function SellerListingEditorPage({ shopId }: { shopId: string }) {
             <ArrowLeft size={16} aria-hidden="true" />
             Back to products
           </Link>
-          <div className="flex flex-wrap items-center gap-3">
-            <h1 className="text-[28px] leading-[36px] font-semibold tracking-[-0.02em] sm:text-[36px] sm:leading-[42px]">
-              {productId ? 'Edit listing' : 'Create listing'}
-            </h1>
-            {statusBadge && (
-              <Badge variant={statusBadge.variant}>{statusBadge.label}</Badge>
-            )}
-          </div>
+          <h1 className="text-[28px] leading-[36px] font-semibold tracking-[-0.02em] sm:text-[36px] sm:leading-[42px]">
+            {productId ? 'Edit listing' : 'Create listing'}
+          </h1>
         </div>
+        {statusBadge && (() => {
+          const statusTooltip = isLocked
+            ? `This listing is currently ${statusBadge.label} and cannot be edited right now.`
+            : isPublished
+              ? 'Saving changes moves this listing to Draft. Submit the updated draft for review to publish it again.'
+              : '';
+          return (
+            <span className="inline-flex items-center gap-1.5 sm:pb-1.5">
+              <Badge variant={statusBadge.variant}>{statusBadge.label}</Badge>
+              {statusTooltip && (
+                <span
+                  role="note"
+                  tabIndex={0}
+                  aria-label={statusTooltip}
+                  className="group relative inline-flex cursor-help items-center outline-none"
+                >
+                  <Info
+                    size={16}
+                    aria-hidden="true"
+                    className="text-rewear-muted group-hover:text-rewear-text group-focus-visible:text-rewear-text transition-colors"
+                  />
+                  <span className="border-rewear-border bg-rewear-surface text-rewear-text pointer-events-none invisible absolute top-full right-0 z-30 mt-2 w-64 rounded-[8px] border p-2.5 text-xs leading-5 opacity-0 shadow-sm group-hover:visible group-hover:opacity-100 group-focus-visible:visible group-focus-visible:opacity-100">
+                    {statusTooltip}
+                  </span>
+                </span>
+              )}
+            </span>
+          );
+        })()}
       </div>
 
       <SellerListingStatusBanners
-        isPublished={isPublished}
-        currentStatus={currentStatus}
-        statusLabel={statusBadge?.label}
         moderationReason={moderationReason}
-        isPendingReview={isPendingReview}
-        isLocked={isLocked}
-        busy={busy}
         error={error}
         message={message}
-        onCancelSubmission={() => void cancelSubmission()}
       />
 
       {/* Editor Tabs */}
@@ -313,10 +335,10 @@ export function SellerListingEditorPage({ shopId }: { shopId: string }) {
             aiNotes={aiNotes}
             onAiNotesChange={setAiNotes}
             aiSuggesting={aiSuggesting}
-            aiModel={aiModel}
             aiError={aiError}
             busy={busy}
             isLocked={isLocked}
+            canSuggestAi={canSuggestAi}
             onSuggest={() => void handleSuggestDescription()}
           />
         </section>
@@ -346,6 +368,16 @@ export function SellerListingEditorPage({ shopId }: { shopId: string }) {
               className="border-rewear-border bg-rewear-surface text-rewear-text hover:bg-rewear-soft inline-flex min-h-12 cursor-pointer items-center justify-center rounded-[8px] border px-6 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50"
             >
               Submit for review
+            </button>
+          )}
+          {isPendingReview && (
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => void cancelSubmission()}
+              className="border-destructive/40 text-destructive hover:bg-destructive/5 inline-flex min-h-12 cursor-pointer items-center justify-center rounded-[8px] border px-6 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              Cancel submission
             </button>
           )}
         </div>

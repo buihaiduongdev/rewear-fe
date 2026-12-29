@@ -1,6 +1,6 @@
 'use client';
 
-import type { ReactNode } from 'react';
+import { type ReactNode, useEffect, useState } from 'react';
 
 import Link from 'next/link';
 
@@ -102,6 +102,14 @@ export function WorkspaceOrdersView({
   renderShipmentSection,
   renderDrawerFooter,
 }: WorkspaceOrdersViewProps) {
+  const [refreshSpinning, setRefreshSpinning] = useState(false);
+
+  useEffect(() => {
+    if (!refreshSpinning) return;
+    const timer = window.setTimeout(() => setRefreshSpinning(false), 500);
+    return () => window.clearTimeout(timer);
+  }, [refreshSpinning]);
+
   const selectedOrder = items.find((o) => o.id === expandedId) ?? null;
   const selectedAddressLines = selectedOrder
     ? getSellerAddressLines(selectedOrder.address)
@@ -349,7 +357,10 @@ export function WorkspaceOrdersView({
                   <div className="flex items-center gap-2">
                     <button
                       type="button"
-                      onClick={onRetry}
+                      onClick={() => {
+                        setRefreshSpinning(true);
+                        onRetry();
+                      }}
                       disabled={pagination?.isFetching}
                       className="border-rewear-border text-rewear-muted hover:border-rewear-text hover:text-rewear-text inline-flex h-8 cursor-pointer items-center gap-1.5 border px-2.5 text-xs font-medium transition disabled:cursor-wait disabled:opacity-60"
                       aria-label="Refresh order details"
@@ -357,7 +368,9 @@ export function WorkspaceOrdersView({
                       <RefreshCw
                         size={12}
                         className={
-                          pagination?.isFetching ? 'animate-spin' : undefined
+                          pagination?.isFetching || refreshSpinning
+                            ? 'animate-spin'
+                            : undefined
                         }
                         aria-hidden="true"
                       />
