@@ -1237,4 +1237,4 @@ Ghi một mục cho mỗi task có dùng AI. Cập nhật liên kết PR/commit 
 - **Phần tự làm hoặc đã chỉnh sửa:** Trực tiếp kiểm thử từng quyền RBAC với tài khoản `owner@demo.dev` và `staff@demo.dev` trên trình duyệt local, góp ý tinh chỉnh giao diện từng màn hình, quyết định ẩn `Returns`/`Funds`/`Team & roles` với non-owner và duyệt toàn bộ thay đổi trước khi mở PR.
 - **Cách kiểm chứng:** `pnpm check` đạt 0 lỗi (TypeScript, ESLint); `pnpm test` pass 45/45 suites (266/266 tests); `git diff --check` pass 0 lỗi.
 - **Lỗi hoặc đề xuất sai của AI đã phát hiện:** Phát hiện lỗi `SellerOverviewSection` kẹt chữ loading do query bị tắt vẫn có `isPending = true` trong TanStack Query v5, và lỗi `/selling/new` hardcode `memberRole === 'OWNER'` chặn nhầm nhân viên có quyền tạo/sửa bài đăng.
-- **Minh chứng:** PR #PENDING, branch `fix/seller-rbac-and-ux-polish`.
+- **Minh chứng:** PR #104, branch `fix/seller-rbac-and-ux-polish`.

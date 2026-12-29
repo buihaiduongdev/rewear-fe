@@ -28,7 +28,6 @@ export function InviteMemberDialog({
   return (
     <TeamAccessDialogShell
       title="Team access"
-      description="Owner: shop settings, funds and team. Staff: assigned roles only."
       error={mutationError}
       isPending={isPending}
       pendingLabel="Sending…"
