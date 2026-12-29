@@ -5,6 +5,7 @@ import { disputeControllerShop } from '@/shared/api/generated/disputes/disputes'
 import { useOrderControllerShopList } from '@/shared/api/query-generated/orders/orders';
 import { useShopFinanceControllerViewFinance } from '@/shared/api/query-generated/shop-finance/shop-finance';
 import { Badge } from '@/shared/components/ui/badge';
+import { PermissionDeniedPanel } from '@/shared/components/ui/request-state';
 import { getOrderStatusVariant } from '@/shared/utils/order-status';
 import { formatPrice } from '@/shared/utils/product';
 import { useQuery } from '@tanstack/react-query';
@@ -21,6 +22,7 @@ export function SellerOverviewSection({
   shopId,
   enabled,
   canViewOrders = true,
+  canViewReturns = true,
   canViewFunds = true,
   onNavigate,
 }: {
@@ -28,6 +30,7 @@ export function SellerOverviewSection({
   shopName?: string;
   enabled: boolean;
   canViewOrders?: boolean;
+  canViewReturns?: boolean;
   canViewFunds?: boolean;
   onNavigate: (
     tab: SellerNavKey,
@@ -43,7 +46,7 @@ export function SellerOverviewSection({
   const disputesQuery = useQuery({
     queryKey: ['seller-shop-disputes', shopId],
     queryFn: () => disputeControllerShop(shopId),
-    enabled: enabled && Boolean(shopId) && canViewOrders,
+    enabled: enabled && Boolean(shopId) && canViewReturns,
     retry: false,
   });
   const financeQuery = useShopFinanceControllerViewFinance(shopId, undefined, {
@@ -65,6 +68,16 @@ export function SellerOverviewSection({
   const availableBalance = financeQuery.data?.data.available;
   const recentOrders = orders.slice(0, 5);
 
+  if (!canViewOrders && !canViewFunds) {
+    return (
+      <PermissionDeniedPanel
+        title="You don't have access to overview data"
+        description="Your current shop role does not include permission to view orders or shop balance. Contact the shop owner if you need access."
+        permissionLabel="View orders / Shop owner"
+      />
+    );
+  }
+
   return (
     <div className="space-y-8">
       <h1 className="text-[28px] leading-[34px] font-semibold tracking-[-0.02em] sm:text-[36px] sm:leading-[42px]">
@@ -83,7 +96,15 @@ export function SellerOverviewSection({
               Pending orders
             </span>
             <span className="text-[28px] leading-[34px] font-semibold tabular-nums">
-              {ordersQuery.isPending ? '—' : pendingCount}
+              {!canViewOrders ? (
+                <span className="text-rewear-muted text-sm font-medium">
+                  No access
+                </span>
+              ) : ordersQuery.isPending ? (
+                '—'
+              ) : (
+                pendingCount
+              )}
             </span>
           </button>
 
@@ -97,7 +118,15 @@ export function SellerOverviewSection({
               Preparing &amp; shipping
             </span>
             <span className="text-[28px] leading-[34px] font-semibold tabular-nums">
-              {ordersQuery.isPending ? '—' : inFulfillmentCount}
+              {!canViewOrders ? (
+                <span className="text-rewear-muted text-sm font-medium">
+                  No access
+                </span>
+              ) : ordersQuery.isPending ? (
+                '—'
+              ) : (
+                inFulfillmentCount
+              )}
             </span>
           </button>
 
@@ -111,9 +140,15 @@ export function SellerOverviewSection({
               Open returns
             </span>
             <span className="text-[28px] leading-[34px] font-semibold tabular-nums">
-              {disputesQuery.isPending || disputesQuery.isError
-                ? '—'
-                : openReturnsCount}
+              {!canViewReturns ? (
+                <span className="text-rewear-muted text-sm font-medium">
+                  No access
+                </span>
+              ) : disputesQuery.isPending || disputesQuery.isError ? (
+                '—'
+              ) : (
+                openReturnsCount
+              )}
             </span>
           </button>
 
@@ -127,11 +162,17 @@ export function SellerOverviewSection({
               Available balance
             </span>
             <span className="text-[28px] leading-[34px] font-semibold tabular-nums">
-              {financeQuery.isPending ||
-              financeQuery.isError ||
-              availableBalance === undefined
-                ? '—'
-                : formatPrice(availableBalance)}
+              {!canViewFunds ? (
+                <span className="text-rewear-muted text-sm font-medium">
+                  No access
+                </span>
+              ) : financeQuery.isPending ||
+                financeQuery.isError ||
+                availableBalance === undefined ? (
+                '—'
+              ) : (
+                formatPrice(availableBalance)
+              )}
             </span>
           </button>
         </div>
@@ -141,17 +182,24 @@ export function SellerOverviewSection({
       <section className="space-y-3">
         <div className="flex items-center justify-between gap-4">
           <h2 className="text-lg font-semibold">Recent orders</h2>
-          <button
-            type="button"
-            onClick={() => onNavigate('orders', 'all')}
-            className="text-rewear-text cursor-pointer text-sm font-semibold underline"
-          >
-            View all orders
-          </button>
+          {canViewOrders && (
+            <button
+              type="button"
+              onClick={() => onNavigate('orders', 'all')}
+              className="text-rewear-text cursor-pointer text-sm font-semibold underline"
+            >
+              View all orders
+            </button>
+          )}
         </div>
 
         <div className="border-rewear-border border bg-white">
-          {ordersQuery.isPending ? (
+          {!canViewOrders ? (
+            <p className="text-rewear-muted p-5 text-sm" role="status">
+              You don&apos;t have permission to view orders. Contact the shop
+              owner if you need access.
+            </p>
+          ) : ordersQuery.isPending ? (
             <p className="text-rewear-muted p-5 text-sm" role="status">
               Loading recent orders…
             </p>

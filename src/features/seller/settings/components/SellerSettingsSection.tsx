@@ -67,7 +67,7 @@ export function SellerSettingsSection({
         tabs={[
           { key: 'profile', label: 'Shop profile' },
           { key: 'shipping', label: 'Shipping & KYC' },
-          { key: 'team', label: 'Team & roles' },
+          ...(isOwner ? [{ key: 'team' as const, label: 'Team & roles' }] : []),
         ]}
       />
 
@@ -259,7 +259,7 @@ export function SellerSettingsSection({
       )}
 
       {/* Team & RBAC Permissions */}
-      {activeTab === 'team' && (
+      {isOwner && activeTab === 'team' && (
         <SellerTeamSection shopId={shopId} isOwner={isOwner} />
       )}
     </div>

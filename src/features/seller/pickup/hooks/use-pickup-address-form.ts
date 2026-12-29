@@ -8,7 +8,21 @@ import type {
   PickupLocationControllerSaveShopBody,
 } from '@/shared/api/models';
 import { usePickupLocationControllerSaveShop } from '@/shared/api/query-generated/pickup-locations/pickup-locations';
+import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm, useWatch } from 'react-hook-form';
+import { z } from 'zod';
+
+const pickupAddressSchema = z.object({
+  contactName: z.string().trim().min(1).max(100),
+  phone: z
+    .string()
+    .trim()
+    .regex(/^\+?[0-9]{8,15}$/),
+  addressLine1: z.string().trim().min(1).max(255),
+  provinceId: z.union([z.number().int().positive(), z.literal('')]).refine((v) => typeof v === 'number'),
+  districtId: z.union([z.number().int().positive(), z.literal('')]).refine((v) => typeof v === 'number'),
+  wardCode: z.string().trim().min(1),
+});
 
 import { getGhnConnectionFailure } from '../utils/ghn-connection-failure';
 import {
@@ -59,6 +73,7 @@ export function usePickupAddressForm({
     reset,
     formState: { errors },
   } = useForm<PickupAddressFormValues>({
+    resolver: zodResolver(pickupAddressSchema),
     defaultValues: toPickupFormDefaults(initialLoc),
     mode: 'onTouched',
   });

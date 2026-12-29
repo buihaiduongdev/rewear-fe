@@ -7,6 +7,7 @@ import { useSearchParams } from 'next/navigation';
 import { useShopMemberships } from '@/modules/shop/hooks/use-shop-memberships';
 import type { PickupLocationControllerSaveShop200 } from '@/shared/api/models';
 import { usePickupLocationControllerFindShop } from '@/shared/api/query-generated/pickup-locations/pickup-locations';
+import { useShopRoleControllerMyPermissions } from '@/shared/api/query-generated/shop-roles/shop-roles';
 import { useQueryClient } from '@tanstack/react-query';
 import { useSession } from 'next-auth/react';
 
@@ -25,11 +26,26 @@ export function usePickupAddressPage() {
   const memberships = useShopMemberships(enabled, session?.user.id);
 
   const membership = memberships.data?.data;
-  const activeMembership =
-    membership?.memberRole === 'OWNER' ? membership : undefined;
+  const isOwner = membership?.memberRole === 'OWNER';
+  const activeMembership = isOwner ? membership : undefined;
 
   const shopId = activeMembership?.shopId || queryShopId || '';
   const currentShop = activeMembership?.shop;
+
+  const myPermissionsQuery = useShopRoleControllerMyPermissions(shopId, {
+    query: {
+      enabled: enabled && Boolean(shopId) && !isOwner,
+      staleTime: 60_000,
+    },
+  });
+  const permissionsPending =
+    enabled && Boolean(shopId) && !isOwner && myPermissionsQuery.isPending;
+  const canUpdatePickup =
+    isOwner ||
+    (!permissionsPending &&
+      Boolean(
+        myPermissionsQuery.data?.data?.permissions?.includes('pickup.update'),
+      ));
 
   const shopKey = ['pickup-location', session?.user.id, 'shop', shopId];
   const key = shopKey;
@@ -98,6 +114,8 @@ export function usePickupAddressPage() {
     activeAddress,
     hasExistingLocation,
     isSettingsMode,
+    canUpdatePickup,
+    permissionsPending,
     openSettings: () => setIsReady(false),
     handleSaved,
     handleBeforeSave,

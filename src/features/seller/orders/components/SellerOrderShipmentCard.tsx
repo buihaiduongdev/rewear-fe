@@ -11,6 +11,7 @@ export function SellerOrderShipmentCard({
   shopId,
   order,
   busy,
+  canManage = true,
   labelUrl,
   onCreateShipment,
   onPrintLabel,
@@ -18,6 +19,7 @@ export function SellerOrderShipmentCard({
   shopId: string;
   order: OrderControllerShopList200DataItem;
   busy: boolean;
+  canManage?: boolean;
   labelUrl?: string;
   onCreateShipment: () => void;
   onPrintLabel: () => void;
@@ -133,14 +135,16 @@ export function SellerOrderShipmentCard({
             and A5 shipping label.
           </p>
           <div className="flex flex-wrap items-center gap-3">
-            <button
-              type="button"
-              disabled={busy}
-              onClick={onCreateShipment}
-              className="bg-rewear-accent text-rewear-text min-h-10 cursor-pointer px-4 text-xs font-semibold disabled:opacity-50"
-            >
-              {busy ? 'Creating shipment…' : 'Book carrier'}
-            </button>
+            {canManage && (
+              <button
+                type="button"
+                disabled={busy}
+                onClick={onCreateShipment}
+                className="bg-rewear-accent text-rewear-text min-h-10 cursor-pointer px-4 text-xs font-semibold disabled:opacity-50"
+              >
+                {busy ? 'Creating shipment…' : 'Book carrier'}
+              </button>
+            )}
             <a
               href={`/demo/shipper?rw=${encodeURIComponent(order.orderCode)}`}
               target="_blank"

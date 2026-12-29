@@ -34,6 +34,8 @@ export function SellerDashboardPage() {
     shopDescription,
     shopId,
     shopLogo,
+    accountSubtitle,
+    permissions,
     permissionsPending,
     canAccessTab,
     myProductsQuery,
@@ -60,12 +62,15 @@ export function SellerDashboardPage() {
     myProductsQuery.error.response?.status === 403;
   const lockedNavs: Partial<Record<SellerNavKey, boolean>> = permissionsPending
     ? {}
-    : Object.fromEntries(
-        (Object.keys(SELLER_TAB_PERMISSIONS) as SellerNavKey[]).map((key) => [
-          key,
-          !canAccessTab(key),
-        ]),
-      );
+    : {
+        overview: !canAccessTab('orders') && !canAccessTab('funds'),
+        ...Object.fromEntries(
+          (Object.keys(SELLER_TAB_PERMISSIONS) as SellerNavKey[]).map((key) => [
+            key,
+            !canAccessTab(key),
+          ]),
+        ),
+      };
   const activeTabRestricted =
     activeTab !== 'overview' &&
     Boolean(SELLER_TAB_PERMISSIONS[activeTab]) &&
@@ -158,9 +163,12 @@ export function SellerDashboardPage() {
       shopId={shopId}
       shopName={shopName}
       shopLogo={shopLogo}
+      accountSubtitle={accountSubtitle}
       lockedNavs={lockedNavs}
+      hiddenNavs={isOwner ? [] : ['returns', 'funds']}
     >
-      {permissionsPending && SELLER_TAB_PERMISSIONS[activeTab] ? (
+      {permissionsPending &&
+      (activeTab === 'overview' || SELLER_TAB_PERMISSIONS[activeTab]) ? (
         <p className="text-rewear-muted" role="status">
           Checking permissions…
         </p>
@@ -198,6 +206,7 @@ export function SellerDashboardPage() {
             shopName={shopName}
             enabled={enabled}
             canViewOrders={canAccessTab('orders')}
+            canViewReturns={canAccessTab('returns')}
             canViewFunds={canAccessTab('funds')}
             onNavigate={(tab, nextFilter, orderId) => {
               if (nextFilter) setOrderFilter(nextFilter);
@@ -258,6 +267,10 @@ export function SellerDashboardPage() {
           key={`${shopId}-${orderFilter}-${selectedOrderId}`}
           shopId={shopId}
           enabled={enabled}
+          canManage={
+            isOwner ||
+            (!permissionsPending && permissions.includes('order.update'))
+          }
           initialFilter={orderFilter}
           initialOrderId={selectedOrderId}
         />
@@ -266,7 +279,14 @@ export function SellerDashboardPage() {
       ) : activeTab === 'funds' ? (
         <SellerFundsSection key={shopId} shopId={shopId} enabled={enabled} />
       ) : activeTab === 'reviews' ? (
-        <SellerReviewsSection shopId={shopId} enabled={enabled} />
+        <SellerReviewsSection
+          shopId={shopId}
+          enabled={enabled}
+          canReply={
+            isOwner ||
+            (!permissionsPending && permissions.includes('rating.reply'))
+          }
+        />
       ) : activeTab === 'messages' ? (
         <div className="flex h-[calc(100dvh-11rem)] min-h-[520px] flex-col">
           <MessageWorkspace side="SHOP" shopId={shopId} />

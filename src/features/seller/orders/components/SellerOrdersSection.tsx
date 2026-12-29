@@ -32,12 +32,14 @@ const SHIPMENT_RELEVANT_STATUSES = new Set([
 export function SellerOrdersSection({
   shopId,
   enabled,
+  canManage = true,
   initialFilter = 'all',
   initialOrderId = '',
   onFilterChange,
 }: {
   shopId: string;
   enabled: boolean;
+  canManage?: boolean;
   initialFilter?: SellerOrderFilter;
   initialOrderId?: string;
   onFilterChange?: (next: SellerOrderFilter) => void;
@@ -128,6 +130,7 @@ export function SellerOrdersSection({
             : undefined
         }
         renderRowActions={(order) => {
+          if (!canManage) return null;
           const isBusy = busyId === order.id;
           return (
             <>
@@ -173,6 +176,7 @@ export function SellerOrdersSection({
               shopId={shopId}
               order={order}
               busy={busyId === order.id}
+              canManage={canManage}
               labelUrl={labelLinks[order.id]}
               onCreateShipment={() => void createShipment(order.id)}
               onPrintLabel={() => void printShippingLabel(order.id)}
@@ -195,7 +199,7 @@ export function SellerOrdersSection({
           ) : null
         }
         renderDrawerFooter={(order) =>
-          order.status === 'pending' ? (
+          canManage && order.status === 'pending' ? (
             <div className="border-rewear-border flex items-center justify-end gap-3 border-t px-6 py-4">
               <button
                 type="button"

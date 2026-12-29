@@ -1,5 +1,7 @@
 'use client';
 
+import { useEffect, useState } from 'react';
+
 import { Select } from '@/shared/components/ui/select';
 import type {
   OrderPaymentFilter,
@@ -40,11 +42,21 @@ export function OrderFilterBar({
   searchId = 'order-search',
   className = '',
 }: OrderFilterBarProps) {
+  const [clickSpinning, setClickSpinning] = useState(false);
+
+  useEffect(() => {
+    if (!clickSpinning) return;
+    const timer = window.setTimeout(() => setClickSpinning(false), 500);
+    return () => window.clearTimeout(timer);
+  }, [clickSpinning]);
+
+  const spinning = isRefreshing || clickSpinning;
+
   return (
     <div
       className={`flex flex-col items-stretch justify-between gap-4 md:flex-row md:items-center ${className}`.trim()}
     >
-      <div className="bg-rewear-soft border-rewear-border focus-within:border-rewear-text flex h-11 w-full items-center gap-3 border px-4 transition-colors md:max-w-[420px]">
+      <div className="bg-rewear-soft border-rewear-border focus-within:border-rewear-text flex h-11 w-full min-w-0 flex-1 items-center gap-3 border px-4 transition-colors md:max-w-[360px]">
         <Search
           aria-hidden="true"
           className="text-rewear-muted size-4 shrink-0"
@@ -72,7 +84,7 @@ export function OrderFilterBar({
         )}
       </div>
 
-      <div className="flex flex-wrap items-center gap-3">
+      <div className="flex shrink-0 flex-wrap items-center gap-3 md:flex-nowrap">
         <Select
           aria-label="Filter by payment method"
           value={paymentFilter}
@@ -105,16 +117,19 @@ export function OrderFilterBar({
         {onRefresh && (
           <button
             type="button"
-            onClick={onRefresh}
+            onClick={() => {
+              setClickSpinning(true);
+              onRefresh();
+            }}
             disabled={isRefreshing}
             aria-label="Refresh orders"
             title="Refresh"
-            className="border-rewear-border bg-rewear-surface hover:bg-rewear-soft inline-flex h-11 cursor-pointer items-center gap-2 border px-3 text-sm font-medium transition-colors disabled:opacity-50"
+            className="border-rewear-border bg-rewear-surface hover:bg-rewear-soft inline-flex h-11 shrink-0 cursor-pointer items-center gap-2 border px-3 text-sm font-medium whitespace-nowrap transition-colors disabled:opacity-50"
           >
             <RefreshCw
               size={15}
               aria-hidden="true"
-              className={isRefreshing ? 'animate-spin' : ''}
+              className={spinning ? 'animate-spin' : ''}
             />
             <span className="hidden sm:inline">Refresh</span>
           </button>

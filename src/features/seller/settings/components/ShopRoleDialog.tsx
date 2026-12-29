@@ -5,13 +5,31 @@ import type { ShopRoleControllerList200DataItem } from '@/shared/api/models';
 import {
   Dialog,
   DialogContent,
-  DialogDescription,
   DialogHeader,
   DialogTitle,
 } from '@/shared/components/ui/dialog';
 
+import {
+  ClipboardList,
+  type LucideIcon,
+  MessageSquare,
+  Shield,
+  Shirt,
+  Store,
+} from 'lucide-react';
+
 import { useShopRoleDialog } from '../hooks/use-shop-role-dialog';
-import { PERMISSION_LABELS } from '../utils/seller-permissions.util';
+import {
+  groupPermissions,
+  PERMISSION_LABELS,
+} from '../utils/seller-permissions.util';
+
+const GROUP_ICONS: Record<string, LucideIcon> = {
+  Listings: Shirt,
+  Orders: ClipboardList,
+  'Shop & pickup': Store,
+  'Messages & reviews': MessageSquare,
+};
 
 export function ShopRoleDialog({
   shopId,
@@ -44,6 +62,7 @@ export function ShopRoleDialog({
     >
       <DialogContent
         showCloseButton={false}
+        aria-describedby={undefined}
         className="border-rewear-border bg-rewear-surface max-h-[90dvh] max-w-[520px] overflow-y-auto rounded-none border p-6 sm:max-w-[520px] sm:p-8"
       >
         <div className="flex items-center justify-between">
@@ -59,9 +78,6 @@ export function ShopRoleDialog({
           <DialogTitle className="text-[28px] leading-[34px] font-semibold tracking-[-0.02em]">
             {editingRole ? 'Edit role' : 'Create role'}
           </DialogTitle>
-          <DialogDescription className="text-rewear-muted text-sm">
-            Choose which permissions members with this role receive.
-          </DialogDescription>
         </DialogHeader>
 
         <form onSubmit={handleSubmit} noValidate className="mt-2 space-y-5">
@@ -77,11 +93,17 @@ export function ShopRoleDialog({
                 id="shop-role-name"
                 type="text"
                 maxLength={80}
+                disabled={Boolean(editingRole?.isDefault)}
                 {...register('name', { onChange: clearNameError })}
                 placeholder="e.g. Catalog manager"
-                className="h-6 w-full bg-transparent text-base focus:outline-none"
+                className="h-6 w-full bg-transparent text-base focus:outline-none disabled:cursor-not-allowed disabled:opacity-60"
               />
             </div>
+            {editingRole?.isDefault && (
+              <p className="text-rewear-muted text-xs">
+                Default role names cannot be changed.
+              </p>
+            )}
             {validationError && (
               <p role="alert" className="text-destructive text-xs">
                 {validationError}
@@ -89,24 +111,35 @@ export function ShopRoleDialog({
             )}
           </div>
 
-          <fieldset className="space-y-2">
+          <fieldset className="space-y-4">
             <legend className="text-sm font-semibold">Permissions</legend>
-            <div className="grid gap-1 sm:grid-cols-2">
-              {availablePermissions.map((permission) => (
-                <label
-                  key={permission}
-                  className="flex min-h-11 cursor-pointer items-center gap-2.5 text-sm"
-                >
-                  <input
-                    type="checkbox"
-                    checked={rolePermissions.includes(permission)}
-                    onChange={() => togglePermission(permission)}
-                    className="border-rewear-border size-4"
-                  />
-                  <span>{PERMISSION_LABELS[permission] ?? permission}</span>
-                </label>
-              ))}
-            </div>
+            {groupPermissions(availablePermissions).map((group) => {
+              const Icon = GROUP_ICONS[group.label] ?? Shield;
+              return (
+                <div key={group.label} className="space-y-1">
+                  <p className="text-rewear-muted inline-flex items-center gap-1.5 text-xs font-semibold">
+                    <Icon size={14} aria-hidden="true" />
+                    {group.label}
+                  </p>
+                  <div className="grid gap-1 sm:grid-cols-2">
+                    {group.keys.map((permission) => (
+                      <label
+                        key={permission}
+                        className="flex min-h-10 cursor-pointer items-center gap-2.5 text-sm"
+                      >
+                        <input
+                          type="checkbox"
+                          checked={rolePermissions.includes(permission)}
+                          onChange={() => togglePermission(permission)}
+                          className="border-rewear-border size-4"
+                        />
+                        <span>{PERMISSION_LABELS[permission] ?? permission}</span>
+                      </label>
+                    ))}
+                  </div>
+                </div>
+              );
+            })}
           </fieldset>
 
           {!!mutationError && (

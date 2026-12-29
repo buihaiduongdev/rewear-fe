@@ -2,11 +2,13 @@
 
 import { Suspense } from 'react';
 
-import { useSearchParams } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 
 import { SellerListingEditorPage } from '@/features/seller/listing-editor/components/SellerListingEditorPage';
 import { SellerWorkspaceLayout } from '@/features/seller/workspace/components/SellerWorkspaceLayout';
 import { useShopMemberships } from '@/modules/shop/hooks/use-shop-memberships';
+import { useShopRoleControllerMyPermissions } from '@/shared/api/query-generated/shop-roles/shop-roles';
+import { PermissionDeniedPanel } from '@/shared/components/ui/request-state';
 import { useSession } from 'next-auth/react';
 
 export default function NewListingPage() {
@@ -15,9 +17,8 @@ export default function NewListingPage() {
 
   const memberships = useShopMemberships(enabled, session?.user.id);
 
-  const membership = memberships.data?.data;
-  const activeShop =
-    membership?.memberRole === 'OWNER' ? membership : undefined;
+  const activeShop = memberships.data?.data;
+  const isOwner = activeShop?.memberRole === 'OWNER';
 
   const shopName = activeShop?.shop.name || 'Seller workspace';
   const shopId = activeShop?.shopId || '';
@@ -25,11 +26,26 @@ export default function NewListingPage() {
     (activeShop?.shop as { logoUrl?: string | null } | undefined)?.logoUrl ??
     null;
 
+  const myPermissionsQuery = useShopRoleControllerMyPermissions(shopId, {
+    query: {
+      enabled: Boolean(enabled && shopId && !isOwner),
+      staleTime: 60_000,
+    },
+  });
+  const permissions: string[] = isOwner
+    ? []
+    : ((myPermissionsQuery.data?.data as { permissions?: string[] } | undefined)
+        ?.permissions ?? []);
+  const permissionsPending =
+    Boolean(enabled && shopId && !isOwner) && myPermissionsQuery.isPending;
+
   return (
     <SellerWorkspaceLayout
       activeNav="products"
+      shopId={shopId}
       shopName={shopName}
       shopLogo={shopLogo}
+      hiddenNavs={isOwner ? [] : ['returns', 'funds']}
     >
       {enabled && memberships.isPending ? (
         <div
@@ -64,15 +80,67 @@ export default function NewListingPage() {
             </div>
           }
         >
-          <SellerListingEditorKeyed shopId={shopId} />
+          <SellerListingEditorKeyed
+            shopId={shopId}
+            isOwner={isOwner}
+            permissions={permissions}
+            permissionsPending={permissionsPending}
+          />
         </Suspense>
       )}
     </SellerWorkspaceLayout>
   );
 }
 
-function SellerListingEditorKeyed({ shopId }: { shopId: string }) {
+function SellerListingEditorKeyed({
+  shopId,
+  isOwner,
+  permissions,
+  permissionsPending,
+}: {
+  shopId: string;
+  isOwner: boolean;
+  permissions: string[];
+  permissionsPending: boolean;
+}) {
+  const router = useRouter();
   const searchParams = useSearchParams();
-  const key = searchParams.get('id') ?? 'new';
-  return <SellerListingEditorPage key={key} shopId={shopId} />;
+  const listingId = searchParams.get('id');
+  const isEditing = Boolean(listingId);
+  const requiredPerm = isEditing ? 'product.update' : 'product.create';
+  const requiredLabel = isEditing
+    ? 'Edit & manage listings'
+    : 'Create listings';
+
+  if (shopId && !isOwner && permissionsPending) {
+    return (
+      <p className="text-rewear-muted text-sm" role="status">
+        Checking permissions…
+      </p>
+    );
+  }
+
+  if (shopId && !isOwner && !permissions.includes(requiredPerm)) {
+    return (
+      <PermissionDeniedPanel
+        title={
+          isEditing
+            ? "You don't have access to edit listings"
+            : "You don't have access to create listings"
+        }
+        description="Your current shop role does not include permission for this action. Contact the shop owner if you need access."
+        permissionLabel={requiredLabel}
+        actionLabel="Back to workspace"
+        onAction={() => router.push('/selling')}
+      />
+    );
+  }
+
+  return (
+    <SellerListingEditorPage
+      key={listingId ?? 'new'}
+      shopId={shopId}
+      canSuggestAi={isOwner || permissions.includes('product.create')}
+    />
+  );
 }
