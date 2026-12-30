@@ -243,7 +243,10 @@ describe('AdminProductModerationPage', () => {
       }),
     );
 
-    fireEvent.click(screen.getByRole('tab', { name: 'Active' }));
+    fireEvent.click(
+      screen.getByRole('combobox', { name: 'Moderation status filter' }),
+    );
+    fireEvent.click(screen.getByRole('option', { name: 'Active' }));
     expect(mocks.queueSpy).toHaveBeenLastCalledWith(
       expect.objectContaining({ 'filter.status': ['ACTIVE'] }),
     );

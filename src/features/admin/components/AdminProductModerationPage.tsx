@@ -1,12 +1,12 @@
 'use client';
 
 import { ProductPhoto } from '@/shared/components/marketplace/ProductPhoto';
-import { UnderlineTabs } from '@/shared/components/marketplace/UnderlineTabs';
 import { WorkspaceTableShell } from '@/shared/components/marketplace/WorkspaceTableShell';
 import { Badge } from '@/shared/components/ui/badge';
 import { SearchInput } from '@/shared/components/ui/search-input';
+import { Select } from '@/shared/components/ui/select';
 import { formatCondition, formatPrice } from '@/shared/utils/product';
-import { CheckCircle2 } from 'lucide-react';
+import { CheckCircle2, SlidersHorizontal } from 'lucide-react';
 
 import {
   type ModerationStatusTab,
@@ -64,13 +64,6 @@ export function AdminProductModerationPage() {
         Product moderation
       </h1>
 
-      <UnderlineTabs
-        ariaLabel="Moderation status filter"
-        tabs={STATUS_TABS}
-        activeTab={statusTab}
-        onChange={handleTabChange}
-      />
-
       {feedback && (
         <div
           role="status"
@@ -84,12 +77,30 @@ export function AdminProductModerationPage() {
       <WorkspaceTableShell
         toolbar={
           <>
-            <SearchInput
-              aria-label="Search listings"
-              value={searchInput}
-              onChange={(event) => handleSearchChange(event.target.value)}
-              placeholder="Search by listing title or brand"
-            />
+            <div className="flex flex-1 flex-wrap items-center gap-3">
+              <SearchInput
+                aria-label="Search listings"
+                value={searchInput}
+                onChange={(event) => handleSearchChange(event.target.value)}
+                placeholder="Search by listing title or brand"
+              />
+              <Select
+                aria-label="Moderation status filter"
+                value={statusTab}
+                icon={<SlidersHorizontal size={14} aria-hidden="true" />}
+                wrapperClassName="w-auto"
+                className="h-11 font-semibold"
+                onChange={(event) =>
+                  handleTabChange(event.target.value as ModerationStatusTab)
+                }
+              >
+                {STATUS_TABS.map((tab) => (
+                  <option key={tab.key} value={tab.key}>
+                    {tab.label}
+                  </option>
+                ))}
+              </Select>
+            </div>
             {meta && (
               <p className="text-rewear-muted text-xs font-semibold">
                 {meta.totalItems ?? 0}{' '}

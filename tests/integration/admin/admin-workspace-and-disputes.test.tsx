@@ -224,10 +224,8 @@ describe('Admin workspace, disputes, KYC & COD reconciliation', () => {
       screen.getByRole('button', { name: 'View return shipping details' }),
     ).toBeInTheDocument();
 
-    fireEvent.click(
-      screen.getByRole('button', { name: /Request reconsideration/i }),
-    );
-    fireEvent.change(screen.getByPlaceholderText(/reconsidered/i), {
+    fireEvent.click(screen.getByRole('button', { name: /Appeal ruling/i }));
+    fireEvent.change(screen.getByPlaceholderText(/should be appealed/i), {
       target: { value: 'Shipping fee should also be refunded.' },
     });
     fireEvent.click(screen.getByRole('button', { name: 'Submit appeal' }));
@@ -280,10 +278,9 @@ describe('Admin workspace, disputes, KYC & COD reconciliation', () => {
     fireEvent.click(await screen.findByRole('button', { name: /CASE #1111/i }));
     expect(await screen.findByText(buyerAppeal.reason)).toBeVisible();
     expect(mocks.getDisputeByCase).toHaveBeenCalledWith(detail.id);
-    fireEvent.change(
-      screen.getByPlaceholderText(/State grounds for appealing/i),
-      { target: { value: 'Seller appeal reason.' } },
-    );
+    fireEvent.change(screen.getByPlaceholderText(/should be appealed/i), {
+      target: { value: 'Seller appeal reason.' },
+    });
     fireEvent.click(screen.getByRole('button', { name: 'Submit appeal' }));
     await waitFor(() => {
       expect(
@@ -311,7 +308,9 @@ describe('Admin workspace, disputes, KYC & COD reconciliation', () => {
       await screen.findByRole('button', { name: /CASE #11111111/ }),
     );
     await screen.findByRole('heading', { name: /Order 22222222/i });
-    fireEvent.click(screen.getByRole('tab', { name: 'Appeals', hidden: true }));
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Appeal review', hidden: true }),
+    );
     expect(
       await screen.findByRole('button', {
         name: /CASE #11111111/,
@@ -319,7 +318,7 @@ describe('Admin workspace, disputes, KYC & COD reconciliation', () => {
       }),
     ).toBeInTheDocument();
     expect(
-      (await screen.findAllByText('Appeal under review')).length,
+      (await screen.findAllByText('Appeal review')).length,
     ).toBeGreaterThan(0);
   });
 
@@ -356,7 +355,7 @@ describe('Admin workspace, disputes, KYC & COD reconciliation', () => {
     expect(
       screen.queryByRole('button', { name: 'Execute refund' }),
     ).not.toBeInTheDocument();
-    fireEvent.click(screen.getByRole('tab', { name: 'All', hidden: true }));
+    fireEvent.click(screen.getByRole('button', { name: 'All', hidden: true }));
     fireEvent.click(
       await screen.findByRole('button', { name: 'Execute refund' }),
     );
@@ -394,15 +393,18 @@ describe('Admin workspace, disputes, KYC & COD reconciliation', () => {
     const caseBtn = await screen.findByRole('button', { name: /CASE #1111/i });
     fireEvent.click(caseBtn);
 
+    const addReplyBtn = await screen.findByRole('button', {
+      name: 'Add reply',
+    });
+    fireEvent.click(addReplyBtn);
+
     const replyBox = await screen.findByPlaceholderText(
       /Explain your packing record/i,
     );
     fireEvent.change(replyBox, {
       target: { value: 'Flaw was disclosed in listing photo 3.' },
     });
-    fireEvent.click(
-      screen.getByRole('button', { name: 'Send seller response' }),
-    );
+    fireEvent.click(screen.getByRole('button', { name: 'Send reply' }));
 
     await waitFor(() =>
       expect(mocks.replyToDisputeIssue).toHaveBeenCalledWith(
@@ -424,7 +426,7 @@ describe('Admin workspace, disputes, KYC & COD reconciliation', () => {
     );
   });
 
-  it('lets admin approve a partial refund on an overdue dispute', async () => {
+  it('lets admin approve a full refund on an overdue dispute', async () => {
     const activeDetail = {
       ...sampleDisputeDetail,
       issues: [{ ...sampleDisputeDetail.issues[0], status: 'ACTIVE' as const }],
@@ -446,20 +448,9 @@ describe('Admin workspace, disputes, KYC & COD reconciliation', () => {
     });
     fireEvent.click(ruleBtn);
 
-    const refundAmount = screen.getByRole('textbox', {
-      name: /Partial refund in VND/i,
-    });
-
     fireEvent.change(screen.getByLabelText(/Ruling note/i), {
       target: { value: 'Confirmed undisclosed cuff tear from buyer photos.' },
     });
-    fireEvent.change(refundAmount, { target: { value: '40.000' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Confirm ruling' }));
-    expect(await screen.findByRole('alert')).toHaveTextContent(
-      'using digits only',
-    );
-    expect(mocks.decideDisputeIssue).not.toHaveBeenCalled();
-    fireEvent.change(refundAmount, { target: { value: '40000' } });
     fireEvent.click(screen.getByRole('button', { name: 'Confirm ruling' }));
 
     await waitFor(() =>
@@ -469,7 +460,7 @@ describe('Admin workspace, disputes, KYC & COD reconciliation', () => {
           outcome: 'UPHOLD_CLAIM',
           responsibility: 'SELLER',
           reason: 'Confirmed undisclosed cuff tear from buyer photos.',
-          refundAmount: 40_000,
+          refundAmount: null,
         },
       ),
     );
@@ -588,16 +579,18 @@ describe('Admin workspace, disputes, KYC & COD reconciliation', () => {
       expect(
         screen.queryByRole('option', { name: 'Request clearer info' }),
       ).not.toBeInTheDocument();
-      fireEvent.change(
-        screen.getByPlaceholderText(/Reason shown to the seller/i),
-        { target: { value: 'CCCD verified cleanly.' } },
-      );
       fireEvent.click(screen.getByLabelText('Decision'));
       fireEvent.click(
         screen.getByRole('option', {
           name: outcome === 'APPROVED' ? 'Approve KYC' : 'Reject application',
         }),
       );
+      if (outcome !== 'APPROVED') {
+        fireEvent.change(
+          screen.getByPlaceholderText(/Reason shown to the seller/i),
+          { target: { value: 'CCCD verified cleanly.' } },
+        );
+      }
       fireEvent.click(screen.getByRole('button', { name: 'Submit decision' }));
 
       await waitFor(() =>
@@ -605,7 +598,10 @@ describe('Admin workspace, disputes, KYC & COD reconciliation', () => {
           'aaaa1111-1111-4111-8111-111111111111',
           {
             outcome: outcome === 'STALE' ? 'REJECTED' : outcome,
-            reason: 'CCCD verified cleanly.',
+            reason:
+              outcome === 'APPROVED'
+                ? 'Identity documents verified and approved.'
+                : 'CCCD verified cleanly.',
           },
         ),
       );
@@ -655,7 +651,7 @@ it('attaches an existing GHN return waybill without parcel data', async () => {
   fireEvent.change(screen.getByLabelText('Waybill / tracking code'), {
     target: { value: ' GHN-RET-123 ' },
   });
-  fireEvent.click(screen.getByRole('button', { name: 'Issue label' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Save waybill' }));
   await waitFor(() =>
     expect(mocks.createReturnLabel).toHaveBeenCalledWith(
       sampleDisputeDetail.returns[0].id,
@@ -668,7 +664,7 @@ it('attaches an existing GHN return waybill without parcel data', async () => {
   expect(screen.queryByLabelText('Mode')).not.toBeInTheDocument();
 });
 
-it('creates a GHN return with parcel data and retries against the same return', async () => {
+it('books a GHN return using original shipment parcel and retries against the same return', async () => {
   mocks.createReturnLabel.mockReset();
   mocks.createReturnLabel
     .mockRejectedValueOnce(new Error('GHN booking unavailable'))
@@ -683,26 +679,7 @@ it('creates a GHN return with parcel data and retries against the same return', 
     />,
   );
   expect(screen.getByRole('radio', { name: 'Create with GHN' })).toBeChecked();
-  for (const [label, value] of [
-    ['Weight (g)', '500'],
-    ['Length (cm)', '30'],
-    ['Width (cm)', '20'],
-    ['Height (cm)', '10'],
-  ]) {
-    fireEvent.change(screen.getByLabelText(label), { target: { value } });
-  }
-  const submit = screen.getByRole('button', { name: 'Create GHN waybill' });
-  fireEvent.change(screen.getByLabelText('Length (cm)'), {
-    target: { value: '30.5' },
-  });
-  fireEvent.click(submit);
-  expect(await screen.findByRole('alert')).toHaveTextContent(
-    'Length (cm) must be a whole number between 1 and 200.',
-  );
-  expect(mocks.createReturnLabel).not.toHaveBeenCalled();
-  fireEvent.change(screen.getByLabelText('Length (cm)'), {
-    target: { value: '30' },
-  });
+  const submit = screen.getByRole('button', { name: 'Book carrier' });
   fireEvent.click(submit);
   expect(await screen.findByRole('alert')).toHaveTextContent(
     'GHN booking unavailable',
@@ -711,7 +688,6 @@ it('creates a GHN return with parcel data and retries against the same return', 
   fireEvent.click(submit);
   await waitFor(() => expect(onDone).toHaveBeenCalledOnce());
   const request = {
-    parcel: { weightGrams: 500, lengthCm: 30, widthCm: 20, heightCm: 10 },
     instructions: 'Prepaid return label; hand over parcel within 5 days.',
   };
   expect(mocks.createReturnLabel).toHaveBeenNthCalledWith(

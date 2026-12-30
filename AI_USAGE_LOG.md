@@ -1238,3 +1238,16 @@ Ghi một mục cho mỗi task có dùng AI. Cập nhật liên kết PR/commit 
 - **Cách kiểm chứng:** `pnpm check` đạt 0 lỗi (TypeScript, ESLint); `pnpm test` pass 45/45 suites (266/266 tests); `git diff --check` pass 0 lỗi.
 - **Lỗi hoặc đề xuất sai của AI đã phát hiện:** Phát hiện lỗi `SellerOverviewSection` kẹt chữ loading do query bị tắt vẫn có `isPending = true` trong TanStack Query v5, và lỗi `/selling/new` hardcode `memberRole === 'OWNER'` chặn nhầm nhân viên có quyền tạo/sửa bài đăng.
 - **Minh chứng:** PR #104, branch `fix/seller-rbac-and-ux-polish`.
+
+
+### 2026-12-30 — Hoàn thiện giao diện quản trị người dùng, báo cáo, kiểm duyệt, khiếu nại và biểu mẫu đăng sản phẩm
+
+- **Người thực hiện:** Bùi Hải Dương
+- **Công cụ:** Antigravity
+- **Mục đích và phạm vi:** Chuẩn hóa và tinh gọn trải nghiệm trên các màn hình quản trị (`/admin/users`, `/admin/products`, `/admin/reports`, `/admin/disputes`, `/admin/analytics`), luồng tạo/sửa bài đăng (`/selling/new`) và toàn bộ luồng khiếu nại/hoàn trả đồng bộ giữa Admin, Seller và Buyer.
+- **Prompt chính:** Nối API chi tiết cửa hàng vào ngăn kéo Admin Users, gọn hóa hộp thoại duyệt KYC và màn báo cáo vi phạm (gộp kết quả xử lý vào 1 chọn màu trực quan, hiện ID mục tiêu, khóa khi đã xử lý); sửa lỗi Select bọc trong label bị tự mở lại; chuẩn hóa kiểm tra biểu mẫu đăng sản phẩm theo Zod báo lỗi trực tiếp tại từng trường và tô đỏ tab có lỗi, đổi mục chọn ảnh sang các ô góc chụp trực quan; chuẩn hóa luồng khiếu nại trên cả Admin, Seller và Buyer với bộ lọc 3 nhóm cha–con (`First review`, `Appeal`, `Final`), thanh tiến độ 5 bước, danh sách kèm ảnh sản phẩm, thu gọn `Case details`/`Replies`/`Ruling details`, đơn giản hóa hộp thoại phán quyết và cấp mã hoàn hàng `Book return carrier` tích hợp link `Simulate ↗`.
+- **Đầu ra AI được sử dụng:** Tạo mới `src/modules/disputes/components/` (`DisputeAppealDue.tsx`, `DisputeCaseDetails.tsx`, `DisputeConversationSection.tsx`), cập nhật các màn hình và hook trong `src/features/admin/`, `src/features/seller/`, `src/features/orders/`, `src/modules/disputes/`, `src/shared/components/` và cập nhật các file test tích hợp tương ứng.
+- **Phần tự làm hoặc đã chỉnh sửa:** Trực tiếp kiểm thử từng màn hình trên trình duyệt local, góp ý cắt bỏ các phần thông tin thừa/rối mắt, thống nhất thuật ngữ `Appeal` và luồng mô phỏng vận đơn hoàn trên cả 3 vai trò, duyệt toàn bộ thay đổi trước khi mở PR.
+- **Cách kiểm chứng:** `pnpm check` đạt 0 lỗi (TypeScript, ESLint); `pnpm test` pass 45/45 suites (266/266 tests); `git diff --check` pass 0 lỗi.
+- **Lỗi hoặc đề xuất sai của AI đã phát hiện:** Phát hiện lỗi validation form đăng sản phẩm lúc đầu dùng `setError` thủ công bị sót trường khi `categoryId` lỗi, và hiển thị trùng hai mốc hạn khiếu nại/kháng cáo ở trạng thái `Appeal review`; đã chuyển sang dynamic `zodResolver` và gom gọn mốc thời gian theo từng trạng thái.
+- **Minh chứng:** Branch `feat/admin-seller-dispute-and-listing-ux`.

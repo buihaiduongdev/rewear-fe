@@ -62,6 +62,75 @@ export const listingEditorSchema = z
 
 export type ListingFormValues = z.input<typeof listingEditorSchema>;
 
+export function buildListingSubmitSchema(
+  requiredMeasurements: readonly string[] = [],
+  categoryName?: string,
+) {
+  return listingEditorSchema.superRefine((data, ctx) => {
+    if (!data.title.trim()) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['title'],
+        message: 'Enter a title.',
+      });
+    }
+    if (!data.condition.trim()) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['condition'],
+        message: 'Select a condition.',
+      });
+    }
+    if (!data.description.trim()) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['description'],
+        message: 'Enter a description.',
+      });
+    }
+    if (!data.size.trim()) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['size'],
+        message: 'Enter a size.',
+      });
+    }
+    if (!data.brand.trim()) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['brand'],
+        message: 'Enter a brand (or "No brand").',
+      });
+    }
+    if (!data.color.trim()) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['color'],
+        message: 'Enter a color.',
+      });
+    }
+    const price = Number(data.price.trim());
+    if (!data.price.trim() || !Number.isInteger(price) || price <= 0) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['price'],
+        message: 'Enter a valid price greater than 0.',
+      });
+    }
+    for (const key of requiredMeasurements) {
+      const raw = data[key as keyof ListingFormValues];
+      const num = Number(raw?.trim());
+      if (!raw?.trim() || Number.isNaN(num) || num <= 0) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: [key],
+          message: `Required for ${categoryName ?? 'this category'}.`,
+        });
+      }
+    }
+  });
+}
+
 function numStr(value?: number | null) {
   return value === undefined || value === null ? '' : String(value);
 }

@@ -3,9 +3,11 @@
 import {
   canRequestDisputeAppeal,
   DISPUTE_OUTCOME_LABELS,
-  formatIctDateTime,
+  getDisputeOutcomeVariant,
 } from '@/modules/disputes/api';
+import { DisputeAppealDue } from '@/modules/disputes/components/DisputeAppealDue';
 import type { disputeControllerCaseDetail } from '@/shared/api/generated/disputes/disputes';
+import { Badge } from '@/shared/components/ui/badge';
 import { formatPrice } from '@/shared/utils/product';
 
 type DisputeDetailData = Awaited<
@@ -34,6 +36,7 @@ export function SellerReturnRulingCard({
   isAppealing: boolean;
   onSubmitAppeal: (decisionId: string) => void;
 }) {
+  const effectiveOutcome = decision.finalOutcome ?? decision.outcome;
   const refundAmount = decision.finalRefundAmount ?? decision.refundAmount;
   const isSellerAccepted = decision.decidedAt === decision.appealUntil;
   const canAppeal = canRequestDisputeAppeal(
@@ -47,13 +50,18 @@ export function SellerReturnRulingCard({
   return (
     <div className="border-rewear-border space-y-3 border bg-[#F9F9FB] p-4 text-sm">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="font-semibold">
-          {isSellerAccepted
-            ? (decision.finalOutcome ?? decision.outcome) === 'REQUIRE_RETURN'
-              ? 'Seller accepted · Return & refund'
-              : 'Seller accepted · Full refund'
-            : `Admin ruling: ${DISPUTE_OUTCOME_LABELS[decision.finalOutcome ?? decision.outcome]}`}
-        </span>
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="font-semibold">
+            {isSellerAccepted ? 'Seller accepted' : 'Admin ruling'}
+          </span>
+          <Badge variant={getDisputeOutcomeVariant(effectiveOutcome)}>
+            {isSellerAccepted
+              ? effectiveOutcome === 'REQUIRE_RETURN'
+                ? 'Return & refund'
+                : 'Full refund'
+              : DISPUTE_OUTCOME_LABELS[effectiveOutcome]}
+          </Badge>
+        </div>
         {refundAmount != null && (
           <span className="font-bold tabular-nums">
             {formatPrice(refundAmount)}
@@ -64,14 +72,18 @@ export function SellerReturnRulingCard({
         {decision.finalReason ?? decision.reason}
       </p>
 
+      {issueStatus === 'AWAITING_APPEAL' &&
+        !isSellerAccepted &&
+        !decision.finalizedAt && (
+          <DisputeAppealDue appealUntil={decision.appealUntil} />
+        )}
+
       {appeals.map((appeal) => (
         <div
           key={appeal.id}
           className="border-rewear-border space-y-1 border-t pt-3"
         >
-          <p className="font-semibold">
-            Reconsideration requested ({appeal.party})
-          </p>
+          <p className="font-semibold">Appeal filed by {appeal.party}</p>
           <p>{appeal.reason}</p>
         </div>
       ))}
@@ -84,22 +96,21 @@ export function SellerReturnRulingCard({
           }}
         >
           <label className="grid gap-1 text-xs font-semibold">
-            Request reconsideration (due{' '}
-            {formatIctDateTime(decision.appealUntil)})
+            Appeal reason
             <textarea
               rows={2}
               required
               maxLength={2000}
               value={appealReason}
               onChange={(e) => setAppealReason(e.target.value)}
-              placeholder="State grounds for appealing this ruling…"
-              className="border-rewear-border rounded-lg border bg-white p-2 font-normal"
+              placeholder="Explain why the ruling should be appealed…"
+              className="border-rewear-border focus:border-rewear-text rounded-none border bg-white p-2 font-normal outline-none"
             />
           </label>
           <button
             type="submit"
             disabled={isAppealing || !appealReason.trim()}
-            className="border-rewear-text min-h-11 rounded-lg border px-4 text-xs font-semibold disabled:opacity-50"
+            className="border-rewear-text min-h-10 cursor-pointer rounded-none border px-4 text-xs font-semibold disabled:cursor-not-allowed disabled:opacity-50"
           >
             {isAppealing ? 'Submitting…' : 'Submit appeal'}
           </button>

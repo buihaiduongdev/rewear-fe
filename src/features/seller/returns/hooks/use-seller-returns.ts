@@ -3,8 +3,11 @@
 import { useState } from 'react';
 
 import {
+  DISPUTE_QUEUE_FILTERS,
   type DisputeCaseView,
+  type DisputeQueueFilter,
   getDisputeEvidenceUrl,
+  matchesDisputeQueueFilter,
 } from '@/modules/disputes/api';
 import { getApiErrorMessage } from '@/shared/api/api-error';
 import {
@@ -20,8 +23,6 @@ import { usePrivateImageLightbox } from '@/shared/hooks/use-private-image-lightb
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { parseAsStringLiteral, useQueryState } from 'nuqs';
 
-const RETURN_FILTER_TABS = ['ALL', 'OPEN', 'CLOSED'] as const;
-
 export function useSellerReturns({
   shopId,
   enabled,
@@ -31,7 +32,7 @@ export function useSellerReturns({
 }) {
   const [filter, setFilter] = useQueryState(
     'returnFilter',
-    parseAsStringLiteral(RETURN_FILTER_TABS).withDefault('ALL'),
+    parseAsStringLiteral(DISPUTE_QUEUE_FILTERS).withDefault('ALL'),
   );
   const [selectedCase, setSelectedCase] = useState<DisputeCaseView | null>(
     null,
@@ -39,6 +40,7 @@ export function useSellerReturns({
   const [page, setPage] = useState(1);
   const [limit, setLimitState] = useState(10);
   const [search, setSearchState] = useState('');
+  const [replyIssueId, setReplyIssueId] = useState<string | null>(null);
   const [replyText, setReplyText] = useState('');
   const [replyFiles, setReplyFiles] = useState<File[]>([]);
   const [appealReason, setAppealReason] = useState('');
@@ -65,7 +67,7 @@ export function useSellerReturns({
   const cases = (listQuery.data?.data ?? []) as unknown as DisputeCaseView[];
   const query = search.trim().toLowerCase();
   const filteredCases = cases.filter((c) => {
-    if (filter !== 'ALL' && c.state !== filter) return false;
+    if (!matchesDisputeQueueFilter(c, filter, renderedAt)) return false;
     if (!query) return true;
     const haystack = [
       c.orderCode ?? '',
@@ -84,7 +86,7 @@ export function useSellerReturns({
     safePage * limit,
   );
 
-  const handleFilterChange = (next: (typeof RETURN_FILTER_TABS)[number]) => {
+  const handleFilterChange = (next: DisputeQueueFilter) => {
     void setFilter(next);
     setPage(1);
   };
@@ -115,6 +117,7 @@ export function useSellerReturns({
       });
     },
     onSuccess: async () => {
+      setReplyIssueId(null);
       setReplyText('');
       setReplyFiles([]);
       setActionError('');
@@ -192,6 +195,7 @@ export function useSellerReturns({
 
   const selectCase = (item: DisputeCaseView | null) => {
     setSelectedCase(item);
+    setReplyIssueId(null);
     setActionError('');
   };
 
@@ -234,6 +238,8 @@ export function useSellerReturns({
     isDetailPending: detailQuery.isPending,
     isDetailError: detailQuery.isError,
     refetchDetail: () => void detailQuery.refetch(),
+    replyIssueId,
+    setReplyIssueId,
     replyText,
     setReplyText,
     replyFiles,

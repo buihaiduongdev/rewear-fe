@@ -13,18 +13,19 @@ import { UnderlineTabs } from '@/shared/components/marketplace/UnderlineTabs';
 import { WorkspaceTableShell } from '@/shared/components/marketplace/WorkspaceTableShell';
 import { Badge } from '@/shared/components/ui/badge';
 import { Button } from '@/shared/components/ui/button';
+import { CopyButton } from '@/shared/components/ui/copy-button';
 import {
   Dialog,
   DialogContent,
-  DialogDescription,
   DialogHeader,
   DialogTitle,
 } from '@/shared/components/ui/dialog';
 import { PrivateReceiptPreview } from '@/shared/components/ui/private-receipt-preview';
 import { SearchInput } from '@/shared/components/ui/search-input';
+import { Select } from '@/shared/components/ui/select';
 import { Textarea } from '@/shared/components/ui/textarea';
 import { formatVietnamDateTime } from '@/shared/utils/date';
-import { ExternalLink } from 'lucide-react';
+import { ExternalLink, ShieldAlert, ShieldCheck } from 'lucide-react';
 
 import {
   type AdminReportTab,
@@ -33,7 +34,6 @@ import {
 
 const REPORT_TABS: { key: AdminReportTab; label: string }[] = [
   { key: 'OPEN', label: 'Open' },
-  { key: 'IN_REVIEW', label: 'In review' },
   { key: 'RESOLVED', label: 'Resolved' },
   { key: 'ALL', label: 'All' },
 ];
@@ -78,9 +78,6 @@ export function AdminReportsPage() {
     setAction,
     reason,
     setReason,
-    adminNote,
-    setAdminNote,
-    claimReport,
     isClaiming,
     resolveReport,
     isResolving,
@@ -206,14 +203,12 @@ export function AdminReportsPage() {
           if (!open && !isClaiming && !isResolving) setSelectedId(null);
         }}
       >
-        <DialogContent className="border-rewear-border max-h-[90dvh] max-w-xl overflow-y-auto border">
+        <DialogContent
+          aria-describedby={undefined}
+          className="border-rewear-border max-h-[90dvh] max-w-xl overflow-y-auto border"
+        >
           <DialogHeader>
             <DialogTitle>Violation report</DialogTitle>
-            <DialogDescription>
-              {detail
-                ? `${detail.target.type === 'PRODUCT' ? 'Product' : 'Shop'} · ${detail.target.label}`
-                : 'Loading report details…'}
-            </DialogDescription>
           </DialogHeader>
 
           {detailQuery.isPending ? (
@@ -244,6 +239,17 @@ export function AdminReportsPage() {
                   )}
                 </div>
                 <div className="flex items-center justify-between gap-2">
+                  <span className="text-rewear-muted">Target ID</span>
+                  <span className="inline-flex items-center gap-1 font-mono font-medium">
+                    <span>{detail.target.id}</span>
+                    <CopyButton
+                      value={detail.target.id}
+                      label="target ID"
+                      className="h-5 w-5"
+                    />
+                  </span>
+                </div>
+                <div className="flex items-center justify-between gap-2">
                   <span className="text-rewear-muted">Reason</span>
                   <span className="font-semibold">
                     {formatReason(detail.reason)}
@@ -265,13 +271,12 @@ export function AdminReportsPage() {
                     {formatVietnamDateTime(detail.createdAt)}
                   </span>
                 </div>
-              </div>
-
-              <div className="space-y-1">
-                <p className="text-xs font-semibold">Description</p>
-                <p className="border-rewear-border border p-3 text-xs leading-5 whitespace-pre-wrap">
-                  {detail.description}
-                </p>
+                <div className="border-rewear-border space-y-1 border-t pt-2.5">
+                  <p className="text-rewear-muted">Description</p>
+                  <p className="leading-5 whitespace-pre-wrap">
+                    {detail.description}
+                  </p>
+                </div>
               </div>
 
               {detail.evidence.length > 0 && (
@@ -295,15 +300,19 @@ export function AdminReportsPage() {
                 </div>
               )}
 
-              {detail.resolution ? (
+              {detail.resolution || detail.status === 'RESOLVED' ? (
                 <div className="border-rewear-border bg-rewear-soft/40 space-y-1.5 border p-4 text-xs">
                   <p className="font-semibold">
-                    Resolution: {detail.resolution.outcome} (
-                    {formatReason(detail.resolution.action)})
+                    Resolution:{' '}
+                    {detail.resolution
+                      ? `${detail.resolution.outcome} (${formatReason(detail.resolution.action)})`
+                      : 'Resolved'}
                   </p>
-                  <p className="text-rewear-muted">
-                    {detail.resolution.reason}
-                  </p>
+                  {detail.resolution?.reason && (
+                    <p className="text-rewear-muted">
+                      {detail.resolution.reason}
+                    </p>
+                  )}
                   {detail.adminNote && (
                     <p className="text-rewear-muted">
                       Admin note: {detail.adminNote}
@@ -312,17 +321,6 @@ export function AdminReportsPage() {
                 </div>
               ) : (
                 <div className="border-rewear-border space-y-4 border-t pt-4">
-                  {detail.status === 'OPEN' && (
-                    <Button
-                      type="button"
-                      variant="outline"
-                      disabled={isClaiming || isResolving}
-                      onClick={() => claimReport(detail.id)}
-                    >
-                      {isClaiming ? 'Claiming…' : 'Claim for review'}
-                    </Button>
-                  )}
-
                   <form
                     onSubmit={(e) => {
                       e.preventDefault();
@@ -331,50 +329,55 @@ export function AdminReportsPage() {
                     }}
                     className="space-y-3"
                   >
-                    <div className="grid gap-3 sm:grid-cols-2">
-                      <label className="grid gap-1 text-xs font-semibold">
-                        Outcome
-                        <select
-                          value={outcome}
-                          onChange={(e) => {
-                            const next = e.target
-                              .value as ReportControllerResolveBodyOutcome;
-                            setOutcome(next);
-                            if (next === 'DISMISSED') setAction('NONE');
-                          }}
-                          className="border-rewear-border h-10 border bg-white px-3 text-sm font-normal"
-                        >
-                          <option value="CONFIRMED">Confirmed</option>
-                          <option value="DISMISSED">Dismissed</option>
-                        </select>
-                      </label>
-                      <label className="grid gap-1 text-xs font-semibold">
-                        Action
-                        <select
-                          value={outcome === 'DISMISSED' ? 'NONE' : action}
-                          disabled={outcome === 'DISMISSED'}
-                          onChange={(e) =>
-                            setAction(
-                              e.target
-                                .value as ReportControllerResolveBodyAction,
-                            )
-                          }
-                          className="border-rewear-border h-10 border bg-white px-3 text-sm font-normal disabled:opacity-50"
-                        >
-                          <option value="NONE">No action</option>
-                          {detail.target.type === 'PRODUCT' && (
-                            <option value="SUSPEND_PRODUCT">
-                              Suspend product
-                            </option>
-                          )}
-                          {detail.target.type === 'SHOP' && (
-                            <option value="DEACTIVATE_SHOP">
-                              Deactivate shop
-                            </option>
-                          )}
-                        </select>
-                      </label>
-                    </div>
+                    <label className="grid gap-1.5 text-xs font-semibold">
+                      Decision
+                      <Select
+                        icon={
+                          outcome === 'CONFIRMED' ? (
+                            <ShieldAlert
+                              size={14}
+                              aria-hidden="true"
+                              className="text-destructive"
+                            />
+                          ) : (
+                            <ShieldCheck
+                              size={14}
+                              aria-hidden="true"
+                              className="text-[#4d7c0f]"
+                            />
+                          )
+                        }
+                        value={`${outcome}:${outcome === 'DISMISSED' ? 'NONE' : action}`}
+                        onChange={(e) => {
+                          const [nextOutcome, nextAction] =
+                            e.target.value.split(':') as [
+                              ReportControllerResolveBodyOutcome,
+                              ReportControllerResolveBodyAction,
+                            ];
+                          setOutcome(nextOutcome);
+                          setAction(nextAction);
+                        }}
+                        className={`rounded-none bg-white font-normal ${
+                          outcome === 'CONFIRMED'
+                            ? 'border-destructive/50'
+                            : 'border-rewear-accent'
+                        }`}
+                      >
+                        <option value="DISMISSED:NONE">
+                          Dismiss report (no violation)
+                        </option>
+                        {detail.target.type === 'PRODUCT' && (
+                          <option value="CONFIRMED:SUSPEND_PRODUCT">
+                            Confirm violation (suspend product)
+                          </option>
+                        )}
+                        {detail.target.type === 'SHOP' && (
+                          <option value="CONFIRMED:DEACTIVATE_SHOP">
+                            Confirm violation (deactivate shop)
+                          </option>
+                        )}
+                      </Select>
+                    </label>
                     <label className="grid gap-1 text-xs font-semibold">
                       Resolution reason (min 3 characters)
                       <Textarea
@@ -382,15 +385,7 @@ export function AdminReportsPage() {
                         onChange={(e) => setReason(e.target.value)}
                         placeholder="Explain the moderation decision…"
                         rows={2}
-                      />
-                    </label>
-                    <label className="grid gap-1 text-xs font-semibold">
-                      Internal note (optional)
-                      <Textarea
-                        value={adminNote}
-                        onChange={(e) => setAdminNote(e.target.value)}
-                        placeholder="Optional internal note…"
-                        rows={2}
+                        className="rounded-none"
                       />
                     </label>
 

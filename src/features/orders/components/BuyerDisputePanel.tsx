@@ -4,6 +4,7 @@ import {
   canRequestDisputeAppeal,
   type DisputeIssueView,
 } from '@/modules/disputes/api';
+import { DisputeConversationSection } from '@/modules/disputes/components/DisputeConversationSection';
 import { DisputeEvidenceList } from '@/modules/disputes/components/DisputeEvidenceList';
 import {
   Dialog,
@@ -16,7 +17,6 @@ import { PrivateImageLightboxDialog } from '@/shared/components/ui/private-recei
 
 import { useBuyerDisputePanel } from '../hooks/use-buyer-dispute-panel';
 import { AppealDecisionDialog } from './AppealDecisionDialog';
-import { BuyerDisputeConversation } from './BuyerDisputeConversation';
 import { BuyerReturnLabelDialog } from './BuyerDisputeDialogs';
 import { BuyerDisputeFrame } from './BuyerDisputeFrame';
 import { BuyerDisputeIssueSummary } from './BuyerDisputeIssueSummary';
@@ -155,6 +155,9 @@ export function BuyerDisputePanel({
                     <BuyerDisputeIssueSummary
                       issue={issue}
                       caseId={detail.id}
+                      paymentMethod={
+                        (detail as { paymentMethod?: string }).paymentMethod
+                      }
                       action={
                         !activeIssue && issue.status === 'ACTIVE' ? (
                           <button
@@ -205,12 +208,15 @@ export function BuyerDisputePanel({
                 )}
 
                 <div className="pt-5">
-                  <BuyerDisputeConversation
+                  <DisputeConversationSection
                     orderId={orderId}
-                    issueMessages={issueMessages}
+                    messages={issueMessages}
                     evidence={detail.evidence}
                     canReply={issue.status === 'ACTIVE'}
                     replyOpen={replyIssueId === issue.id}
+                    idPrefix={`buyer-dispute-reply-${issue.id}`}
+                    noteLabel="Additional note"
+                    placeholder="Share any clarification or follow-up details for the reviewer…"
                     replyText={replyText}
                     replyFiles={replyFiles}
                     replyError={replyError}

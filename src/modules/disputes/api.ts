@@ -35,6 +35,8 @@ export interface DisputeIssueView {
   caseId: string;
   productId: string;
   productTitle?: string;
+  productCoverUrl?: string | null;
+  itemPrice?: number;
   kind: DisputeKind;
   description: string;
   mediaIds: string[];
@@ -45,7 +47,106 @@ export interface DisputeIssueView {
   extendedAt: string | null;
   extensionReason: string | null;
   reviewOverdue: boolean;
+  sellerReplied?: boolean;
   createdAt: string;
+}
+
+export function isWaitingForSellerReply(
+  issue: Pick<DisputeIssueView, 'status' | 'sellerReplied' | 'sellerRespondBy'>,
+  nowMs: number,
+): boolean {
+  return (
+    issue.status === 'ACTIVE' &&
+    issue.sellerReplied === false &&
+    nowMs <= Date.parse(issue.sellerRespondBy)
+  );
+}
+
+export const DISPUTE_QUEUE_FILTERS = [
+  'ALL',
+  'FIRST_REVIEW',
+  'READY_TO_RULE',
+  'WAITING_SELLER',
+  'OVERDUE',
+  'APPEAL_GROUP',
+  'AWAITING_APPEAL',
+  'APPEAL_REVIEW',
+  'FINAL_GROUP',
+  'AWAITING_EXECUTION',
+  'RESOLVED_REFUND',
+  'RESOLVED_NO_REFUND',
+] as const;
+
+export type DisputeQueueFilter = (typeof DISPUTE_QUEUE_FILTERS)[number];
+
+export const DISPUTE_FILTER_GROUPS = [
+  {
+    key: 'first-review',
+    label: 'First review',
+    value: 'FIRST_REVIEW' as DisputeQueueFilter,
+    items: [
+      ['WAITING_SELLER', 'Waiting seller'],
+      ['READY_TO_RULE', 'Ready to rule'],
+      ['OVERDUE', 'Overdue'],
+    ] as readonly (readonly [DisputeQueueFilter, string])[],
+  },
+  {
+    key: 'appeal',
+    label: 'Appeal',
+    value: 'APPEAL_GROUP' as DisputeQueueFilter,
+    items: [
+      ['AWAITING_APPEAL', 'Awaiting appeal'],
+      ['APPEAL_REVIEW', 'Appeal review'],
+    ] as readonly (readonly [DisputeQueueFilter, string])[],
+  },
+  {
+    key: 'final',
+    label: 'Final',
+    value: 'FINAL_GROUP' as DisputeQueueFilter,
+    items: [
+      ['AWAITING_EXECUTION', 'Return / Refund'],
+      ['RESOLVED_REFUND', 'Refunded'],
+      ['RESOLVED_NO_REFUND', 'No refund'],
+    ] as readonly (readonly [DisputeQueueFilter, string])[],
+  },
+] as const;
+
+export function matchesDisputeQueueFilter(
+  item: DisputeCaseView,
+  filter: DisputeQueueFilter,
+  nowMs: number,
+): boolean {
+  if (filter === 'ALL') return true;
+  if (filter === 'FIRST_REVIEW') {
+    return item.issues.some((issue) => issue.status === 'ACTIVE');
+  }
+  if (filter === 'READY_TO_RULE') {
+    return item.issues.some(
+      (issue) =>
+        issue.status === 'ACTIVE' && !isWaitingForSellerReply(issue, nowMs),
+    );
+  }
+  if (filter === 'WAITING_SELLER') {
+    return item.issues.some((issue) => isWaitingForSellerReply(issue, nowMs));
+  }
+  if (filter === 'OVERDUE') {
+    return item.issues.some((issue) => issue.reviewOverdue);
+  }
+  if (filter === 'APPEAL_GROUP') {
+    return item.issues.some(
+      (issue) =>
+        issue.status === 'AWAITING_APPEAL' || issue.status === 'APPEAL_REVIEW',
+    );
+  }
+  if (filter === 'FINAL_GROUP') {
+    return item.issues.some(
+      (issue) =>
+        issue.status === 'AWAITING_EXECUTION' ||
+        issue.status === 'RESOLVED_REFUND' ||
+        issue.status === 'RESOLVED_NO_REFUND',
+    );
+  }
+  return item.issues.some((issue) => issue.status === filter);
 }
 
 export interface DisputeMessageView {
@@ -106,6 +207,8 @@ export interface DisputeCaseView {
   id: string;
   orderId: string;
   orderCode?: string;
+  shopName?: string;
+  paymentMethod?: string;
   buyerId: string;
   shopId: string;
   state: DisputeCaseState;
@@ -115,18 +218,14 @@ export interface DisputeCaseView {
 
 export type ReturnLabelInput = {
   instructions?: string;
-} & (
-  | { waybillCode: string; parcel?: never }
-  | {
-      waybillCode?: never;
-      parcel: {
-        weightGrams: number;
-        lengthCm: number;
-        widthCm: number;
-        heightCm: number;
-      };
-    }
-);
+  waybillCode?: string;
+  parcel?: {
+    weightGrams: number;
+    lengthCm: number;
+    widthCm: number;
+    heightCm: number;
+  };
+};
 
 export const DISPUTE_KIND_LABELS: Record<DisputeKind, string> = {
   WRONG_ITEM: 'Wrong item',
@@ -137,11 +236,11 @@ export const DISPUTE_KIND_LABELS: Record<DisputeKind, string> = {
 
 export const DISPUTE_ISSUE_STATUS_LABELS: Record<DisputeIssueState, string> = {
   ACTIVE: 'Under review',
-  AWAITING_APPEAL: 'Decision issued · Appeal window',
-  APPEAL_REVIEW: 'Appeal under review',
-  AWAITING_EXECUTION: 'Awaiting return / refund',
-  RESOLVED_NO_REFUND: 'Closed · No refund',
-  RESOLVED_REFUND: 'Resolved · Refunded',
+  AWAITING_APPEAL: 'Awaiting appeal',
+  APPEAL_REVIEW: 'Appeal review',
+  AWAITING_EXECUTION: 'Return / Refund',
+  RESOLVED_NO_REFUND: 'No refund',
+  RESOLVED_REFUND: 'Refunded',
 };
 
 export const DISPUTE_ISSUE_STATUS_DESCRIPTIONS: Record<
@@ -149,11 +248,11 @@ export const DISPUTE_ISSUE_STATUS_DESCRIPTIONS: Record<
   string
 > = {
   ACTIVE:
-    'The seller is responding to your report and an admin is reviewing the submitted evidence.',
+    'Seller has 1 business day to reply or accept; admin issues the first ruling within 3 business days.',
   AWAITING_APPEAL:
-    'An initial ruling has been issued. Either party can submit an appeal within 2 business days before it becomes final.',
+    'An initial ruling has been issued. Either party can submit 1 appeal within 2 business days before it becomes final.',
   APPEAL_REVIEW:
-    'An appeal has been submitted and an admin is conducting the final review.',
+    'An appeal has been submitted. Admin conducts the final review within 2 business days.',
   AWAITING_EXECUTION:
     'The ruling is final. Complete the return handover (if required) or wait for the refund to be processed.',
   RESOLVED_NO_REFUND:
@@ -183,10 +282,24 @@ export function getDisputeIssueStatusVariant(
 }
 
 export const DISPUTE_OUTCOME_LABELS: Record<DisputeDecisionOutcome, string> = {
-  UPHOLD_CLAIM: 'Approve refund (no return)',
-  REQUIRE_RETURN: 'Require return before refund',
-  REJECT_CLAIM: 'Reject claim',
+  UPHOLD_CLAIM: 'Full refund',
+  REQUIRE_RETURN: 'Return & refund',
+  REJECT_CLAIM: 'Rejected',
 };
+
+export function getDisputeOutcomeVariant(
+  outcome: DisputeDecisionOutcome,
+): 'success' | 'warning' | 'destructive' {
+  switch (outcome) {
+    case 'UPHOLD_CLAIM':
+      return 'success';
+    case 'REQUIRE_RETURN':
+      return 'warning';
+    case 'REJECT_CLAIM':
+    default:
+      return 'destructive';
+  }
+}
 
 export const DISPUTE_RESPONSIBILITY_LABELS: Record<
   DisputeResponsibility,
@@ -221,6 +334,8 @@ export function canRequestDisputeAppeal(
   party: DisputeParty,
   now: number,
 ) {
+  if (party === 'SELLER' && decision.outcome === 'REJECT_CLAIM') return false;
+  if (party === 'BUYER' && decision.outcome === 'UPHOLD_CLAIM') return false;
   return (
     (status === 'AWAITING_APPEAL' || status === 'APPEAL_REVIEW') &&
     !decision.finalizedAt &&

@@ -13,11 +13,19 @@ export function SellerKycPage() {
   const memberships = useShopMemberships(enabled, userId);
   const membership = memberships.data?.data;
   const shop = membership?.memberRole === 'OWNER' ? membership.shop : undefined;
+  const shopLogo =
+    (shop as { logoUrl?: string | null } | undefined)?.logoUrl ?? null;
+  const accountSubtitle = shop
+    ? ['Owner', session?.user.email].filter(Boolean).join('\n')
+    : undefined;
 
   return (
     <SellerWorkspaceLayout
       activeNav="settings"
+      shopId={shop?.id}
       shopName={shop?.name ?? 'Seller workspace'}
+      shopLogo={shopLogo}
+      accountSubtitle={accountSubtitle}
     >
       <div className="mx-auto max-w-[960px] space-y-6">
         <h1 className="text-[28px] leading-[36px] font-semibold">

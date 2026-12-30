@@ -178,6 +178,7 @@ function Select({
         <div
           id={listboxId}
           role="listbox"
+          onClick={(event) => event.stopPropagation()}
           className="border-rewear-border bg-rewear-surface text-rewear-text absolute top-full left-0 z-50 mt-1 max-h-64 w-full min-w-[180px] space-y-0.5 overflow-y-auto border p-1 shadow-lg"
         >
           {options.map((opt) => {
@@ -189,7 +190,11 @@ function Select({
                 role="option"
                 aria-selected={isSelected}
                 disabled={opt.disabled}
-                onClick={() => handleSelect(opt.value)}
+                onClick={(event) => {
+                  event.stopPropagation();
+                  event.preventDefault();
+                  handleSelect(opt.value);
+                }}
                 className={cn(
                   'text-rewear-text hover:bg-rewear-soft flex w-full cursor-pointer items-center justify-between gap-3 px-3 py-2 text-left text-sm transition outline-none disabled:cursor-not-allowed disabled:opacity-40',
                   isSelected && 'bg-rewear-soft/70 font-semibold',

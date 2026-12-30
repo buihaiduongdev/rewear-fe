@@ -8,46 +8,19 @@ import { useMutation } from '@tanstack/react-query';
 import { useForm, useWatch } from 'react-hook-form';
 import { z } from 'zod';
 
-export const RETURN_PARCEL_FIELDS = [
-  { name: 'weightGrams', label: 'Weight (g)', max: 50000 },
-  { name: 'lengthCm', label: 'Length (cm)', max: 200 },
-  { name: 'widthCm', label: 'Width (cm)', max: 200 },
-  { name: 'heightCm', label: 'Height (cm)', max: 200 },
-] as const;
-
 const returnLabelSchema = z
   .object({
     useExisting: z.boolean(),
     waybillCode: z.string(),
-    weightGrams: z.string(),
-    lengthCm: z.string(),
-    widthCm: z.string(),
-    heightCm: z.string(),
     instructions: z.string().max(1000),
   })
   .superRefine((data, ctx) => {
-    if (data.useExisting) {
-      if (!data.waybillCode.trim()) {
-        ctx.addIssue({
-          code: z.ZodIssueCode.custom,
-          path: ['waybillCode'],
-          message: 'Enter the existing waybill or tracking code.',
-        });
-      }
-      return;
-    }
-
-    for (const { name, label, max } of RETURN_PARCEL_FIELDS) {
-      const rawValue = data[name].trim();
-      const value = Number(rawValue);
-      if (!/^\d+$/.test(rawValue) || value < 1 || value > max) {
-        ctx.addIssue({
-          code: z.ZodIssueCode.custom,
-          path: [name],
-          message: `${label} must be a whole number between 1 and ${max}.`,
-        });
-        return;
-      }
+    if (data.useExisting && !data.waybillCode.trim()) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['waybillCode'],
+        message: 'Enter the existing waybill or tracking code.',
+      });
     }
   });
 
@@ -67,10 +40,6 @@ export function useReturnLabel(id: string, onDone: () => Promise<void>) {
     defaultValues: {
       useExisting: false,
       waybillCode: '',
-      weightGrams: '',
-      lengthCm: '',
-      widthCm: '',
-      heightCm: '',
       instructions: 'Prepaid return label; hand over parcel within 5 days.',
     },
   });
@@ -99,24 +68,11 @@ export function useReturnLabel(id: string, onDone: () => Promise<void>) {
       });
       return;
     }
-    mutation.mutate({
-      parcel: {
-        weightGrams: Number(values.weightGrams),
-        lengthCm: Number(values.lengthCm),
-        widthCm: Number(values.widthCm),
-        heightCm: Number(values.heightCm),
-      },
-      instructions,
-    });
+    mutation.mutate({ instructions });
   });
 
   const validationError =
-    errors.waybillCode?.message ??
-    errors.weightGrams?.message ??
-    errors.lengthCm?.message ??
-    errors.widthCm?.message ??
-    errors.heightCm?.message ??
-    errors.instructions?.message;
+    errors.waybillCode?.message ?? errors.instructions?.message;
 
   const error =
     validationError ||

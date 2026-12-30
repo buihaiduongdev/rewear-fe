@@ -22,45 +22,24 @@ export interface DisputeRulingTarget {
   decision?: DisputeDecisionView;
 }
 
-const disputeDecisionSchema = z
-  .object({
-    outcome: z.custom<DisputeDecisionOutcome>(),
-    responsibility: z.custom<DisputeResponsibility>(),
-    refundAmount: z.string(),
-    reason: z
-      .string()
-      .max(2000, 'Ruling reason must be 2000 characters or less.')
-      .transform((v) => v.trim())
-      .refine((v) => v.length > 0, {
-        message: 'Enter a ruling reason.',
-      }),
-  })
-  .superRefine((data, ctx) => {
-    const amount = data.refundAmount.trim();
-    if (
-      data.outcome !== 'REJECT_CLAIM' &&
-      amount &&
-      (!/^\d+$/.test(amount) ||
-        !Number.isSafeInteger(Number(amount)) ||
-        Number(amount) < 1)
-    ) {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        path: ['refundAmount'],
-        message:
-          'Enter a positive whole amount in VND using digits only, for example 40000.',
-      });
-    }
-  });
+const disputeDecisionSchema = z.object({
+  outcome: z.custom<DisputeDecisionOutcome>(),
+  responsibility: z.custom<DisputeResponsibility>(),
+  reason: z
+    .string()
+    .max(2000, 'Ruling reason must be 2000 characters or less.')
+    .transform((v) => v.trim())
+    .refine((v) => v.length > 0, {
+      message: 'Enter a ruling reason.',
+    }),
+});
 
 type DisputeDecisionFormValues = z.input<typeof disputeDecisionSchema>;
 
 const DEFAULT_REASON_BY_OUTCOME: Record<DisputeDecisionOutcome, string> = {
-  UPHOLD_CLAIM: 'Evidence supports the claim; full refund approved.',
-  REQUIRE_RETURN:
-    'Evidence supports the claim; item must be returned for a full refund.',
-  REJECT_CLAIM:
-    'Evidence does not support the claim; order funds remain with the shop.',
+  UPHOLD_CLAIM: 'Full refund approved.',
+  REQUIRE_RETURN: 'Return required for full refund.',
+  REJECT_CLAIM: 'Claim rejected; funds remain with shop.',
 };
 
 const DEFAULT_FAULT_BY_OUTCOME: Record<
@@ -84,7 +63,6 @@ export function useDisputeDecisionDialog({
     register,
     control,
     setValue,
-    clearErrors,
     handleSubmit,
     formState: { errors, dirtyFields },
   } = useForm<
@@ -99,9 +77,6 @@ export function useDisputeDecisionDialog({
       responsibility:
         target.decision?.responsibility ??
         DEFAULT_FAULT_BY_OUTCOME[initialOutcome],
-      refundAmount: target.decision?.refundAmount
-        ? String(target.decision.refundAmount)
-        : '',
       reason: DEFAULT_REASON_BY_OUTCOME[initialOutcome],
     },
   });
@@ -112,10 +87,6 @@ export function useDisputeDecisionDialog({
   const selectOutcome = (next: DisputeDecisionOutcome) => {
     setValue('outcome', next, { shouldValidate: true });
     setValue('responsibility', DEFAULT_FAULT_BY_OUTCOME[next]);
-    if (next !== 'UPHOLD_CLAIM') {
-      setValue('refundAmount', '');
-      clearErrors('refundAmount');
-    }
     if (!dirtyFields.reason) {
       setValue('reason', DEFAULT_REASON_BY_OUTCOME[next], {
         shouldValidate: true,
@@ -126,13 +97,11 @@ export function useDisputeDecisionDialog({
 
   const mutation = useMutation({
     mutationFn: (values: z.output<typeof disputeDecisionSchema>) => {
-      const amount = values.refundAmount.trim();
       const payload = {
         outcome: values.outcome,
         responsibility: values.responsibility,
         reason: values.reason,
-        refundAmount:
-          values.outcome === 'UPHOLD_CLAIM' && amount ? Number(amount) : null,
+        refundAmount: null,
       };
       return target.mode === 'APPEAL' && target.decision
         ? disputeControllerConcludeAppeal(target.decision.id, payload)
@@ -145,13 +114,7 @@ export function useDisputeDecisionDialog({
     mutation.mutate(values);
   });
 
-  const clearRefundError = () => {
-    clearErrors('refundAmount');
-    mutation.reset();
-  };
-
   const error =
-    errors.refundAmount?.message ??
     errors.reason?.message ??
     (mutation.error ? getApiErrorMessage(mutation.error) : '');
 
@@ -162,7 +125,6 @@ export function useDisputeDecisionDialog({
     isSubmitDisabled: mutation.isPending || !reasonValue.trim(),
     isPending: mutation.isPending,
     error,
-    clearRefundError,
     handleSubmit: onSubmit,
   };
 }

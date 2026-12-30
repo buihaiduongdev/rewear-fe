@@ -31,7 +31,7 @@ export function useAdminReports() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
   const [outcome, setOutcome] =
-    useState<ReportControllerResolveBodyOutcome>('CONFIRMED');
+    useState<ReportControllerResolveBodyOutcome>('DISMISSED');
   const [action, setAction] =
     useState<ReportControllerResolveBodyAction>('NONE');
   const [reason, setReason] = useState('');
@@ -117,13 +117,16 @@ export function useAdminReports() {
       setReason('');
       setAdminNote('');
       await queryClient.invalidateQueries({ queryKey: ['admin-reports'] });
+      await queryClient.invalidateQueries({
+        queryKey: ['admin-report-detail'],
+      });
     },
   });
 
   const openReport = (id: string) => {
     claimMutation.reset();
     resolveMutation.reset();
-    setOutcome('CONFIRMED');
+    setOutcome('DISMISSED');
     setAction('NONE');
     setReason('');
     setAdminNote('');

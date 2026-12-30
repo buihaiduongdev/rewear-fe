@@ -10,10 +10,18 @@ import {
   getDisputeIssueStatusVariant,
 } from '@/modules/disputes/api';
 import { Badge } from '@/shared/components/ui/badge';
-import { ArrowUpRight, Info } from 'lucide-react';
+import { formatPrice } from '@/shared/utils/product';
+import { ArrowUpRight, Info, User } from 'lucide-react';
+
+const PAYMENT_METHOD_LABELS: Record<string, string> = {
+  COD: 'COD',
+  PAYOS: 'PayOS',
+  WALLET: 'Wallet',
+};
 
 export function DisputeIssueHeader({
   issue,
+  paymentMethod,
   caseLabel,
   titleClassName = 'text-base font-semibold',
   productHref,
@@ -25,8 +33,14 @@ export function DisputeIssueHeader({
 }: {
   issue: Pick<
     DisputeIssueView,
-    'kind' | 'productTitle' | 'description' | 'status' | 'reviewOverdue'
+    | 'kind'
+    | 'productTitle'
+    | 'itemPrice'
+    | 'description'
+    | 'status'
+    | 'reviewOverdue'
   >;
+  paymentMethod?: string;
   caseLabel?: string;
   titleClassName?: string;
   productHref?: string;
@@ -96,6 +110,26 @@ export function DisputeIssueHeader({
             )}
           </dd>
         </div>
+        {(issue.itemPrice != null || paymentMethod) && (
+          <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+            <dt className="text-rewear-muted w-24 shrink-0 text-xs">Order</dt>
+            <dd className="text-rewear-text flex flex-wrap items-center gap-x-1.5 font-medium tabular-nums">
+              {issue.itemPrice != null && (
+                <span>{formatPrice(issue.itemPrice)}</span>
+              )}
+              {issue.itemPrice != null && paymentMethod && (
+                <span className="text-rewear-muted" aria-hidden="true">
+                  ·
+                </span>
+              )}
+              {paymentMethod && (
+                <span>
+                  {PAYMENT_METHOD_LABELS[paymentMethod] ?? paymentMethod}
+                </span>
+              )}
+            </dd>
+          </div>
+        )}
         {shopHref && (
           <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
             <dt className="text-rewear-muted w-24 shrink-0 text-xs">Shop</dt>
@@ -119,8 +153,9 @@ export function DisputeIssueHeader({
           </dd>
         </div>
         <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-          <dt className="text-rewear-muted w-24 shrink-0 text-xs">
-            Buyer note
+          <dt className="text-rewear-muted inline-flex w-24 shrink-0 items-center gap-1.5 text-xs">
+            <User size={12} aria-hidden="true" className="shrink-0" />
+            <span>Buyer note</span>
           </dt>
           <dd className="text-rewear-text min-w-0 flex-1 leading-5">
             {issue.description}

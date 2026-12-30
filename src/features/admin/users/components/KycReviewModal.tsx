@@ -5,7 +5,6 @@ import { getAdminKycDocumentUrl } from '@/modules/kyc/api';
 import {
   Dialog,
   DialogContent,
-  DialogDescription,
   DialogTitle,
 } from '@/shared/components/ui/dialog';
 import { PrivateReceiptPreview } from '@/shared/components/ui/private-receipt-preview';
@@ -27,6 +26,7 @@ export function KycReviewModal({
 }) {
   const {
     register,
+    outcome,
     isSubmitDisabled,
     error,
     detail,
@@ -41,11 +41,11 @@ export function KycReviewModal({
 
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="border-rewear-border max-h-[90dvh] max-w-[600px] overflow-y-auto rounded-none border p-8">
+      <DialogContent
+        aria-describedby={undefined}
+        className="border-rewear-border max-h-[90dvh] max-w-[600px] overflow-y-auto rounded-none border p-8"
+      >
         <DialogTitle>Review owner KYC</DialogTitle>
-        <DialogDescription>
-          Check both sides of the submitted CCCD before deciding.
-        </DialogDescription>
         {unavailable ? (
           <div role="alert" className="space-y-2 text-sm">
             <p>This application is no longer available for review.</p>
@@ -125,16 +125,18 @@ export function KycReviewModal({
                     <option value="REJECTED">Reject application</option>
                   </Select>
                 </label>
-                <label className="grid gap-1.5 font-semibold">
-                  Reason shown to the seller
-                  <textarea
-                    maxLength={2000}
-                    rows={2}
-                    {...register('reason')}
-                    placeholder="Reason shown to the seller"
-                    className="border-rewear-border rounded-none border p-2.5 font-normal"
-                  />
-                </label>
+                {outcome === 'REJECTED' && (
+                  <label className="grid gap-1.5 font-semibold">
+                    Reason shown to the seller
+                    <textarea
+                      maxLength={2000}
+                      rows={2}
+                      {...register('reason')}
+                      placeholder="Reason shown to the seller"
+                      className="border-rewear-border rounded-none border p-2.5 font-normal"
+                    />
+                  </label>
+                )}
                 <div className="flex justify-end gap-3">
                   <button
                     type="button"

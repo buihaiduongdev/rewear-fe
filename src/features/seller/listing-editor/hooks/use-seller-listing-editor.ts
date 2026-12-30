@@ -211,7 +211,10 @@ export function useSellerListingEditor(shopId: string) {
     }
   }
 
-  async function upload(file: File) {
+  async function upload(
+    file: File,
+    nextAngle?: NonNullable<ProductMediaControllerConfirmUploadBodyAngle>,
+  ) {
     if (!productId) return;
     setBusy(true);
     setError('');
@@ -220,7 +223,7 @@ export function useSellerListingEditor(shopId: string) {
       const mediaId = await uploadMedia(file, 'public');
       await productMediaControllerConfirmUpload(
         productId,
-        { mediaId, angle },
+        { mediaId, angle: nextAngle ?? angle },
         request,
       );
       await Promise.all([media.refetch(), refreshListing(productId)]);

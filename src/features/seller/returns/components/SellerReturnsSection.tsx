@@ -1,9 +1,10 @@
 'use client';
 
-import { shortId } from '@/modules/disputes/api';
+import { DISPUTE_FILTER_GROUPS, shortId } from '@/modules/disputes/api';
 import { DisputeCaseDrawer } from '@/modules/disputes/components/DisputeCaseDrawer';
 import { DisputeCaseList } from '@/modules/disputes/components/DisputeCaseList';
 import { ListPagination } from '@/shared/components/marketplace/ListPagination';
+import { OrderStatusFilter } from '@/shared/components/marketplace/OrderStatusFilter';
 import {
   Dialog,
   DialogContent,
@@ -12,7 +13,7 @@ import {
   DialogTitle,
 } from '@/shared/components/ui/dialog';
 import { PrivateImageLightboxDialog } from '@/shared/components/ui/private-receipt-preview';
-import { Search } from 'lucide-react';
+import { SearchInput } from '@/shared/components/ui/search-input';
 
 import { useSellerReturns } from '../hooks/use-seller-returns';
 import { SellerReturnIssueCard } from './SellerReturnIssueCard';
@@ -31,7 +32,6 @@ export function SellerReturnsSection({
     setFilter,
     selectedCase,
     selectCase,
-    cases,
     filteredCases,
     totalFilteredCount,
     page,
@@ -48,6 +48,8 @@ export function SellerReturnsSection({
     isDetailPending,
     isDetailError,
     refetchDetail,
+    replyIssueId,
+    setReplyIssueId,
     replyText,
     setReplyText,
     replyFiles,
@@ -81,62 +83,22 @@ export function SellerReturnsSection({
         Returns &amp; disputes
       </h1>
 
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div
-          className="border-rewear-border flex gap-1 overflow-x-auto border-b"
-          role="tablist"
-          aria-label="Filter returns"
-        >
-          {(['ALL', 'OPEN', 'CLOSED'] as const).map((tab) => (
-            <button
-              key={tab}
-              type="button"
-              role="tab"
-              aria-selected={filter === tab}
-              onClick={() => setFilter(tab)}
-              className={`min-h-11 shrink-0 cursor-pointer border-b-2 px-4 text-sm font-semibold transition-colors ${
-                filter === tab
-                  ? 'border-rewear-text text-rewear-text'
-                  : 'text-rewear-muted hover:text-rewear-text border-transparent'
-              }`}
-            >
-              {tab === 'ALL'
-                ? `All (${cases.length})`
-                : tab === 'OPEN'
-                  ? 'Open'
-                  : 'Closed'}
-            </button>
-          ))}
-        </div>
+      <OrderStatusFilter
+        ariaLabel="Filter returns"
+        value={filter}
+        allValue="ALL"
+        allLabel="All"
+        groups={DISPUTE_FILTER_GROUPS}
+        onChange={setFilter}
+      />
 
-        <div className="bg-rewear-soft border-rewear-border focus-within:border-rewear-text flex h-10 w-full items-center gap-2.5 border px-3.5 transition-colors sm:max-w-[300px]">
-          <Search
-            aria-hidden="true"
-            className="text-rewear-muted size-4 shrink-0"
-          />
-          <label htmlFor="seller-returns-search" className="sr-only">
-            Search returns and disputes
-          </label>
-          <input
-            id="seller-returns-search"
-            type="search"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Order code, case ID or item…"
-            className="text-rewear-text placeholder:text-rewear-muted w-full bg-transparent text-sm outline-none [&::-webkit-search-cancel-button]:hidden"
-          />
-          {search && (
-            <button
-              type="button"
-              onClick={() => setSearch('')}
-              aria-label="Clear search"
-              className="text-rewear-muted hover:text-rewear-text cursor-pointer text-xs"
-            >
-              ✕
-            </button>
-          )}
-        </div>
-      </div>
+      <SearchInput
+        id="seller-returns-search"
+        aria-label="Search returns and disputes"
+        placeholder="Order code, case ID or item…"
+        value={search}
+        onChange={(e) => setSearch(e.target.value)}
+      />
 
       {isListPending ? (
         <p role="status" className="text-rewear-muted text-sm">
@@ -161,6 +123,7 @@ export function SellerReturnsSection({
           <DisputeCaseList
             cases={filteredCases}
             selectedCaseId={selectedCase?.id}
+            renderedAt={renderedAt}
             dueField="sellerRespondBy"
             duePrefix="Due"
             emptyTitle="No returns or disputes found"
@@ -219,6 +182,10 @@ export function SellerReturnsSection({
                 detail={detail}
                 issue={issue}
                 renderedAt={renderedAt}
+                replyOpen={replyIssueId === issue.id}
+                onToggleReply={() =>
+                  setReplyIssueId(replyIssueId === issue.id ? null : issue.id)
+                }
                 replyText={replyText}
                 setReplyText={setReplyText}
                 replyFiles={replyFiles}

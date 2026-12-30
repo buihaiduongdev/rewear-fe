@@ -20,6 +20,36 @@ import {
   type DirectoryTab,
 } from '../utils/admin-users-search-params.util';
 
+export type AdminShopDetail = ShopControllerFindAll200DataDataItem & {
+  owner: { id: string; fullName: string; email: string } | null;
+  kyc: {
+    id: string;
+    documentNumber: string;
+    submittedAt: string | null;
+    reviewedAt: string | null;
+    reason: string | null;
+  } | null;
+  pickupLocation: {
+    contactName: string;
+    phone: string;
+    addressLine1: string;
+    wardName: string | null;
+    districtName: string | null;
+    provinceName: string | null;
+    ghnSyncStatus: string;
+    ghnShopId: number | null;
+  } | null;
+  stats: {
+    memberCount: number;
+    productCount: number;
+    orderCount: number;
+    disputeCount: number;
+    followerCount: number;
+    reviewCount: number;
+    ratingAverage: number | null;
+  };
+};
+
 export type { DirectoryTab };
 
 export function useAdminUsersShops() {
@@ -35,6 +65,18 @@ export function useAdminUsersShops() {
   const [selectedShop, setSelectedShop] =
     useState<ShopControllerFindAll200DataDataItem | null>(null);
   const [selectedKycId, setSelectedKycId] = useState<string | null>(null);
+
+  const shopDetailQuery = useQuery({
+    queryKey: ['admin-shop-detail', selectedShop?.id],
+    queryFn: ({ signal }) =>
+      orvalRequest<{ data: AdminShopDetail }>({
+        url: `/api/shops/admin/${selectedShop!.id}`,
+        method: 'GET',
+        signal,
+      }),
+    enabled: Boolean(selectedShop?.id),
+    retry: false,
+  });
 
   const usersQuery = useUserControllerFindAll(
     {
@@ -176,6 +218,9 @@ export function useAdminUsersShops() {
     setSelectedUser,
     selectedShop,
     setSelectedShop,
+    shopDetail: shopDetailQuery.data?.data ?? null,
+    isShopDetailPending: shopDetailQuery.isPending,
+    isShopDetailError: shopDetailQuery.isError,
     selectedKycId,
     setSelectedKycId,
     users,

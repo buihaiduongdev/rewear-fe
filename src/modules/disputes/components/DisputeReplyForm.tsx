@@ -39,7 +39,7 @@ export function DisputeReplyForm({
 }: DisputeReplyFormProps) {
   return (
     <form
-      className="border-rewear-border space-y-3 rounded-lg border p-4"
+      className="border-rewear-border space-y-3 border p-4"
       onSubmit={(event) => {
         event.preventDefault();
         onSubmit();
@@ -55,7 +55,7 @@ export function DisputeReplyForm({
           value={value}
           onChange={(e) => onChangeText(e.target.value)}
           placeholder={placeholder}
-          className="border-rewear-border rounded-lg border p-2.5 text-sm font-normal"
+          className="border-rewear-border focus:border-rewear-text border p-2.5 text-sm font-normal outline-none"
         />
       </label>
       <MediaPickerField
@@ -73,7 +73,7 @@ export function DisputeReplyForm({
       <button
         type="submit"
         disabled={pending || !value.trim()}
-        className={`${submitClassName} min-h-11 rounded-lg px-5 text-sm font-semibold disabled:opacity-50`}
+        className={`${submitClassName} min-h-10 cursor-pointer px-5 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-50`}
       >
         {pending ? pendingLabel : submitLabel}
       </button>

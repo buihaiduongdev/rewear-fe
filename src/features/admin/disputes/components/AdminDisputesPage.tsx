@@ -1,34 +1,51 @@
 'use client';
 
 import { AdminWorkspaceLayout } from '@/features/admin/AdminWorkspaceLayout';
-import { shortId } from '@/modules/disputes/api';
+import {
+  DISPUTE_FILTER_GROUPS,
+  type DisputeCaseView,
+  shortId,
+} from '@/modules/disputes/api';
 import { DisputeCaseDrawer } from '@/modules/disputes/components/DisputeCaseDrawer';
 import { DisputeCaseList } from '@/modules/disputes/components/DisputeCaseList';
-import { UnderlineTabs } from '@/shared/components/marketplace/UnderlineTabs';
+import { OrderStatusFilter } from '@/shared/components/marketplace/OrderStatusFilter';
 import { PrivateImageLightboxDialog } from '@/shared/components/ui/private-receipt-preview';
+import { SearchInput } from '@/shared/components/ui/search-input';
 import { AlertTriangle } from 'lucide-react';
 
-import {
-  type DisputeQueueFilter,
-  useAdminDisputesPage,
-} from '../hooks/use-admin-disputes-page';
+import { useAdminDisputesPage } from '../hooks/use-admin-disputes-page';
 import { AdminDisputeIssueCard } from './AdminDisputeIssueCard';
 import { DisputeDecisionDialog } from './DisputeDecisionDialog';
 import { ExtendSlaDialog } from './ExtendSlaDialog';
 import { ReturnLabelDialog } from './ReturnLabelDialog';
 
-const QUEUE_FILTER_TABS: readonly { key: DisputeQueueFilter; label: string }[] =
-  [
-    { key: 'OPEN', label: 'Open' },
-    { key: 'OVERDUE', label: 'Overdue' },
-    { key: 'APPEALS', label: 'Appeals' },
-    { key: 'CLOSED', label: 'Closed' },
-    { key: 'ALL', label: 'All' },
-  ];
+const TIMELINE_STEPS = [
+  'Opened',
+  'Under review',
+  'Appeal',
+  'Return / Refund',
+  'Closed',
+] as const;
+
+function getDisputeTimelineStep(detail: DisputeCaseView): number {
+  if (detail.state === 'CLOSED') return 4;
+  const statuses = new Set(detail.issues.map((issue) => issue.status));
+  if (statuses.has('RESOLVED_REFUND') || statuses.has('RESOLVED_NO_REFUND')) {
+    return 4;
+  }
+  if (statuses.has('AWAITING_EXECUTION')) return 3;
+  if (statuses.has('AWAITING_APPEAL') || statuses.has('APPEAL_REVIEW')) {
+    return 2;
+  }
+  if (statuses.has('ACTIVE')) return 1;
+  return 0;
+}
 
 export function AdminDisputesPage() {
   const {
     filter,
+    search,
+    setSearch,
     selectedCaseId,
     selectedShopName,
     rulingTarget,
@@ -38,11 +55,11 @@ export function AdminDisputesPage() {
     labelTarget,
     setLabelTarget,
     feedbackError,
+    renderedAt,
     queueQuery,
     detailQuery,
     filteredCases,
     refundMutation,
-    carrierStatusMutation,
     detail,
     handleFilterChange,
     handleSelectCase,
@@ -65,11 +82,20 @@ export function AdminDisputesPage() {
           Disputes
         </h1>
 
-        <UnderlineTabs
+        <OrderStatusFilter
           ariaLabel="Filter disputes"
-          tabs={QUEUE_FILTER_TABS}
-          activeTab={filter}
+          value={filter}
           onChange={handleFilterChange}
+          groups={DISPUTE_FILTER_GROUPS}
+          allValue="ALL"
+          allLabel="All"
+        />
+
+        <SearchInput
+          aria-label="Search disputes"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          placeholder="Search by order code, item, or issue…"
         />
 
         {feedbackError && (
@@ -104,6 +130,8 @@ export function AdminDisputesPage() {
           <DisputeCaseList
             cases={filteredCases}
             selectedCaseId={selectedCaseId}
+            renderedAt={renderedAt}
+            showShopName
             dueField="reviewDueAt"
             duePrefix="Review due"
             emptyTitle="No disputes in this queue"
@@ -139,19 +167,58 @@ export function AdminDisputesPage() {
           </div>
         ) : (
           <div className="space-y-6">
+            {(() => {
+              const activeStep = getDisputeTimelineStep(detail);
+              return (
+                <ol
+                  aria-label="Dispute progress"
+                  className="border-rewear-border bg-rewear-soft/40 grid grid-cols-5 gap-2 border p-3 text-[11px]"
+                >
+                  {TIMELINE_STEPS.map((label, index) => {
+                    const isDone = index < activeStep;
+                    const isCurrent = index === activeStep;
+                    return (
+                      <li
+                        key={label}
+                        className="flex flex-col items-center gap-1.5 text-center"
+                      >
+                        <span
+                          className={`flex size-6 items-center justify-center rounded-full text-[11px] font-semibold ${
+                            isCurrent
+                              ? 'bg-rewear-accent text-rewear-text ring-rewear-text ring-1'
+                              : isDone
+                                ? 'bg-rewear-text text-white'
+                                : 'border-rewear-border text-rewear-muted border bg-white'
+                          }`}
+                        >
+                          {index + 1}
+                        </span>
+                        <span
+                          className={
+                            isCurrent || isDone
+                              ? 'text-rewear-text font-semibold'
+                              : 'text-rewear-muted'
+                          }
+                        >
+                          {label}
+                        </span>
+                      </li>
+                    );
+                  })}
+                </ol>
+              );
+            })()}
             {detail.issues.map((issue) => (
               <AdminDisputeIssueCard
                 key={issue.id}
                 detail={detail}
                 issue={issue}
+                renderedAt={renderedAt}
                 shopName={selectedShopName}
                 isRefunding={refundMutation.isPending}
-                isUpdatingCarrier={carrierStatusMutation.isPending}
                 onDownload={handleDownload}
-                onExtendSla={setExtendTarget}
                 onOpenRuling={setRulingTarget}
                 onIssueLabel={setLabelTarget}
-                onUpdateCarrierStatus={carrierStatusMutation.mutate}
                 onExecuteRefund={refundMutation.mutate}
               />
             ))}

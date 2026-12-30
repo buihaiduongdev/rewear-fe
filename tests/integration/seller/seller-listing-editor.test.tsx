@@ -111,9 +111,37 @@ describe('seller listing editor', () => {
       data: {
         id: 'product-2',
         title: 'Existing',
+        condition: 'EXCELLENT',
+        price: 350000,
+        size: 'M',
+        brand: 'Uniqlo',
+        color: 'Navy',
+        description: 'Gently worn wool coat in excellent condition.',
         status: 'DRAFT',
-        measurements: {},
+        measurements: { chest: 54, length: 70 },
       },
+    });
+    api.media.mockResolvedValue({
+      data: [
+        {
+          id: 'm1',
+          url: 'https://img.test/1.jpg',
+          role: 'COVER',
+          angle: 'FRONT',
+        },
+        {
+          id: 'm2',
+          url: 'https://img.test/2.jpg',
+          role: 'GALLERY',
+          angle: 'BACK',
+        },
+        {
+          id: 'm3',
+          url: 'https://img.test/3.jpg',
+          role: 'GALLERY',
+          angle: 'LABEL',
+        },
+      ],
     });
     api.update.mockResolvedValue({ data: { status: 'DRAFT' } });
     api.submit.mockResolvedValue(undefined);
@@ -273,7 +301,7 @@ describe('seller listing editor', () => {
     renderEditor();
 
     const file = new File(['photo'], 'coat.jpg', { type: 'image/jpeg' });
-    fireEvent.change(await screen.findByLabelText('Upload photo'), {
+    fireEvent.change(await screen.findByLabelText('Upload Front photo'), {
       target: { files: [file] },
     });
 
