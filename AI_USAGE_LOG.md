@@ -1250,4 +1250,4 @@ Ghi một mục cho mỗi task có dùng AI. Cập nhật liên kết PR/commit 
 - **Phần tự làm hoặc đã chỉnh sửa:** Trực tiếp kiểm thử từng màn hình trên trình duyệt local, góp ý cắt bỏ các phần thông tin thừa/rối mắt, thống nhất thuật ngữ `Appeal` và luồng mô phỏng vận đơn hoàn trên cả 3 vai trò, duyệt toàn bộ thay đổi trước khi mở PR.
 - **Cách kiểm chứng:** `pnpm check` đạt 0 lỗi (TypeScript, ESLint); `pnpm test` pass 45/45 suites (266/266 tests); `git diff --check` pass 0 lỗi.
 - **Lỗi hoặc đề xuất sai của AI đã phát hiện:** Phát hiện lỗi validation form đăng sản phẩm lúc đầu dùng `setError` thủ công bị sót trường khi `categoryId` lỗi, và hiển thị trùng hai mốc hạn khiếu nại/kháng cáo ở trạng thái `Appeal review`; đã chuyển sang dynamic `zodResolver` và gom gọn mốc thời gian theo từng trạng thái.
-- **Minh chứng:** Branch `feat/admin-seller-dispute-and-listing-ux`.
+- **Minh chứng:** PR #105, branch `feat/admin-seller-dispute-and-listing-ux`.
