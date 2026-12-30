@@ -3,9 +3,12 @@
 import { useState } from 'react';
 
 import {
+  DISPUTE_QUEUE_FILTERS,
   type DisputeCaseView,
   type DisputeIssueView,
+  type DisputeQueueFilter,
   getDisputeEvidenceUrl,
+  matchesDisputeQueueFilter,
   type ReturnView,
 } from '@/modules/disputes/api';
 import { getApiErrorMessage } from '@/shared/api/api-error';
@@ -13,7 +16,6 @@ import {
   disputeControllerAdminDetail,
   disputeControllerAdminList,
   disputeControllerExecuteRefund,
-  disputeControllerUpdateReturnStatus,
 } from '@/shared/api/generated/disputes/disputes';
 import { shopControllerFindOne } from '@/shared/api/generated/shops/shops';
 import { usePrivateImageLightbox } from '@/shared/hooks/use-private-image-lightbox';
@@ -23,21 +25,14 @@ import { parseAsStringLiteral, useQueryState } from 'nuqs';
 
 import type { DisputeRulingTarget } from './use-dispute-decision-dialog';
 
-const DISPUTE_QUEUE_FILTERS = [
-  'ALL',
-  'OPEN',
-  'OVERDUE',
-  'APPEALS',
-  'CLOSED',
-] as const;
-
-export type DisputeQueueFilter = (typeof DISPUTE_QUEUE_FILTERS)[number];
+export type { DisputeQueueFilter };
 
 export function useAdminDisputesPage() {
   const [filter, setFilter] = useQueryState(
     'filter',
-    parseAsStringLiteral(DISPUTE_QUEUE_FILTERS).withDefault('OPEN'),
+    parseAsStringLiteral(DISPUTE_QUEUE_FILTERS).withDefault('ALL'),
   );
+  const [search, setSearch] = useState('');
   const [selectedCaseId, setSelectedCaseId] = useState<string | null>(null);
   const [rulingTarget, setRulingTarget] = useState<DisputeRulingTarget | null>(
     null,
@@ -47,6 +42,7 @@ export function useAdminDisputesPage() {
   );
   const [labelTarget, setLabelTarget] = useState<ReturnView | null>(null);
   const [feedbackError, setFeedbackError] = useState('');
+  const [renderedAt] = useState(() => Date.now());
 
   const queueQuery = useQuery({
     queryKey: ['admin-disputes'],
@@ -64,15 +60,24 @@ export function useAdminDisputesPage() {
   });
 
   const cases = (queueQuery.data?.data ?? []) as unknown as DisputeCaseView[];
+  const normalizedSearch = search.trim().toLowerCase();
   const filteredCases = cases.filter((item) => {
-    if (filter === 'ALL') return true;
-    if (filter === 'OPEN') return item.state === 'OPEN';
-    if (filter === 'CLOSED') return item.state === 'CLOSED';
-    if (filter === 'OVERDUE')
-      return item.issues.some((issue) => issue.reviewOverdue);
-    if (filter === 'APPEALS')
-      return item.issues.some((issue) => issue.status === 'APPEAL_REVIEW');
-    return true;
+    if (!matchesDisputeQueueFilter(item, filter, renderedAt)) return false;
+    if (!normalizedSearch) return true;
+    const orderCode = (item.orderCode ?? '').toLowerCase();
+    const issueText = item.issues
+      .map(
+        (issue) =>
+          `${issue.productTitle ?? ''} ${issue.kind} ${issue.description}`,
+      )
+      .join(' ')
+      .toLowerCase();
+    return (
+      item.id.toLowerCase().includes(normalizedSearch) ||
+      item.orderId.toLowerCase().includes(normalizedSearch) ||
+      orderCode.includes(normalizedSearch) ||
+      issueText.includes(normalizedSearch)
+    );
   });
 
   const refreshAll = async (message?: string) => {
@@ -100,18 +105,6 @@ export function useAdminDisputesPage() {
           'No refund was issued. Check the return and funding status.',
         );
     },
-    onError: (err) => setFeedbackError(getApiErrorMessage(err)),
-  });
-
-  const carrierStatusMutation = useMutation({
-    mutationFn: (input: {
-      returnId: string;
-      status: 'IN_TRANSIT' | 'DELIVERED';
-    }) =>
-      disputeControllerUpdateReturnStatus(input.returnId, {
-        status: input.status,
-      }),
-    onSuccess: () => refreshAll('Return shipment status updated.'),
     onError: (err) => setFeedbackError(getApiErrorMessage(err)),
   });
 
@@ -172,6 +165,8 @@ export function useAdminDisputesPage() {
 
   return {
     filter,
+    search,
+    setSearch,
     selectedCaseId,
     selectedShopName,
     rulingTarget,
@@ -181,11 +176,11 @@ export function useAdminDisputesPage() {
     labelTarget,
     setLabelTarget,
     feedbackError,
+    renderedAt,
     queueQuery,
     detailQuery,
     filteredCases,
     refundMutation,
-    carrierStatusMutation,
     detail,
     handleFilterChange,
     handleSelectCase,

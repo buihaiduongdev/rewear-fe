@@ -181,7 +181,7 @@ export function RevenueAnalyticsView({
                     : `Daily net revenue (last ${days} days)`}
                 </h2>
                 <p className="text-rewear-muted text-xs">
-                  Excludes cancelled orders · Hover a bar for exact figures
+                  Excludes cancelled orders
                 </p>
               </div>
               {hoveredPoint && (

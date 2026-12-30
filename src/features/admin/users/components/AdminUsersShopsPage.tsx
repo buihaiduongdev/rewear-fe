@@ -49,6 +49,9 @@ export function AdminUsersShopsPage() {
     setSelectedUser,
     selectedShop,
     setSelectedShop,
+    shopDetail,
+    isShopDetailPending,
+    isShopDetailError,
     selectedKycId,
     setSelectedKycId,
     users,
@@ -213,7 +216,202 @@ export function AdminUsersShopsPage() {
                       {formatIctDateTime(selectedShop.createdAt)}
                     </dd>
                   </div>
+                  <div className="flex items-center justify-between gap-4">
+                    <dt className="text-rewear-muted">Updated</dt>
+                    <dd className="tabular-nums">
+                      {formatIctDateTime(
+                        shopDetail?.updatedAt ?? selectedShop.updatedAt,
+                      )}
+                    </dd>
+                  </div>
                 </dl>
+
+                {isShopDetailPending ? (
+                  <p role="status" className="text-rewear-muted text-xs">
+                    Loading shop details…
+                  </p>
+                ) : isShopDetailError ? (
+                  <p role="alert" className="text-destructive text-xs">
+                    Could not load additional shop details.
+                  </p>
+                ) : (
+                  shopDetail && (
+                    <>
+                      <div className="border-rewear-border grid grid-cols-3 divide-x divide-y border bg-white text-center text-xs">
+                        <div className="p-3">
+                          <p className="text-rewear-muted">Listings</p>
+                          <p className="mt-1 text-base font-semibold tabular-nums">
+                            {shopDetail.stats.productCount}
+                          </p>
+                        </div>
+                        <div className="p-3">
+                          <p className="text-rewear-muted">Orders</p>
+                          <p className="mt-1 text-base font-semibold tabular-nums">
+                            {shopDetail.stats.orderCount}
+                          </p>
+                        </div>
+                        <div className="p-3">
+                          <p className="text-rewear-muted">Disputes</p>
+                          <p className="mt-1 text-base font-semibold tabular-nums">
+                            {shopDetail.stats.disputeCount}
+                          </p>
+                        </div>
+                        <div className="p-3">
+                          <p className="text-rewear-muted">Members</p>
+                          <p className="mt-1 text-base font-semibold tabular-nums">
+                            {shopDetail.stats.memberCount}
+                          </p>
+                        </div>
+                        <div className="p-3">
+                          <p className="text-rewear-muted">Followers</p>
+                          <p className="mt-1 text-base font-semibold tabular-nums">
+                            {shopDetail.stats.followerCount}
+                          </p>
+                        </div>
+                        <div className="p-3">
+                          <p className="text-rewear-muted">Rating</p>
+                          <p className="mt-1 text-base font-semibold tabular-nums">
+                            {shopDetail.stats.ratingAverage !== null
+                              ? `${shopDetail.stats.ratingAverage.toFixed(1)} (${shopDetail.stats.reviewCount})`
+                              : '—'}
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="space-y-1.5">
+                        <p className="text-rewear-muted text-xs font-semibold uppercase">
+                          Owner
+                        </p>
+                        <dl className="border-rewear-border space-y-2 border bg-white p-4 text-xs">
+                          {shopDetail.owner ? (
+                            <>
+                              <div className="flex items-center justify-between gap-4">
+                                <dt className="text-rewear-muted">Name</dt>
+                                <dd className="font-medium">
+                                  {shopDetail.owner.fullName}
+                                </dd>
+                              </div>
+                              <div className="flex items-center justify-between gap-4">
+                                <dt className="text-rewear-muted">Email</dt>
+                                <dd>{shopDetail.owner.email}</dd>
+                              </div>
+                            </>
+                          ) : (
+                            <p className="text-rewear-muted">
+                              No owner recorded.
+                            </p>
+                          )}
+                        </dl>
+                      </div>
+
+                      <div className="space-y-1.5">
+                        <p className="text-rewear-muted text-xs font-semibold uppercase">
+                          Verification (KYC)
+                        </p>
+                        <dl className="border-rewear-border space-y-2 border bg-white p-4 text-xs">
+                          {shopDetail.kyc ? (
+                            <>
+                              <div className="flex items-center justify-between gap-4">
+                                <dt className="text-rewear-muted">Status</dt>
+                                <dd className="font-medium">
+                                  {shopDetail.status === 'ACTIVE' &&
+                                  shopDetail.kyc.reviewedAt
+                                    ? 'Verified'
+                                    : shopDetail.kyc.reviewedAt
+                                      ? 'Reviewed'
+                                      : shopDetail.kyc.submittedAt
+                                        ? 'Pending review'
+                                        : 'Draft'}
+                                </dd>
+                              </div>
+                              <div className="flex items-center justify-between gap-4">
+                                <dt className="text-rewear-muted">CCCD</dt>
+                                <dd className="font-mono">
+                                  {shopDetail.kyc.documentNumber}
+                                </dd>
+                              </div>
+                              {shopDetail.kyc.submittedAt && (
+                                <div className="flex items-center justify-between gap-4">
+                                  <dt className="text-rewear-muted">
+                                    Submitted
+                                  </dt>
+                                  <dd className="tabular-nums">
+                                    {formatIctDateTime(
+                                      shopDetail.kyc.submittedAt,
+                                    )}
+                                  </dd>
+                                </div>
+                              )}
+                              {shopDetail.kyc.reviewedAt && (
+                                <div className="flex items-center justify-between gap-4">
+                                  <dt className="text-rewear-muted">
+                                    Reviewed
+                                  </dt>
+                                  <dd className="tabular-nums">
+                                    {formatIctDateTime(
+                                      shopDetail.kyc.reviewedAt,
+                                    )}
+                                  </dd>
+                                </div>
+                              )}
+                            </>
+                          ) : (
+                            <p className="text-rewear-muted">
+                              KYC not submitted yet.
+                            </p>
+                          )}
+                        </dl>
+                      </div>
+
+                      <div className="space-y-1.5">
+                        <p className="text-rewear-muted text-xs font-semibold uppercase">
+                          Pickup &amp; GHN
+                        </p>
+                        <dl className="border-rewear-border space-y-2 border bg-white p-4 text-xs">
+                          {shopDetail.pickupLocation ? (
+                            <>
+                              <div className="flex items-center justify-between gap-4">
+                                <dt className="text-rewear-muted">Contact</dt>
+                                <dd>
+                                  {shopDetail.pickupLocation.contactName} ·{' '}
+                                  {shopDetail.pickupLocation.phone}
+                                </dd>
+                              </div>
+                              <div className="flex items-start justify-between gap-4">
+                                <dt className="text-rewear-muted shrink-0">
+                                  Address
+                                </dt>
+                                <dd className="text-right">
+                                  {[
+                                    shopDetail.pickupLocation.addressLine1,
+                                    shopDetail.pickupLocation.wardName,
+                                    shopDetail.pickupLocation.districtName,
+                                    shopDetail.pickupLocation.provinceName,
+                                  ]
+                                    .filter(Boolean)
+                                    .join(', ')}
+                                </dd>
+                              </div>
+                              <div className="flex items-center justify-between gap-4">
+                                <dt className="text-rewear-muted">GHN</dt>
+                                <dd className="font-medium">
+                                  {shopDetail.pickupLocation.ghnSyncStatus}
+                                  {shopDetail.pickupLocation.ghnShopId
+                                    ? ` (#${shopDetail.pickupLocation.ghnShopId})`
+                                    : ''}
+                                </dd>
+                              </div>
+                            </>
+                          ) : (
+                            <p className="text-rewear-muted">
+                              No pickup address configured.
+                            </p>
+                          )}
+                        </dl>
+                      </div>
+                    </>
+                  )
+                )}
 
                 <div className="space-y-1.5">
                   <p className="text-rewear-muted text-xs font-semibold uppercase">

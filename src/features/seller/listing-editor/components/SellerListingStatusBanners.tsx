@@ -14,10 +14,20 @@ export function SellerListingStatusBanners({
   return (
     <>
       {moderationReason && (
-        <p role="note" className="bg-rewear-soft rounded-lg p-4 text-sm">
-          <strong>Moderation reason</strong>
-          <span className="mt-1 block">{moderationReason}</span>
-        </p>
+        <div
+          role="note"
+          className="flex items-start gap-2.5 rounded-[8px] border border-red-200 bg-red-50 p-4 text-sm text-[#BA1A1A]"
+        >
+          <AlertTriangle
+            size={16}
+            className="mt-0.5 shrink-0"
+            aria-hidden="true"
+          />
+          <div>
+            <strong className="font-semibold">Moderation reason</strong>
+            <span className="mt-1 block">{moderationReason}</span>
+          </div>
+        </div>
       )}
 
       {error && (

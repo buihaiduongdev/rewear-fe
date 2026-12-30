@@ -6,6 +6,7 @@ import Link from 'next/link';
 
 import { Badge } from '@/shared/components/ui/badge';
 import { Select } from '@/shared/components/ui/select';
+import { cn } from 'cn';
 import { ArrowLeft, CheckCircle2, Info, Tag } from 'lucide-react';
 
 import { useSellerListingEditorView } from '../hooks/use-seller-listing-editor-view';
@@ -59,10 +60,10 @@ export function SellerListingEditorPage({
     busy,
     message,
     error,
+    errors,
+    photoError,
     aiSuggesting,
     aiError,
-    angle,
-    setAngle,
     product,
     categories,
     media,
@@ -145,35 +146,36 @@ export function SellerListingEditorPage({
             {productId ? 'Edit listing' : 'Create listing'}
           </h1>
         </div>
-        {statusBadge && (() => {
-          const statusTooltip = isLocked
-            ? `This listing is currently ${statusBadge.label} and cannot be edited right now.`
-            : isPublished
-              ? 'Saving changes moves this listing to Draft. Submit the updated draft for review to publish it again.'
-              : '';
-          return (
-            <span className="inline-flex items-center gap-1.5 sm:pb-1.5">
-              <Badge variant={statusBadge.variant}>{statusBadge.label}</Badge>
-              {statusTooltip && (
-                <span
-                  role="note"
-                  tabIndex={0}
-                  aria-label={statusTooltip}
-                  className="group relative inline-flex cursor-help items-center outline-none"
-                >
-                  <Info
-                    size={16}
-                    aria-hidden="true"
-                    className="text-rewear-muted group-hover:text-rewear-text group-focus-visible:text-rewear-text transition-colors"
-                  />
-                  <span className="border-rewear-border bg-rewear-surface text-rewear-text pointer-events-none invisible absolute top-full right-0 z-30 mt-2 w-64 rounded-[8px] border p-2.5 text-xs leading-5 opacity-0 shadow-sm group-hover:visible group-hover:opacity-100 group-focus-visible:visible group-focus-visible:opacity-100">
-                    {statusTooltip}
+        {statusBadge &&
+          (() => {
+            const statusTooltip = isLocked
+              ? `This listing is currently ${statusBadge.label} and cannot be edited right now.`
+              : isPublished
+                ? 'Saving changes moves this listing to Draft. Submit the updated draft for review to publish it again.'
+                : '';
+            return (
+              <span className="inline-flex items-center gap-1.5 sm:pb-1.5">
+                <Badge variant={statusBadge.variant}>{statusBadge.label}</Badge>
+                {statusTooltip && (
+                  <span
+                    role="note"
+                    tabIndex={0}
+                    aria-label={statusTooltip}
+                    className="group relative inline-flex cursor-help items-center outline-none"
+                  >
+                    <Info
+                      size={16}
+                      aria-hidden="true"
+                      className="text-rewear-muted group-hover:text-rewear-text group-focus-visible:text-rewear-text transition-colors"
+                    />
+                    <span className="border-rewear-border bg-rewear-surface text-rewear-text pointer-events-none invisible absolute top-full right-0 z-30 mt-2 w-64 rounded-[8px] border p-2.5 text-xs leading-5 opacity-0 shadow-sm group-hover:visible group-hover:opacity-100 group-focus-visible:visible group-focus-visible:opacity-100">
+                      {statusTooltip}
+                    </span>
                   </span>
-                </span>
-              )}
-            </span>
-          );
-        })()}
+                )}
+              </span>
+            );
+          })()}
       </div>
 
       <SellerListingStatusBanners
@@ -190,10 +192,45 @@ export function SellerListingEditorPage({
       >
         {(
           [
-            { key: 'basic', label: 'Basic info' },
-            { key: 'details', label: 'Details & description' },
-            { key: 'specs', label: 'Measurements & shipping' },
-            { key: 'photos', label: `Photos (${mediaItems.length})` },
+            {
+              key: 'basic',
+              label: 'Basic info',
+              hasError: Boolean(
+                errors.title ||
+                errors.categoryId ||
+                errors.condition ||
+                errors.price,
+              ),
+            },
+            {
+              key: 'details',
+              label: 'Details & description',
+              hasError: Boolean(
+                errors.description ||
+                errors.size ||
+                errors.brand ||
+                errors.color,
+              ),
+            },
+            {
+              key: 'specs',
+              label: 'Measurements & shipping',
+              hasError: Boolean(
+                errors.weightGrams ||
+                errors.chest ||
+                errors.waist ||
+                errors.hip ||
+                errors.length ||
+                errors.shoulder ||
+                errors.sleeve ||
+                errors.inseam,
+              ),
+            },
+            {
+              key: 'photos',
+              label: `Photos (${mediaItems.length})`,
+              hasError: Boolean(photoError),
+            },
           ] as const
         ).map((tab) => (
           <button
@@ -202,19 +239,30 @@ export function SellerListingEditorPage({
             role="tab"
             aria-selected={activeTab === tab.key}
             onClick={() => setActiveTab(tab.key)}
-            className={`-mb-px cursor-pointer border-b-2 pb-3 text-sm font-semibold transition ${
-              activeTab === tab.key
-                ? 'border-rewear-text text-rewear-text'
-                : 'text-rewear-muted hover:text-rewear-text border-transparent'
+            className={`-mb-px inline-flex cursor-pointer items-center gap-1.5 border-b-2 pb-3 text-sm font-semibold transition ${
+              tab.hasError
+                ? activeTab === tab.key
+                  ? 'border-destructive text-destructive'
+                  : 'text-destructive hover:text-destructive border-transparent'
+                : activeTab === tab.key
+                  ? 'border-rewear-text text-rewear-text'
+                  : 'text-rewear-muted hover:text-rewear-text border-transparent'
             }`}
           >
-            {tab.label}
+            <span>{tab.label}</span>
+            {tab.hasError && (
+              <span
+                aria-label="Has validation errors"
+                className="bg-destructive size-1.5 rounded-full"
+              />
+            )}
           </button>
         ))}
       </div>
 
       {/* Listing Form */}
       <form
+        id="listing-editor-form"
         onSubmit={handleSaveDraft}
         noValidate
         className={activeTab === 'photos' ? 'hidden' : 'space-y-6'}
@@ -232,10 +280,22 @@ export function SellerListingEditorPage({
               <input
                 maxLength={150}
                 disabled={isLocked}
+                aria-invalid={Boolean(errors.title)}
                 {...register('title')}
                 placeholder="e.g., Uniqlo U wool blend tailored coat"
-                className={FIELD_CLASS_NAME}
+                className={cn(
+                  FIELD_CLASS_NAME,
+                  errors.title && 'border-destructive focus:border-destructive',
+                )}
               />
+              {errors.title?.message && (
+                <span
+                  role="alert"
+                  className="text-destructive mt-1 block text-xs font-medium"
+                >
+                  {errors.title.message}
+                </span>
+              )}
             </label>
 
             <label className="text-rewear-text block text-sm font-semibold">
@@ -243,9 +303,14 @@ export function SellerListingEditorPage({
               <Select
                 disabled={isLocked}
                 required
+                aria-invalid={Boolean(errors.categoryId)}
                 icon={<Tag size={15} aria-hidden="true" />}
                 wrapperClassName="mt-1.5"
-                className="rounded-[8px]"
+                className={cn(
+                  'rounded-[8px]',
+                  errors.categoryId &&
+                    'border-destructive focus-visible:border-destructive',
+                )}
                 {...register('categoryId')}
               >
                 <option value="">Select category</option>
@@ -255,15 +320,28 @@ export function SellerListingEditorPage({
                   </option>
                 ))}
               </Select>
+              {errors.categoryId?.message && (
+                <span
+                  role="alert"
+                  className="text-destructive mt-1 block text-xs font-medium"
+                >
+                  {errors.categoryId.message}
+                </span>
+              )}
             </label>
 
             <label className="text-rewear-text block text-sm font-semibold">
               Condition
               <Select
                 disabled={isLocked}
+                aria-invalid={Boolean(errors.condition)}
                 icon={<CheckCircle2 size={15} aria-hidden="true" />}
                 wrapperClassName="mt-1.5"
-                className="rounded-[8px]"
+                className={cn(
+                  'rounded-[8px]',
+                  errors.condition &&
+                    'border-destructive focus-visible:border-destructive',
+                )}
                 {...register('condition')}
               >
                 <option value="">Select condition</option>
@@ -272,6 +350,14 @@ export function SellerListingEditorPage({
                 <option value="GOOD">Good</option>
                 <option value="FAIR">Fair</option>
               </Select>
+              {errors.condition?.message && (
+                <span
+                  role="alert"
+                  className="text-destructive mt-1 block text-xs font-medium"
+                >
+                  {errors.condition.message}
+                </span>
+              )}
             </label>
 
             <label className="text-rewear-text block text-sm font-semibold">
@@ -281,10 +367,23 @@ export function SellerListingEditorPage({
                 min="0"
                 step="1"
                 disabled={isLocked}
+                aria-invalid={Boolean(errors.price)}
                 {...register('price')}
                 placeholder="350000"
-                className={`${FIELD_CLASS_NAME} tabular-nums`}
+                className={cn(
+                  FIELD_CLASS_NAME,
+                  'tabular-nums',
+                  errors.price && 'border-destructive focus:border-destructive',
+                )}
               />
+              {errors.price?.message && (
+                <span
+                  role="alert"
+                  className="text-destructive mt-1 block text-xs font-medium"
+                >
+                  {errors.price.message}
+                </span>
+              )}
             </label>
           </div>
 
@@ -313,20 +412,36 @@ export function SellerListingEditorPage({
           }
         >
           <div className="grid gap-5 sm:grid-cols-2">
-            {ATTRIBUTE_FIELDS.map(({ name, label, placeholder }) => (
-              <label
-                className="text-rewear-text block text-sm font-semibold"
-                key={name}
-              >
-                {label}
-                <input
-                  disabled={isLocked}
-                  placeholder={placeholder}
-                  {...register(name)}
-                  className={FIELD_CLASS_NAME}
-                />
-              </label>
-            ))}
+            {ATTRIBUTE_FIELDS.map(({ name, label, placeholder }) => {
+              const fieldError = errors[name]?.message;
+              return (
+                <label
+                  className="text-rewear-text block text-sm font-semibold"
+                  key={name}
+                >
+                  {label}
+                  <input
+                    disabled={isLocked}
+                    aria-invalid={Boolean(fieldError)}
+                    placeholder={placeholder}
+                    {...register(name)}
+                    className={cn(
+                      FIELD_CLASS_NAME,
+                      fieldError &&
+                        'border-destructive focus:border-destructive',
+                    )}
+                  />
+                  {fieldError && (
+                    <span
+                      role="alert"
+                      className="text-destructive mt-1 block text-xs font-medium"
+                    >
+                      {fieldError}
+                    </span>
+                  )}
+                </label>
+              );
+            })}
           </div>
 
           <SellerListingDescriptionField
@@ -339,6 +454,7 @@ export function SellerListingEditorPage({
             busy={busy}
             isLocked={isLocked}
             canSuggestAi={canSuggestAi}
+            error={errors.description?.message}
             onSuggest={() => void handleSuggestDescription()}
           />
         </section>
@@ -346,55 +462,56 @@ export function SellerListingEditorPage({
         <div className={activeTab === 'specs' ? 'block' : 'hidden'}>
           <SellerListingSpecsFieldsets
             register={register}
+            errors={errors}
             isLocked={isLocked}
             fieldClassName={FIELD_CLASS_NAME}
             onApplyPackagePreset={applyPackagePreset}
           />
-        </div>
-
-        <div className="flex flex-wrap items-center gap-3">
-          <button
-            type="submit"
-            disabled={busy || isLocked}
-            className="bg-rewear-accent text-rewear-text hover:bg-rewear-accent/90 inline-flex min-h-12 cursor-pointer items-center justify-center rounded-[8px] px-6 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            {isPublished ? 'Save as draft' : 'Save draft'}
-          </button>
-          {canSubmit && (
-            <button
-              type="button"
-              disabled={busy || isLocked}
-              onClick={handleSubmitForReview}
-              className="border-rewear-border bg-rewear-surface text-rewear-text hover:bg-rewear-soft inline-flex min-h-12 cursor-pointer items-center justify-center rounded-[8px] border px-6 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              Submit for review
-            </button>
-          )}
-          {isPendingReview && (
-            <button
-              type="button"
-              disabled={busy}
-              onClick={() => void cancelSubmission()}
-              className="border-destructive/40 text-destructive hover:bg-destructive/5 inline-flex min-h-12 cursor-pointer items-center justify-center rounded-[8px] border px-6 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              Cancel submission
-            </button>
-          )}
         </div>
       </form>
 
       <div className={activeTab === 'photos' ? 'block' : 'hidden'}>
         <SellerListingPhotosCard
           productId={productId}
-          angle={angle}
-          setAngle={setAngle}
           busy={busy}
           isLocked={isLocked}
           mediaItems={mediaItems}
           isMediaError={media.isError}
-          onUpload={(file) => void upload(file)}
+          error={photoError}
+          onUpload={(file, nextAngle) => void upload(file, nextAngle)}
           onUpdatePhoto={(action, id) => void updatePhoto(action, id)}
         />
+      </div>
+
+      <div className="flex flex-wrap items-center gap-3">
+        <button
+          type="submit"
+          form="listing-editor-form"
+          disabled={busy || isLocked}
+          className="bg-rewear-accent text-rewear-text hover:bg-rewear-accent/90 inline-flex min-h-12 cursor-pointer items-center justify-center rounded-[8px] px-6 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          {isPublished ? 'Save as draft' : 'Save draft'}
+        </button>
+        {canSubmit && (
+          <button
+            type="button"
+            disabled={busy || isLocked}
+            onClick={handleSubmitForReview}
+            className="border-rewear-border bg-rewear-surface text-rewear-text hover:bg-rewear-soft inline-flex min-h-12 cursor-pointer items-center justify-center rounded-[8px] border px-6 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            Submit for review
+          </button>
+        )}
+        {isPendingReview && (
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => void cancelSubmission()}
+            className="border-destructive/40 text-destructive hover:bg-destructive/5 inline-flex min-h-12 cursor-pointer items-center justify-center rounded-[8px] border px-6 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            Cancel submission
+          </button>
+        )}
       </div>
     </div>
   );

@@ -1,29 +1,27 @@
 'use client';
 
-import {
-  formatIctDateTime,
-  RETURN_STATE_LABELS,
-  shortId,
-} from '@/modules/disputes/api';
+import { formatIctDateTime, RETURN_STATE_LABELS } from '@/modules/disputes/api';
+import { DisputeCaseDetails } from '@/modules/disputes/components/DisputeCaseDetails';
+import { DisputeConversationSection } from '@/modules/disputes/components/DisputeConversationSection';
 import { DisputeEvidenceList } from '@/modules/disputes/components/DisputeEvidenceList';
 import { DisputeIssueHeader } from '@/modules/disputes/components/DisputeIssueHeader';
-import { DisputeMessageList } from '@/modules/disputes/components/DisputeMessageList';
-import { DisputeReplyForm } from '@/modules/disputes/components/DisputeReplyForm';
 import type { disputeControllerCaseDetail } from '@/shared/api/generated/disputes/disputes';
 import { CopyButton } from '@/shared/components/ui/copy-button';
-import { ChevronDown, PackageCheck } from 'lucide-react';
+import { PackageCheck } from 'lucide-react';
 
 import { SellerReturnRulingCard } from './SellerReturnRulingCard';
 
 type DisputeDetailData = Awaited<
   ReturnType<typeof disputeControllerCaseDetail>
->['data'];
+>['data'] & { paymentMethod?: string };
 type DisputeIssue = DisputeDetailData['issues'][number];
 
 export function SellerReturnIssueCard({
   detail,
   issue,
   renderedAt,
+  replyOpen,
+  onToggleReply,
   replyText,
   setReplyText,
   replyFiles,
@@ -42,6 +40,8 @@ export function SellerReturnIssueCard({
   detail: DisputeDetailData;
   issue: DisputeIssue;
   renderedAt: number;
+  replyOpen: boolean;
+  onToggleReply: () => void;
   replyText: string;
   setReplyText: (value: string) => void;
   replyFiles: File[];
@@ -77,55 +77,17 @@ export function SellerReturnIssueCard({
       {/* Issue summary (left) + Buyer evidence (right) */}
       <div className="flex flex-col gap-5 pb-5 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0 flex-1 space-y-3">
-          <DisputeIssueHeader issue={issue} inlineStatus />
+          <DisputeIssueHeader
+            issue={issue}
+            paymentMethod={detail.paymentMethod}
+            inlineStatus
+          />
 
-          <details className="group text-xs">
-            <summary className="text-rewear-muted hover:text-rewear-text inline-flex cursor-pointer list-none items-center gap-1 font-medium transition [&::-webkit-details-marker]:hidden">
-              <span>Case details</span>
-              <ChevronDown
-                size={14}
-                aria-hidden="true"
-                className="transition-transform group-open:rotate-180"
-              />
-            </summary>
-            <dl className="text-rewear-muted border-rewear-border mt-2 space-y-1.5 border-l pl-3">
-              <div className="flex flex-wrap gap-x-2">
-                <dt className="w-28 shrink-0">Case ID</dt>
-                <dd className="text-rewear-text font-mono">
-                  #{shortId(detail.id)}
-                </dd>
-              </div>
-              <div className="flex flex-wrap gap-x-2">
-                <dt className="w-28 shrink-0">Opened</dt>
-                <dd className="text-rewear-text tabular-nums">
-                  {formatIctDateTime(detail.createdAt)}
-                </dd>
-              </div>
-              {issue.status === 'ACTIVE' && (
-                <>
-                  <div className="flex flex-wrap gap-x-2">
-                    <dt className="w-28 shrink-0">Seller reply by</dt>
-                    <dd className="text-rewear-text tabular-nums">
-                      {formatIctDateTime(issue.sellerRespondBy)}
-                    </dd>
-                  </div>
-                  <div className="flex flex-wrap gap-x-2">
-                    <dt className="w-28 shrink-0">Admin review due</dt>
-                    <dd
-                      className={`tabular-nums ${
-                        issue.reviewOverdue
-                          ? 'font-semibold text-[#BA1A1A]'
-                          : 'text-rewear-text'
-                      }`}
-                    >
-                      {formatIctDateTime(issue.reviewDueAt)}
-                      {issue.reviewOverdue ? ' (Overdue)' : ''}
-                    </dd>
-                  </div>
-                </>
-              )}
-            </dl>
-          </details>
+          <DisputeCaseDetails
+            caseId={detail.id}
+            openedAt={detail.createdAt}
+            issue={issue}
+          />
         </div>
 
         {issueEvidence.length > 0 && (
@@ -141,23 +103,9 @@ export function SellerReturnIssueCard({
         )}
       </div>
 
-      {/* Conversation Thread */}
-      {messages.length > 0 && (
-        <div className="space-y-2 py-5">
-          <h4 className="text-sm font-semibold">Replies ({messages.length})</h4>
-          <DisputeMessageList
-            orderId={detail.orderId}
-            messages={messages}
-            evidence={detail.evidence}
-            attachmentPrefix="Counter-evidence"
-            onDownload={onDownload}
-          />
-        </div>
-      )}
-
-      {/* Quick Seller Accept & Response Form */}
+      {/* Quick Seller Accept */}
       {issue.status === 'ACTIVE' && (
-        <div className="space-y-4 py-5">
+        <div className="py-5">
           <div className="border-rewear-border bg-rewear-soft/60 flex flex-wrap items-center justify-between gap-3 border p-4 text-xs">
             <div className="space-y-0.5">
               <p className="font-semibold">
@@ -171,26 +119,36 @@ export function SellerReturnIssueCard({
             <button
               type="button"
               onClick={() => onOpenAcceptDispute(issue.id)}
-              className="bg-rewear-text text-rewear-surface min-h-10 shrink-0 cursor-pointer px-4 text-xs font-semibold transition hover:opacity-90"
+              className="bg-destructive hover:bg-destructive/90 min-h-10 shrink-0 cursor-pointer px-4 text-xs font-semibold text-white transition"
             >
               Accept &amp; refund buyer
             </button>
           </div>
+        </div>
+      )}
 
-          <DisputeReplyForm
+      {/* Conversation Thread & Reply Form */}
+      {(messages.length > 0 || issue.status === 'ACTIVE') && (
+        <div className="py-5">
+          <DisputeConversationSection
+            orderId={detail.orderId}
+            messages={messages}
+            evidence={detail.evidence}
+            attachmentPrefix="Counter-evidence"
+            canReply={issue.status === 'ACTIVE'}
+            replyOpen={replyOpen}
             idPrefix={`seller-dispute-reply-${issue.id}`}
-            title="Submit seller response & counter-evidence"
+            noteLabel="Seller response"
             placeholder="Explain your packing record, disclosed flaws, or shipping details…"
             fileLabel="Counter-evidence photos/video (optional)"
-            value={replyText}
-            files={replyFiles}
-            pending={isReplying}
-            submitLabel="Send seller response"
-            pendingLabel="Submitting…"
-            submitClassName="bg-rewear-accent text-rewear-text"
-            onChangeText={setReplyText}
-            onChangeFiles={setReplyFiles}
-            onSubmit={() => onSubmitReply(detail.orderId, issue.id)}
+            replyText={replyText}
+            replyFiles={replyFiles}
+            replyPending={isReplying}
+            onToggleReply={onToggleReply}
+            onDownload={onDownload}
+            onSubmitReply={() => onSubmitReply(detail.orderId, issue.id)}
+            onReplyTextChange={setReplyText}
+            onReplyFilesChange={setReplyFiles}
           />
         </div>
       )}

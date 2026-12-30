@@ -15,15 +15,25 @@ import { isAxiosError } from 'axios';
 import { useForm, useWatch } from 'react-hook-form';
 import { z } from 'zod';
 
-const kycReviewSchema = z.object({
-  outcome: z.enum(['APPROVED', 'REJECTED']),
-  reason: z
-    .string()
-    .transform((v) => v.trim())
-    .refine((v) => v.length >= 3 && v.length <= 2000, {
-      message: 'Reason must be between 3 and 2000 characters.',
-    }),
-});
+const DEFAULT_APPROVE_REASON = 'Identity documents verified and approved.';
+
+const kycReviewSchema = z
+  .object({
+    outcome: z.enum(['APPROVED', 'REJECTED']),
+    reason: z.string().transform((v) => v.trim()),
+  })
+  .superRefine((data, ctx) => {
+    if (
+      data.outcome === 'REJECTED' &&
+      (data.reason.length < 3 || data.reason.length > 2000)
+    ) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['reason'],
+        message: 'Reason must be between 3 and 2000 characters.',
+      });
+    }
+  });
 
 type KycReviewFormValues = z.input<typeof kycReviewSchema>;
 
@@ -50,6 +60,7 @@ export function useKycReviewModal({
     },
   });
 
+  const outcome = useWatch({ control, name: 'outcome' }) ?? 'APPROVED';
   const reasonValue = useWatch({ control, name: 'reason' }) ?? '';
 
   const detailQuery = useQuery({
@@ -81,7 +92,10 @@ export function useKycReviewModal({
     if (decideMutation.isPending) return;
     decideMutation.mutate({
       outcome: values.outcome,
-      reason: values.reason,
+      reason:
+        values.outcome === 'APPROVED' && !values.reason
+          ? DEFAULT_APPROVE_REASON
+          : values.reason,
     });
   });
 
@@ -98,7 +112,10 @@ export function useKycReviewModal({
 
   return {
     register,
-    isSubmitDisabled: decideMutation.isPending || reasonValue.trim().length < 3,
+    outcome,
+    isSubmitDisabled:
+      decideMutation.isPending ||
+      (outcome === 'REJECTED' && reasonValue.trim().length < 3),
     error,
     detail,
     unavailable,

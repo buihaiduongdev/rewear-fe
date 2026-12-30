@@ -1,7 +1,8 @@
 'use client';
 
+import { cn } from 'cn';
 import { Package, Ruler } from 'lucide-react';
-import type { UseFormRegister } from 'react-hook-form';
+import type { FieldErrors, UseFormRegister } from 'react-hook-form';
 
 import {
   type ListingFormValues,
@@ -48,11 +49,13 @@ const SHIPPING_PACKAGE_PRESETS = [
 
 export function SellerListingSpecsFieldsets({
   register,
+  errors,
   isLocked,
   fieldClassName,
   onApplyPackagePreset,
 }: {
   register: UseFormRegister<ListingFormValues>;
+  errors?: FieldErrors<ListingFormValues>;
   isLocked: boolean;
   fieldClassName: string;
   onApplyPackagePreset?: (preset: {
@@ -70,23 +73,39 @@ export function SellerListingSpecsFieldsets({
           Measurements (cm)
         </legend>
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-          {listingMeasurementFields.map((name) => (
-            <label
-              className="text-rewear-text block text-sm font-semibold capitalize"
-              key={name}
-            >
-              {name}
-              <input
-                type="number"
-                min="0.1"
-                max="500"
-                step="0.1"
-                disabled={isLocked}
-                {...register(name)}
-                className={`${fieldClassName} tabular-nums`}
-              />
-            </label>
-          ))}
+          {listingMeasurementFields.map((name) => {
+            const fieldError = errors?.[name]?.message;
+            return (
+              <label
+                className="text-rewear-text block text-sm font-semibold capitalize"
+                key={name}
+              >
+                {name}
+                <input
+                  type="number"
+                  min="0.1"
+                  max="500"
+                  step="0.1"
+                  disabled={isLocked}
+                  aria-invalid={Boolean(fieldError)}
+                  {...register(name)}
+                  className={cn(
+                    fieldClassName,
+                    'tabular-nums',
+                    fieldError && 'border-destructive focus:border-destructive',
+                  )}
+                />
+                {fieldError && (
+                  <span
+                    role="alert"
+                    className="text-destructive mt-1 block text-xs font-medium normal-case"
+                  >
+                    {fieldError}
+                  </span>
+                )}
+              </label>
+            );
+          })}
         </div>
       </fieldset>
 
@@ -111,22 +130,38 @@ export function SellerListingSpecsFieldsets({
           </div>
         )}
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-          {SHIPPING_PACKAGE_FIELDS.map(({ name, label }) => (
-            <label
-              key={name}
-              className="text-rewear-text block text-sm font-semibold"
-            >
-              {label}
-              <input
-                type="number"
-                min="1"
-                step="1"
-                disabled={isLocked}
-                {...register(name)}
-                className={`${fieldClassName} tabular-nums`}
-              />
-            </label>
-          ))}
+          {SHIPPING_PACKAGE_FIELDS.map(({ name, label }) => {
+            const fieldError = errors?.[name]?.message;
+            return (
+              <label
+                key={name}
+                className="text-rewear-text block text-sm font-semibold"
+              >
+                {label}
+                <input
+                  type="number"
+                  min="1"
+                  step="1"
+                  disabled={isLocked}
+                  aria-invalid={Boolean(fieldError)}
+                  {...register(name)}
+                  className={cn(
+                    fieldClassName,
+                    'tabular-nums',
+                    fieldError && 'border-destructive focus:border-destructive',
+                  )}
+                />
+                {fieldError && (
+                  <span
+                    role="alert"
+                    className="text-destructive mt-1 block text-xs font-medium"
+                  >
+                    {fieldError}
+                  </span>
+                )}
+              </label>
+            );
+          })}
         </div>
       </fieldset>
     </>

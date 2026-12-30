@@ -1,5 +1,6 @@
 'use client';
 
+import { cn } from 'cn';
 import { Loader2, Sparkles } from 'lucide-react';
 import type { UseFormRegister } from 'react-hook-form';
 
@@ -15,6 +16,7 @@ export function SellerListingDescriptionField({
   busy,
   isLocked,
   canSuggestAi = true,
+  error,
   onSuggest,
 }: {
   fieldClassName: string;
@@ -26,6 +28,7 @@ export function SellerListingDescriptionField({
   busy: boolean;
   isLocked: boolean;
   canSuggestAi?: boolean;
+  error?: string;
   onSuggest: () => void;
 }) {
   return (
@@ -68,10 +71,20 @@ export function SellerListingDescriptionField({
         rows={5}
         maxLength={5000}
         disabled={isLocked}
+        aria-invalid={Boolean(error)}
         {...register('description')}
         placeholder="Describe fabric feel, fit, wear history, and any visible flaws..."
-        className={`${fieldClassName} mt-0 min-h-32 resize-y`}
+        className={cn(
+          fieldClassName,
+          'mt-0 min-h-32 resize-y',
+          error && 'border-destructive focus:border-destructive',
+        )}
       />
+      {error && (
+        <p role="alert" className="text-destructive text-xs font-medium">
+          {error}
+        </p>
+      )}
 
       {canSuggestAi && (
         <div className="bg-rewear-soft/60 border-rewear-border flex flex-col gap-2 rounded-[8px] border p-3 sm:flex-row sm:items-center">
